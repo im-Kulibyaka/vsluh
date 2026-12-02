@@ -6,6 +6,7 @@
 <meta name="description" content="Саундпад и показ фото/видео: библиотека хранится на GitHub, управление с того же устройства.">
 <link rel="icon" href="../favicon.png">
 <script src="../apptheme.js"></script>
+<script src="../showextra.js"></script>
 <style>
 @font-face{font-family:VT323;src:url(../vt323.ttf)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -58,7 +59,26 @@ label.file input{display:none}
       <button class="ghost" style="margin-top:8px" onclick="stopAll()">⏹ Остановить звук</button></div>
     <div class="card"><div class="dim" style="margin-bottom:8px">Фото и видео</div>
       <div class="gal" id="gal"></div></div>
-    <p class="dim" style="font-size:13px">Нажмите на кнопку — звук/фото/видео появится поверх страницы (на этом же устройстве; на доске откройте страницу прямо на ней). Один раз коснитесь экрана и поднимите громкость для звука.</p>
+
+    <div class="card"><div class="dim" style="margin-bottom:8px">Сообщение на экран</div>
+      <input id="pMsgIn" placeholder="текст на весь экран">
+      <div class="row" style="margin-top:4px"><button class="ghost" onclick="pMsg()">📢 Показать</button><button class="ghost" onclick="pStop()">✖ Убрать</button></div>
+    </div>
+
+    <div class="card"><div class="dim" style="margin-bottom:8px">Таймер обратного отсчёта</div>
+      <div class="row"><button class="ghost" onclick="pTimer(60)">1 м</button><button class="ghost" onclick="pTimer(180)">3 м</button><button class="ghost" onclick="pTimer(300)">5 м</button><button class="ghost" onclick="pTimer(600)">10 м</button></div>
+      <div class="row" style="margin-top:4px;align-items:center"><input id="pTMin" type="number" min="0" max="180" inputmode="numeric" placeholder="мин"><input id="pTSec" type="number" min="0" max="59" inputmode="numeric" placeholder="сек"><button class="ghost" onclick="pTimerCustom()">▶ Старт</button></div>
+      <input id="pTLabel" placeholder="подпись (необязательно)" style="margin-top:4px">
+      <button class="ghost" style="margin-top:4px;width:100%" onclick="pStop()">⏹ Стоп / убрать</button>
+    </div>
+
+    <div class="card"><div class="dim" style="margin-bottom:8px">Будильник</div>
+      <div class="row" style="align-items:center"><input id="pAlTime" type="time"><button class="ghost" onclick="pAlarm()">⏰ Поставить</button></div>
+      <input id="pAlLabel" placeholder="подпись (необязательно)" style="margin-top:4px">
+      <button class="ghost" style="margin-top:4px;width:100%" onclick="pStop()">✖ Снять</button>
+    </div>
+
+    <p class="dim" style="font-size:13px">Нажмите на кнопку — звук/фото/видео/таймер появится поверх страницы (на этом же устройстве; на доске откройте страницу прямо на ней). Один раз коснитесь экрана и поднимите громкость для звука. Таймер и будильник в конце дают сигнал и мигание; коснитесь экрана, чтобы убрать.</p>
   </div>
 
   <!-- БИБЛИОТЕКА -->
@@ -215,7 +235,15 @@ async function addMedia(){
 function progress(f,p){ var el=$('prog'); el.style.display='block'; el.firstElementChild.style.width=(p||5)+'%'; }
 function hideProg(){ setTimeout(function(){ $('prog').style.display='none'; $('prog').firstElementChild.style.width='0'; },600); }
 
+/* сообщение / таймер / будильник — на этом же устройстве, поверх страницы */
+function pMsg(){ SE.unlock(); var x=($('pMsgIn').value||'').trim(); if(!x) return; SE.screenHandle({t:'msg',x:x.slice(0,200)}); }
+function pTimer(sec){ SE.unlock(); SE.screenHandle({t:'timer',sec:sec,label:($('pTLabel').value||'').trim().slice(0,60)}); }
+function pTimerCustom(){ var m=+($('pTMin').value||0), s=+($('pTSec').value||0), sec=m*60+s; if(sec<1) return alert('Укажите минуты или секунды'); pTimer(sec); }
+function pAlarm(){ SE.unlock(); var t=$('pAlTime').value; if(!t) return alert('Выберите время'); SE.screenHandle({t:'alarm',hhmm:t,label:($('pAlLabel').value||'').trim().slice(0,60)}); }
+function pStop(){ SE.stopAll(); }
+
 /* старт */
+SE.screenInit(); SE.tapDismiss();
 try{ $('tok').value=token(); }catch(e){}
 if((location.hash||'').indexOf('lib')>=0) tab('lib');
 if(location.search.indexOf('app=1')>=0){ var bk=$('back'); if(bk) bk.style.display='none'; }

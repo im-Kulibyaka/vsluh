@@ -8,6 +8,7 @@
 <script src="../apptheme.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="../showextra.js"></script>
 <style>
 @font-face{font-family:VT323;src:url(../vt323.ttf)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -76,6 +77,30 @@ label.file input{display:none}
     </div>
     <div class="card"><div class="pad" id="pad"></div>
       <button class="ghost" style="margin-top:10px;width:100%" onclick="send({t:'s'})">⏹ Остановить звук</button></div>
+
+    <div class="card">
+      <div class="dim" style="margin-bottom:6px">Сообщение на экран</div>
+      <input id="msgIn" placeholder="текст для большого экрана">
+      <div class="row" style="margin-top:8px"><button class="ghost" onclick="sendMsg()">📢 Показать</button><button class="ghost" onclick="send({t:'msgclear'})">✖ Убрать</button></div>
+    </div>
+
+    <div class="card">
+      <div class="dim" style="margin-bottom:6px">Таймер обратного отсчёта</div>
+      <div class="row"><button class="ghost" onclick="startTimer(60)">1 м</button><button class="ghost" onclick="startTimer(180)">3 м</button><button class="ghost" onclick="startTimer(300)">5 м</button><button class="ghost" onclick="startTimer(600)">10 м</button></div>
+      <div class="row" style="margin-top:8px;align-items:center"><input id="tMin" type="number" min="0" max="180" inputmode="numeric" placeholder="мин"><input id="tSec" type="number" min="0" max="59" inputmode="numeric" placeholder="сек"><button class="ghost" onclick="startTimerCustom()">▶ Старт</button></div>
+      <input id="tLabel" placeholder="подпись (необязательно)" style="margin-top:8px">
+      <button class="ghost" style="margin-top:8px;width:100%" onclick="send({t:'timerstop'})">⏹ Стоп / убрать</button>
+      <p class="dim" style="font-size:12px">В конце — сигнал и мигание на экране.</p>
+    </div>
+
+    <div class="card">
+      <div class="dim" style="margin-bottom:6px">Будильник</div>
+      <div class="row" style="align-items:center"><input id="alTime" type="time"><button class="ghost" onclick="setAlarmCmd()">⏰ Поставить</button></div>
+      <input id="alLabel" placeholder="подпись (необязательно)" style="margin-top:8px">
+      <button class="ghost" style="margin-top:8px;width:100%" onclick="send({t:'alarmstop'})">✖ Снять</button>
+      <p class="dim" style="font-size:12px">Сработает в заданное время по часам экрана.</p>
+    </div>
+
     <p class="dim" style="font-size:12px">Звуки и фото добавляются в «Саундпад и показ» → «Библиотека». <a href="#" onclick="loadLib();return false">⟳ обновить список</a></p>
   </div>
 </div>
@@ -126,6 +151,7 @@ function handle(m){
     if(f.got===f.n){ delete parts[d.f]; showMedia('data:image/jpeg;base64,'+f.p.join(''),'image'); } return; }
   if(!d.i||seen[d.i]) return; seen[d.i]=1;            // одна команда приходит по нескольким каналам — играем один раз
   if(role!=='screen') return;
+  if(SE.screenHandle(d)) return;                      // сообщение / таймер / будильник
   if(d.t==='p'&&d.u){ try{ var a=new Audio(d.u); a.play().catch(function(){}); audios.push(a); }catch(e){}
     $('now').textContent='♫ '+(d.n||''); clearTimeout(handle.t); handle.t=setTimeout(function(){$('now').textContent=''},2500); }
   else if(d.t==='m'&&d.u) showMedia(d.u,d.kind);
@@ -138,16 +164,23 @@ function handle(m){
 function rnd(){ var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s=''; for(var i=0;i<5;i++) s+=c[Math.random()*c.length|0]; return s; }
 function goScreen(){
   role='screen'; CODE=rnd(); $('home').style.display='none'; $('screen').style.display='block';
-  $('code').textContent=CODE;
+  SE.screenInit(); $('code').textContent=CODE;
   var url=location.origin+location.pathname+'#r='+CODE;
   try{ new QRCode($('qr'),{text:url,width:132,height:132,colorDark:'#04140a',colorLight:'#ffffff'}); }catch(e){}
   chStatus(); startChannels(handle);
   var info=$('sinfo'), t;
   $('screen').addEventListener('click',function(){
     try{ var a=new Audio(); a.muted=true; a.play().catch(function(){}); }catch(e){}   // разрешение звука
+    SE.unlock();
     info.classList.remove('hide'); clearTimeout(t); t=setTimeout(function(){info.classList.add('hide')},5000);
   });
 }
+
+/* сообщение / таймер / будильник на большой экран */
+function sendMsg(){ var x=($('msgIn').value||'').trim(); if(!x) return; send({t:'msg',x:x.slice(0,200)}); }
+function startTimer(sec){ send({t:'timer',sec:sec,label:(($('tLabel')&&$('tLabel').value)||'').trim().slice(0,60)}); }
+function startTimerCustom(){ var m=+($('tMin').value||0), s=+($('tSec').value||0), sec=m*60+s; if(sec<1) return alert('Укажите минуты или секунды'); startTimer(sec); }
+function setAlarmCmd(){ var t=$('alTime').value; if(!t) return alert('Выберите время'); send({t:'alarm',hhmm:t,label:(($('alLabel')&&$('alLabel').value)||'').trim().slice(0,60)}); }
 
 /* ---- ПУЛЬТ ---- */
 function goRemote(pref){ role='remote'; $('home').style.display='none'; $('remote').style.display='block'; if(pref) $('codeIn').value=pref; }
