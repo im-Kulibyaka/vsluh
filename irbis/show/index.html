@@ -130,6 +130,11 @@
       </div>
       <div class="pad" id="pad"></div>
       <button class="ghost" style="margin-top:8px" onclick="send({t:'stopsound'})">⏹ Остановить звук</button>
+      <div class="row" style="align-items:center;margin-top:10px;gap:10px">
+        <span class="dim" style="flex:0 0 auto">🔉 Громкость</span>
+        <input id="vol" type="range" min="0" max="100" value="100" oninput="setVolCmd(this.value)" style="flex:1">
+        <span class="dim mono" id="volV" style="flex:0 0 auto;width:42px;text-align:right">100%</span>
+      </div>
       <p class="dim" style="font-size:12px">Кнопка играет звук на большом экране. Добавляя звук, вставьте <b>прямую ссылку на .mp3</b> (на Myinstants: «Download» или правый клик по кнопке → «Копировать адрес аудио»). Звуки из «Библиотеки» саундпада подгружаются сами.</p>
     </div>
 
@@ -227,6 +232,7 @@ function goScreen(){
   role='screen'; CODE=randCode();
   $('#home').style.display='none'; $('#screen').style.display='block';
   unlockAudio(); SE.screenInit();
+  SE.onVol=v=>{ sounds.forEach(a=>{try{a.volume=v}catch(e){}}); };
   $('#code').textContent=CODE;
   const url=location.origin+location.pathname+'#remote='+CODE;
   try{ new QRCode($('#qr'),{text:url,width:128,height:128,colorDark:'#04140a',colorLight:'#ffffff'}); }catch(e){}
@@ -264,7 +270,7 @@ function handle(d){
   else if(d.t==='show'&&d.u) showMedia(d.u,d.kind);
   else if(d.t==='fb'){ incoming[d.i]={n:d.n,mime:d.mime,p:new Array(d.n),got:0}; $('#scrStatus').textContent='приём фото…'; }
 }
-function playSound(url){ try{ const a=new Audio(url); a.play().then(()=>sounds.push(a)).catch(()=>{ $('#tapHint').style.display='block'; $('#tapHint').textContent='нажмите на экран — браузер не разрешил звук'; }); }catch(e){} }
+function playSound(url){ try{ const a=new Audio(url); a.volume=SE.vol; a.play().then(()=>sounds.push(a)).catch(()=>{ $('#tapHint').style.display='block'; $('#tapHint').textContent='нажмите на экран — браузер не разрешил звук'; }); }catch(e){} }
 
 /* ===================== ПУЛЬТ ===================== */
 function goRemote(pref){ role='remote'; $('#home').style.display='none'; $('#remote').style.display='block'; if(pref) $('#codeIn').value=pref; loadPad(); }
@@ -304,6 +310,8 @@ function sendMsg(){ const x=($('#msgIn').value||'').trim(); if(!x) return; send(
 function startTimer(sec){ send({t:'timer',sec:sec,label:(($('#tLabel')&&$('#tLabel').value)||'').trim().slice(0,60)}); }
 function startTimerCustom(){ const m=+($('#tMin').value||0), s=+($('#tSec').value||0), sec=m*60+s; if(sec<1) return alert('Укажите минуты или секунды'); startTimer(sec); }
 function setAlarmCmd(){ const t=$('#alTime').value; if(!t) return alert('Выберите время'); send({t:'alarm',hhmm:t,label:(($('#alLabel')&&$('#alLabel').value)||'').trim().slice(0,60)}); }
+let volT=null;
+function setVolCmd(v){ $('#volV').textContent=v+'%'; clearTimeout(volT); volT=setTimeout(()=>send({t:'vol',v:v/100}),120); }
 
 /* фото/видео: файл на ntfy.sh (до 15 МБ), экран получает ссылку; если ntfy недоступен — фото кусками через MQTT */
 function prog(p){ const pr=$('#prog'), bar=pr.firstElementChild; pr.style.display=p==null?'none':'block'; bar.style.width=(p||0)+'%'; }

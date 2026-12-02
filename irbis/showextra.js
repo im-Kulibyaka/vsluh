@@ -27,13 +27,13 @@
     return ac;
   }
   function beep(times) {
-    var a = audio(); if (!a) return; var t0 = a.currentTime;
+    var a = audio(); if (!a || SE.vol <= 0) return; var t0 = a.currentTime, peak = Math.max(0.0001, 0.6 * SE.vol);
     for (var i = 0; i < (times || 6); i++) {
       var o = a.createOscillator(), g = a.createGain();
       o.type = 'square'; o.frequency.value = (i % 2) ? 988 : 660;
       var s = t0 + i * 0.32; o.connect(g); g.connect(a.destination);
       g.gain.setValueAtTime(0.0001, s);
-      g.gain.exponentialRampToValueAtTime(0.55, s + 0.02);
+      g.gain.exponentialRampToValueAtTime(peak, s + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, s + 0.3);
       o.start(s); o.stop(s + 0.32);
     }
@@ -95,6 +95,9 @@
   }
 
   var SE = {
+    vol: 1,          // громкость экрана 0..1 (звуки и сигнал)
+    onVol: null,     // страница ставит сюда свою функцию, чтобы применить громкость к уже играющим звукам
+    setVol: function (v) { v = Math.max(0, Math.min(1, +v || 0)); SE.vol = v; if (SE.onVol) try { SE.onVol(v); } catch (e) {} },
     screenInit: function () {
       injectCss();
       ov = document.createElement('div'); ov.className = 'se-ov';
@@ -114,6 +117,7 @@
         case 'timerstop': hideAll(); return true;
         case 'alarm': setAlarm(d.hhmm, d.label); return true;
         case 'alarmstop': hideAll(); return true;
+        case 'vol': SE.setVol(d.v); return true;
       }
       return false;
     }

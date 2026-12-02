@@ -76,7 +76,12 @@ label.file input{display:none}
       <div class="gal" id="gal"></div>
     </div>
     <div class="card"><div class="pad" id="pad"></div>
-      <button class="ghost" style="margin-top:10px;width:100%" onclick="send({t:'s'})">⏹ Остановить звук</button></div>
+      <button class="ghost" style="margin-top:10px;width:100%" onclick="send({t:'s'})">⏹ Остановить звук</button>
+      <div class="row" style="align-items:center;margin-top:10px;gap:10px">
+        <span class="dim" style="flex:0 0 auto">🔉</span>
+        <input id="vol" type="range" min="0" max="100" value="100" oninput="setVolCmd(this.value)" style="flex:1">
+        <span class="dim st" id="volV" style="flex:0 0 auto;width:42px;text-align:right">100%</span>
+      </div></div>
 
     <div class="card">
       <div class="dim" style="margin-bottom:6px">Сообщение на экран</div>
@@ -152,7 +157,7 @@ function handle(m){
   if(!d.i||seen[d.i]) return; seen[d.i]=1;            // одна команда приходит по нескольким каналам — играем один раз
   if(role!=='screen') return;
   if(SE.screenHandle(d)) return;                      // сообщение / таймер / будильник
-  if(d.t==='p'&&d.u){ try{ var a=new Audio(d.u); a.play().catch(function(){}); audios.push(a); }catch(e){}
+  if(d.t==='p'&&d.u){ try{ var a=new Audio(d.u); a.volume=SE.vol; a.play().catch(function(){}); audios.push(a); }catch(e){}
     $('now').textContent='♫ '+(d.n||''); clearTimeout(handle.t); handle.t=setTimeout(function(){$('now').textContent=''},2500); }
   else if(d.t==='m'&&d.u) showMedia(d.u,d.kind);
   else if(d.t==='c') $('stage').innerHTML='';
@@ -164,7 +169,7 @@ function handle(m){
 function rnd(){ var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s=''; for(var i=0;i<5;i++) s+=c[Math.random()*c.length|0]; return s; }
 function goScreen(){
   role='screen'; CODE=rnd(); $('home').style.display='none'; $('screen').style.display='block';
-  SE.screenInit(); $('code').textContent=CODE;
+  SE.screenInit(); SE.onVol=function(v){ audios.forEach(function(a){try{a.volume=v}catch(e){}}); }; $('code').textContent=CODE;
   var url=location.origin+location.pathname+'#r='+CODE;
   try{ new QRCode($('qr'),{text:url,width:132,height:132,colorDark:'#04140a',colorLight:'#ffffff'}); }catch(e){}
   chStatus(); startChannels(handle);
@@ -181,6 +186,8 @@ function sendMsg(){ var x=($('msgIn').value||'').trim(); if(!x) return; send({t:
 function startTimer(sec){ send({t:'timer',sec:sec,label:(($('tLabel')&&$('tLabel').value)||'').trim().slice(0,60)}); }
 function startTimerCustom(){ var m=+($('tMin').value||0), s=+($('tSec').value||0), sec=m*60+s; if(sec<1) return alert('Укажите минуты или секунды'); startTimer(sec); }
 function setAlarmCmd(){ var t=$('alTime').value; if(!t) return alert('Выберите время'); send({t:'alarm',hhmm:t,label:(($('alLabel')&&$('alLabel').value)||'').trim().slice(0,60)}); }
+var volT=null;
+function setVolCmd(v){ $('volV').textContent=v+'%'; clearTimeout(volT); volT=setTimeout(function(){ send({t:'vol',v:v/100}); },120); }
 
 /* ---- ПУЛЬТ ---- */
 function goRemote(pref){ role='remote'; $('home').style.display='none'; $('remote').style.display='block'; if(pref) $('codeIn').value=pref; }
