@@ -498,12 +498,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ochre-hi);outli
 #rulesBox{top:150px}
 #rulesBox ol{font-size:18px;line-height:1.32}
 #rulesBox li{margin:5px 0}
-/* диаграмма ходов в итогах */
-#results .art .piece.chart{background:#eef5f9}
-#results .art .piece.chart::after{opacity:.25}
-.svgA .gbar{transform-origin:50% 100%;animation:growBar 1.3s cubic-bezier(.2,.7,.2,1) both}
-@keyframes growBar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-.svgA .gnum{opacity:0;animation:fadeIn .6s ease forwards}
+/* диаграмма ходов в итогах — тёмная линейная, без бумажной стилизации */
+#results .art .piece.chart{background:#26292c;transform:none;border-radius:16px;box-shadow:0 24px 50px rgba(0,0,0,.6)}
+#results .art .piece.chart::after{display:none}
+.svgA .mcLine{stroke-dasharray:1;stroke-dashoffset:1;animation:mcDraw 1.6s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes mcDraw{to{stroke-dashoffset:0}}
+.svgA .mcArea{opacity:0;animation:fadeIn 1.2s ease forwards}
+.svgA .mcDot{opacity:0;transform-origin:50% 50%;animation:mcPop .6s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes mcPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 </style>
 
 </head>
@@ -1391,7 +1393,7 @@ setTimeout(()=>$("curtain").classList.remove("closed"),500);
 /* ===================== ХОДЫ КОМАНД, СТАТИСТИКА, ЗАДАНИЯ НА «+» ===================== */
 function ensureS(){if(S.turn==null||S.turn>=S.teams.length)S.turn=0;if(S.auto==null)S.auto=true;
  if(S.finalWinner!=null&&S.finalWinner>=S.teams.length)S.finalWinner=null;if(S.finalWinner===undefined)S.finalWinner=null;
- S.teams.forEach(t=>{t.ok=t.ok|0;t.bad=t.bad|0;t.skip=t.skip|0})}
+ S.teams.forEach(t=>{t.ok=t.ok|0;t.bad=t.bad|0;t.skip=t.skip|0});if(!Array.isArray(S.log))S.log=[]}
 ensureS();
 let NOADV=false;
 const plusMode=()=>!!(Q&&(Q.step||(Q.id==="final"&&S.finalWinner!=null&&Q.steps&&Q.steps.length<FINAL_PLUS.length)));
@@ -1443,7 +1445,7 @@ renderQScore=function(){ensureS();_renderQScore();
 const _award=award;
 award=function(k,v,btn){ensureS();const t=S.teams[k];if(!t)return;
  if(Q&&Q.step&&S.finalWinner===k)return;
- if(v>0)t.ok++;else t.bad++;
+ if(v>0)t.ok++;else t.bad++;S.log.push({k,ok:v>0});
  if(Q&&Q.id==="final"&&!Q.step){if(v>0)S.finalWinner=k;else if(S.finalWinner===k)S.finalWinner=null}
  save();
  if(v!==0)_award(k,v,btn);
@@ -1464,36 +1466,40 @@ const _openQuestion=openQuestion;openQuestion=function(o){_openQuestion(o);rende
 const _dlgYes=$("dlgYes").onclick;$("dlgYes").onclick=()=>{_dlgYes();ensureS();S.turn=0;S.finalWinner=null;save();renderTurn()};
 
 /* ===================== ДИАГРАММА ХОДОВ В ИТОГАХ ===================== */
-function movesChart(){ensureS();const T=S.teams,n=T.length,W=500,H=640;
- const max=Math.max(1,...T.map(t=>Math.max(t.ok,t.bad)));const top=150,base=500,ch=base-top;
- const gw=(W-80)/n,bw=Math.min(46,gw*.32);let s="";
- const steps=Math.min(max,5);for(let i=0;i<=steps;i++){const y=base-ch*i/steps;const val=Math.round(max*i/steps);
-  s+=`<path d="M52,${y.toFixed(1)} H${W-28}" stroke="#17222c" stroke-width="${i?0.6:2}" ${i?'stroke-dasharray="3 5" opacity=".45"':""}/><text x="44" y="${(y+4).toFixed(1)}" text-anchor="end" font-family="Montserrat,Arial" font-size="11" fill="#3b4a57">${val}</text>`}
- T.forEach((t,k)=>{const cx=60+gw*k+gw/2;const h1=ch*t.ok/max,h2=ch*t.bad/max;const tot=t.ok+t.bad;const pc=tot?Math.round(t.ok/tot*100):0;
-  const nm=t.name.length>13?t.name.slice(0,12)+"…":t.name;const d1=(.5+k*.25).toFixed(2),d2=(.65+k*.25).toFixed(2);
-  s+=`<g class="gbar" style="animation-delay:${d1}s"><rect x="${(cx-bw-3).toFixed(1)}" y="${(base-h1).toFixed(1)}" width="${bw}" height="${h1.toFixed(1)}" fill="#8db63e" stroke="#17222c" stroke-width="2"/><rect x="${(cx-bw-3).toFixed(1)}" y="${(base-h1).toFixed(1)}" width="${bw}" height="${h1.toFixed(1)}" fill="url(#mcH)" opacity=".45"/></g>
-  <g class="gbar" style="animation-delay:${d2}s"><rect x="${(cx+3).toFixed(1)}" y="${(base-h2).toFixed(1)}" width="${bw}" height="${h2.toFixed(1)}" fill="#c0573f" stroke="#17222c" stroke-width="2"/><rect x="${(cx+3).toFixed(1)}" y="${(base-h2).toFixed(1)}" width="${bw}" height="${h2.toFixed(1)}" fill="url(#mcX)" opacity=".4"/></g>
-  <text class="gnum" style="animation-delay:${(+d1+.9).toFixed(2)}s" x="${(cx-bw/2-3).toFixed(1)}" y="${(base-h1-10).toFixed(1)}" text-anchor="middle" font-family="Prata,serif" font-size="22" fill="#4f6e22">${t.ok}</text>
-  <text class="gnum" style="animation-delay:${(+d2+.9).toFixed(2)}s" x="${(cx+bw/2+3).toFixed(1)}" y="${(base-h2-10).toFixed(1)}" text-anchor="middle" font-family="Prata,serif" font-size="22" fill="#8a3524">${t.bad}</text>
-  <text x="${cx.toFixed(1)}" y="${base+30}" text-anchor="middle" font-family="Prata,serif" font-size="${n>4?15:18}" fill="#17222c">${nm.replace(/</g,"&lt;")}</text>
-  <text x="${cx.toFixed(1)}" y="${base+52}" text-anchor="middle" font-family="Montserrat,Arial" font-size="11" letter-spacing="2" fill="#3b4a57">${pc}% ВЕРНО</text>
-  ${S.finalWinner===k?`<text x="${cx.toFixed(1)}" y="${base+72}" text-anchor="middle" font-family="Montserrat,Arial" font-size="10" letter-spacing="1.5" fill="#2f6f98">★ ВЗЯЛА 1000</text>`:""}`});
- const any=T.some(t=>t.ok+t.bad>0);
- return `<svg class="svgA" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-label="Диаграмма верных и неверных ходов команд"><defs>
-  <pattern id="mcH" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#17222c" stroke-width="1"/></pattern>
-  <pattern id="mcX" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0,0 L7,7 M7,0 L0,7" stroke="#17222c" stroke-width=".8"/></pattern>
-  <linearGradient id="mcBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef5f9"/><stop offset="1" stop-color="#d6e3eb"/></linearGradient></defs>
- <rect width="${W}" height="${H}" fill="url(#mcBg)"/>
- <rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#17222c" stroke-width="2" opacity=".6"/><rect x="17" y="17" width="${W-34}" height="${H-34}" fill="none" stroke="#17222c" stroke-width=".8" opacity=".45"/>
- ${[[17,17,1,1],[W-17,17,-1,1],[17,H-17,1,-1],[W-17,H-17,-1,-1]].map(([x,y,a,b])=>`<path transform="translate(${x},${y}) scale(${a},${b})" d="M0,26 C0,10 10,0 26,0 M6,34 C4,16 16,4 34,6" fill="none" stroke="#17222c" stroke-width="1.3" opacity=".6"/>`).join("")}
- <text x="${W/2}" y="70" text-anchor="middle" font-family="Prata,serif" font-size="32" fill="#17222c">Ходы команд</text>
- <path d="M150,86 C190,78 220,94 250,86 C280,78 310,94 350,86" stroke="#17222c" stroke-width="1.4" fill="none"/>
- <text x="${W/2}" y="112" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-size="18" fill="#3b4a57">верные и неверные ответы</text>
- ${any?s:`<text x="${W/2}" y="330" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-size="22" fill="#3b4a57">Ходов пока не было</text>`}
- <g transform="translate(${W/2-140},${H-46})"><rect width="18" height="14" fill="#8db63e" stroke="#17222c" stroke-width="1.5"/><text x="26" y="12" font-family="Montserrat,Arial" font-size="12" letter-spacing="2" fill="#17222c">ВЕРНО</text>
-  <rect x="140" width="18" height="14" fill="#c0573f" stroke="#17222c" stroke-width="1.5"/><text x="166" y="12" font-family="Montserrat,Arial" font-size="12" letter-spacing="2" fill="#17222c">НЕВЕРНО</text></g>
+function movesChart(){ensureS();const T=S.teams,L=S.log.filter(m=>m.k<T.length),N=L.length,W=500,H=640;
+ const COL=["#e0605a","#4fb3d9","#8fbf5a","#f2b544","#b07ce0","#e57fb5"];
+ const X0=66,X1=392,Y0=470,Y1=140,xs=i=>X0+(X1-X0)*(N?i/N:0),ys=v=>Y0-(Y0-Y1)*v;
+ const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+ let defs="",areas="",lines="",marks="",labels=[];
+ const series=T.map((t,k)=>{let ok=0,all=0,v=null;const pts=[];L.forEach((m,i)=>{if(m.k===k){all++;if(m.ok)ok++;v=ok/all}pts.push(v)});return pts});
+ series.forEach((pts,k)=>{const c=COL[k%COL.length];const f=pts.findIndex(v=>v!=null);if(f<0)return;
+  const step=(X1-X0)/Math.max(N,1);let d=`M${X0},${ys(pts[f]).toFixed(1)}`,prev=pts[f];
+  for(let i=f+1;i<N;i++){const v=pts[i];if(v!==prev){d+=` L${(xs(i+1)-step*.55).toFixed(1)},${ys(prev).toFixed(1)} L${xs(i+1).toFixed(1)},${ys(v).toFixed(1)}`;prev=v}}
+  d+=` L${X1},${ys(prev).toFixed(1)}`;
+  const ag=`mcA${k}`;defs+=`<linearGradient id="${ag}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".32"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`;
+  areas+=`<path class="mcArea" style="animation-delay:${(.4+k*.2).toFixed(2)}s" d="${d} L${X1},${Y0} L${X0},${Y0}Z" fill="url(#${ag})"/>`;
+  lines+=`<path class="mcLine" style="animation-delay:${(.3+k*.2).toFixed(2)}s" pathLength="1" d="${d}" fill="none" stroke="${c}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const mv=[];let cnt=0;L.forEach((m,i)=>{if(m.k===k){cnt++;mv.push([i,cnt])}});const need=Math.min(3,cnt);let bi=mv[mv.length-1][0];
+  mv.forEach(([i,c])=>{if(c>=need&&pts[i]>=pts[bi])bi=i});const bxx=xs(bi+1),by=ys(pts[bi]);
+  marks+=`<g class="mcDot" style="animation-delay:${(1.4+k*.2).toFixed(2)}s"><path d="M${bxx.toFixed(1)},${(by+8).toFixed(1)} V${Y0}" stroke="#cfd6db" stroke-width="1.4" stroke-dasharray="2 4" opacity=".7"/><circle cx="${bxx.toFixed(1)}" cy="${by.toFixed(1)}" r="20" fill="${c}" opacity=".22"/><circle cx="${bxx.toFixed(1)}" cy="${by.toFixed(1)}" r="20" fill="none" stroke="${c}" stroke-opacity=".35"/><circle cx="${bxx.toFixed(1)}" cy="${by.toFixed(1)}" r="5.5" fill="#fff"/></g>`;
+  labels.push({k,c,y:ys(prev)})});
+ labels.sort((a,b)=>a.y-b.y);for(let i=1;i<labels.length;i++)if(labels[i].y-labels[i-1].y<22)labels[i].y=labels[i-1].y+22;
+ const lab=labels.map(l=>{const nm=T[l.k].name.length>9?T[l.k].name.slice(0,8)+"…":T[l.k].name;return `<g class="mcDot" style="animation-delay:${(1.6+l.k*.2).toFixed(2)}s"><circle cx="${X1+12}" cy="${l.y.toFixed(1)}" r="7" fill="${l.c}" opacity=".35"/><circle cx="${X1+12}" cy="${l.y.toFixed(1)}" r="4" fill="${l.c}" stroke="#fff" stroke-width="1.5"/><text x="${X1+24}" y="${(l.y+5).toFixed(1)}" font-family="Montserrat,Arial" font-size="13" font-weight="600" fill="${l.c}">${esc(nm).toUpperCase()}</text></g>`}).join("");
+ let axis=`<path d="M${X0},${Y1-10} V${Y0}" stroke="#4a5157" stroke-width="2"/><circle cx="${X0}" cy="${Y1-10}" r="4" fill="#4a5157"/>`;
+ [0,.25,.5,.75,1].forEach(v=>axis+=`<text x="${X0-12}" y="${(ys(v)+4).toFixed(1)}" text-anchor="end" font-family="Montserrat,Arial" font-size="12" fill="#aeb6bc">${v*100}%</text>`);
+ axis+=`<path d="M${X0},${Y0} H${X1}" stroke="#4a5157" stroke-width="2"/>`;
+ const every=Math.max(1,Math.ceil(N/8));for(let i=1;i<=N;i++)if(i%every===0||i===N){const x=xs(i);axis+=`<circle cx="${x.toFixed(1)}" cy="${Y0}" r="4.5" fill="#4a5157"/><text x="${x.toFixed(1)}" y="${Y0+28}" text-anchor="middle" font-family="Montserrat,Arial" font-size="12" fill="#cfd6db">${i}</text>`}
+ axis+=`<text x="${(X0+X1)/2}" y="${Y0+50}" text-anchor="middle" font-family="Montserrat,Arial" font-size="10" letter-spacing="3" fill="#7d868c">НОМЕР ХОДА</text>`;
+ const stats=T.map((t,k)=>{const tot=t.ok+t.bad,pc=tot?Math.round(t.ok/tot*100):0,c=COL[k%COL.length],y=548+k*(T.length>4?14:18),nm=t.name.length>16?t.name.slice(0,15)+"…":t.name;
+  return `<circle cx="64" cy="${y-4}" r="4" fill="${c}"/><text x="76" y="${y}" font-family="Montserrat,Arial" font-size="${T.length>4?10:12}" fill="#cfd6db">${esc(nm)}</text><g font-family="Montserrat,Arial" font-size="${T.length>4?10:12}" text-anchor="end"><text x="300" y="${y}" fill="#8fbf5a">✓ ${t.ok}</text><text x="350" y="${y}" fill="#e0605a">✗ ${t.bad}</text><text x="400" y="${y}" fill="#cfd6db">${pc}%</text><text x="452" y="${y}" fill="#f2b544">${S.finalWinner===k?"★ 1000":""}</text></g>`}).join("");
+ return `<svg class="svgA" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-label="Диаграмма верных ходов команд по ходу игры"><defs>${defs}</defs>
+ <rect width="${W}" height="${H}" rx="16" fill="#26292c"/>
+ <g transform="translate(40,38)"><rect width="238" height="52" rx="26" fill="#34383b"/><circle cx="26" cy="26" r="26" fill="#8fbf5a"/><path d="M14,14 V38 H38 M18,32 L25,24 L30,28 L37,18" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="66" y="34" font-family="Montserrat,Arial" font-size="20" font-weight="600" fill="#e6eaed">Ходы команд</text></g>
+ <text x="40" y="118" font-family="Montserrat,Arial" font-size="11" letter-spacing="1.5" fill="#7d868c">ДОЛЯ ВЕРНЫХ ОТВЕТОВ ПО ХОДУ ИГРЫ</text>
+ ${N?axis+areas+lines+marks+lab+stats:`<text x="${W/2}" y="320" text-anchor="middle" font-family="Montserrat,Arial" font-size="16" fill="#aeb6bc">Ходов пока не было</text>`}
  </svg>`}
-const _renderResults=renderResults;renderResults=function(){_renderResults();const a=$("resArt");a.innerHTML=movesChart();a.classList.add("chart");torn(a,1.2)};
+const _renderResults=renderResults;renderResults=function(){_renderResults();const a=$("resArt");a.innerHTML=movesChart();a.classList.add("chart");a.style.clipPath="none"};
 $("resultsBtn").onclick=()=>curtainTo("results",renderResults);
 
 /* первая отрисовка */
