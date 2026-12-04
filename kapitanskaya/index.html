@@ -499,7 +499,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ochre-hi);outli
 #rulesBox ol{font-size:18px;line-height:1.32}
 #rulesBox li{margin:5px 0}
 /* диаграмма ходов в итогах — тёмная линейная, без бумажной стилизации */
-#results .art .piece.chart{background:#26292c;transform:none;border-radius:16px;box-shadow:0 24px 50px rgba(0,0,0,.6)}
+#results .art .piece.chart{background:#0e1418;transform:rotate(-1.5deg);border-radius:3px;box-shadow:0 24px 50px rgba(0,0,0,.65),0 0 0 1px rgba(159,195,220,.25)}
 #results .art .piece.chart::after{display:none}
 .svgA .mcLine{stroke-dasharray:1;stroke-dashoffset:1;animation:mcDraw 1.6s cubic-bezier(.4,0,.2,1) forwards}
 @keyframes mcDraw{to{stroke-dashoffset:0}}
@@ -1467,7 +1467,7 @@ const _dlgYes=$("dlgYes").onclick;$("dlgYes").onclick=()=>{_dlgYes();ensureS();S
 
 /* ===================== ДИАГРАММА ХОДОВ В ИТОГАХ ===================== */
 function movesChart(){ensureS();const T=S.teams,L=S.log.filter(m=>m.k<T.length),N=L.length,W=500,H=640;
- const COL=["#e0605a","#4fb3d9","#8fbf5a","#f2b544","#b07ce0","#e57fb5"];
+ const COL=["#c9e47c","#6fb4e6","#e9895f","#f2df86","#b9a6e8","#f2a3c4"];
  const X0=66,X1=392,Y0=470,Y1=140,xs=i=>X0+(X1-X0)*(N?i/N:0),ys=v=>Y0-(Y0-Y1)*v;
  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
  let defs="",areas="",lines="",marks="",labels=[];
@@ -1476,27 +1476,40 @@ function movesChart(){ensureS();const T=S.teams,L=S.log.filter(m=>m.k<T.length),
   const step=(X1-X0)/Math.max(N,1);let d=`M${X0},${ys(pts[f]).toFixed(1)}`,prev=pts[f];
   for(let i=f+1;i<N;i++){const v=pts[i];if(v!==prev){d+=` L${(xs(i+1)-step*.55).toFixed(1)},${ys(prev).toFixed(1)} L${xs(i+1).toFixed(1)},${ys(v).toFixed(1)}`;prev=v}}
   d+=` L${X1},${ys(prev).toFixed(1)}`;
-  const ag=`mcA${k}`;defs+=`<linearGradient id="${ag}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".32"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`;
-  areas+=`<path class="mcArea" style="animation-delay:${(.4+k*.2).toFixed(2)}s" d="${d} L${X1},${Y0} L${X0},${Y0}Z" fill="url(#${ag})"/>`;
-  lines+=`<path class="mcLine" style="animation-delay:${(.3+k*.2).toFixed(2)}s" pathLength="1" d="${d}" fill="none" stroke="${c}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const ag=`mcA${k}`;defs+=`<linearGradient id="${ag}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient><pattern id="${ag}h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(${45+k*30})"><line x1="0" y1="0" x2="0" y2="7" stroke="${c}" stroke-width="1" opacity=".55"/></pattern>`;
+  areas+=`<path class="mcArea" style="animation-delay:${(.4+k*.2).toFixed(2)}s" d="${d} L${X1},${Y0} L${X0},${Y0}Z" fill="url(#${ag})"/><path class="mcArea" style="animation-delay:${(.5+k*.2).toFixed(2)}s" d="${d} L${X1},${Y0} L${X0},${Y0}Z" fill="url(#${ag}h)" opacity=".35"/>`;
+  lines+=`<path class="mcLine" style="animation-delay:${(.3+k*.2).toFixed(2)}s" pathLength="1" d="${d}" fill="none" stroke="#0b1218" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/><path class="mcLine" style="animation-delay:${(.3+k*.2).toFixed(2)}s" pathLength="1" d="${d}" fill="none" stroke="${c}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>`;
   const mv=[];let cnt=0;L.forEach((m,i)=>{if(m.k===k){cnt++;mv.push([i,cnt])}});const need=Math.min(3,cnt);let bi=mv[mv.length-1][0];
   mv.forEach(([i,c])=>{if(c>=need&&pts[i]>=pts[bi])bi=i});const bxx=xs(bi+1),by=ys(pts[bi]);
-  marks+=`<g class="mcDot" style="animation-delay:${(1.4+k*.2).toFixed(2)}s"><path d="M${bxx.toFixed(1)},${(by+8).toFixed(1)} V${Y0}" stroke="#cfd6db" stroke-width="1.4" stroke-dasharray="2 4" opacity=".7"/><circle cx="${bxx.toFixed(1)}" cy="${by.toFixed(1)}" r="20" fill="${c}" opacity=".22"/><circle cx="${bxx.toFixed(1)}" cy="${by.toFixed(1)}" r="20" fill="none" stroke="${c}" stroke-opacity=".35"/><circle cx="${bxx.toFixed(1)}" cy="${by.toFixed(1)}" r="5.5" fill="#fff"/></g>`;
+  const X=bxx.toFixed(1),Yb=by.toFixed(1);marks+=`<g class="mcDot" style="animation-delay:${(1.4+k*.2).toFixed(2)}s"><path d="M${X},${(by+12).toFixed(1)} V${Y0}" stroke="${c}" stroke-width="1.4" stroke-dasharray="1 5" stroke-linecap="round" opacity=".8"/><circle class="glowS" cx="${X}" cy="${Yb}" r="18" fill="${c}" opacity=".25"/><circle cx="${X}" cy="${Yb}" r="12" fill="none" stroke="${c}" stroke-width="1" stroke-dasharray="2 3" opacity=".8"/><path transform="translate(${X},${Yb})" d="M0,-10 Q1.6,-1.6 10,0 Q1.6,1.6 0,10 Q-1.6,1.6 -10,0 Q-1.6,-1.6 0,-10Z" fill="#ffffff" stroke="#0b1218" stroke-width="1.2"/></g>`;
   labels.push({k,c,y:ys(prev)})});
  labels.sort((a,b)=>a.y-b.y);for(let i=1;i<labels.length;i++)if(labels[i].y-labels[i-1].y<22)labels[i].y=labels[i-1].y+22;
- const lab=labels.map(l=>{const nm=T[l.k].name.length>9?T[l.k].name.slice(0,8)+"…":T[l.k].name;return `<g class="mcDot" style="animation-delay:${(1.6+l.k*.2).toFixed(2)}s"><circle cx="${X1+12}" cy="${l.y.toFixed(1)}" r="7" fill="${l.c}" opacity=".35"/><circle cx="${X1+12}" cy="${l.y.toFixed(1)}" r="4" fill="${l.c}" stroke="#fff" stroke-width="1.5"/><text x="${X1+24}" y="${(l.y+5).toFixed(1)}" font-family="Montserrat,Arial" font-size="13" font-weight="600" fill="${l.c}">${esc(nm).toUpperCase()}</text></g>`}).join("");
- let axis=`<path d="M${X0},${Y1-10} V${Y0}" stroke="#4a5157" stroke-width="2"/><circle cx="${X0}" cy="${Y1-10}" r="4" fill="#4a5157"/>`;
- [0,.25,.5,.75,1].forEach(v=>axis+=`<text x="${X0-12}" y="${(ys(v)+4).toFixed(1)}" text-anchor="end" font-family="Montserrat,Arial" font-size="12" fill="#aeb6bc">${v*100}%</text>`);
- axis+=`<path d="M${X0},${Y0} H${X1}" stroke="#4a5157" stroke-width="2"/>`;
- const every=Math.max(1,Math.ceil(N/8));for(let i=1;i<=N;i++)if(i%every===0||i===N){const x=xs(i);axis+=`<circle cx="${x.toFixed(1)}" cy="${Y0}" r="4.5" fill="#4a5157"/><text x="${x.toFixed(1)}" y="${Y0+28}" text-anchor="middle" font-family="Montserrat,Arial" font-size="12" fill="#cfd6db">${i}</text>`}
- axis+=`<text x="${(X0+X1)/2}" y="${Y0+50}" text-anchor="middle" font-family="Montserrat,Arial" font-size="10" letter-spacing="3" fill="#7d868c">НОМЕР ХОДА</text>`;
+ const lab=labels.map(l=>{const nm=T[l.k].name.length>9?T[l.k].name.slice(0,8)+"…":T[l.k].name;return `<g class="mcDot" style="animation-delay:${(1.6+l.k*.2).toFixed(2)}s"><path transform="translate(${X1+12},${l.y.toFixed(1)})" d="M0,-6 L6,0 L0,6 L-6,0Z" fill="${l.c}" stroke="#0b1218" stroke-width="1.4"/><text x="${X1+24}" y="${(l.y+5).toFixed(1)}" font-family="Prata,serif" font-size="15" fill="${l.c}">${esc(nm)}</text></g>`}).join("");
+ let axis=`<path d="M${X0},${Y1-14} V${Y0}" stroke="#5a86a6" stroke-width="1.6"/><path transform="translate(${X0},${Y1-16})" d="M0,-6 L4,0 L0,6 L-4,0Z" fill="#9fc3dc"/>`;
+ [0,.25,.5,.75,1].forEach(v=>axis+=`${v?`<path d="M${X0},${ys(v).toFixed(1)} H${X1}" stroke="#5a86a6" stroke-width=".6" stroke-dasharray="2 6" opacity=".45"/>`:""}<text x="${X0-12}" y="${(ys(v)+5).toFixed(1)}" text-anchor="end" font-family="Prata,serif" font-size="13" fill="#9fc3dc">${v*100}%</text>`);
+ axis+=`<path d="M${X0},${Y0} H${X1}" stroke="#5a86a6" stroke-width="1.6"/>`;
+ const every=Math.max(1,Math.ceil(N/8));for(let i=1;i<=N;i++)if(i%every===0||i===N){const x=xs(i);axis+=`<path transform="translate(${x.toFixed(1)},${Y0})" d="M0,-5 L4,0 L0,5 L-4,0Z" fill="#9fc3dc"/><text x="${x.toFixed(1)}" y="${Y0+26}" text-anchor="middle" font-family="Prata,serif" font-size="14" fill="#d6e8f4">${i}</text>`}
+ axis+=`<text x="${(X0+X1)/2}" y="${Y0+50}" text-anchor="middle" font-family="Montserrat,Arial" font-size="10" letter-spacing="4" fill="#c9e47c" opacity=".8">НОМЕР ХОДА</text>`;
  const stats=T.map((t,k)=>{const tot=t.ok+t.bad,pc=tot?Math.round(t.ok/tot*100):0,c=COL[k%COL.length],y=548+k*(T.length>4?14:18),nm=t.name.length>16?t.name.slice(0,15)+"…":t.name;
-  return `<circle cx="64" cy="${y-4}" r="4" fill="${c}"/><text x="76" y="${y}" font-family="Montserrat,Arial" font-size="${T.length>4?10:12}" fill="#cfd6db">${esc(nm)}</text><g font-family="Montserrat,Arial" font-size="${T.length>4?10:12}" text-anchor="end"><text x="300" y="${y}" fill="#8fbf5a">✓ ${t.ok}</text><text x="350" y="${y}" fill="#e0605a">✗ ${t.bad}</text><text x="400" y="${y}" fill="#cfd6db">${pc}%</text><text x="452" y="${y}" fill="#f2b544">${S.finalWinner===k?"★ 1000":""}</text></g>`}).join("");
+  return `${k?`<path d="M56,${y-13} H452" stroke="#5a86a6" stroke-width=".6" stroke-dasharray="2 4" opacity=".5"/>`:""}<path transform="translate(64,${y-4})" d="M0,-5 L5,0 L0,5 L-5,0Z" fill="${c}"/><text x="76" y="${y}" font-family="Prata,serif" font-size="${T.length>4?11:13}" fill="#e6eef3">${esc(nm)}</text><g font-family="Montserrat,Arial" font-size="${T.length>4?10:12}" text-anchor="end"><text x="300" y="${y}" fill="#c9e47c">✓ ${t.ok}</text><text x="350" y="${y}" fill="#e07a5f">✗ ${t.bad}</text><text x="400" y="${y}" fill="#cfd6db">${pc}%</text><text x="452" y="${y}" fill="#f2df86">${S.finalWinner===k?"★ 1000":""}</text></g>`}).join("");
  return `<svg class="svgA" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-label="Диаграмма верных ходов команд по ходу игры"><defs>${defs}</defs>
- <rect width="${W}" height="${H}" rx="16" fill="#26292c"/>
- <g transform="translate(40,38)"><rect width="238" height="52" rx="26" fill="#34383b"/><circle cx="26" cy="26" r="26" fill="#8fbf5a"/><path d="M14,14 V38 H38 M18,32 L25,24 L30,28 L37,18" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="66" y="34" font-family="Montserrat,Arial" font-size="20" font-weight="600" fill="#e6eaed">Ходы команд</text></g>
- <text x="40" y="118" font-family="Montserrat,Arial" font-size="11" letter-spacing="1.5" fill="#7d868c">ДОЛЯ ВЕРНЫХ ОТВЕТОВ ПО ХОДУ ИГРЫ</text>
+ <linearGradient id="mcSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3a50"/><stop offset=".55" stop-color="#132430"/><stop offset="1" stop-color="#0c141a"/></linearGradient>
+ <radialGradient id="mcVg" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
+ <rect width="${W}" height="${H}" fill="url(#mcSky)"/>
+ ${Array.from({length:46},(_,i)=>`<circle class="twinkle" style="animation-delay:${((i*.37)%2.6).toFixed(2)}s" cx="${(20+(i*97)%460)}" cy="${(24+(i*53)%600)}" r="${i%5?0.8:1.5}" fill="#d6e8f4" opacity=".7"/>`).join("")}
+ <path d="M24,616 V586 h18 v-10 h10 v10 h40 v-22 l12,-12 l12,12 v22 h54 v-36 c0,-14 10,-24 24,-34 c14,10 24,20 24,34 v36 h50 v-22 l12,-12 l12,12 v22 h44 v-10 h10 v10 h40 v30Z" fill="#0b1218" opacity=".75"/>
+ <path d="M250,520 V504 M243,510 H257" stroke="#0b1218" stroke-width="3" opacity=".75"/>
+ <rect width="${W}" height="${H}" fill="url(#mcVg)"/>
+ <rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#9fc3dc" stroke-width="1.6" opacity=".55"/><rect x="17" y="17" width="${W-34}" height="${H-34}" fill="none" stroke="#9fc3dc" stroke-width=".7" opacity=".4"/>
+ ${[[17,17,1,1],[W-17,17,-1,1],[17,H-17,1,-1],[W-17,H-17,-1,-1]].map(([x,y,a,b])=>`<path transform="translate(${x},${y}) scale(${a},${b})" d="M0,26 C0,10 10,0 26,0 M6,34 C4,16 16,4 34,6 M10,12 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" fill="none" stroke="#c9e47c" stroke-width="1.3" opacity=".7"/>`).join("")}
+ <g transform="translate(${W/2},62)">
+  <path d="M-150,6 L-176,-14 L-160,6 L-176,26 L-130,26Z M150,6 L176,-14 L160,6 L176,26 L130,26Z" fill="#1d4a68" stroke="#0b1218" stroke-width="1.6"/>
+  <path d="M-140,-20 H140 L150,6 L140,32 H-140 L-150,6Z" fill="#2f6f98" stroke="#0b1218" stroke-width="2"/>
+  <path d="M-134,-14 H134 M-134,26 H134" stroke="#9fd0ef" stroke-width=".8" opacity=".6"/>
+  <text x="14" y="15" text-anchor="middle" font-family="Prata,serif" font-size="26" fill="#ffffff">Ходы команд</text>
+  <g transform="translate(-112,6)"><circle r="17" fill="#c9e47c" stroke="#0b1218" stroke-width="1.6"/><path d="M-8,-8 V8 H8 M-5,4 L-1,-1 L2,2 L7,-5" fill="none" stroke="#0b1218" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+ </g>
+ <text x="${W/2}" y="122" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-size="18" fill="#9fc3dc">доля верных ответов по ходу игры</text>
  ${N?axis+areas+lines+marks+lab+stats:`<text x="${W/2}" y="320" text-anchor="middle" font-family="Montserrat,Arial" font-size="16" fill="#aeb6bc">Ходов пока не было</text>`}
  </svg>`}
 const _renderResults=renderResults;renderResults=function(){_renderResults();const a=$("resArt");a.innerHTML=movesChart();a.classList.add("chart");a.style.clipPath="none"};
