@@ -30,6 +30,21 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++;};
    const hhmm=await scr.evaluate(()=>{const n=new Date();return ('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2)});
    await rem.evaluate(t=>send({t:'alarm',hhmm:t,label:'Звонок'}),hhmm);await scr.waitForTimeout(1500);
    ok(await scr.evaluate(()=>{const r=document.querySelector('.se-ring');return r&&document.querySelector('.se-ov').classList.contains('on')}),site+': будильник сработал');
+   // новое: заливка цветом
+   await rem.evaluate(()=>send({t:'color',c:'#2ecc71'}));await scr.waitForTimeout(250);
+   ok(await scr.evaluate(()=>{const o=document.querySelector('.se-ov');return o.classList.contains('on')&&/46,\s*204,\s*113|2ecc71/i.test(o.style.background)}),site+': заливка цветом');
+   await rem.evaluate(()=>send({t:'colorstop'}));await scr.waitForTimeout(150);
+   ok(await scr.evaluate(()=>!document.querySelector('.se-ov').classList.contains('on')),site+': заливка убрана');
+   // часы
+   await rem.evaluate(()=>send({t:'clock'}));await scr.waitForTimeout(300);
+   ok(await scr.evaluate(()=>{const n=document.querySelector('.se-num');return n&&/^\d{2}:\d{2}$/.test(n.textContent)&&document.querySelector('.se-ov').classList.contains('on')}),site+': часы на экране');
+   await rem.evaluate(()=>send({t:'clockstop'}));await scr.waitForTimeout(150);
+   // эмодзи-реакция
+   await rem.evaluate(()=>send({t:'emoji',x:'👏'}));await scr.waitForTimeout(250);
+   ok(await scr.evaluate(()=>{const b=document.querySelector('.se-big');return b&&b.style.display!=='none'&&/👏/.test(b.textContent)}),site+': реакция-эмодзи');
+   // вспышка (короткая, сама гаснет)
+   await rem.evaluate(()=>send({t:'flash',c:'#ffffff'}));await scr.waitForTimeout(400);
+   ok(await scr.evaluate(()=>!document.querySelector('.se-ov').classList.contains('on')),site+': вспышка погасла');
    ok(!errs.length,site+': без ошибок JS'+(errs.length?' '+errs[0]:''));
    await scr.close();await rem.close();
  }

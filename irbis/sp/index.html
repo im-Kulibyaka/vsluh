@@ -36,6 +36,11 @@ input{font:inherit;width:100%;background:#050806;color:#7dff9a;border:1px solid 
 label.file input{display:none}
 .gal{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.gi{position:relative;border:1px solid #1f3b27;border-radius:10px;overflow:hidden;aspect-ratio:4/3;background:#0b120d;cursor:pointer}.gi img,.gi video{width:100%;height:100%;object-fit:cover;display:block}.gi span{position:absolute;left:0;right:0;bottom:0;padding:4px 8px;background:#000a;font-size:13px}.gi:active{outline:2px solid #7dff9a}
 #now{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:15px;opacity:.55}
+.pad3{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.scene{display:flex;flex-direction:column;align-items:center;gap:4px;background:#0b120d;border:1px solid #1f3b27;color:#7dff9a;border-radius:10px;padding:14px 6px;font-size:22px}
+.scene small{font-size:12px;color:#4c8a5b}.scene:active{background:#7dff9a;color:#04140a}.scene:active small{color:#04140a}
+.sw{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}.sw button{height:40px;border:1px solid #1f3b27;border-radius:8px;padding:0}.sw button:active{transform:scale(.9)}.sw .swx{background:#0b120d;color:#4c8a5b;font-size:16px}
+.react button{font-size:22px;padding:12px 0}
 </style></head><body>
 
 <div class="wrap" id="home">
@@ -67,6 +72,41 @@ label.file input{display:none}
   </div>
   <div id="ctrls" style="display:none">
     <div class="st" id="rst"></div>
+
+    <div class="card">
+      <div class="dim" style="margin-bottom:8px">Сцена</div>
+      <div class="pad3">
+        <button class="scene" onclick="send({t:'c'})">⬛<small>Чёрный экран</small></button>
+        <button class="scene" onclick="send({t:'s'})">⏹<small>Стоп звук</small></button>
+      </div>
+      <div class="dim" style="margin:14px 0 6px;font-size:13px">Залить экран светом</div>
+      <div class="sw">
+        <button style="background:#ffffff" onclick="sendColor('#ffffff')"></button>
+        <button style="background:#ff3b3b" onclick="sendColor('#ff3b3b')"></button>
+        <button style="background:#ff9f1c" onclick="sendColor('#ff9f1c')"></button>
+        <button style="background:#ffe14d" onclick="sendColor('#ffe14d')"></button>
+        <button style="background:#2ecc71" onclick="sendColor('#2ecc71')"></button>
+        <button style="background:#3aa0ff" onclick="sendColor('#3aa0ff')"></button>
+        <button style="background:#a06bff" onclick="sendColor('#a06bff')"></button>
+        <button style="background:#ff5bd0" onclick="sendColor('#ff5bd0')"></button>
+        <button class="swx" title="Убрать заливку" onclick="send({t:'colorstop'})">✖</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="ghost" onclick="send({t:'flash',c:'#ffffff'})">💡 Вспышка</button>
+        <button class="ghost" onclick="send({t:'strobe',c:'#ffffff',hz:5})">⚡ Строб</button>
+        <button class="ghost" id="btnClk" onclick="toggleClock()">🕐 Часы</button>
+      </div>
+      <div class="warn" style="font-size:11px;margin-top:6px;color:#ffcc66">⚡ Строб мигает ~6 секунд. Не используйте при светочувствительности.</div>
+      <div class="dim" style="margin:14px 0 6px;font-size:13px">Реакция крупно на экран</div>
+      <div class="row react">
+        <button class="ghost" onclick="send({t:'emoji',x:'👏'})">👏</button>
+        <button class="ghost" onclick="send({t:'emoji',x:'🎉'})">🎉</button>
+        <button class="ghost" onclick="send({t:'emoji',x:'❤️'})">❤️</button>
+        <button class="ghost" onclick="send({t:'emoji',x:'🔥'})">🔥</button>
+        <button class="ghost" onclick="send({t:'emoji',x:'😂'})">😂</button>
+      </div>
+    </div>
+
     <div class="card">
       <label class="file"><span class="big" style="margin:0;text-align:center">🖼 Показать фото / видео</span>
         <input type="file" accept="image/*,video/*" onchange="pickFile(this)"></label>
@@ -188,6 +228,9 @@ function startTimerCustom(){ var m=+($('tMin').value||0), s=+($('tSec').value||0
 function setAlarmCmd(){ var t=$('alTime').value; if(!t) return alert('Выберите время'); send({t:'alarm',hhmm:t,label:(($('alLabel')&&$('alLabel').value)||'').trim().slice(0,60)}); }
 var volT=null;
 function setVolCmd(v){ $('volV').textContent=v+'%'; clearTimeout(volT); volT=setTimeout(function(){ send({t:'vol',v:v/100}); },120); }
+function sendColor(c){ send({t:'color',c:c}); }
+var clockOn=false;
+function toggleClock(){ clockOn=!clockOn; send({t: clockOn?'clock':'clockstop'}); var b=$('btnClk'); if(b){ b.style.background=clockOn?'#7dff9a':''; b.style.color=clockOn?'#04140a':''; } }
 
 /* ---- ПУЛЬТ ---- */
 function goRemote(pref){ role='remote'; $('home').style.display='none'; $('remote').style.display='block'; if(pref) $('codeIn').value=pref; }

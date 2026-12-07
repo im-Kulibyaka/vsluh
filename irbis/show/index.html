@@ -55,6 +55,24 @@
   #prog > i { display:block; height:100%; width:0; background:var(--fg); }
   label.file { display:block; }
   label.file input { display:none; }
+  /* сцена / реакции / свет */
+  .pad3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .scene { display:flex; flex-direction:column; align-items:center; gap:4px; background:var(--panel);
+    border:1px solid var(--line); color:var(--fg); border-radius:10px; padding:14px 6px; font-size:22px; }
+  .scene small { font-size:12px; color:var(--dim); }
+  .scene:active { background:var(--fg); color:var(--ink); }
+  .scene:active small { color:var(--ink); }
+  .sw { display:grid; grid-template-columns:repeat(9,1fr); gap:6px; }
+  .sw button { height:40px; border:1px solid var(--line); border-radius:8px; padding:0; }
+  .sw button:active { transform:scale(.9); }
+  .sw .swx { background:var(--panel); color:var(--dim); font-size:16px; }
+  .react button { font-size:22px; padding:12px 0; }
+  details.card > summary { cursor:pointer; list-style:none; font-size:16px; color:var(--fg); outline:none; }
+  details.card > summary::-webkit-details-marker { display:none; }
+  details.card > summary::after { content:'▾'; float:right; color:var(--dim); }
+  details.card[open] > summary::after { content:'▴'; }
+  details.card[open] > summary { margin-bottom:12px; }
+  #stat { position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 0; margin:0 -2px 4px; }
 </style>
 </head>
 <body>
@@ -63,10 +81,13 @@
 <div class="wrap" id="home">
   <h1>krisa37™ Шоу</h1>
   <p class="dim">Чёрный экран на весь дисплей + пульт с телефона. На большом экране (ТВ, доска, второе устройство) откройте «Экран», а на телефоне — «Пульт», и введите код.</p>
-  <button class="big" onclick="goScreen()">▣ Экран (показывать здесь)</button>
-  <button class="big" onclick="goRemote()">✶ Пульт (управлять)</button>
-  <button class="big" onclick="location.href='../sp/'+location.search">🔊 Sound pad (чёрный экран + звуки с телефона)</button>
-  <button class="big" onclick="location.href='../pad/'+location.search">♫ Саундпад и показ (без сервера и VPN)</button>
+  <button class="big" onclick="goScreen()">▣ Экран — показывать здесь</button>
+  <button class="big" onclick="goRemote()">✶ Пульт — управлять с телефона</button>
+  <details class="card" style="text-align:left">
+    <summary class="dim">Другие режимы</summary>
+    <button class="ghost" style="width:100%;margin-bottom:8px" onclick="location.href='../sp/'+location.search">🔊 Sound pad — чёрный экран + звуки с телефона</button>
+    <button class="ghost" style="width:100%" onclick="location.href='../pad/'+location.search">♫ Саундпад и показ — без сервера и VPN</button>
+  </details>
   <p class="dim" style="font-size:13px">Команды идут сразу по 4 каналам (ntfy, EMQX, HiveMQ, Mosquitto) — работает без VPN, если доступен хоть один. Не подключается? <a href="test.html">Проверка связи</a>.</p>
   <div class="card" id="share" style="text-align:left;margin-top:18px">
     <div class="dim" style="font-size:13px">Ссылка на «Шоу» — откройте её на доске/ТВ или отправьте:</div>
@@ -111,17 +132,46 @@
   <div id="ctrls" style="display:none">
     <div class="status" id="stat">подключение…</div>
 
+    <!-- СЦЕНА: самые частые кнопки + свет -->
     <div class="card">
-      <div class="dim" style="margin-bottom:8px">Показать на экране из галереи:</div>
-      <label class="file"><span class="big" style="margin:0">🖼 Выбрать фото / видео (до 15 МБ)</span>
-        <input type="file" accept="image/*,video/*" onchange="pickFile(this)"></label>
-      <div id="prog"><i></i></div>
-      <div class="row" style="margin-top:8px">
-        <button class="ghost" onclick="send({t:'clear'})">✖ Убрать</button>
-        <button class="ghost" onclick="send({t:'black'})">⬛ Чёрный</button>
+      <div class="dim" style="margin-bottom:8px">Сцена</div>
+      <div class="pad3">
+        <button class="scene" onclick="send({t:'black'})">⬛<small>Чёрный</small></button>
+        <button class="scene" onclick="send({t:'clear'})">✖<small>Убрать</small></button>
+        <button class="scene" onclick="send({t:'stopsound'})">⏹<small>Стоп звук</small></button>
+      </div>
+
+      <div class="dim" style="margin:14px 0 6px;font-size:13px">Залить экран светом</div>
+      <div class="sw">
+        <button style="background:#ffffff" onclick="sendColor('#ffffff')"></button>
+        <button style="background:#ff3b3b" onclick="sendColor('#ff3b3b')"></button>
+        <button style="background:#ff9f1c" onclick="sendColor('#ff9f1c')"></button>
+        <button style="background:#ffe14d" onclick="sendColor('#ffe14d')"></button>
+        <button style="background:#2ecc71" onclick="sendColor('#2ecc71')"></button>
+        <button style="background:#3aa0ff" onclick="sendColor('#3aa0ff')"></button>
+        <button style="background:#a06bff" onclick="sendColor('#a06bff')"></button>
+        <button style="background:#ff5bd0" onclick="sendColor('#ff5bd0')"></button>
+        <button class="swx" title="Убрать заливку" onclick="send({t:'colorstop'})">✖</button>
+      </div>
+
+      <div class="row" style="margin-top:12px">
+        <button class="ghost" onclick="send({t:'flash',c:'#ffffff'})">💡 Вспышка</button>
+        <button class="ghost" id="btnStr" onclick="send({t:'strobe',c:'#ffffff',hz:5})">⚡ Строб</button>
+        <button class="ghost" id="btnClk" onclick="toggleClock()">🕐 Часы</button>
+      </div>
+      <div class="warn" style="font-size:11px;margin-top:6px">⚡ Строб мигает ~6 секунд. Не используйте при светочувствительности.</div>
+
+      <div class="dim" style="margin:14px 0 6px;font-size:13px">Реакция крупно на экран</div>
+      <div class="row react">
+        <button class="ghost" onclick="send({t:'emoji',x:'👏'})">👏</button>
+        <button class="ghost" onclick="send({t:'emoji',x:'🎉'})">🎉</button>
+        <button class="ghost" onclick="send({t:'emoji',x:'❤️'})">❤️</button>
+        <button class="ghost" onclick="send({t:'emoji',x:'🔥'})">🔥</button>
+        <button class="ghost" onclick="send({t:'emoji',x:'😂'})">😂</button>
       </div>
     </div>
 
+    <!-- САУНДПАД -->
     <div class="card">
       <div class="row" style="align-items:center;margin-bottom:8px">
         <div class="dim">Саундпад</div>
@@ -135,20 +185,29 @@
         <input id="vol" type="range" min="0" max="100" value="100" oninput="setVolCmd(this.value)" style="flex:1">
         <span class="dim mono" id="volV" style="flex:0 0 auto;width:42px;text-align:right">100%</span>
       </div>
-      <p class="dim" style="font-size:12px">Кнопка играет звук на большом экране. Добавляя звук, вставьте <b>прямую ссылку на .mp3</b> (на Myinstants: «Download» или правый клик по кнопке → «Копировать адрес аудио»). Звуки из «Библиотеки» саундпада подгружаются сами.</p>
+      <p class="dim" style="font-size:12px">Кнопка играет звук на большом экране. «+ звук» — название и <b>прямая ссылка на .mp3</b> (на Myinstants: «Download» или правый клик → «Копировать адрес аудио»). Звуки из «Библиотеки» подгружаются сами.</p>
     </div>
 
+    <!-- ФОТО / ВИДЕО -->
     <div class="card">
-      <div class="dim" style="margin-bottom:8px">Сообщение на экран</div>
+      <div class="dim" style="margin-bottom:8px">Показать на экране из галереи:</div>
+      <label class="file"><span class="big" style="margin:0">🖼 Выбрать фото / видео (до 15 МБ)</span>
+        <input type="file" accept="image/*,video/*" onchange="pickFile(this)"></label>
+      <div id="prog"><i></i></div>
+    </div>
+
+    <!-- РЕДКОЕ: свёрнуто -->
+    <details class="card">
+      <summary>📢 Сообщение на экран</summary>
       <input id="msgIn" placeholder="текст для большого экрана">
       <div class="row" style="margin-top:8px">
         <button class="ghost" onclick="sendMsg()">📢 Показать</button>
         <button class="ghost" onclick="send({t:'msgclear'})">✖ Убрать</button>
       </div>
-    </div>
+    </details>
 
-    <div class="card">
-      <div class="dim" style="margin-bottom:8px">Таймер обратного отсчёта</div>
+    <details class="card">
+      <summary>⏱ Таймер обратного отсчёта</summary>
       <div class="row">
         <button class="ghost" onclick="startTimer(60)">1 мин</button>
         <button class="ghost" onclick="startTimer(180)">3 мин</button>
@@ -163,10 +222,10 @@
       <input id="tLabel" placeholder="подпись (необязательно)" style="margin-top:8px">
       <button class="ghost" style="margin-top:8px;width:100%" onclick="send({t:'timerstop'})">⏹ Стоп / убрать</button>
       <p class="dim" style="font-size:12px">Когда дойдёт до нуля — на экране зазвучит сигнал и будет мигать.</p>
-    </div>
+    </details>
 
-    <div class="card">
-      <div class="dim" style="margin-bottom:8px">Будильник</div>
+    <details class="card">
+      <summary>⏰ Будильник</summary>
       <div class="row" style="align-items:center">
         <input id="alTime" type="time">
         <button class="ghost" onclick="setAlarmCmd()">⏰ Поставить</button>
@@ -174,7 +233,7 @@
       <input id="alLabel" placeholder="подпись (необязательно)" style="margin-top:8px">
       <button class="ghost" style="margin-top:8px;width:100%" onclick="send({t:'alarmstop'})">✖ Снять</button>
       <p class="dim" style="font-size:12px">Сработает на экране в заданное время по его часам (сигнал + мигание).</p>
-    </div>
+    </details>
   </div>
 </div>
 
@@ -312,6 +371,12 @@ function startTimerCustom(){ const m=+($('#tMin').value||0), s=+($('#tSec').valu
 function setAlarmCmd(){ const t=$('#alTime').value; if(!t) return alert('Выберите время'); send({t:'alarm',hhmm:t,label:(($('#alLabel')&&$('#alLabel').value)||'').trim().slice(0,60)}); }
 let volT=null;
 function setVolCmd(v){ $('#volV').textContent=v+'%'; clearTimeout(volT); volT=setTimeout(()=>send({t:'vol',v:v/100}),120); }
+
+/* сцена: свет, часы */
+function sendColor(c){ send({t:'color',c:c}); }
+let clockOn=false;
+function toggleClock(){ clockOn=!clockOn; send({t: clockOn?'clock':'clockstop'}); const b=$('#btnClk');
+  b.style.background=clockOn?'var(--fg)':''; b.style.color=clockOn?'var(--ink)':''; }
 
 /* фото/видео: файл на ntfy.sh (до 15 МБ), экран получает ссылку; если ntfy недоступен — фото кусками через MQTT */
 function prog(p){ const pr=$('#prog'), bar=pr.firstElementChild; pr.style.display=p==null?'none':'block'; bar.style.width=(p||0)+'%'; }
