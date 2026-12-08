@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>И. Кулибин — механик-самоучка</title>
+<style>
+@font-face{font-family:'Marck Script';font-weight:400;font-display:swap;src:url(fonts/marck-script-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'IBM Plex Mono';font-weight:300;font-display:swap;src:url(fonts/ibm-plex-mono-cyrillic-300-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'IBM Plex Mono';font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'IBM Plex Mono';font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'IBM Plex Mono';font-weight:700;font-display:swap;src:url(fonts/ibm-plex-mono-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Marck Script';font-weight:400;font-display:swap;src:url(fonts/marck-script-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-weight:300;font-display:swap;src:url(fonts/ibm-plex-mono-latin-300-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-weight:700;font-display:swap;src:url(fonts/ibm-plex-mono-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  --ink:#141312; --cream:#ece6da; --paper:#ece5d8; --wine:#4b1518; --kraft:#a8865f;
+  --navy:#1d2236; --sepia:#3b2a1e;
+  --mono:'IBM Plex Mono','PT Mono',ui-monospace,monospace;
+  --script:'Marck Script','Segoe Script',cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#8f897d;overflow:hidden;font-family:var(--mono);-webkit-tap-highlight-color:transparent}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s linear .8s}
+.slide.active{opacity:1;visibility:visible;transition:opacity .8s ease}
+.abs{position:absolute}
+
+/* фоны */
+.dark{background:radial-gradient(ellipse at 28% 18%,#3b3936 0%,#1c1b1a 52%,#0b0b0b 100%);color:var(--cream)}
+.paper{background:radial-gradient(ellipse at 50% 40%,#f1ebdf 0%,#e6dece 70%,#d6ccb8 100%);color:#24211e}
+.fog{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none}
+.grain::after{content:"";position:absolute;inset:-50%;pointer-events:none;z-index:50;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity:.22;mix-blend-mode:overlay;animation:grain 1.2s steps(6) infinite}
+.paper.grain::after{mix-blend-mode:multiply;opacity:.16}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+.vignette{position:absolute;inset:0;pointer-events:none;z-index:40;box-shadow:inset 0 0 220px rgba(0,0,0,.65)}
+.paper .vignette{box-shadow:inset 0 0 160px rgba(80,55,30,.28)}
+
+/* типографика */
+.script{font-family:var(--script);font-weight:400;line-height:1}
+.mono-xl{font-family:var(--mono);font-weight:400;letter-spacing:.14em;line-height:.95;text-transform:lowercase}
+.small{font-size:20px;line-height:1.45;letter-spacing:.02em}
+.tiny{font-size:14px;opacity:.7;letter-spacing:.04em}
+mark{background:none;color:inherit}
+.hl{background:var(--wine);color:#f3eee4;padding:1px 7px}
+.hl-l{background:var(--cream);color:var(--ink);padding:1px 7px}
+.hl-k{background:#111;color:#f3eee4;padding:1px 7px}
+
+/* карточки-заметки */
+.note{position:absolute;background:#f4efe6;color:#2a2622;font-size:17px;line-height:1.5;padding:16px 20px 14px;box-shadow:0 10px 24px rgba(0,0,0,.28);max-width:440px}
+.note .src{display:block;text-align:right;font-size:13px;opacity:.6;margin-top:8px}
+.note.dk{background:#1c1b1a;color:var(--cream);border:1px solid rgba(236,230,218,.25)}
+.note b{font-weight:500;color:var(--wine)}
+.note.dk b{color:#e7c9a7}
+.tape::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:22px;margin-left:-45px;background:rgba(236,226,200,.65);transform:rotate(-3deg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+
+/* появление */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.active .rv{opacity:1;transform:none;transition-delay:calc(var(--d,0) * 1s + .25s)}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 60s linear infinite}
+.spin.r{animation-direction:reverse}
+.spin.f{animation-duration:36s}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* блоки-схемы */
+.box{position:absolute;background:var(--wine);color:#f3eee4;padding:12px 18px;font-size:22px;line-height:1.2;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.box i{display:block;font-style:normal;font-size:16px;opacity:.75;margin-bottom:4px}
+.box-cap{position:absolute;font-size:15px;line-height:1.45;color:#3a332c;width:300px}
+
+/* кружки-узлы */
+.node{position:absolute;font-size:16px;line-height:1.3;color:#2a2622;width:200px}
+.node em{font-style:normal;display:inline-block;font-size:13px;opacity:.6;margin-bottom:3px}
+
+/* управление */
+#ui{position:absolute;right:26px;bottom:20px;z-index:100;display:flex;align-items:center;gap:6px;font-size:15px;color:#cfc8ba;mix-blend-mode:difference;user-select:none}
+#ui button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:6px 10px;opacity:.8}
+#ui button:hover{opacity:1}
+#count{letter-spacing:.12em;min-width:86px;text-align:center}
+#bar{position:absolute;left:0;bottom:0;height:3px;background:#c9b48f;z-index:100;transition:width .6s ease;opacity:.8}
+#hint{position:fixed;left:0;right:0;bottom:14px;text-align:center;color:#2b2925;font-size:13px;letter-spacing:.06em;opacity:.7;display:none}
+@media (orientation:portrait) and (max-width:700px){#hint{display:block}}
+</style>
+</head>
+<body>
+
+<!-- общий фильтр «зерна» для рисунков -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="stip" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" result="t"/>
+      <feColorMatrix in="t" type="luminanceToAlpha" result="a"/>
+      <feComponentTransfer in="a" result="b"><feFuncA type="linear" slope="-5" intercept="3.1"/></feComponentTransfer>
+      <feComposite in="SourceGraphic" in2="b" operator="in"/>
+    </filter>
+    <filter id="stip2" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9" result="t"/>
+      <feColorMatrix in="t" type="luminanceToAlpha" result="a"/>
+      <feComponentTransfer in="a" result="b"><feFuncA type="linear" slope="-4" intercept="2.2"/></feComponentTransfer>
+      <feComposite in="SourceGraphic" in2="b" operator="in"/>
+    </filter>
+    <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" seed="2"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>
+    <radialGradient id="flame" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6dc"/><stop offset=".35" stop-color="#f3d9a1" stop-opacity=".9"/><stop offset="1" stop-color="#f3d9a1" stop-opacity="0"/></radialGradient>
+    <linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="#f4ead2" stop-opacity=".75"/><stop offset="1" stop-color="#f4ead2" stop-opacity="0"/></linearGradient>
+  </defs>
+</svg>
+
+<div id="viewport">
+<div id="stage">
+
+<!-- 1. ТИТУЛ -->
+<section class="slide dark grain" data-title="Титул">
+  <div class="fog" style="left:-120px;top:-80px;width:700px;height:500px;background:#5b5852"></div>
+  <div class="fog" style="right:-100px;top:120px;width:600px;height:420px;background:#3d3b37"></div>
+  <div class="fog" style="left:500px;bottom:-200px;width:800px;height:400px;background:#2a2826"></div>
+  <svg class="abs" id="titleGears" viewBox="0 0 1600 900" style="inset:0;width:1600px;height:900px"></svg>
+  <div class="abs tiny rv" style="left:90px;top:60px;--d:.1">Нижний Новгород — Санкт-Петербург</div>
+  <div class="abs rv" style="right:96px;top:56px;font-size:26px;letter-spacing:.08em;--d:.2">глава I.</div>
+  <div class="abs script rv" style="left:84px;top:140px;font-size:178px;transform:rotate(-5deg);text-shadow:0 4px 30px rgba(0,0,0,.6);--d:.3">И. Кулибин</div>
+  <div class="abs mono-xl rv" style="right:96px;top:520px;font-size:88px;text-align:right;text-shadow:0 2px 24px rgba(0,0,0,.8);--d:.6">механик-<br>самоучка</div>
+  <div class="abs small rv" style="left:96px;top:560px;width:380px;--d:.8">Часы, мосты и фонари нижегородского мастера при дворе Екатерины II</div>
+  <div class="abs rv" style="left:96px;top:700px;font-size:24px;letter-spacing:.1em;--d:1">1735 — 1818</div>
+  <div class="vignette"></div>
+</section>
+
+<!-- 2. НАЧАЛО -->
+<section class="slide paper grain" data-title="Подновье">
+  <div class="abs rv" style="left:60px;top:60px;width:760px;height:780px;background:#1b1a19;clip-path:polygon(0 2%,6% 0,40% 1.5%,72% 0,100% 1%,99% 40%,100% 78%,98% 100%,60% 98.5%,30% 100%,1% 98%,0 60%);--d:0">
+    <div class="fog" style="left:80px;top:40px;width:500px;height:300px;background:#55524c"></div>
+    <svg id="kremlin" viewBox="0 0 760 780" style="position:absolute;inset:0;width:100%;height:100%"></svg>
+  </div>
+  <div class="abs rv" style="left:420px;top:470px;width:330px;height:330px;background:var(--kraft);clip-path:polygon(8% 0,30% 6%,52% 0,78% 5%,100% 2%,96% 30%,100% 58%,94% 82%,100% 100%,62% 96%,40% 100%,14% 95%,0 100%,4% 70%,0 40%,5% 18%);--d:.3"></div>
+  <svg class="abs rv" id="boat" viewBox="0 0 330 330" style="left:420px;top:470px;width:330px;height:330px;--d:.4"></svg>
+  <div class="abs script rv" style="left:900px;top:70px;font-size:96px;color:#2a2622;--d:.3">Начало</div>
+  <div class="abs mono-xl rv" style="left:904px;top:190px;font-size:46px;color:var(--navy);--d:.4">подновье, 1735</div>
+  <div class="note rv" style="left:900px;top:290px;width:600px;max-width:600px;--d:.6">Иван Петрович Кулибин родился 10 (21) апреля 1735 года в слободе Подновье под Нижним Новгородом.<span class="src">— из биографии</span></div>
+  <div class="note rv" style="left:980px;top:440px;width:540px;max-width:540px;--d:.8">Отец — мелкий <b>торговец мукой</b>. Он был уверен, что сын продолжит семейное дело.</div>
+  <div class="note rv tape" style="left:900px;top:590px;width:560px;max-width:560px;--d:1">Грамоте учился у дьячка, механике — <span class="hl">сам</span>: по редким книгам и чужим часам, которые разбирал и собирал заново.</div>
+  <div class="abs small rv" style="left:904px;top:770px;width:600px;font-size:17px;color:#4a4239;--d:1.2">В 1760-х у него своя часовая мастерская в Нижнем — первые заказы, первые автоматы.</div>
+  <div class="vignette"></div>
+</section>
+
+<!-- 3. ЧАСЫ-ЯЙЦО -->
+<section class="slide dark grain" data-title="Часы-яйцо">
+  <div class="fog" style="left:60px;top:180px;width:600px;height:600px;background:#4a4743"></div>
+  <div class="abs rv" style="left:1080px;top:560px;font-size:300px;font-weight:700;color:transparent;-webkit-text-stroke:1.5px rgba(236,230,218,.18);letter-spacing:-.02em;--d:.1">427</div>
+  <svg class="abs rv" id="egg" viewBox="0 0 400 600" style="left:150px;top:120px;width:460px;height:690px;--d:.2"></svg>
+  <div class="abs mono-xl rv" style="left:700px;top:90px;font-size:44px;text-transform:none;--d:.4">часы «яичной фигуры»</div>
+  <div class="abs rv" style="left:704px;top:150px;font-size:20px;letter-spacing:.1em;opacity:.75;--d:.45">1764 — 1767</div>
+  <div class="note rv" style="left:700px;top:240px;width:420px;--d:.6">Корпус размером <b>с гусиное яйцо</b> — а внутри механизм из <span class="hl">427</span> мельчайших деталей.</div>
+  <div class="note rv" style="left:1150px;top:300px;width:380px;--d:.75">Ради такой точности Кулибину пришлось делать собственные инструменты.</div>
+  <div class="note rv" style="left:760px;top:420px;width:520px;max-width:520px;--d:.9">Каждый час створки открываются: крошечные фигурки ангела и жён-мироносиц разыгрывают сцену у Гроба Господня, звучит мелодия, сочинённая самим мастером.</div>
+  <div class="note dk rv" style="left:700px;top:620px;width:440px;--d:1.05">1769 — часы преподнесены <b>Екатерине II</b>. Императрица оставляет мастера в Петербурге.</div>
+  <div class="abs tiny rv" style="left:150px;top:840px;--d:1.2">Сегодня часы хранятся в Государственном Эрмитаже.</div>
+  <div class="vignette"></div>
+</section>
+
+<!-- 4. АКАДЕМИЯ -->
+<section class="slide paper grain" data-title="Академия наук">
+  <div class="abs rv" style="left:60px;top:60px;width:560px;height:780px;background:#4a3427;overflow:hidden;--d:0">
+    <div class="fog" style="left:-40px;top:200px;width:500px;height:400px;background:#7a5a43"></div>
+    <svg id="academyGears" viewBox="0 0 560 780" style="position:absolute;inset:0;width:100%;height:100%"></svg>
+  </div>
+  <div class="abs rv" style="left:690px;top:70px;font-size:56px;font-weight:700;color:var(--navy);line-height:1.05;--d:.2">(!) Механик<br>Академии наук</div>
+  <div class="abs small rv" style="left:694px;top:220px;width:820px;font-size:21px;line-height:1.7;--d:.4">
+    <span style="border:1.5px solid #333;padding:3px 8px">1769</span> — Екатерина ставит самоучку во главе <span class="hl-k">механической мастерской</span> Петербургской академии наук. Он проработает там <span class="hl">больше 30 лет</span>.
+  </div>
+  <div class="box rv" style="left:700px;top:400px;width:280px;--d:.6"><i>01</i>Инструменты</div>
+  <div class="box-cap rv" style="left:700px;top:478px;--d:.65">Микроскопы, телескопы, барометры для учёных Академии.</div>
+  <div class="box rv" style="left:1010px;top:470px;width:260px;--d:.8"><i>02</i>«Планетные» часы</div>
+  <div class="box-cap rv" style="left:1010px;top:548px;width:250px;--d:.85">Карманные: время, день недели, месяц, сезон и фаза Луны.</div>
+  <div class="box rv" style="left:1290px;top:400px;width:250px;--d:1"><i>03</i>Праздники</div>
+  <div class="box-cap rv" style="left:1290px;top:478px;width:220px;--d:1.05">Иллюминации и фейерверки для двора.</div>
+  <div class="box rv" style="left:1100px;top:680px;width:330px;--d:1.2"><i>04</i>«Павлин» Кокса</div>
+  <div class="box-cap rv" style="left:760px;top:690px;width:320px;text-align:right;--d:1.25">Привезённые из Англии разобранными часы-автомат собрал и запустил именно Кулибин.</div>
+  <svg class="abs rv" viewBox="0 0 900 450" style="left:680px;top:380px;width:900px;height:450px;pointer-events:none;--d:.7">
+    <g fill="none" stroke="#2a2622" stroke-width="2">
+      <path d="M300 57 H315 V127 H328"/><path d="M322 121 l8 6 -8 6"/>
+      <path d="M590 127 H600 V57 H608"/><path d="M602 51 l8 6 -8 6"/>
+      <path d="M850 94 V337 H752"/><path d="M758 331 l-8 6 8 6"/>
+    </g>
+  </svg>
+  <div class="vignette"></div>
+</section>
+
+<!-- 5. МОСТ -->
+<section class="slide dark grain" data-title="Мост через Неву">
+  <div class="fog" style="left:300px;top:250px;width:1000px;height:420px;background:#3e3c39"></div>
+  <div class="abs script rv" style="left:90px;top:60px;font-size:120px;--d:.1">Мост</div>
+  <div class="abs mono-xl rv" style="left:96px;top:200px;font-size:42px;--d:.25">через неву</div>
+  <div class="abs rv" style="right:90px;top:60px;text-align:right;--d:.35">
+    <div style="font-size:120px;font-weight:300;letter-spacing:-.02em;line-height:1">298 м</div>
+    <div class="tiny" style="margin-top:6px">один пролёт · 140 саженей</div>
+  </div>
+  <svg class="abs rv" id="bridge" viewBox="0 0 1400 440" style="left:100px;top:270px;width:1400px;height:440px;--d:.5"></svg>
+  <div class="note dk rv" style="left:96px;top:700px;width:330px;font-size:16px;--d:.8">Обычные мосты тех лет — пролёты по <b>50–60 м</b>. Кулибин предложил один деревянный, без опор в реке.</div>
+  <div class="note rv" style="left:456px;top:690px;width:330px;font-size:16px;--d:.95">1776 — испытание модели в 1/10: <span class="hl">≈30 м</span> длиной. Она выдержала 3870 пудов (≈63 т).</div>
+  <div class="note dk rv" style="left:816px;top:700px;width:330px;font-size:16px;--d:1.1">Расчёты проверил <b>Леонард Эйлер</b>. Кулибин получил медаль и премию.</div>
+  <div class="note rv tape" style="left:1176px;top:690px;width:330px;font-size:16px;--d:1.25">Мост так и не построили. Первый постоянный мост через Неву появится лишь в <b>1850</b>.</div>
+  <div class="vignette"></div>
+</section>
+
+<!-- 6. ФОНАРЬ -->
+<section class="slide dark grain" data-title="Фонарь">
+  <svg class="abs" viewBox="0 0 1600 900" style="inset:0;width:1600px;height:900px">
+    <polygon class="rv" points="420,440 1600,40 1600,900 420,520" fill="url(#beam)" style="--d:.5;mix-blend-mode:screen"/>
+  </svg>
+  <svg class="abs rv" id="lantern" viewBox="0 0 500 500" style="left:60px;top:220px;width:460px;height:460px;--d:.2"></svg>
+  <div class="abs script rv" style="right:110px;top:70px;font-size:104px;text-align:right;color:#f4ecdc;--d:.3">Кулибинский<br>фонарь</div>
+  <div class="abs rv" style="right:116px;top:310px;font-size:22px;letter-spacing:.14em;--d:.4">1779</div>
+  <div class="note rv" style="left:820px;top:400px;width:520px;max-width:520px;--d:.7">Вогнутое зеркало, собранное из <span class="hl">множества маленьких зеркал</span>, превращает слабый огонь свечи в мощный луч.</div>
+  <div class="note dk rv" style="left:900px;top:560px;width:560px;max-width:560px;--d:.9">Академия одобрила, императрица — тоже. Но улицы им так и не осветили: фонарь стал модной диковинкой — для карет, кораблей и мастерских.</div>
+  <div class="abs tiny rv" style="left:96px;top:820px;--d:1.1">Принцип зеркального отражателя — тот же, что у будущих прожекторов и маяков.</div>
+  <div class="vignette"></div>
+</section>
+
+<!-- 7. САМОКАТКА -->
+<section class="slide paper grain" data-title="Самокатка">
+  <div class="abs rv" style="left:50px;top:110px;width:860px;height:640px;background:var(--kraft);clip-path:polygon(3% 4%,22% 0,48% 3%,75% 0,98% 3%,100% 35%,97% 66%,100% 97%,70% 100%,44% 96%,18% 100%,0 96%,2% 64%,0 30%);--d:0"></div>
+  <svg class="abs rv" id="cart" viewBox="0 0 760 460" style="left:100px;top:180px;width:760px;height:460px;--d:.3"></svg>
+  <div class="abs script rv" style="left:980px;top:80px;font-size:112px;color:#2a2622;--d:.3">Самокатка</div>
+  <div class="abs mono-xl rv" style="left:986px;top:210px;font-size:40px;color:var(--wine);--d:.4">1791</div>
+  <div class="note rv" style="left:980px;top:290px;width:540px;max-width:540px;--d:.6">Трёхколёсная повозка без лошади: пассажир сидит, а слуга сзади <b>жмёт на педали</b>.</div>
+  <div class="note rv" style="left:1040px;top:430px;width:480px;--d:.8">Внутри — маховик, тормоз, переключение передач и подшипники качения: детали будущих автомобилей.</div>
+  <div class="note rv tape" style="left:980px;top:590px;width:520px;max-width:520px;--d:1">Повозку показали в Академии, но в дело не пустили. До нас дошли <span class="hl">только чертежи</span>.</div>
+  <div class="vignette"></div>
+</section>
+
+<!-- 8. КАРТА ИЗОБРЕТЕНИЙ -->
+<section class="slide paper grain" data-title="Что ещё">
+  <svg class="abs" id="mapBg" viewBox="0 0 1600 900" style="inset:0;width:1600px;height:900px"></svg>
+  <div class="abs rv" style="left:530px;top:395px;width:540px;text-align:center;font-size:30px;line-height:1.35;color:#24211e;--d:.3">В инженерном смысле Кулибин <span class="hl">опередил</span> своё время</div>
+  <div id="nodes"></div>
+  <div class="vignette"></div>
+</section>
+
+<!-- 9. ВОЗВРАЩЕНИЕ -->
+<section class="slide dark grain" data-title="Нижний Новгород">
+  <div class="fog" style="left:-200px;top:100px;width:700px;height:700px;background:#4d4a45"></div>
+  <svg class="abs rv" id="clock" viewBox="0 0 600 600" style="left:-170px;top:130px;width:700px;height:700px;--d:.2"></svg>
+  <div class="abs mono-xl rv" style="left:640px;top:80px;font-size:52px;--d:.3">нижний новгород</div>
+  <div class="abs rv" style="left:644px;top:150px;font-size:22px;letter-spacing:.12em;opacity:.75;--d:.35">1801 — 1818</div>
+  <div class="note rv" style="left:640px;top:240px;width:560px;max-width:560px;--d:.55">В 1801 году, уже 66-летним, Кулибин оставляет Академию и возвращается <b>домой, на Волгу</b>.</div>
+  <div class="note dk rv" style="left:1000px;top:390px;width:500px;--d:.75">Работать не перестаёт: новое водоходное судно (1804), проекты моста, протезы, «вечный двигатель».</div>
+  <div class="note rv" style="left:680px;top:540px;width:520px;max-width:520px;--d:.95">Деньги уходят на опыты, казна проекты не поддерживает. Мастер живёт <span class="hl">в бедности</span>.</div>
+  <div class="note dk rv tape" style="left:960px;top:690px;width:540px;max-width:540px;--d:1.15">Умер 30 июля (11 августа) 1818 года. По рассказам, на похороны семье пришлось продать стенные часы.</div>
+  <div class="vignette"></div>
+</section>
+
+<!-- 10. ФИНАЛ -->
+<section class="slide dark grain" data-title="Финал">
+  <div class="fog" style="right:-200px;top:-100px;width:800px;height:700px;background:#45423e"></div>
+  <svg class="abs" id="finalGear" viewBox="0 0 1600 900" style="inset:0;width:1600px;height:900px"></svg>
+  <div class="abs script rv" style="left:90px;top:130px;font-size:200px;transform:rotate(-4deg);text-shadow:0 4px 30px rgba(0,0,0,.6);--d:.2">Кулибин</div>
+  <div class="abs mono-xl rv" style="left:100px;top:380px;font-size:40px;--d:.4">— имя нарицательное</div>
+  <div class="abs small rv" style="left:100px;top:460px;width:720px;font-size:22px;--d:.6">Так называют мастера-самоучку, который соберёт хитрый механизм буквально из ничего и <span class="hl-l">починит невозможное</span>.</div>
+  <div class="abs rv" style="left:100px;top:630px;display:flex;gap:28px;--d:.85">
+    <div class="note dk" style="position:relative;width:250px;font-size:15px"><b style="font-size:26px">30+</b><br>лет во главе мастерской Академии наук</div>
+    <div class="note dk" style="position:relative;width:250px;font-size:15px"><b style="font-size:26px">427</b><br>деталей в часах-яйце — они и сегодня в Эрмитаже</div>
+    <div class="note dk" style="position:relative;width:250px;font-size:15px"><b style="font-size:26px">1952</b><br>площадь Кулибина в Нижнем Новгороде</div>
+  </div>
+  <div class="abs tiny rv" style="left:100px;top:840px;font-size:12px;--d:1.1">Источники: Википедия; «Вокруг света»; Techinsider; Государственный Эрмитаж; Царское Село (энциклопедия СПб)</div>
+  <div class="vignette"></div>
+</section>
+
+<div id="bar"></div>
+<div id="ui">
+  <button id="prev" aria-label="Назад">‹</button>
+  <span id="count">01 / 10</span>
+  <button id="next" aria-label="Вперёд">›</button>
+  <button id="fs" aria-label="Во весь экран" title="Во весь экран (F)">⤢</button>
+</div>
+</div>
+</div>
+<div id="hint">поверните телефон горизонтально</div>
+
+<script>
+/* ---------- генераторы рисунков ---------- */
+const f1 = n => n.toFixed(1);
+function circ(cx,cy,r){return `M${f1(cx-r)},${f1(cy)}a${r},${r} 0 1,0 ${f1(2*r)},0a${r},${r} 0 1,0 ${f1(-2*r)},0Z`;}
+function gear(cx,cy,r,n,opt={}){
+  const rd=r*(opt.depth||0.87), s=Math.PI*2/n; let d='';
+  for(let i=0;i<n;i++){const a=i*s;
+    [[rd,a],[r,a+s*.18],[r,a+s*.42],[rd,a+s*.6]].forEach(([rr,aa],j)=>{
+      d+=(i===0&&j===0?'M':'L')+f1(cx+rr*Math.cos(aa))+','+f1(cy+rr*Math.sin(aa));});}
+  d+='Z'+circ(cx,cy,r*(opt.hole||.14));
+  const k=opt.holes===undefined?6:opt.holes;
+  for(let i=0;i<k;i++){const a=i*Math.PI*2/k+.3; d+=circ(cx+r*.55*Math.cos(a),cy+r*.55*Math.sin(a),r*.17);}
+  return d;
+}
+function gearEl(cx,cy,r,n,fill,cls,filter,opt){
+  return `<g class="spin ${cls||''}"><path d="${gear(cx,cy,r,n,opt)}" fill="${fill}" fill-rule="evenodd" ${filter?`filter="url(#${filter})"`:''}/></g>`;
+}
+function wheel(cx,cy,r,spokes,stroke,w){
+  let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${stroke}" stroke-width="${w*2}"/><circle cx="${cx}" cy="${cy}" r="${r-w*3}" fill="none" stroke="${stroke}" stroke-width="${w*.7}"/><circle cx="${cx}" cy="${cy}" r="${r*.12}" fill="${stroke}"/>`;
+  for(let i=0;i<spokes;i++){const a=i*Math.PI*2/spokes; s+=`<line x1="${cx}" y1="${cy}" x2="${f1(cx+(r-w)*Math.cos(a))}" y2="${f1(cy+(r-w)*Math.sin(a))}" stroke="${stroke}" stroke-width="${w*.8}"/>`;}
+  return s;
+}
+function ticks(cx,cy,r,len,n,stroke,w){let s='';for(let i=0;i<n;i++){const a=i*Math.PI*2/n,L=i%(n/12)===0?len:len*.45;s+=`<line x1="${f1(cx+r*Math.cos(a))}" y1="${f1(cy+r*Math.sin(a))}" x2="${f1(cx+(r-L)*Math.cos(a))}" y2="${f1(cy+(r-L)*Math.sin(a))}" stroke="${stroke}" stroke-width="${i%(n/12)===0?w:w*.5}"/>`;}return s;}
+const C='#ece6da', D='#1a1918';
+
+/* 1. титул: шестерни */
+document.getElementById('titleGears').innerHTML =
+  gearEl(930,520,250,28,C,'',     'stip')+
+  gearEl(1255,250,150,18,C,'r f', 'stip')+
+  gearEl(640,250,105,14,'#cfc8bb','r f','stip2')+
+  gearEl(1170,760,95,12,'#bdb6a9','', 'stip2')+
+  `<g opacity=".5" fill="none" stroke="${C}" stroke-width="1"><circle cx="930" cy="520" r="300" stroke-dasharray="2 8"/><circle cx="930" cy="520" r="330"/></g>`;
+
+/* 2. кремль над Волгой */
+(function(){
+  let s=`<g filter="url(#stip)">`;
+  s+=`<path d="M0,520 L120,470 L260,380 L420,330 L560,300 L760,280 L760,560 L0,600Z" fill="${C}" opacity=".9"/>`;
+  const wall=(x1,y1,x2,y2)=>{let p='';const n=14;for(let i=0;i<n;i++){const t=i/n,t2=(i+.5)/n;const x=x1+(x2-x1)*t,y=y1+(y2-y1)*t,xm=x1+(x2-x1)*t2,ym=y1+(y2-y1)*t2;
+    p+=`<path d="M${f1(x)},${f1(y)} l0,-26 l8,8 l8,-8 l0,0 L${f1(xm+4)},${f1(ym-26)} L${f1(xm+4)},${f1(ym)}Z" fill="${C}"/>`;}
+    return `<polygon points="${x1},${y1} ${x2},${y2} ${x2},${y2+60} ${x1},${y1+60}" fill="${C}"/>`+p;};
+  s+=wall(120,430,330,320)+wall(330,320,600,270);
+  const tower=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C}"/><polygon points="${x-6},${y} ${x+w/2},${y-h*.9} ${x+w+6},${y}" fill="${C}"/><line x1="${x+w/2}" y1="${y-h*.9}" x2="${x+w/2}" y2="${y-h*.9-30}" stroke="${C}" stroke-width="3"/><path d="M${x+w/2},${y-h*.9-30} l22,7 l-22,7Z" fill="${C}"/>`;
+  s+=tower(300,220,60,110)+tower(580,180,52,100)+tower(110,360,46,80);
+  s+=`</g>`;
+  s+=`<g fill="none" stroke="${D}" stroke-width="3" opacity=".8">`;
+  for(const x of [312,328,344]) s+=`<rect x="${x}" y="250" width="8" height="18"/>`;
+  for(const x of [592,606,620]) s+=`<rect x="${x}" y="206" width="8" height="16"/>`;
+  s+=`</g><g stroke="${C}" stroke-width="2" fill="none" opacity=".55">`;
+  for(let i=0;i<9;i++){const y=620+i*18;s+=`<path d="M${20+i*7},${y} q40,-8 80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0"/>`;}
+  s+=`</g><text x="40" y="60" fill="${C}" font-family="IBM Plex Mono" font-size="16" letter-spacing="3" opacity=".7">ВОЛГА · НИЖНИЙ НОВГОРОД</text>`;
+  document.getElementById('kremlin').innerHTML=s;
+  document.getElementById('boat').innerHTML=`<g stroke="#2b1d12" stroke-width="3" fill="none"><path d="M60,230 Q165,270 270,230 L250,250 Q165,280 80,250Z" fill="#2b1d12"/><line x1="165" y1="240" x2="165" y2="60"/><path d="M165,70 L165,220 L250,220 Q230,140 165,70Z" fill="#efe6d4" stroke-width="2"/><path d="M160,90 Q110,160 100,220 L160,220Z" fill="#efe6d4" stroke-width="2"/><path d="M40,290 q30,-8 60,0 t60,0 t60,0 t60,0" /><path d="M70,310 q30,-8 60,0 t60,0 t60,0"/></g>`;
+})();
+
+/* 3. часы-яйцо */
+(function(){
+  const egg='M200,40 C292,40 340,190 340,300 C340,420 282,478 200,478 C118,478 60,420 60,300 C60,190 108,40 200,40Z';
+  let s=`<g filter="url(#stip)"><path d="${egg}" fill="${C}"/>
+    <path d="M150,560 L250,560 L236,522 L164,522Z" fill="${C}"/><rect x="186" y="470" width="28" height="56" fill="${C}"/>
+    <ellipse cx="200" cy="482" rx="44" ry="10" fill="${C}"/><circle cx="200" cy="26" r="11" fill="${C}"/></g>
+    <g fill="none" stroke="${D}" stroke-width="3">
+     <path d="M84,180 Q200,215 316,180"/><path d="M68,250 Q200,290 332,250" stroke-width="2"/>
+     <path d="M70,410 Q200,450 330,410"/>
+     <path d="M168,212 L168,150 Q200,112 232,150 L232,212Z"/><line x1="200" y1="128" x2="200" y2="212"/>
+     <circle cx="200" cy="335" r="70"/><circle cx="200" cy="335" r="58" stroke-width="1.5"/>
+     ${ticks(200,335,58,12,60,D,3)}
+     <line x1="200" y1="335" x2="200" y2="292" stroke-width="5" stroke-linecap="round"/>
+     <line x1="200" y1="335" x2="236" y2="352" stroke-width="3.5" stroke-linecap="round"/>
+    </g><circle cx="200" cy="335" r="6" fill="${D}"/>`;
+  for(let i=0;i<13;i++){const t=i/12,x=92+t*216,y=196+Math.sin(Math.PI*t)*14; s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="3.5" fill="${D}"/>`;}
+  for(let i=0;i<11;i++){const t=i/10,x=96+t*208,y=420+Math.sin(Math.PI*t)*17; s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="3" fill="${D}"/>`;}
+  document.getElementById('egg').innerHTML=s;
+})();
+
+/* 4. шестерни-гравюра */
+document.getElementById('academyGears').innerHTML =
+  gearEl(250,300,190,24,'#e9d6bd','', 'stip')+
+  gearEl(440,560,120,16,'#d9c1a1','r f','stip')+
+  gearEl(150,640,80,12,'#c9ab86','r f','stip2')+
+  gearEl(470,140,70,10,'#c9ab86','r','stip2')+
+  `<g fill="none" stroke="#e9d6bd" stroke-width="1" opacity=".5"><circle cx="250" cy="300" r="240" stroke-dasharray="3 7"/></g>
+   <text x="30" y="752" fill="#e9d6bd" font-family="IBM Plex Mono" font-size="14" letter-spacing="2" opacity=".7">МАСТЕРСКАЯ АКАДЕМИИ · 1769–1801</text>`;
+
+/* 5. мост */
+(function(){
+  const xL=120,xR=1280,N=40; const top=t=>150-34*Math.sin(Math.PI*t), bot=t=>330-176*Math.sin(Math.PI*t);
+  let tp='',bp='',lat='';
+  for(let i=0;i<=N;i++){const t=i/N,x=xL+(xR-xL)*t; tp+=(i?'L':'M')+f1(x)+','+f1(top(t)); bp+=(i?'L':'M')+f1(x)+','+f1(bot(t));
+    lat+=`<line x1="${f1(x)}" y1="${f1(top(t))}" x2="${f1(x)}" y2="${f1(bot(t))}"/>`;
+    if(i<N){const t2=(i+1)/N,x2=xL+(xR-xL)*t2; lat+=`<line x1="${f1(x)}" y1="${f1(top(t))}" x2="${f1(x2)}" y2="${f1(bot(t2))}"/><line x1="${f1(x)}" y1="${f1(bot(t))}" x2="${f1(x2)}" y2="${f1(top(t2))}"/>`;}}
+  let s=`<g fill="none" stroke="${C}" stroke-width="1.2" opacity=".75">${lat}</g>
+   <path d="${tp}" fill="none" stroke="${C}" stroke-width="5"/><path d="${bp}" fill="none" stroke="${C}" stroke-width="5"/>
+   <path d="${tp.replace(/(\d+\.\d),(\d+\.\d)/g,(m,a,b)=>a+','+f1(+b-14))}" fill="none" stroke="${C}" stroke-width="1.5" opacity=".6"/>
+   <g filter="url(#stip)" fill="${C}"><path d="M20,120 L130,140 L140,420 L0,420 L0,120Z"/><path d="M1380,120 L1270,140 L1260,420 L1400,420 L1400,120Z"/></g>
+   <g stroke="${D}" stroke-width="2" opacity=".6">${[180,230,280,330,380].map(y=>`<line x1="0" y1="${y}" x2="135" y2="${y}"/><line x1="1265" y1="${y}" x2="1400" y2="${y}"/>`).join('')}</g>`;
+  s+=`<g fill="none" stroke="${C}" stroke-width="1.6" opacity=".45">`;
+  for(let i=0;i<6;i++){const y=370+i*12;s+=`<path d="M${140+i*9},${y} q30,-6 60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0"/>`;}
+  s+=`</g><g filter="url(#stip2)" fill="${C}"><path d="M610,372 L790,372 L770,392 L630,392Z"/><rect x="698" y="200" width="4" height="172"/><path d="M704,212 L704,350 L780,350 Q770,270 704,212Z"/><path d="M696,230 Q650,290 640,350 L696,350Z"/></g>`;
+  s+=`<g stroke="${C}" stroke-width="1.5" fill="${C}" font-family="IBM Plex Mono" font-size="15"><line x1="130" y1="60" x2="1270" y2="60"/><line x1="130" y1="50" x2="130" y2="70"/><line x1="1270" y1="50" x2="1270" y2="70"/><text x="700" y="48" text-anchor="middle" stroke="none" letter-spacing="3">298 м — ОДНА АРКА БЕЗ ОПОР</text></g>`;
+  document.getElementById('bridge').innerHTML=s;
+})();
+
+/* 6. фонарь */
+(function(){
+  let s=`<defs><clipPath id="dish"><circle cx="250" cy="250" r="196"/></clipPath></defs>
+    <circle cx="250" cy="250" r="214" fill="#2a2826"/>
+    <g clip-path="url(#dish)">`;
+  let seed=7; const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+  for(let y=40;y<470;y+=26)for(let x=40;x<470;x+=26){const dx=x+13-250,dy=y+13-250,dist=Math.hypot(dx,dy);
+    const o=(.35+.6*(1-dist/220))*(.6+.4*rnd()); s+=`<rect x="${x+1.5}" y="${y+1.5}" width="23" height="23" fill="${C}" opacity="${f1(Math.max(.08,o))}"/>`;}
+  s+=`</g><circle cx="250" cy="250" r="214" fill="none" stroke="${C}" stroke-width="8" filter="url(#stip)"/>
+    <circle cx="250" cy="250" r="198" fill="none" stroke="${D}" stroke-width="3"/>
+    <circle cx="250" cy="250" r="110" fill="url(#flame)"/>
+    <rect x="240" y="252" width="20" height="56" fill="${C}"/><ellipse cx="250" cy="236" rx="9" ry="20" fill="#fff4d6"/>
+    <path d="M250,464 L250,500 M190,500 L310,500" stroke="${C}" stroke-width="10" filter="url(#stip)"/>`;
+  document.getElementById('lantern').innerHTML=s;
+})();
+
+/* 7. самокатка */
+(function(){
+  const I='#2b1d12';
+  let s=`<g stroke="${I}" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    ${wheel(540,300,118,16,I,4)} ${wheel(160,350,68,12,I,3.5)}
+    <line x1="160" y1="350" x2="300" y2="300" stroke-width="7"/><line x1="300" y1="300" x2="540" y2="300" stroke-width="7"/>
+    <path d="M230,270 L470,270 L490,170 L330,170 Q262,172 230,270Z" fill="#efe6d4" stroke-width="4"/>
+    <path d="M470,270 L500,120 Q505,100 485,100 L470,100" stroke-width="5"/>
+    <path d="M250,250 L455,250" stroke-width="2"/>
+    <path d="M330,170 Q300,120 250,120 L210,120" stroke-width="4"/><circle cx="205" cy="120" r="9" fill="${I}"/>
+    <line x1="160" y1="350" x2="215" y2="128" stroke-width="5"/>
+    <circle cx="400" cy="330" r="52" fill="${I}" opacity=".9"/><circle cx="400" cy="330" r="38" stroke="#efe6d4" stroke-width="2"/>
+    <line x1="540" y1="300" x2="400" y2="330" stroke-width="3"/>
+    <path d="M610,300 L690,300" stroke-width="7"/><path d="M640,300 L660,230 M680,300 L700,240" stroke-width="5"/>
+    <rect x="648" y="222" width="26" height="9" fill="${I}"/><rect x="690" y="232" width="26" height="9" fill="${I}"/>
+    <line x1="540" y1="300" x2="650" y2="300" stroke-width="5"/>
+    <line x1="30" y1="420" x2="730" y2="420" stroke-width="2"/>
+    <path d="M60,438 l30,0 M120,438 l60,0 M220,438 l20,0 M300,438 l80,0 M430,438 l30,0 M520,438 l70,0 M640,438 l40,0" stroke-width="2"/>
+  </g>
+  <g font-family="IBM Plex Mono" font-size="14" fill="${I}" letter-spacing="1">
+    <text x="330" y="408">маховик</text><line x1="370" y1="394" x2="390" y2="370" stroke="${I}"/>
+    <text x="640" y="205">педали</text>
+    <text x="40" y="250">руль</text><line x1="80" y1="245" x2="196" y2="125" stroke="${I}"/>
+  </g>`;
+  document.getElementById('cart').innerHTML=s;
+})();
+
+/* 8. карта изобретений */
+(function(){
+  const cx=800,cy=450,rx=470,ry=290;
+  let bg=`<g opacity=".1">${gearEl(800,450,330,30,'#3b2a1e','', 'stip')}</g>
+    <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#2a2622" stroke-width="1.5" stroke-dasharray="6 7"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="${rx-14}" ry="${ry-10}" fill="none" stroke="#2a2622" stroke-width=".6" opacity=".5"/>`;
+  const items=[
+    ['1782','Водоходное судно','Идёт против течения силой самого течения; везло ≈65 т песка.'],
+    ['1791','Протез ноги','Для поручика Непейцына, потерявшего ногу под Очаковом.'],
+    ['1793','Лифт в Зимнем','Подъёмное кресло для Екатерины II на винтовом механизме.'],
+    ['1794','Оптический телеграф','Передача сигналов на расстояние. Отправлен в Кунсткамеру как диковинка.'],
+    ['1804','Судно на Волге','Вдвое быстрее бурлаков. Денег на него казна не дала.'],
+    ['1810-е','«Вечный двигатель»','Последняя, невозможная задача мастера.']
+  ];
+  const angs=[-150,-90,-30,30,90,150];
+  let nodes='';
+  items.forEach((it,i)=>{const a=angs[i]*Math.PI/180,x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a);
+    bg+=`<circle class="rv" style="--d:${.5+i*.15}" cx="${f1(x)}" cy="${f1(y)}" r="9" fill="#4b1518"/>`;
+    const left=Math.cos(a)<-.1, right=Math.cos(a)>.1;
+    const nx= left? x-300 : right? x+24 : x-160;
+    const ny= Math.sin(a)<-.5? y-120 : Math.sin(a)>.5? y+18 : y-60;
+    nodes+=`<div class="node rv" style="left:${f1(nx)}px;top:${f1(ny)}px;width:${left||right?280:320}px;--d:${.55+i*.15}">
+      <div style="font-size:15px;margin-bottom:6px"><b style="font-weight:500">${i+1}. ${it[1]}</b></div>
+      <div class="note" style="position:relative;font-size:14px;padding:10px 13px;max-width:none">${it[2]}<span class="src">${it[0]}</span></div></div>`;
+  });
+  document.getElementById('mapBg').innerHTML=bg;
+  document.getElementById('nodes').innerHTML=nodes;
+})();
+
+/* 9. остановившиеся часы */
+(function(){
+  const R=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+  let s=`<g filter="url(#stip)"><circle cx="300" cy="300" r="280" fill="${C}"/></g>
+   <g fill="none" stroke="${D}"><circle cx="300" cy="300" r="250" stroke-width="3"/><circle cx="300" cy="300" r="190" stroke-width="1.5"/>${ticks(300,300,250,22,60,D,4)}</g>`;
+  R.forEach((t,i)=>{const a=(i*30-90)*Math.PI/180; s+=`<text x="${f1(300+215*Math.cos(a))}" y="${f1(300+215*Math.sin(a)+10)}" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="${D}">${t}</text>`;});
+  s+=`<g stroke="${D}" stroke-linecap="round"><line x1="300" y1="300" x2="${f1(300+120*Math.cos(-0.5))}" y2="${f1(300+120*Math.sin(-0.5))}" stroke-width="9"/><line x1="300" y1="300" x2="300" y2="${300-175}" stroke-width="5"/></g><circle cx="300" cy="300" r="12" fill="${D}"/>`;
+  document.getElementById('clock').innerHTML=s;
+})();
+
+/* 10. финальная шестерня */
+document.getElementById('finalGear').innerHTML =
+  gearEl(1330,420,330,34,C,'', 'stip')+
+  gearEl(1010,800,150,18,'#bdb6a9','r f','stip2');
+
+/* ---------- навигация ---------- */
+const slides=[...document.querySelectorAll('.slide')], stage=document.getElementById('stage');
+const count=document.getElementById('count'), bar=document.getElementById('bar');
+let cur=0;
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s}) translate(-50%,-50%)`;}
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  count.textContent=String(cur+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+  bar.style.width=((cur+1)/slides.length*100)+'%'; history.replaceState(null,'','#'+(cur+1));}
+const next=()=>go(cur+1), prev=()=>go(cur-1);
+function fs(){const el=document.documentElement; if(!document.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);}else{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}}
+document.getElementById('next').onclick=e=>{e.stopPropagation();next()};
+document.getElementById('prev').onclick=e=>{e.stopPropagation();prev()};
+document.getElementById('fs').onclick=e=>{e.stopPropagation();fs()};
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home')go(0); else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='f'||e.key==='F'||e.key==='а'||e.key==='А')fs();
+});
+document.getElementById('viewport').addEventListener('click',e=>{ if(e.clientX<innerWidth*.3)prev(); else next(); });
+let tx=null,ty=null;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){dx<0?next():prev();e.preventDefault();} tx=null;});
+let wl=0; addEventListener('wheel',e=>{const n=Date.now(); if(n-wl<700||Math.abs(e.deltaY)<20)return; wl=n; e.deltaY>0?next():prev();},{passive:true});
+addEventListener('resize',fit); fit();
+const h=parseInt(location.hash.slice(1)); go(isNaN(h)?0:h-1);
+</script>
+</body>
+</html>
