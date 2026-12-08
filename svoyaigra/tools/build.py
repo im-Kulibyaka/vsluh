@@ -83,7 +83,7 @@ g0=cat_gold.index(" gold(){"); g1=cat_gold.index(" curtain(){")
 cat_gold = cat_gold[:g0] + cat_gold[g1:]   # значок 1000 — свой (art.js)
 cat_gold = cat_gold.replace("+catSVG(50,40,1)+aged()", "+'<g filter=\"url(#inkOutline)\">'+catSVG(50,40,1)+'</g>'+sparkK(90,200,.9,0)+sparkK(330,230,.7,1)+sparkK(320,430,.6,1.7)+aged()")
 art_body = art.split("const ART={", 1)[1]           # методы портрет..words + запятая
-helpers = art.split("const ART={", 1)[0]            # AK, sv, skyG, stoneP, cloud, bird, leafC
+helpers = open(E + "art_kit.js", encoding="utf-8").read() + "\n" + art.split("const ART={", 1)[0]  # общие инструменты + палитра/помощники игры
 new_block = helpers + "const ART={" + art_body.rstrip() + "\n" + cat_gold + "\n};"
 end = t.index("\n};", cur_end) + len("\n};")
 t = t[:s] + new_block + t[end:]

@@ -4,6 +4,7 @@
   python3 tools/make.py games/<id>              всё, включая проверки и скриншоты
   python3 tools/make.py games/<id> --fast       без озвучки (для быстрой проверки вёрстки)
   python3 tools/make.py games/<id> --no-test    без проверок и скриншотов
+  python3 tools/make.py games/<id> --draft      черновик: ошибки check_game.js (системы шаблона, свой вид) не останавливают сборку
 
 Результат: games/<id>/dist/ — содержимое папки <id>/ на сайте (index.html, <file>.html, .zip, skachat.html, pult.html, media/).
 """
@@ -19,6 +20,9 @@ def run(*cmd, **kw):
     if r.returncode: sys.exit(f"Ошибка на шаге: {cmd[1] if len(cmd) > 1 else cmd[0]}")
 run("python3", T + "build.py", G)
 game = B + "game.html"
+# все системы шаблона на месте, вид (стиль и иллюстрации) свой, а не эталонный
+chk = subprocess.run(["node", T + "check_game.js", G] + (["--allow-reference"] if "--allow-reference" in args else []))
+if chk.returncode and "--draft" not in args: sys.exit("Игра не соответствует шаблону — см. ✗ выше (для черновика: --draft)")
 if "--fast" not in args:
     pron = ["--pron", G + "pron.json"] if os.path.exists(G + "pron.json") else []
     run("python3", T + "voice.py", game, *pron, "--br", "32k")

@@ -7,9 +7,9 @@
   стиль   готовый стиль из engine/styles (ink-sky, theatre, forest, cosmos, city); дальше — tools/style.py
   ПАПКА   куда развернуть шаблон (по умолчанию ./svoyaigra; если там уже есть engine/, шаблон не трогается)
 
-Создаёт ПАПКА/games/<id>/ из эталона «Капитанская дочка» и подставляет в config.json id, название,
-заголовок, имя файла и ключ сохранения. Вопросы (content.js), иллюстрации (art.js), правила и ключ
-ведущего меняются дальше по SKILL.md.
+Создаёт ПАПКА/games/<id>/: все системы и настройки — из эталона «Капитанская дочка» (config.json, content.js
+как образец формата), а вид — НЕ эталонный: art.js — заготовка с ключами (рисунки «ЗАМЕНИТЬ»), стиль не задан
+(выбрать --style или tools/style.py), pron.json пустой. Что ещё не готово — покажет tools/check_game.js.
 """
 import json, os, re, shutil, sys
 
@@ -67,20 +67,39 @@ C.update({
 })
 if GRADE:
     C["grade"] = GRADE
+C.pop("style", None)          # вид эталона не переносится: стиль выбирается под тему/референсы
+C.pop("reuseReferenceLook", None)
+C["finalArt"] = "final"
 if STYLE:
     if not os.path.exists(os.path.join(DIR, "engine", "styles", STYLE + ".json")):
         sys.exit("нет стиля " + STYLE + ": " + ", ".join(sorted(f[:-5] for f in os.listdir(os.path.join(DIR, "engine", "styles")) if f.endswith(".json"))))
     C["style"] = STYLE
 json.dump(C, open(cfg_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
+# иллюстрации — не эталонные: заготовка с нужными ключами (каждую нарисовать по теме игры)
+KEYS = [("portrait", "главный герой / автор (заставка, тема)"), ("school", "предмет-символ темы (заставка)"),
+        ("words", "книга, цитата, слова (заставка)"), ("stage", "место действия (заставка, переход)"), ("final", "финал: вопрос на 1000")]
+art = ["/* ===================== ИЛЛЮСТРАЦИИ «" + title + "» =====================",
+       "   ЗАМЕНИТЬ: каждый рисунок — свой SVG 400×500 по теме игры, в манере и палитре выбранного стиля.",
+       "   Инструменты: engine/art_kit.js (sv, skyG, stoneP, hatchK, cloud, bird, leafC, sparkK, candleK, …).",
+       "   Добавь ключи для art тем и заданий на «+» (content.js), их проверит tools/check_game.js. */",
+       'Object.assign(AK,{ink:"#1b1b22",sky1:"#5a6b8a",sky2:"#a9b6cc",sky3:"#eef1f6",paper:"#f6f6f8"}); // ЗАМЕНИТЬ: палитра рисунков под стиль',
+       "const ART={"]
+for k, what in KEYS:
+    art.append(f' {k}(){{return sv("0 0 400 500",`<rect width="400" height="500" fill="${{AK.sky3}}"/><text x="200" y="240" text-anchor="middle" font-size="22" fill="${{AK.ink}}">ЗАМЕНИТЬ: {k}</text><text x="200" y="272" text-anchor="middle" font-size="14" fill="${{AK.ink}}">{what}</text>`)}},')
+open(os.path.join(dst, "art.js"), "w", encoding="utf-8").write("\n".join(art) + "\n")
+json.dump({"replace": {}}, open(os.path.join(dst, "pron.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+
 print("игра создана:", dst)
 print(f"""
 Дальше:
   1. cd {DIR}/tools && npm install                  библиотеки для сборки и проверок
   2. node tools/mkadmin.js "пароль ведущего"        → adminPub и adminSalt в games/{gid}/config.json
-  3. заменить в games/{gid}/: config.json (subtitle, foot, rules), content.js (вопросы),
-     art.js (иллюстрации), pron.json (ударения), sig.png (подпись автора или удалить)
-  3a. стиль и фон: python3 tools/style.py --list  /  --preset …  /  --from-image референс.png
-  4. python3 tools/make.py games/{gid} --fast       вёрстка, тесты, скриншоты — смотреть глазами
-  5. python3 tools/make.py games/{gid}              полный цикл с озвучкой → games/{gid}/dist/
+  3. ВСЕ СИСТЕМЫ — как в шаблоне: заменить в games/{gid}/ config.json (subtitle, foot, rules со штрафами и пультом),
+     content.js (5×10 вопросов, коты, 1000, 12–14 заданий на «+», TEAM_NAMES, VPH), pron.json (ударения), sig.png
+  4. СВОЙ ВИД — не эталонный: стиль  python3 tools/style.py games/{gid} --preset … / --from-image референс.png / --set …
+     и все иллюстрации art.js — заново по теме и референсам
+  5. node tools/check_game.js games/{gid}           что ещё не по шаблону (make.py без --draft не соберёт игру с ✗)
+  6. python3 tools/make.py games/{gid} --fast       вёрстка, тесты, скриншоты — смотреть глазами (--draft для черновика)
+  7. python3 tools/make.py games/{gid}              полный цикл с озвучкой → games/{gid}/dist/
 """)
