@@ -1,11 +1,11 @@
 
 /* ===================== ПУЛЬТ С ТЕЛЕФОНА: СТОРОНА ПРЕЗЕНТАЦИИ ===================== */
-const RM={on:false,room:null,topic:null,key:null,cli:null,bi:0,pl:{},msgs:[],adm:{},pk:null,lastSt:"",lastAst:{},board:"",photo:null,notify:true,audio:null,vits:null};
-function rmSavePl(){try{localStorage.setItem("kd_pl_"+RM.room,JSON.stringify({pl:RM.pl,msgs:RM.msgs.slice(-40)}))}catch(e){}}
+const RM={on:false,room:null,topic:null,key:null,cli:null,bi:0,pl:{},msgs:[],adm:{},pk:null,lastSt:"",lastAst:{},board:"",boardBy:"",photo:null,notify:true,audio:null,vits:null,lib:[],up:{},admNames:{}};
+function rmSavePl(){try{localStorage.setItem("kd_pl_"+RM.room,JSON.stringify({pl:RM.pl,msgs:RM.msgs.slice(-40),an:RM.admNames}))}catch(e){}}
 function rmInit(fresh){if(typeof mqtt==="undefined"||typeof nacl==="undefined"||typeof KD==="undefined")return;
  try{RM.room=(!fresh&&localStorage.getItem("kd_room_"+GAME.id))||kdRid(10);localStorage.setItem("kd_room_"+GAME.id,RM.room)}catch(e){RM.room=kdRid(10)}
  const k=kdRoom(RM.room);RM.topic=k.topic;RM.key=k.key;RM.pk=nacl.box.keyPair();RM.adm={};RM.lastAst={};RM.lastSt="";RM.pl={};RM.msgs=[];
- try{const d=JSON.parse(localStorage.getItem("kd_pl_"+RM.room)||"null");if(d){RM.pl=d.pl||{};RM.msgs=d.msgs||[]}}catch(e){}
+ try{const d=JSON.parse(localStorage.getItem("kd_pl_"+RM.room)||"null");if(d){RM.pl=d.pl||{};RM.msgs=d.msgs||[];RM.admNames=d.an||{}}}catch(e){}
  if(RM.cli){try{RM.cli.end(true)}catch(e){}RM.cli=null}RM.on=false;rmQR();rmInd();rmConnect(0)}
 function rmConnect(i){const L=kdBrokerList();if(i>=L.length){RM.on=false;rmInd();return}const [u,o]=L[i];let ok=false;
  let c;try{c=mqtt.connect(u,Object.assign({},o,{clientId:"kdp_"+kdRid(10),reconnectPeriod:4000,connectTimeout:9000,clean:true}))}catch(e){return rmConnect(i+1)}
@@ -35,28 +35,30 @@ function rmAdminHello(cid,m){try{const ts=+m.ts;if(!(Math.abs(Date.now()-ts)<10*
  const first=!rmAdminOn();RM.adm[cid]={epk:kdUb64(m.epk),ts,seen:Date.now(),seq:0};RM.lastAst[cid]="";rmTo(cid,{t:"adminOk",ppk:kdB64(RM.pk.publicKey)});
  if(first)toast("Ведущий подключился к пульту");setTimeout(rmTick,150)}catch(e){}}
 function rmAdminMsg(cid,m){const a=RM.adm[cid];if(!a)return;const o=kdUnbox(m,a.epk,RM.pk.secretKey);if(!o||!(o.seq>a.seq))return;a.seq=o.seq;a.seen=Date.now();
- try{rmCmd(o)}catch(e){console.error(e)}}
+ try{rmCmd(o,cid)}catch(e){console.error(e)}}
 function rmToAdmin(cid,o){const a=RM.adm[cid];if(!a)return;rmPub("p",Object.assign({to:cid,t:"a"},kdBox(o,a.epk,RM.pk.secretKey)))}
 
 /* ---- состояние для телефонов и для ведущего ---- */
 function rmPublic(){const pl={};for(const [c,p] of Object.entries(RM.pl))pl[c]=[p.st,p.m?1:0,p.name,p.team];
- return {t:"st",admin:rmAdminOn(),teams:S.teams.map(t=>t.name),turn:S.turn,scr:current,q:(Q&&$("qlayer").classList.contains("open"))?{th:Q.theme,v:Q.value}:null,pl}}
-function rmAdminState(){const qo=$("qlayer").classList.contains("open"),pl={};for(const [c,p] of Object.entries(RM.pl))pl[c]={name:p.name,team:p.team,st:p.st,m:!!p.m};
+ return {t:"st",admin:rmAdminOn(),teams:S.teams.map(t=>t.name),turn:S.turn,scr:current,q:(Q&&$("qlayer").classList.contains("open"))?{th:Q.theme,v:Q.value}:null,pl,
+  chat:RM.msgs.filter(x=>x.st==="ok"||x.st==="adm").slice(-8).map(x=>[x.name,x.team,x.text,x.st==="adm"?1:0])}}
+function rmAdminState(cid){const qo=$("qlayer").classList.contains("open"),pl={};for(const [c,p] of Object.entries(RM.pl))pl[c]={name:p.name,team:p.team,st:p.st,m:!!p.m};
  return {k:"ast",scr:current,teams:S.teams.map(t=>({name:t.name,score:t.score,skip:t.skip|0})),turn:S.turn,auto:!!S.auto,fw:S.finalWinner,
   played:Object.keys(S.played),finalPlayed:!!S.finalPlayed,themes:THEMES.map(t=>t.name),values:VALUES,
   q:(Q&&qo)?{th:Q.theme,v:Q.value,eb:Q.eyebrow,q:plain(Q.q),a:Q.a,n:Q.n||"",step:!!Q.step,fin:Q.id==="final",next:!$("nextBtn").hidden,nextLbl:$("nextBtn").textContent,shown:$("ansCard").classList.contains("show"),undo:!$("undoBtn").hidden}:null,
   timer:{on:qo&&!$("timer").hidden,left:Math.max(0,Math.ceil(T.left||0)),run:!!T.run},
   cat:$("catlayer").classList.contains("open"),fin:$("finallayer").classList.contains("open"),rules:$("rulesBox").classList.contains("open")||!$("rulesLayer").hidden,
   voice:!!S.voice,vn:S.voiceName,board:RM.board,readMsgs:!!RM.readMsgs,tts:!!RM.ttsOk,photo:RM.photo,qr:!$("qrLayer").hidden,notify:RM.notify,
-  pl,msgs:RM.msgs.filter(x=>x.st==="q").concat(RM.msgs.filter(x=>x.st!=="q").slice(-12)),url:rmUrl()}}
+  pl,msgs:RM.msgs.filter(x=>x.st==="q").concat(RM.msgs.filter(x=>x.st!=="q").slice(-12)),url:rmUrl(),
+  me:rmAdmName(cid),lib:RM.lib.map(x=>({id:x.id,name:x.name,kind:x.kind,size:x.size})),up:Object.values(RM.up).map(u=>({id:u.id,name:u.name,got:u.got,n:u.n}))}}
 function rmTick(){rmInd();if(!RM.on)return;const st=JSON.stringify(rmPublic());if(st!==RM.lastSt){RM.lastSt=st;rmPub("s",JSON.parse(st),true)}
  for(const cid of Object.keys(RM.adm)){if(Date.now()-RM.adm[cid].seen>90000){delete RM.adm[cid];delete RM.lastAst[cid];continue}
-  const a=JSON.stringify(rmAdminState());if(a!==RM.lastAst[cid]){RM.lastAst[cid]=a;rmToAdmin(cid,JSON.parse(a))}}}
+  const a=JSON.stringify(rmAdminState(cid));if(a!==RM.lastAst[cid]){RM.lastAst[cid]=a;rmToAdmin(cid,JSON.parse(a))}}}
 setInterval(rmTick,1000);
 function rmPush(){setTimeout(rmTick,40)}
 
 /* ---- команды ведущего ---- */
-function rmCmd(o){const c=o.c,p=o.id?RM.pl[o.id]:null,qo=()=>$("qlayer").classList.contains("open");
+function rmCmd(o,cid){const c=o.c,p=o.id?RM.pl[o.id]:null,qo=()=>$("qlayer").classList.contains("open");
  switch(c){
   case "ping":break;
   case "approve":if(p){p.st="ok";rmEnsureTeam(p.team);rmTo(o.id,{t:"joined",st:"ok"});toast("В игру вошёл: "+p.name+(p.team?" · «"+p.team+"»":""))}break;
@@ -71,14 +73,20 @@ function rmCmd(o){const c=o.c,p=o.id?RM.pl[o.id]:null,qo=()=>$("qlayer").classLi
   case "readMsgs":RM.readMsgs=!!o.on;break;
   case "msgOk":{const m=RM.msgs.find(x=>x.id===o.mid);if(m&&m.st==="q"){m.st="ok";rmShowMsg(m.name,m.team,m.text);rmTo(m.cid,{t:"msgOk",id:m.id})}break}
   case "msgNo":{const m=RM.msgs.find(x=>x.id===o.mid);if(m&&m.st==="q"){m.st="no";rmTo(m.cid,{t:"msgNo",id:m.id})}break}
-  case "board":RM.board=kdClean(o.text,300);rmBoard();break;
+  case "board":RM.board=kdClean(o.text,300);RM.boardBy=rmAdmName(cid);rmBoard();break;
   case "boardHide":RM.board="";rmBoard();break;
   case "notice":{const t=kdClean(o.text,160);if(t)rmNotice(t);break}
-  case "say":{const t=kdClean(o.text,300);if(t){if(o.show){RM.board=t;rmBoard()}rmTTS(t)}break}
+  case "say":{const t=kdClean(o.text,300);if(t){if(o.show){RM.board=t;RM.boardBy=rmAdmName(cid);rmBoard()}rmTTS(t)}break}
   case "ttsPrep":rmTTSPrep();break;
-  case "sound":rmSound(o.url);break;
+  case "admName":{RM.admNames[cid]=kdClean(o.name,24)||"Ведущий";if(!$("adminBoard").hidden&&RM.boardBy)rmBoard(true);break}
+  case "chat":{const t=kdClean(o.text,200);if(!t)break;const name=rmAdmName(cid);RM.msgs.push({id:kdRid(6),cid:"admin",name,team:"",text:t,st:"adm",t:Date.now()});rmShowMsg(name,"",t,true);break}
+  case "upStart":rmUpStart(cid,o);return;
+  case "upChunk":rmUpChunk(cid,o);return;
+  case "upEnd":rmUpEnd(cid,o);break;
+  case "libDel":rmLibDel(o.lib);break;
+  case "sound":if(o.lib){const L=rmLib(o.lib);if(L&&L.kind==="snd")rmPlay(L.url)}else rmSound(o.url);break;
   case "soundStop":rmSoundStop();break;
-  case "photo":rmPhoto(o.url,o.mode);break;
+  case "photo":if(o.lib){const L=rmLib(o.lib);if(L&&L.kind==="img")rmShowPhoto(L.url,o.mode,{lib:L.id,name:L.name})}else rmPhoto(o.url,o.mode);break;
   case "photoHide":rmPhoto(null);break;
   case "start":if(current==="intro"){$("rulesBox").classList.remove("open");$("startBtn").click()}break;
   case "toBoard":if(current!=="board"&&!qo())curtainTo("board",()=>renderBoard(true));break;
@@ -150,17 +158,51 @@ function rmReact(e,p){const L=$("rxLayer");if(L.childElementCount>40)L.firstElem
 function rmEnsureTeam(name){name=kdClean(name,30);if(!name)return;if(S.teams.some(t=>t.name.trim().toLowerCase()===name.toLowerCase()))return;
  if(S.teams.length>=6){toast("На табло уже 6 команд — «"+name+"» не добавлена");return}
  S.teams.push({name,score:0,ok:0,bad:0,skip:0});save();if(current==="board")renderScores();else renderTurn();toast("На табло добавлена команда «"+name+"»")}
-function rmShowMsg(name,team,text){if(RM.readMsgs)setTimeout(()=>rmTTS(name+" пишет: "+text),400);const box=$("msgStack");if(box.childElementCount>3)box.firstElementChild.remove();const d=document.createElement("div");d.className="msgcard paper";
- d.innerHTML='<div class="mc-h"><b></b><span></span></div><div class="mc-t"></div>';d.querySelector("b").textContent=name;d.querySelector("span").textContent=team?"«"+team+"»":"";
+function rmShowMsg(name,team,text,adm){if(RM.readMsgs)setTimeout(()=>rmTTS(name+" пишет: "+text),400);const box=$("msgStack");if(box.childElementCount>3)box.firstElementChild.remove();const d=document.createElement("div");d.className="msgcard paper"+(adm?" adm":"");
+ d.innerHTML='<div class="mc-h"><b></b><span></span></div><div class="mc-t"></div>';d.querySelector("b").textContent=name;d.querySelector("span").textContent=adm?"★ ведущий":team?"«"+team+"»":"";
  d.querySelector(".mc-t").textContent=text;box.appendChild(d);rmPlaceMsgs();tone(SND.open);setTimeout(()=>{d.classList.add("out");setTimeout(()=>d.remove(),600)},11000)}
 function rmPlaceMsgs(){const b=$("adminBoard"),m=$("msgStack");m.style.top=(!b.hidden?Math.max(190,b.offsetTop+b.offsetHeight+18):190)+"px"}
-function rmBoard(){const b=$("adminBoard");if(RM.board){b.querySelector(".ab-t").textContent=RM.board;b.hidden=false;b.classList.remove("in");void b.offsetWidth;b.classList.add("in");tone(SND.reveal)}else b.hidden=true;rmPlaceMsgs()}
+function rmBoard(quiet){const b=$("adminBoard");b.querySelector(".ab-l").textContent=RM.boardBy||"Ведущий";
+ if(RM.board){b.querySelector(".ab-t").textContent=RM.board;b.hidden=false;if(!quiet){b.classList.remove("in");void b.offsetWidth;b.classList.add("in");tone(SND.reveal)}}else b.hidden=true;rmPlaceMsgs()}
 function rmNotice(t){const d=document.createElement("div");d.className="notice";d.textContent=t;stage.appendChild(d);tone(SND.minus);setTimeout(()=>d.remove(),4200)}
 function rmGoodUrl(u){return typeof u==="string"&&/^https:\/\/[^\s"'<>]+$/i.test(u)}
-function rmSound(u){if(!rmGoodUrl(u))return;try{if(!RM.audio)RM.audio=new Audio();RM.audio.src=u;RM.audio.currentTime=0;RM.audio.play().catch(()=>toast("Браузер не дал включить звук: щёлкните один раз по экрану презентации"))}catch(e){}}
+function rmSound(u){if(!rmGoodUrl(u))return;rmPlay(u)}
+function rmPlay(u){try{if(!RM.audio)RM.audio=new Audio();RM.audio.src=u;RM.audio.currentTime=0;RM.audio.play().catch(()=>toast("Браузер не дал включить звук: щёлкните один раз по экрану презентации"))}catch(e){}}
 function rmSoundStop(){try{if(RM.audio){RM.audio.pause();RM.audio.currentTime=0}}catch(e){}}
-function rmPhoto(u,mode){const L=$("photoLayer");if(!u||!rmGoodUrl(u)){L.hidden=true;RM.photo=null;return}
- RM.photo={url:u,mode:mode==="full"?"full":"pop"};L.className=RM.photo.mode;L.querySelector("img").src=u;L.hidden=false;tone(SND.open)}
+function rmPhoto(u,mode){if(!u||!rmGoodUrl(u)){$("photoLayer").hidden=true;RM.photo=null;return}rmShowPhoto(u,mode,{url:u})}
+function rmShowPhoto(src,mode,info){const L=$("photoLayer");RM.photo=Object.assign({mode:mode==="full"?"full":"pop"},info);L.className=RM.photo.mode;L.querySelector("img").src=src;L.hidden=false;tone(SND.open)}
+function rmAdmName(cid){return (cid&&RM.admNames[cid])||"Ведущий"}
+/* ---- файлы с телефона ведущего: приходят частями по зашифрованному каналу, хранятся в браузере презентации ---- */
+const RM_MIME={img:["image/jpeg","image/png","image/webp","image/gif"],snd:["audio/mpeg","audio/mp4","audio/aac","audio/ogg","audio/wav","audio/x-wav","audio/webm","audio/x-m4a"]};
+const RM_MAX={img:4e6,snd:12e6,total:80e6,chunk:24000,minChunk:8000}; // часть ≤ 24 КБ: публичный брокер shiftr.io пропускает сообщения < 64 КБ
+function rmLib(id){return RM.lib.find(x=>x.id===id)}
+function rmUpStart(cid,o){const kind=o.kind==="img"?"img":o.kind==="snd"?"snd":null,size=Math.floor(+o.size),n=Math.floor(+o.n),id=kdClean(o.id,16);
+ const used=RM.lib.reduce((a,x)=>a+x.size,0);let err="";
+ if(!kind||!RM_MIME[kind].includes(o.mime))err="Такой тип файла не поддерживается";else if(!(size>0&&size<=RM_MAX[kind]))err="Файл слишком большой";
+ else if(used+size>RM_MAX.total)err="Память презентации заполнена — удалите старые файлы";else if(!id||!(n>0&&n<=Math.ceil(size/RM_MAX.minChunk)+1))err="Ошибка передачи";
+ if(err){rmToAdmin(cid,{k:"upErr",id,msg:err});return}
+ if(!RM.up[id])RM.up[id]={id,cid,kind,mime:o.mime,size,n,name:kdClean(o.name,60)||"файл",show:!!o.show,parts:new Array(n),got:0,t:Date.now()};
+ rmToAdmin(cid,{k:"upAck",id,i:-1})}
+function rmUpChunk(cid,o){const u=RM.up[o.id],i=Math.floor(+o.i);if(!u||u.cid!==cid||!(i>=0&&i<u.n)||typeof o.d!=="string"||o.d.length>RM_MAX.chunk*1.4+8)return;
+ if(!u.parts[i]){u.parts[i]=o.d;u.got++}u.t=Date.now();rmToAdmin(cid,{k:"upAck",id:u.id,i})}
+function rmUpEnd(cid,o){const u=RM.up[o.id];if(!u||u.cid!==cid)return;
+ try{if(u.got!==u.n)throw new Error("не все части получены");const ps=u.parts.map(kdUb64),len=ps.reduce((a,p)=>a+p.length,0);if(len!==u.size)throw new Error("размер не совпал");
+  const bytes=new Uint8Array(len);let off=0;for(const p of ps){bytes.set(p,off);off+=p.length}
+  const blob=new Blob([bytes],{type:u.mime}),item={id:u.id,name:u.name,kind:u.kind,mime:u.mime,size:u.size,url:URL.createObjectURL(blob)};
+  RM.lib.push(item);rmIdb("put",{id:item.id,name:item.name,kind:item.kind,mime:item.mime,size:item.size,blob,t:Date.now()});
+  rmToAdmin(cid,{k:"upDone",id:u.id});toast((u.kind==="img"?"🖼 Фото":"🎵 Звук")+" от ведущего: "+u.name);
+  if(u.show){if(u.kind==="img")rmShowPhoto(item.url,"pop",{lib:item.id,name:item.name});else rmPlay(item.url)}}
+ catch(e){rmToAdmin(cid,{k:"upErr",id:u.id,msg:"Файл не собрался: "+e.message})}
+ delete RM.up[u.id]}
+function rmLibDel(id){const i=RM.lib.findIndex(x=>x.id===id);if(i<0)return;const L=RM.lib[i];if(RM.photo&&RM.photo.lib===id){$("photoLayer").hidden=true;RM.photo=null}
+ try{URL.revokeObjectURL(L.url)}catch(e){}RM.lib.splice(i,1);rmIdb("delete",id)}
+setInterval(()=>{const now=Date.now();for(const u of Object.values(RM.up))if(now-u.t>60000)delete RM.up[u.id]},15000);
+/* медиатека хранится в IndexedDB браузера презентации (переживает перезагрузку страницы) */
+function rmIdbOpen(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error("нет IndexedDB"));const r=indexedDB.open("kd-media-"+GAME.id,1);
+ r.onupgradeneeded=()=>r.result.createObjectStore("f",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function rmIdb(op,arg){return rmIdbOpen().then(db=>new Promise((res,rej)=>{const tx=db.transaction("f",op==="all"?"readonly":"readwrite"),st=tx.objectStore("f");
+ const r=op==="all"?st.getAll():op==="put"?st.put(arg):st.delete(arg);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})).catch(e=>{console.warn("медиатека:",e.message);return null})}
+rmIdb("all").then(L=>{if(!L)return;for(const x of L.sort((a,b)=>a.t-b.t))if(!rmLib(x.id)&&RM_MIME[x.kind]&&x.blob)RM.lib.push({id:x.id,name:x.name,kind:x.kind,mime:x.mime,size:x.size,url:URL.createObjectURL(x.blob)});rmPush()});
 /* озвучка произвольного текста голосом Piper прямо в браузере:
    фонемизатор espeak (WebAssembly) + нейросеть onnxruntime-web + модель Ирины/Дмитрия (Hugging Face), с кэшем; иначе — голос браузера */
 const TTS={phon:"https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize",ort:"https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/",

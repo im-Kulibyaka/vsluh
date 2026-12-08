@@ -81,9 +81,16 @@ async function snap(p,kind,name,audit=true){const f=path.join(OUT,kind+'_'+Strin
   await ad.click('#tabs button[data-t="pl"]');await W(400);await snap(ad,'pult','admin-igroki-zayavka');await ad.click('#aBody button[data-c="approve"]');await W(1400);
   await pl.fill('#mText','Привет всем!');await pl.click('#mSend');await W(1200);await snap(pl,'pult','igrok');
   await ad.click('#tabs button[data-t="msg"]');await W(400);await snap(ad,'pult','admin-soobshcheniya');await ad.click('#aBody button[data-c="msgOk"]');await W(800);
+  ad.once('dialog',d=>d.accept('Ольга Петровна'));await ad.click('#aBody button[data-c="_nick"]');await W(1000);await ad.fill('#cText','Молодцы! Следующий вопрос — самый трудный.');await ad.click('#aBody button[data-c="_chat"]');await W(1200);
+  await snap(ad,'pult','admin-chat-nik');await snap(pl,'pult','igrok-chat');await snap(g,'game','chat-vedushchego');
   await ad.click('#tabs button[data-t="ctl"]');await W(400);await ad.click('#aBody button[data-c="start"]');await W(6000);await snap(ad,'pult','admin-pult-tablo');
   await ad.click('#aBody .grid button:not([disabled])');await W(2600);await snap(ad,'pult','admin-pult-vopros');await ad.click('#aBody button[data-c="close"]').catch(()=>{});await W(1200);
   await ad.click('#tabs button[data-t="brd"]');await W(400);await snap(ad,'pult','admin-doska');await ad.click('#tabs button[data-t="med"]');await W(400);await snap(ad,'pult','admin-media');
+  const png=Buffer.from(await g.evaluate(()=>{const c=document.createElement('canvas');c.width=1200;c.height=800;const x=c.getContext('2d');const gr=x.createLinearGradient(0,0,0,800);gr.addColorStop(0,'#4a7fa8');gr.addColorStop(1,'#eef5f9');x.fillStyle=gr;x.fillRect(0,0,1200,800);x.fillStyle='#17222c';x.font='90px serif';x.fillText('Фото с телефона',250,420);return c.toDataURL('image/png').split(',')[1]}),'base64');
+  await ad.setInputFiles('#upFile',{name:'Фото с телефона.png',mimeType:'image/png',buffer:png});await g.waitForFunction(()=>RM.lib.some(x=>x.kind==='img'),null,{timeout:30000}).catch(()=>{});await W(1200);await snap(g,'game','foto-s-telefona',false);
+  const wav=Buffer.alloc(44+64000);wav.write('RIFF',0);wav.writeUInt32LE(36+64000,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(16000,24);wav.writeUInt32LE(32000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(64000,40);
+  await ad.uncheck('#upShow');await ad.setInputFiles('#upFile',{name:'Фанфары.wav',mimeType:'audio/wav',buffer:wav});await g.waitForFunction(()=>RM.lib.some(x=>x.kind==='snd'),null,{timeout:30000}).catch(()=>{});await W(1500);
+  await ad.click('#aBody button[data-c="photoHide"]');await W(1500);await snap(ad,'pult','admin-media-zagruzheno');
   await ad.click('#tabs button[data-t="pl"]');await W(400);await ad.click('#aBody button[data-c="mute"]');await W(1200);await snap(pl,'pult','igrok-v-mute');
   ad.once('dialog',d=>d.accept());await ad.click('#aBody button[data-c="kick"]');await W(1400);await snap(pl,'pult','igrok-udalyon')}
  // листы-сводки

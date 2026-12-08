@@ -16,5 +16,5 @@ function kdSeal(o,key){const n=nacl.randomBytes(24),c=nacl.secretbox(KDenc.encod
 function kdOpen(s,key){try{const u=kdUb64(s),m=nacl.secretbox.open(u.subarray(24),u.subarray(0,24),key);return m?JSON.parse(KDdec.decode(m)):null}catch(e){return null}}
 function kdBox(o,peerPub,mySec){const n=nacl.randomBytes(24);return {n:kdB64(n),c:kdB64(nacl.box(KDenc.encode(JSON.stringify(o)),n,peerPub,mySec))}}
 function kdUnbox(x,peerPub,mySec){try{const m=nacl.box.open(kdUb64(x.c),kdUb64(x.n),peerPub,mySec);return m?JSON.parse(KDdec.decode(m)):null}catch(e){return null}}
-function kdBrokerList(){const p=new URLSearchParams(location.search).get("broker");return p?[[p,{}]]:KD.brokers}
+function kdBrokerList(){const p=new URLSearchParams(location.search).get("broker");if(!p)return KD.brokers;const k=KD.brokers.find(b=>b[0]===p);return [[p,k?k[1]:{}]]}
 function kdClean(s,n){return String(s||"").replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,n)}

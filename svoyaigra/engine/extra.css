@@ -189,3 +189,7 @@
 .svgA .pulseS{transform-origin:50% 50%;animation:pulseS 3.2s ease-in-out infinite}
 @keyframes pulseS{50%{transform:scale(1.06)}}
 
+
+/* сообщение ведущего в чате */
+.msgcard.adm{border-left-color:var(--ochre);background:linear-gradient(180deg,#fffaf0,var(--parch))}
+.msgcard.adm .mc-h{color:var(--ochre)}
