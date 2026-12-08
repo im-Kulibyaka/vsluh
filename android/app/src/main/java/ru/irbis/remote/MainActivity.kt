@@ -1428,6 +1428,11 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             v.forEachIndexed { i, x -> addView(x, LinearLayout.LayoutParams(0, dp(h), 1f).apply { if (i > 0) leftMargin = dp(6) }) }
         }
+        // кнопка текст-рисунка: системный шрифт (есть все глифы) + автоподгон размера, чтобы не обрезалось
+        fun artBtn(a: String) = mocButton(a) { hidSend { text(a) } }.apply {
+            typeface = android.graphics.Typeface.DEFAULT; isSingleLine = true
+            try { setAutoSizeTextTypeUniformWithConfiguration(10, 18, 1, TypedValue.COMPLEX_UNIT_SP) } catch (e: Exception) { setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f) }
+        }
         // статус и «подключить»
         hidStatus = text("не подключён", 14f, Term.FG).apply { typeface = Term.ru; gravity = Gravity.CENTER_VERTICAL }
         hidBtn = small("[ подключить ]") { if (hid?.state?.let { it != HidLink.State.OFF } == true) { hidReleaseAll(); hid?.disconnect() } else hidConnect() }
@@ -1491,7 +1496,7 @@ class MainActivity : Activity() {
             typeface = Term.ru; setPadding(dp(4), dp(4), 0, 0) })
         p.addView(row(48, small("[ Л ]") { hidSend { click(1) } }, small("[ С ]") { hidSend { click(4) } }, small("[ П ]") { hidSend { click(2) } }),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        p.addView(small("[ ⛶ тачпад на весь экран ]") { openFullTouchpad() }, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(6) })
+        p.addView(small("[ тачпад на весь экран ]") { openFullTouchpad() }, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(6) })
         // кнопки мыши с залипанием: касание фиксирует, ещё касание отпускает; тащите по полю = перетаскивание
         mouseBtns.clear()
         val mL = small("⬇Л") { toggleMouseBtn(1) }.apply { mouseBtns += this to 1 }
@@ -1523,23 +1528,17 @@ class MainActivity : Activity() {
             addView(input, LinearLayout.LayoutParams(0, dp(48), 2f))
             addView(small("[ отправить ]") { sendText(enter = false) }, LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(6) })
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        // текст-рисунки: печатаются на компьютере как обычный текст
+        // текст-рисунки: печатаются на компьютере как обычный текст (только ASCII — рисуется любым шрифтом и всегда печатается)
         p.addView(text("текст-рисунки (печатаются на компьютере):", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), dp(10), 0, 0) })
-        val artAscii = listOf(":)", ":D", ";)", ":P", "<3", ":(", "^_^", ">_<", "o_O", "-_-", "T_T", "\\o/")
+        val artAscii = listOf(":)", ":D", ";)", ":P", ":(", "<3", "^_^", ">_<", "o_O", "-_-", "T_T", ":3", "\\o/", "=)", "xD", ":|")
         artAscii.chunked(4).forEach { r ->
-            p.addView(row(44, *r.map { a -> small(a) { hidSend { text(a) } } }.toTypedArray()),
-                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        }
-        p.addView(text("⚠ юникод-рисунки — только если прошивка платы их умеет:", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), dp(8), 0, 0) })
-        val artUni = listOf("¯\\_(ツ)_/¯", "(╯°□°)╯︵ ┻━┻", "ಠ_ಠ", "(ノ◕ヮ◕)ノ*:･ﾟ✧")
-        artUni.chunked(2).forEach { r ->
-            p.addView(row(44, *r.map { a -> small(a) { hidSend { text(a) } } }.toTypedArray()),
+            p.addView(row(44, *r.map { a -> artBtn(a) }.toTypedArray()),
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         }
         // запуск приложений на компьютере (Windows) через плату
         p.addView(text("открыть на компьютере (Windows):", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), dp(12), 0, 0) })
         p.addView(row(46,
-            small("⊞ Пуск") { hidSend { key(HidLink.WIN, 0) } },
+            small("Пуск") { hidSend { key(HidLink.WIN, 0) } },
             small("Проводник") { hidSend { key(HidLink.WIN, 0x08) } },      // Win+E
             small("Выполнить") { hidSend { key(HidLink.WIN, 0x15) } }),     // Win+R
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
@@ -2444,14 +2443,19 @@ class MainActivity : Activity() {
         top.addView(mocButton("[ ✕ ]") { d.dismiss() }.apply { typeface = Term.ru; setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f) },
             LinearLayout.LayoutParams(dp(64), dp(40)))
         root.addView(top)
+        // поле с выраженной текстурой (strong=true) на подложке-рамке, чтобы было видно на весь экран
         val pad = TouchpadView(this, { hidSens }, {
             hid?.takeIf { it.state == HidLink.State.READY || it.state == HidLink.State.USB_OFF }
                 ?: null.also { if (hid?.state != HidLink.State.SCANNING) say("> донгл не подключён — [ подключить ]", err = true) }
-        }, { drawMode })
+        }, { drawMode }, true)
         root.addView(pad, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8) })
         var mask = 0
         fun hold(bit: Int, label: String): TextView {
-            val b = mocButton(label) {}.apply { typeface = Term.ru; setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f) }
+            // выделенные кнопки: рамка-плашка + подсветка при нажатии
+            val b = mocButton(label) {}.apply {
+                typeface = Term.ru; setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+                background = Term.boxBg(this@MainActivity); setTextColor(Term.FG)
+            }
             b.setOnTouchListener { v, e ->
                 when (e.actionMasked) {
                     MotionEvent.ACTION_DOWN -> { mask = mask or bit; hidSend { buttons(mask) }; styleTab(b, true); v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY) }
@@ -2463,8 +2467,8 @@ class MainActivity : Activity() {
         }
         root.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            addView(hold(1, "левая"), LinearLayout.LayoutParams(0, dp(66), 1f))
-            addView(hold(2, "правая"), LinearLayout.LayoutParams(0, dp(66), 1f).apply { leftMargin = dp(8) })
+            addView(hold(1, "ЛЕВАЯ"), LinearLayout.LayoutParams(0, dp(72), 1f))
+            addView(hold(2, "ПРАВАЯ"), LinearLayout.LayoutParams(0, dp(72), 1f).apply { leftMargin = dp(8) })
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         d.setOnDismissListener { hid?.buttons(0) }
         d.show()

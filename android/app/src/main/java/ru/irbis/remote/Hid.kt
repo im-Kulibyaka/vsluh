@@ -403,7 +403,7 @@ class HidLink(private val c: Context, private val token: ByteArray, private val 
  * Поле-тачпад: один палец — курсор, касание — клик, два пальца — правый клик и прокрутка,
  * долгое нажатие и движение — перетаскивание.
  */
-class TouchpadView(c: Context, private val sens: () -> Float, private val link: () -> HidLink?, private val drawMode: () -> Boolean = { false }) : View(c) {
+class TouchpadView(c: Context, private val sens: () -> Float, private val link: () -> HidLink?, private val drawMode: () -> Boolean = { false }, private val strong: Boolean = false) : View(c) {
     private val d = c.resources.displayMetrics.density
     private val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = d }
     private val dot = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -422,14 +422,19 @@ class TouchpadView(c: Context, private val sens: () -> Float, private val link: 
     }
 
     override fun onDraw(cv: Canvas) {
-        box.set(d, d, width - d, height - d)
-        fill.color = if (dragging || drawing) Term.FAINT else Term.BG; fill.alpha = 150
+        val sw = if (strong) 2f * d else d
+        frame.strokeWidth = sw
+        box.set(sw, sw, width - sw, height - sw)
+        // на весь экран поле должно быть видно на фоне: заметная заливка и более яркая сетка-«текстура»
+        fill.color = if (dragging || drawing) Term.FG else if (strong) Term.FAINT else Term.BG
+        fill.alpha = if (dragging || drawing) 60 else if (strong) 255 else 150
         cv.drawRoundRect(box, 12 * d, 12 * d, fill)
-        dot.color = Term.DIM; dot.alpha = 110
-        val step = 22 * d
+        dot.color = Term.DIM; dot.alpha = if (strong) 150 else 110
+        val step = (if (strong) 26 else 22) * d
+        val r = (if (strong) 1.7f else 1.3f) * d
         var y = step / 2
-        while (y < height) { var x = step / 2; while (x < width) { cv.drawCircle(x, y, 1.3f * d, dot); x += step }; y += step }
-        frame.color = if (dragging || drawing) Term.FG else Term.LINE
+        while (y < height) { var x = step / 2; while (x < width) { cv.drawCircle(x, y, r, dot); x += step }; y += step }
+        frame.color = if (dragging || drawing) Term.FG else if (strong) Term.FG else Term.LINE
         cv.drawRoundRect(box, 12 * d, 12 * d, frame)
     }
 
