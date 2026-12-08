@@ -11,9 +11,10 @@ description: "Шаблон «svoyaigra» — максимально прораб
 svoyaigra/
   engine/     общий движок: template.html, turns.js (ходы), features.js (голоса, настройки, жребий…),
               remote.js + kdnet.js (пульт: сторона презентации), pult_src.html + pult.js (сайт-пульт),
-              extra.css (оформление и анимации), skachat.template.html
+              extra.css (оформление и анимации), skachat.template.html,
+              styles/ — готовые стили (*.json + *.css): ink-sky, theatre, forest, cosmos, city
   games/<id>/ одна игра: config.json, content.js, art.js, pron.json, sig.png, media/ (звуки и фото для пульта)
-  tools/      build.py, make.py, voice.py, voice_texts.js, mkoffline.py, smoke.js,
+  tools/      build.py, style.py + style_lib.py (стили), make.py, voice.py, voice_texts.js, mkoffline.py, smoke.js,
               test_game.js, test_pult.js, shots_all.js, mkadmin.js, broker.js, package.json
 ```
 
@@ -54,6 +55,34 @@ Playwright с Chromium уже стоит в облачной среде (`requir
 - ничто не перечёркивает текст (ветки и стволы не идут через «1000»), облака не попадают внутрь предметов;
 - трава и мелочи не складываются в «буквы»; узоры ровные и симметричные;
 - цвета команд в диаграмме хорошо различимы; текст контрастен фону.
+
+## 4a. Стиль, фон и шрифты — по запросу и по референсам
+Вид игры целиком задаётся полем `style` в `config.json` и меняется **без правки движка**:
+```bash
+python3 tools/style.py --list                                   # готовые стили с описанием
+python3 tools/style.py games/<id> --preset forest                # готовый стиль
+python3 tools/style.py games/<id> --from-image ref.png           # палитра по картинке-референсу
+python3 tools/style.py games/<id> --set palette.primary=#7a3cff particles=stars background=custom fonts.display="Russo One"
+```
+| стиль | вид | переход | частицы | фон-сцена | шрифты |
+|---|---|---|---|---|---|
+| `ink-sky` | тушь, небесная лазурь, листва (эталон) | облака | метель | крепость | Prata · Cormorant · Montserrat |
+| `theatre` | бордо, охра, пергамент (исходный igrunok) | шторы | золотая пыль | — | те же |
+| `forest` | хвоя, мох, янтарь | затемнение | листья | ели | Philosopher · Lora · Montserrat |
+| `cosmos` | ночь, фиолет, бирюза | затемнение | звёзды | звёздное небо | Unbounded · PT Serif · Exo 2 |
+| `city` | кирпич, янтарь, ретро-город | шторы | пыль | дома с окнами | Playfair Display · PT Serif · PT Sans |
+
+Ключи: `palette` (`bg` фон, `panel`, `paper` карточки ответа, `ink` тушь, `text`, `muted`, `primary` главный акцент, `gold` второй акцент — оттенки всех элементов шаблона выводятся из них автоматически, включая диаграмму, оверлеи и пульт), `transition` (`clouds|curtain|fade`), `particles` (`snow|leaves|stars|dust|none`), `background` (`fortress|sky|forest|city|custom|none`; `custom` — свой `games/<id>/background.svg`, viewBox 1600×900, низ сцены, ничего не заслоняет текст), `fonts` (`display`, `body`, `ui` — только семейства с кириллицей; список знакомых сборке — в `style.py --list`; офлайн-файл встроит их сам), `titleBig` (цвет крупной строки заголовка), `css` (доп. файл в папке игры; `games/<id>/style.css` подключается сам).
+
+**Как действовать по просьбе пользователя:**
+1. «Сделай в стиле …» / «поменяй фон» / «другие шрифты» — подбери ближайший готовый стиль и поправь ключи через `style.py --set`. Не трогай `engine/` ради одной игры.
+2. Прислал референсы (картинки) — посмотри их (Read), выпиши: основные цвета (`--from-image` даёт стартовую палитру; поправь вручную, если акцент не тот), характер линий (тушь, акварель, плоский, неон), фон-сцену, атмосферу (частицы), настроение шрифта. Затем:
+   - палитра → `palette`; шрифты → `fonts` (антиква для классики, гротеск для техники, рукописный только для акцентов);
+   - фон по мотивам референса → `background.svg` (свой SVG, 2–4 слоя силуэтов, полупрозрачно, в нижней трети, мелкая анимация классами `bgc bgc2 bgt bgf bgl`);
+   - детали (рамки, тени, фактура) → `style.css`;
+   - **иллюстрации `art.js` перерисуй в той же манере и палитре** — иначе карточки останутся в старом стиле.
+3. Новый стиль, который пригодится и другим играм, — сохрани как `engine/styles/<имя>.json` (+ `.css`) по образцу существующих.
+4. После любой смены стиля — `make.py --fast` и проверка глазами (п. 8): контраст текста на фоне, фон не залезает под кнопки и подписи, переход закрывает весь экран, диаграмма и пульт в новой палитре.
 
 ## 5. Озвучка
 ```bash

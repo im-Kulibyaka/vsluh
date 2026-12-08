@@ -1,0 +1,5 @@
+/* ---------- переход: мягкое затемнение вместо штор ---------- */
+#curtain .half{width:50.5%;background:radial-gradient(ellipse 90% 80% at 50% 50%,var(--brown),var(--ink));box-shadow:none;transition:opacity .9s ease,transform 0s}
+#curtain .half::after,#curtain .valance{display:none}
+#curtain .l,#curtain .r{transform:none;opacity:0}
+#curtain.closed .l,#curtain.closed .r{opacity:1;transition:opacity .6s ease}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Собирает «файл для компьютера»: встраивает шрифты (Prata, Cormorant Garamond, Montserrat)
+"""Собирает «файл для компьютера»: встраивает шрифты стиля (build/fonts.json; по умолчанию Prata, Cormorant Garamond, Montserrat)
 в HTML игры, чтобы она открывалась двойным щелчком без интернета.
 
   python3 mkoffline.py game.html Игра_для_компьютера.html [папка_со_шрифтами]
@@ -13,6 +13,10 @@ fdir = sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(os.pat
 SPEC = [("prata", "Prata", [(400, "normal")]),
         ("cormorant-garamond", "Cormorant Garamond", [(400, "normal"), (500, "normal"), (600, "normal"), (700, "normal"), (400, "italic"), (500, "italic")]),
         ("montserrat", "Montserrat", [(400, "normal"), (500, "normal"), (600, "normal"), (700, "normal")])]
+FJ = os.path.join(os.path.dirname(os.path.abspath(src)), "fonts.json")  # шрифты стиля (пишет build.py)
+if os.path.exists(FJ):
+    import json
+    SPEC = [(f["slug"], f["family"], [(w, "normal") for w in f["w"]] + [(w, "italic") for w in f["i"]]) for f in json.load(open(FJ, encoding="utf-8"))]
 CYR = "U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116"
 LAT = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
 
@@ -31,7 +35,9 @@ for slug, fam, ws in SPEC:
     d = pkg_dir(slug)
     for w, st in ws:
         for sub, rng in (("cyrillic", CYR), ("latin", LAT)):
-            b = base64.b64encode(open(os.path.join(d, f"{slug}-{sub}-{w}-{st}.woff2"), "rb").read()).decode()
+            fp = os.path.join(d, f"{slug}-{sub}-{w}-{st}.woff2")
+            if not os.path.exists(fp): print("  нет начертания", os.path.basename(fp)); continue
+            b = base64.b64encode(open(fp, "rb").read()).decode()
             css.append(f"@font-face{{font-family:'{fam}';font-style:{st};font-weight:{w};font-display:swap;src:url(data:font/woff2;base64,{b}) format('woff2');unicode-range:{rng}}}")
 
 s = open(src, encoding="utf-8").read()

@@ -1,0 +1,21 @@
+{
+ "title": "Ночной город",
+ "about": "Ретро-город, кирпич и неон-янтарь; шторы, пыль, силуэт домов с окнами; для прозы XIX–XX века.",
+ "palette": {
+  "bg": "#141318",
+  "text": "#f0e8e0",
+  "muted": "#ada4a0",
+  "paper": "#e8ddd0",
+  "ink": "#2a2224",
+  "primary": "#b0413e",
+  "gold": "#e0a43a"
+ },
+ "transition": "curtain",
+ "particles": "dust",
+ "background": "city",
+ "fonts": {
+  "display": "Playfair Display",
+  "body": "PT Serif",
+  "ui": "PT Sans"
+ }
+}

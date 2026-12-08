@@ -1,0 +1,21 @@
+{
+ "title": "Лесная сказка",
+ "about": "Тёмный хвойный лес, мох и янтарь; затемнение-переход, падающие листья, силуэты елей.",
+ "palette": {
+  "bg": "#0f1a12",
+  "text": "#eef0dc",
+  "muted": "#a7b096",
+  "paper": "#e4dfc0",
+  "ink": "#22281a",
+  "primary": "#3f7a3a",
+  "gold": "#d39a3a"
+ },
+ "transition": "fade",
+ "particles": "leaves",
+ "background": "forest",
+ "fonts": {
+  "display": "Philosopher",
+  "body": "Lora",
+  "ui": "Montserrat"
+ }
+}

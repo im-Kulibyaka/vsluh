@@ -51,24 +51,16 @@
 .svgA .rayS{animation:rayS 5s ease-in-out infinite alternate}
 @keyframes rayS{from{opacity:.04}to{opacity:.2}}
 
-/* ---------- заставка: «КАПИТАНСКАЯ» и крупное синее «ДОЧКА» ---------- */
+/* ---------- заставка: заголовок в 1–2 строки, вторая (или короткая единственная) — крупно ---------- */
 #intro .left{top:60px}
 #intro h1{font-size:78px;line-height:1.02;margin-top:16px}
-#intro h1 span.big{font-size:132px;color:#6fb4e6;text-shadow:0 0 30px rgba(111,180,230,.45),0 4px 0 rgba(10,30,50,.6);letter-spacing:.02em}
+#intro h1 span.big{font-size:132px;color:var(--title-big,var(--crimson-hi));text-shadow:0 0 30px var(--title-glow,rgba(111,180,230,.45)),0 4px 0 rgba(0,0,0,.55);letter-spacing:.02em}
 #intro .game{margin-top:8px;font-size:34px}
 #intro .sub{margin-top:14px}
 #intro .facts{margin-top:22px}
 #intro .actions{margin-top:28px}
 
-/* ---------- фон: небесное свечение, силуэт крепости, облака, метель ---------- */
-#stage{background:
-  radial-gradient(ellipse 70% 55% at 50% -5%, rgba(90,156,203,.30), transparent 70%),
-  radial-gradient(ellipse 45% 35% at 90% 105%, rgba(141,182,62,.12), transparent 70%),
-  radial-gradient(ellipse 45% 35% at 8% 105%, rgba(90,156,203,.12), transparent 70%),
-  radial-gradient(ellipse 120% 100% at 50% 50%, transparent 55%, rgba(0,0,0,.6) 100%),
-  var(--noise), linear-gradient(180deg,#14222c 0%,#0e1418 60%,#0b1014 100%);
-  background-size:auto,auto,auto,auto,260px,auto}
-#stage::before{background:radial-gradient(ellipse 40% 35% at 50% 0%, rgba(200,228,255,.15), transparent 70%)}
+/* ---------- фоновая сцена (общие правила) ---------- */
 #bgArt{position:absolute;inset:0;z-index:1;pointer-events:none}
 #bgArt svg{display:block;width:100%;height:100%}
 #bgArt .bgc{animation:bgDrift 60s ease-in-out infinite alternate}
@@ -78,29 +70,6 @@
 #bgArt .bgf{animation:bgFly 46s linear infinite}
 @keyframes bgFly{from{transform:translateX(-200px)}to{transform:translateX(1800px)}}
 #bgArt .bgl{animation:lit 3.5s ease-in-out infinite alternate}
-
-/* ---------- переход: облака вместо штор ---------- */
-#curtain .half{background:linear-gradient(180deg,#86aecb 0%,#cfe0eb 55%,#eef5f9 100%);box-shadow:none;overflow:visible;transition:transform 1.1s cubic-bezier(.7,0,.25,1)}
-#curtain .half::after{display:none}
-#curtain .half{transition:transform 3.4s cubic-bezier(.33,.08,.3,1)}
-#curtain.closed .half{transition:transform 1s cubic-bezier(.7,0,.25,1)}
-#curtain .l{transform:translateX(-165%) scale(1.18);transform-origin:100% 50%}
-#curtain .r{transform:translateX(165%) scale(1.18);transform-origin:0 50%}
-#curtain.closed .l,#curtain.closed .r{transform:none}
-#curtain .valance{display:none}
-#curtain .half svg{position:absolute;top:0;height:100%;width:calc(100% + 190px);overflow:visible}
-#curtain .l svg{left:0}
-#curtain .r svg{right:0;transform:scaleX(-1)}
-#curtain .cd{animation:cdrift 7s ease-in-out infinite alternate}
-#curtain .cd2{animation:cdrift 9s ease-in-out infinite alternate-reverse}
-@keyframes cdrift{from{transform:translate(-10px,4px)}to{transform:translate(12px,-6px)}}
-@media (prefers-reduced-motion:reduce){#bgArt *,#curtain *{animation:none!important}}
-.svgA .spinS{animation:spin 50s linear infinite}
-.svgA .sheen{animation:sheen 4.5s ease-in-out infinite}
-@keyframes sheen{0%,40%{transform:translateX(0)}100%{transform:translateX(600px)}}
-.svgA .quillK{transform-box:view-box;animation:quill 3.6s ease-in-out infinite alternate}
-.svgA .pulseS{transform-origin:50% 50%;animation:pulseS 3.2s ease-in-out infinite}
-@keyframes pulseS{50%{transform:scale(1.06)}}
 
 /* ---------- ходы команд ---------- */
 .final-row .label.turnbox{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px;padding:6px 10px 6px 14px;letter-spacing:0;border:1px solid var(--ochre);background:linear-gradient(90deg,rgba(47,111,152,.35),rgba(20,28,34,.85))}
@@ -211,3 +180,12 @@
 .qrbox{width:900px}.qr-row{display:grid;grid-template-columns:330px 1fr;gap:30px;align-items:center}.qr-row .qr-img{background:#fff;padding:10px}.qr-row .qr-img svg{display:block;width:100%;height:auto}
 .qr-txt p{font-size:21px;margin:0 0 12px}.qr-url{font-family:var(--f-ui);font-size:12px!important;word-break:break-all;color:#3b4a57}
 .rulesbox2{width:1060px}.rulesbox2 ol{font-size:17px;line-height:1.3;margin:0;padding-left:22px}.rulesbox2 li{margin:5px 0}
+
+/* общие анимации иллюстраций */
+.svgA .spinS{animation:spin 50s linear infinite}
+.svgA .sheen{animation:sheen 4.5s ease-in-out infinite}
+@keyframes sheen{0%,40%{transform:translateX(0)}100%{transform:translateX(600px)}}
+.svgA .quillK{transform-box:view-box;animation:quill 3.6s ease-in-out infinite alternate}
+.svgA .pulseS{transform-origin:50% 50%;animation:pulseS 3.2s ease-in-out infinite}
+@keyframes pulseS{50%{transform:scale(1.06)}}
+

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Развернуть шаблон svoyaigra и создать заготовку новой игры.
 
-  python3 new_game.py <id> "<Название>" [--dir ПАПКА] [--grade "8 класс"]
+  python3 new_game.py <id> "<Название>" [--dir ПАПКА] [--grade "8 класс"] [--style forest]
 
   <id>    латиницей, имя папки игры на сайте (например  revizor)
+  стиль   готовый стиль из engine/styles (ink-sky, theatre, forest, cosmos, city); дальше — tools/style.py
   ПАПКА   куда развернуть шаблон (по умолчанию ./svoyaigra; если там уже есть engine/, шаблон не трогается)
 
 Создаёт ПАПКА/games/<id>/ из эталона «Капитанская дочка» и подставляет в config.json id, название,
@@ -30,6 +31,7 @@ def opt(name, default):
 
 DIR = os.path.abspath(opt("--dir", "svoyaigra"))
 GRADE = opt("--grade", None)
+STYLE = opt("--style", None)
 if len(args) < 2:
     sys.exit(__doc__)
 gid, title = args[0], args[1].strip()
@@ -45,7 +47,7 @@ else:
 src, dst = os.path.join(DIR, "games", "kapitanskaya"), os.path.join(DIR, "games", gid)
 if os.path.exists(dst):
     sys.exit("игра уже существует: " + dst)
-shutil.copytree(src, dst, ignore=shutil.ignore_patterns("build", "dist", "media"))
+shutil.copytree(src, dst, ignore=shutil.ignore_patterns("build", "dist", "media", "style.css", "background.svg"))
 
 cfg_path = os.path.join(dst, "config.json")
 C = json.load(open(cfg_path, encoding="utf-8"))
@@ -65,6 +67,10 @@ C.update({
 })
 if GRADE:
     C["grade"] = GRADE
+if STYLE:
+    if not os.path.exists(os.path.join(DIR, "engine", "styles", STYLE + ".json")):
+        sys.exit("нет стиля " + STYLE + ": " + ", ".join(sorted(f[:-5] for f in os.listdir(os.path.join(DIR, "engine", "styles")) if f.endswith(".json"))))
+    C["style"] = STYLE
 json.dump(C, open(cfg_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 print("игра создана:", dst)
@@ -74,6 +80,7 @@ print(f"""
   2. node tools/mkadmin.js "пароль ведущего"        → adminPub и adminSalt в games/{gid}/config.json
   3. заменить в games/{gid}/: config.json (subtitle, foot, rules), content.js (вопросы),
      art.js (иллюстрации), pron.json (ударения), sig.png (подпись автора или удалить)
+  3a. стиль и фон: python3 tools/style.py --list  /  --preset …  /  --from-image референс.png
   4. python3 tools/make.py games/{gid} --fast       вёрстка, тесты, скриншоты — смотреть глазами
   5. python3 tools/make.py games/{gid}              полный цикл с озвучкой → games/{gid}/dist/
 """)

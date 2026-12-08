@@ -1,0 +1,11 @@
+/* Стиль «Тушь и небо» (эталон «Капитанская дочка»): небесное свечение сцены */
+#stage{background:
+  radial-gradient(ellipse 70% 55% at 50% -5%, rgba(90,156,203,.30), transparent 70%),
+  radial-gradient(ellipse 45% 35% at 90% 105%, rgba(141,182,62,.12), transparent 70%),
+  radial-gradient(ellipse 45% 35% at 8% 105%, rgba(90,156,203,.12), transparent 70%),
+  radial-gradient(ellipse 120% 100% at 50% 50%, transparent 55%, rgba(0,0,0,.6) 100%),
+  var(--noise), linear-gradient(180deg,#14222c 0%,#0e1418 60%,#0b1014 100%);
+  background-size:auto,auto,auto,auto,260px,auto}
+#stage::before{background:radial-gradient(ellipse 40% 35% at 50% 0%, rgba(200,228,255,.15), transparent 70%)}
+#intro h1 span.big{--title-big:#6fb4e6}
+:root{--title-glow:rgba(111,180,230,.45)}
