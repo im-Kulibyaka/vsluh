@@ -1,0 +1,213 @@
+
+/* ---------- анимации иллюстраций: тушь, небо, листва (по референсам) ---------- */
+.svgA *{transform-box:fill-box}
+.svgA .drift{animation:drift 16s ease-in-out infinite alternate}
+.svgA .drift2{animation:drift 22s ease-in-out infinite alternate-reverse}
+@keyframes drift{from{transform:translateX(-22px)}to{transform:translateX(24px)}}
+.svgA .sway{transform-origin:50% 100%;animation:sway 6s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.svgA .leaf{animation:leafBob 4.5s ease-in-out infinite alternate}
+@keyframes leafBob{from{transform:translate(0,0) rotate(-6deg)}to{transform:translate(2px,-3px) rotate(7deg)}}
+.svgA .flame{transform-origin:50% 100%;animation:flame 1.2s ease-in-out infinite alternate}
+@keyframes flame{from{transform:scale(.9,.94)}to{transform:scale(1.08,1.12)}}
+.svgA .ember{animation:ember 3.4s linear infinite}
+@keyframes ember{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx,12px),-250px);opacity:0}}
+.svgA .sandFall{animation:sandFall 2.2s linear infinite}
+@keyframes sandFall{0%{transform:translateY(0);opacity:1}100%{transform:translateY(70px);opacity:.1}}
+.svgA .fly{animation:fly 14s linear infinite}
+@keyframes fly{from{transform:translateX(-140px)}to{transform:translateX(520px)}}
+.svgA .flap{transform-origin:50% 50%;animation:flapW .45s ease-in-out infinite alternate}
+@keyframes flapW{from{transform:scaleY(1)}to{transform:scaleY(.3)}}
+.svgA .banner{transform-origin:0 50%;animation:banner 2.8s ease-in-out infinite alternate}
+@keyframes banner{from{transform:skewY(-3deg) scaleX(.97)}to{transform:skewY(3deg) scaleX(1.02)}}
+.svgA .twinkle{animation:twinkle 2.6s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.15}to{opacity:1}}
+.svgA .write{stroke-dasharray:100;stroke-dashoffset:100;animation:write 6s ease-in-out infinite}
+@keyframes write{0%{stroke-dashoffset:100}50%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
+.svgA .quill{transform-box:view-box;transform-origin:304px 326px;animation:quill 3.6s ease-in-out infinite alternate}
+@keyframes quill{from{transform:rotate(-5deg)}to{transform:rotate(4deg)}}
+.svgA .tw{opacity:0;animation:fadeIn 1s ease forwards}
+@media (prefers-reduced-motion:reduce){.svgA *{animation:none!important}}
+
+/* ---------- мелкие анимированные детали ---------- */
+.svgA .fallL{animation:fallL 9s linear infinite}
+@keyframes fallL{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:1}25%{transform:translate(20px,130px) rotate(100deg)}50%{transform:translate(-12px,260px) rotate(200deg)}75%{transform:translate(18px,390px) rotate(290deg)}92%{opacity:1}100%{transform:translate(0,530px) rotate(380deg);opacity:0}}
+.svgA .snowS{animation:snowS 7s linear infinite}
+@keyframes snowS{0%{transform:translate(0,0)}50%{transform:translate(14px,260px)}100%{transform:translate(-6px,530px)}}
+.svgA .spk{transform-origin:50% 50%;animation:spk 2.4s ease-in-out infinite}
+@keyframes spk{0%,100%{transform:scale(.2) rotate(0);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
+.svgA .smoke{animation:smoke 4.5s ease-out infinite}
+@keyframes smoke{0%{transform:translate(0,0) scale(.5);opacity:.6}100%{transform:translate(18px,-120px) scale(2.6);opacity:0}}
+.svgA .drip{animation:drip 3s ease-in infinite}
+@keyframes drip{0%,60%{transform:translateY(0);opacity:0}65%{opacity:1}100%{transform:translateY(60px);opacity:0}}
+.svgA .floatT{animation:floatT 5s ease-in-out infinite;opacity:0}
+@keyframes floatT{0%{transform:translateY(10px);opacity:0}30%,70%{opacity:.9}100%{transform:translateY(-40px);opacity:0}}
+.svgA .shoot{animation:shoot 5s ease-in infinite}
+@keyframes shoot{0%,70%{transform:translate(0,0);opacity:0}72%{opacity:1}100%{transform:translate(160px,70px);opacity:0}}
+.svgA .glowS{animation:glowS 2.4s ease-in-out infinite alternate}
+@keyframes glowS{from{opacity:.3}to{opacity:1}}
+.svgA .lit{animation:lit 3.2s ease-in-out infinite alternate}
+@keyframes lit{from{opacity:.35}to{opacity:1}}
+.svgA .rayS{animation:rayS 5s ease-in-out infinite alternate}
+@keyframes rayS{from{opacity:.04}to{opacity:.2}}
+
+/* ---------- заставка: «КАПИТАНСКАЯ» и крупное синее «ДОЧКА» ---------- */
+#intro .left{top:60px}
+#intro h1{font-size:78px;line-height:1.02;margin-top:16px}
+#intro h1 span.big{font-size:132px;color:#6fb4e6;text-shadow:0 0 30px rgba(111,180,230,.45),0 4px 0 rgba(10,30,50,.6);letter-spacing:.02em}
+#intro .game{margin-top:8px;font-size:34px}
+#intro .sub{margin-top:14px}
+#intro .facts{margin-top:22px}
+#intro .actions{margin-top:28px}
+
+/* ---------- фон: небесное свечение, силуэт крепости, облака, метель ---------- */
+#stage{background:
+  radial-gradient(ellipse 70% 55% at 50% -5%, rgba(90,156,203,.30), transparent 70%),
+  radial-gradient(ellipse 45% 35% at 90% 105%, rgba(141,182,62,.12), transparent 70%),
+  radial-gradient(ellipse 45% 35% at 8% 105%, rgba(90,156,203,.12), transparent 70%),
+  radial-gradient(ellipse 120% 100% at 50% 50%, transparent 55%, rgba(0,0,0,.6) 100%),
+  var(--noise), linear-gradient(180deg,#14222c 0%,#0e1418 60%,#0b1014 100%);
+  background-size:auto,auto,auto,auto,260px,auto}
+#stage::before{background:radial-gradient(ellipse 40% 35% at 50% 0%, rgba(200,228,255,.15), transparent 70%)}
+#bgArt{position:absolute;inset:0;z-index:1;pointer-events:none}
+#bgArt svg{display:block;width:100%;height:100%}
+#bgArt .bgc{animation:bgDrift 60s ease-in-out infinite alternate}
+#bgArt .bgc2{animation:bgDrift 85s ease-in-out infinite alternate-reverse}
+@keyframes bgDrift{from{transform:translateX(-90px)}to{transform:translateX(90px)}}
+#bgArt .bgt{animation:twinkle 3s ease-in-out infinite alternate}
+#bgArt .bgf{animation:bgFly 46s linear infinite}
+@keyframes bgFly{from{transform:translateX(-200px)}to{transform:translateX(1800px)}}
+#bgArt .bgl{animation:lit 3.5s ease-in-out infinite alternate}
+
+/* ---------- переход: облака вместо штор ---------- */
+#curtain .half{background:linear-gradient(180deg,#86aecb 0%,#cfe0eb 55%,#eef5f9 100%);box-shadow:none;overflow:visible;transition:transform 1.1s cubic-bezier(.7,0,.25,1)}
+#curtain .half::after{display:none}
+#curtain .half{transition:transform 3.4s cubic-bezier(.33,.08,.3,1)}
+#curtain.closed .half{transition:transform 1s cubic-bezier(.7,0,.25,1)}
+#curtain .l{transform:translateX(-165%) scale(1.18);transform-origin:100% 50%}
+#curtain .r{transform:translateX(165%) scale(1.18);transform-origin:0 50%}
+#curtain.closed .l,#curtain.closed .r{transform:none}
+#curtain .valance{display:none}
+#curtain .half svg{position:absolute;top:0;height:100%;width:calc(100% + 190px);overflow:visible}
+#curtain .l svg{left:0}
+#curtain .r svg{right:0;transform:scaleX(-1)}
+#curtain .cd{animation:cdrift 7s ease-in-out infinite alternate}
+#curtain .cd2{animation:cdrift 9s ease-in-out infinite alternate-reverse}
+@keyframes cdrift{from{transform:translate(-10px,4px)}to{transform:translate(12px,-6px)}}
+@media (prefers-reduced-motion:reduce){#bgArt *,#curtain *{animation:none!important}}
+.svgA .spinS{animation:spin 50s linear infinite}
+.svgA .sheen{animation:sheen 4.5s ease-in-out infinite}
+@keyframes sheen{0%,40%{transform:translateX(0)}100%{transform:translateX(600px)}}
+.svgA .quillK{transform-box:view-box;animation:quill 3.6s ease-in-out infinite alternate}
+.svgA .pulseS{transform-origin:50% 50%;animation:pulseS 3.2s ease-in-out infinite}
+@keyframes pulseS{50%{transform:scale(1.06)}}
+
+/* ---------- ходы команд ---------- */
+.final-row .label.turnbox{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px;padding:6px 10px 6px 14px;letter-spacing:0;border:1px solid var(--ochre);background:linear-gradient(90deg,rgba(47,111,152,.35),rgba(20,28,34,.85))}
+.turnbox .tb-top{display:flex;align-items:baseline;gap:10px;min-width:0}
+.turnbox .tb-lbl{font-family:var(--f-ui);font-size:11px;letter-spacing:.3em;color:var(--ochre)}
+.turnbox b{font-family:var(--f-display);font-weight:400;font-size:22px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.turnbox b.flip,.q-turn.flip{animation:turnFlip .6s cubic-bezier(.2,.7,.2,1)}
+@keyframes turnFlip{0%{opacity:0;transform:translateY(10px) rotateX(70deg)}100%{opacity:1;transform:none}}
+.turnbox .tb-ctl{display:flex;gap:5px}
+.turnbox .tb-ctl button{border:1px solid var(--line);background:transparent;color:var(--text);font-family:var(--f-ui);font-size:10px;font-weight:600;letter-spacing:.12em;padding:4px 7px}
+.turnbox .tb-ctl button:hover{border-color:var(--ochre-hi);color:#fff}
+#tbMode.on{background:rgba(141,182,62,.25);border-color:var(--ochre-hi);color:var(--ochre-hi)}
+#tbMode{margin-left:auto}
+.team{cursor:pointer;transition:box-shadow .35s,border-color .35s,transform .35s}
+.team.turn{border-color:var(--ochre-hi);box-shadow:0 0 0 2px rgba(201,226,122,.5),0 0 26px rgba(201,226,122,.35);transform:translateY(-3px)}
+.team.turn::before{content:"ХОДИТ";position:absolute;top:-12px;left:18px;font-family:var(--f-ui);font-size:10px;font-weight:700;letter-spacing:.3em;padding:2px 10px;background:var(--ochre-hi);color:#0e1418;animation:pulse 2.4s ease-in-out infinite}
+.team .sk{position:absolute;bottom:4px;right:8px;border:1px solid transparent;background:transparent;color:var(--muted);font-family:var(--f-ui);font-size:9px;letter-spacing:.15em;padding:1px 5px;opacity:.55}
+.team .sk:hover{opacity:1;border-color:var(--line)}
+.team .sk.on{opacity:1;color:#0e1418;background:#e07a5f;border-color:#e07a5f}
+.q-turn{margin-top:6px;font-family:var(--f-ui);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.q-turn b{color:var(--ochre-hi);font-weight:600;letter-spacing:.06em}
+.q-turn i{width:8px;height:8px;border-radius:50%;background:var(--ochre-hi);box-shadow:0 0 10px var(--ochre-hi);animation:pulse 1.6s ease-in-out infinite}
+.q-team.turn{border-color:var(--ochre-hi);box-shadow:0 0 14px rgba(201,226,122,.35)}
+.q-team.locked{opacity:.35;filter:grayscale(1)}
+.q-team.locked button{cursor:not-allowed}
+#rulesBox{top:110px}
+#rulesBox ol{font-size:16.5px;line-height:1.28}
+#rulesBox li{margin:5px 0}
+/* диаграмма ходов в итогах — тёмная линейная, без бумажной стилизации */
+#results .art .piece.chart{background:#0e1418;transform:rotate(-1.5deg);border-radius:3px;box-shadow:0 24px 50px rgba(0,0,0,.65),0 0 0 1px rgba(159,195,220,.25)}
+#results .art .piece.chart::after{display:none}
+.svgA .mcLine{stroke-dasharray:1;stroke-dashoffset:1;animation:mcDraw 1.6s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes mcDraw{to{stroke-dashoffset:0}}
+.svgA .mcArea{opacity:0;animation:fadeIn 1.2s ease forwards}
+.svgA .mcDot{opacity:0;transform-origin:50% 50%;animation:mcPop .6s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes mcPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+
+/* ---------- новые функции ---------- */
+.toast{position:absolute;left:50%;top:90px;transform:translateX(-50%);z-index:40;padding:10px 22px;background:rgba(14,20,24,.92);border:1px solid var(--ochre);color:var(--text);font-family:var(--f-ui);font-size:13px;letter-spacing:.12em;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:toastIn 2.6s ease forwards;pointer-events:none;white-space:nowrap}
+@keyframes toastIn{0%{opacity:0;transform:translate(-50%,-14px)}10%,82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
+.prog{display:flex;align-items:center;gap:8px;margin-left:6px}
+.prog i{display:block;width:90px;height:5px;background:rgba(156,192,74,.18);position:relative;overflow:hidden}
+.prog b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--crimson-hi),var(--ochre-hi));transition:width .8s ease}
+.prog em{font-style:normal;font-family:var(--f-ui);font-size:11px;letter-spacing:.12em;color:var(--muted)}
+.team.leader::after{content:"♛";position:absolute;top:-17px;right:18px;font-size:24px;color:#f2df86;text-shadow:0 0 12px rgba(242,223,134,.7);animation:float 3s ease-in-out infinite}
+.team .np{flex:none;width:22px;height:30px;border:1px solid var(--line);background:transparent;color:var(--ochre);padding:0;margin-left:-8px;font-size:12px}
+.team .np:hover{border-color:var(--ochre-hi);color:#fff}
+.namepick{position:absolute;z-index:35;width:410px;padding:16px 18px;color:var(--parch-ink);box-shadow:0 20px 40px rgba(0,0,0,.6);animation:fadeUp .25s ease}
+.namepick .np-h{font-family:var(--f-ui);font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--crimson);margin-bottom:10px}
+.namepick .np-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.namepick button{border:1px solid rgba(23,34,44,.35);background:rgba(255,255,255,.55);color:var(--parch-ink);font-family:var(--f-display);font-size:15px;padding:7px 4px}
+.namepick button:hover{background:var(--crimson);color:#fff;border-color:var(--crimson)}
+.namepick .np-own{margin-top:8px;width:100%;font-family:var(--f-ui);font-size:11px;letter-spacing:.15em;text-transform:uppercase}
+.turnbox .tb-ctl button#tbLots,.turnbox .tb-ctl button#tbUndo{font-size:12px;padding:3px 6px}
+.fxlayer{position:absolute;inset:0;z-index:36;background:rgba(5,9,12,.62);display:grid;place-items:center;animation:fadeIn .25s ease}
+.fxlayer[hidden]{display:none}
+.fxbox{width:760px;padding:30px 38px;color:var(--parch-ink);box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.fxbox h3{font-family:var(--f-display);font-weight:400;font-size:32px;margin:0 0 14px;color:var(--crimson)}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:8px 0;border-bottom:1px dashed rgba(23,34,44,.25);font-size:21px}
+.seg{display:flex;gap:4px}
+.seg button{border:1px solid rgba(23,34,44,.4);background:rgba(255,255,255,.5);color:var(--parch-ink);font-family:var(--f-ui);font-size:12px;font-weight:600;letter-spacing:.06em;padding:7px 12px}
+.seg button.on{background:var(--crimson);color:#fff;border-color:var(--crimson)}
+.fxbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.fxbtns .btn{color:var(--parch-ink);border-color:rgba(23,34,44,.5)}
+.fxbtns .btn.primary{color:#fff}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:4px 26px;font-size:19px}
+.keys p{margin:3px 0}
+.keys kbd{display:inline-block;min-width:22px;padding:1px 6px;margin:0 2px;border:1px solid rgba(23,34,44,.5);border-bottom-width:3px;border-radius:4px;background:#fff;font-family:var(--f-ui);font-size:12px;text-align:center}
+#board .brand{gap:12px;white-space:nowrap}
+#board .brand b{font-size:26px;white-space:nowrap}
+#board .brand .eyebrow{display:none}
+#board .tools{gap:6px}
+#board .tools .btn.small{padding:9px 11px;letter-spacing:.12em;white-space:nowrap;font-size:10.5px}
+.prog i{width:64px}
+
+/* ---------- пульт с телефона: элементы презентации ---------- */
+#rxLayer{position:absolute;inset:0;z-index:28;pointer-events:none;overflow:hidden}
+.rx{position:absolute;bottom:-90px;display:flex;flex-direction:column;align-items:center;animation:rxUp 4s cubic-bezier(.2,.6,.3,1) forwards}
+.rx span{font-size:58px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+.rx em{font-style:normal;font-family:var(--f-ui);font-size:12px;letter-spacing:.08em;color:#fff;background:rgba(14,20,24,.75);border:1px solid var(--line);padding:2px 8px;margin-top:2px;white-space:nowrap}
+@keyframes rxUp{0%{transform:translate(0,0) scale(.6);opacity:0}12%{opacity:1;transform:translate(calc(var(--dx)*.2),-120px) scale(1.1)}80%{opacity:1}100%{transform:translate(var(--dx),-760px) scale(.9);opacity:0}}
+#msgStack{position:absolute;right:26px;top:190px;transition:top .4s ease;z-index:29;width:420px;display:flex;flex-direction:column;gap:12px;pointer-events:none}
+.msgcard{padding:14px 18px 16px;color:var(--parch-ink);box-shadow:0 16px 40px rgba(0,0,0,.55);border-left:5px solid var(--crimson);animation:mcIn .5s cubic-bezier(.2,.7,.2,1)}
+.msgcard.out{animation:mcOut .6s ease forwards}
+@keyframes mcIn{from{opacity:0;transform:translateX(80px)}to{opacity:1;transform:none}}@keyframes mcOut{to{opacity:0;transform:translateX(80px)}}
+.msgcard .mc-h{display:flex;gap:8px;align-items:baseline;font-family:var(--f-ui);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--crimson)}
+.msgcard .mc-h b{font-family:var(--f-display);font-weight:400;font-size:18px;letter-spacing:0;text-transform:none;color:var(--parch-ink)}
+.msgcard .mc-t{font-size:23px;line-height:1.3;margin-top:4px}
+#adminBoard{position:absolute;left:50%;top:110px;transform:translateX(-50%);z-index:31;width:1100px;max-width:92%;padding:26px 40px 30px;background:linear-gradient(180deg,rgba(29,74,104,.97),rgba(14,20,24,.97));border:2px solid var(--ochre-hi);box-shadow:0 0 0 6px rgba(14,20,24,.6),0 30px 70px rgba(0,0,0,.7);text-align:center}
+#adminBoard.in{animation:abIn .6s cubic-bezier(.2,.7,.2,1)}@keyframes abIn{from{opacity:0;transform:translate(-50%,-30px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
+#adminBoard .ab-l{font-family:var(--f-ui);font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:var(--ochre-hi)}
+#adminBoard .ab-t{font-family:var(--f-display);font-size:44px;line-height:1.25;color:#fff;margin-top:8px;white-space:pre-wrap}
+#photoLayer{position:absolute;inset:0;z-index:33;display:grid;place-items:center;background:rgba(5,9,12,.7);animation:fadeIn .35s ease}
+#photoLayer[hidden]{display:none}
+#photoLayer.pop .ph-box{max-width:1100px;max-height:740px;padding:14px;background:#eef3f5;box-shadow:0 30px 70px rgba(0,0,0,.7);transform:rotate(-1deg);animation:phIn .5s cubic-bezier(.2,.7,.2,1)}
+#photoLayer.pop img{display:block;max-width:1072px;max-height:712px}
+#photoLayer.full{background:#000}#photoLayer.full .ph-box{position:absolute;inset:0}#photoLayer.full img{width:100%;height:100%;object-fit:contain}
+@keyframes phIn{from{opacity:0;transform:scale(.85) rotate(-4deg)}to{opacity:1;transform:rotate(-1deg)}}
+.notice{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:34;padding:22px 40px;background:rgba(14,20,24,.95);border:2px solid #e07a5f;color:#fff;font-family:var(--f-display);font-size:38px;box-shadow:0 30px 60px rgba(0,0,0,.7);animation:ntIn 4.2s ease forwards;white-space:nowrap}
+@keyframes ntIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}8%,85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.95)}}
+.rmind{display:flex;align-items:center;gap:5px;margin-left:8px;padding:3px 9px;border:1px solid var(--line);font-family:var(--f-ui);font-size:11px;letter-spacing:.08em;color:var(--muted);cursor:pointer}
+.rmind i{width:7px;height:7px;border-radius:50%;background:#e07a5f}.rmind.on i{background:#9fb1bd}.rmind.adm i{background:var(--ochre-hi);box-shadow:0 0 8px var(--ochre-hi)}.rmind b{color:var(--text);font-weight:600}
+#rulesBox{width:1000px}
+.rules-wrap{display:grid;grid-template-columns:1fr 190px;gap:22px;align-items:start}
+.rules-qr{text-align:center;font-family:var(--f-ui);font-size:11px;letter-spacing:.08em;color:var(--parch-ink)}
+.rules-qr .qr-img{background:#fff;padding:6px;border:1px solid rgba(23,34,44,.3)}.rules-qr .qr-img svg{display:block;width:100%;height:auto}
+.qr-off{font-size:12px;padding:40px 6px;color:#3b4a57}.qr-cap{margin-top:6px;line-height:1.4}
+.qrbox{width:900px}.qr-row{display:grid;grid-template-columns:330px 1fr;gap:30px;align-items:center}.qr-row .qr-img{background:#fff;padding:10px}.qr-row .qr-img svg{display:block;width:100%;height:auto}
+.qr-txt p{font-size:21px;margin:0 0 12px}.qr-url{font-family:var(--f-ui);font-size:12px!important;word-break:break-all;color:#3b4a57}
+.rulesbox2{width:1060px}.rulesbox2 ol{font-size:17px;line-height:1.3;margin:0;padding-left:22px}.rulesbox2 li{margin:5px 0}
