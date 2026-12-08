@@ -117,6 +117,7 @@
     <div id="qr"></div>
     <div class="dim">наведите камеру на QR — или откройте «Шоу» в приложении и введите код</div>
     <div class="status dim" id="scrStatus">запуск…</div>
+    <button class="ghost" style="margin-top:12px" onclick="toggleFs(event)">⛶ Полный экран</button>
   </div>
   <div id="tapHint">нажмите на экран один раз — чтобы браузер разрешил звук</div>
 </div>
@@ -160,6 +161,8 @@
         <button class="ghost" id="btnClk" onclick="toggleClock()">🕐 Часы</button>
       </div>
       <div class="warn" style="font-size:11px;margin-top:6px">⚡ Строб мигает ~6 секунд. Не используйте при светочувствительности.</div>
+
+      <button class="ghost" style="width:100%;margin-top:12px" onclick="send({t:'fs'})">⛶ Полный экран на устройстве показа</button>
 
       <div class="dim" style="margin:14px 0 6px;font-size:13px">Реакция крупно на экран</div>
       <div class="row react">
@@ -247,6 +250,18 @@ function unlockAudio(){ try{ const a=new Audio(); a.muted=true; a.play().catch((
 function randCode(){ const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<5;i++) s+=c[Math.random()*c.length|0]; return s; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 
+/* полный экран на устройстве показа */
+let pendingFs=false;
+function isFs(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
+function enterFs(){ const e=document.documentElement, r=e.requestFullscreen||e.webkitRequestFullscreen; if(r){ try{ const p=r.call(e); if(p&&p.catch) p.catch(()=>{}); }catch(_){} } }
+function exitFs(){ const x=document.exitFullscreen||document.webkitExitFullscreen; if(x){ try{ x.call(document); }catch(_){} } }
+function toggleFs(ev){
+  if(ev){ if(isFs()) exitFs(); else enterFs(); return; }   // локальная кнопка — это жест, срабатывает сразу
+  if(isFs()){ exitFs(); return; }
+  enterFs();                                                // по команде с пульта жеста нет — часто блокируется
+  setTimeout(()=>{ if(!isFs()){ pendingFs=true; const h=$('#tapHint'); if(h){ h.style.display='block'; h.textContent='нажмите на экран — включить полный экран'; } } },250);
+}
+
 /* копирование ссылки: Clipboard API, а если нельзя (встроенный браузер) — выделение + execCommand */
 function copyLnk(id,btn){
   var el=$('#'+id), v=el.value, ok=function(){ var o=btn.textContent; btn.textContent='✓'; var st=$('#shareSt'); if(st) st.textContent='Скопировано: '+v; setTimeout(function(){btn.textContent=o;},1500); };
@@ -300,6 +315,7 @@ function goScreen(){
   let t=setTimeout(hide,8000);
   $('#screen').addEventListener('click',()=>{
     unlockAudio(); SE.unlock();
+    if(pendingFs){ pendingFs=false; enterFs(); }
     info.classList.remove('hide'); clearTimeout(t); t=setTimeout(hide,6000);
     $('#tapHint').style.display='none';
   });
@@ -322,6 +338,7 @@ function handle(d){
   }
   if(!d.i||seen[d.i]) return; seen[d.i]=1;   // одна команда приходит по нескольким каналам
   if(role!=='screen') return;
+  if(d.t==='fs'){ toggleFs(); return; }      // полный экран по команде с пульта
   if(SE.screenHandle(d)) return;             // сообщение / таймер / будильник
   if(d.t==='black'||d.t==='clear') setStage(null);
   else if(d.t==='stopsound'){ sounds.forEach(a=>{try{a.pause()}catch(e){}}); sounds=[]; }
