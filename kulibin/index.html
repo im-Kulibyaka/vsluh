@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
 <title>И. Кулибин — механик-самоучка</title>
 <style>
 @font-face{font-family:'Marck Script';font-weight:400;font-display:swap;src:url(fonts/marck-script-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
@@ -25,7 +28,10 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#8f897d;overflow:hidden;font-family:var(--mono);-webkit-tap-highlight-color:transparent}
 #viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+#stage{position:relative;flex:none;width:1600px;height:900px;transform-origin:50% 50%;overflow:hidden;background:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35);text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+#stage svg{shape-rendering:geometricPrecision}
+:fullscreen #stage,.fs #stage{box-shadow:none}
+:fullscreen body,html.fs,html.fs body{background:#000}
 .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s linear .8s}
 .slide.active{opacity:1;visibility:visible;transition:opacity .8s ease}
 .abs{position:absolute}
@@ -35,8 +41,8 @@ html,body{height:100%;background:#8f897d;overflow:hidden;font-family:var(--mono)
 .paper{background:radial-gradient(ellipse at 50% 40%,#f1ebdf 0%,#e6dece 70%,#d6ccb8 100%);color:#24211e}
 .fog{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none}
 .grain::after{content:"";position:absolute;inset:-50%;pointer-events:none;z-index:50;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  opacity:.22;mix-blend-mode:overlay;animation:grain 1.2s steps(6) infinite}
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.05' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity:.17;mix-blend-mode:overlay;animation:grain 1.2s steps(6) infinite}
 .paper.grain::after{mix-blend-mode:multiply;opacity:.16}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 .vignette{position:absolute;inset:0;pointer-events:none;z-index:40;box-shadow:inset 0 0 220px rgba(0,0,0,.65)}
@@ -78,10 +84,33 @@ mark{background:none;color:inherit}
 .node em{font-style:normal;display:inline-block;font-size:13px;opacity:.6;margin-bottom:3px}
 
 /* управление */
-#ui{position:absolute;right:26px;bottom:20px;z-index:100;display:flex;align-items:center;gap:6px;font-size:15px;color:#cfc8ba;mix-blend-mode:difference;user-select:none}
-#ui button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:6px 10px;opacity:.8}
-#ui button:hover{opacity:1}
-#count{letter-spacing:.12em;min-width:86px;text-align:center}
+.ctl{position:fixed;z-index:200;display:flex;align-items:center;justify-content:center;gap:10px;
+  background:rgba(18,17,16,.62);color:#efe8db;border:1px solid rgba(239,232,219,.32);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 22px rgba(0,0,0,.35);
+  font:500 15px/1 var(--mono);letter-spacing:.06em;cursor:pointer;user-select:none;-webkit-user-select:none;
+  transition:opacity .35s ease,background .2s ease,transform .2s ease}
+.ctl:hover{background:rgba(75,21,24,.85)}
+.ctl:active{transform:scale(.94)}
+.ctl:focus-visible{outline:2px solid #e7c9a7;outline-offset:3px}
+.ctl svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.arrow{top:50%;width:64px;height:64px;margin-top:-32px;border-radius:50%;padding:0}
+.arrow svg{width:30px;height:30px}
+#navPrev{left:max(18px,env(safe-area-inset-left))}
+#navNext{right:max(18px,env(safe-area-inset-right))}
+.arrow:active{transform:scale(.92)}
+.arrow[disabled]{opacity:.22;pointer-events:none}
+#fsBtn{top:max(16px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));height:48px;padding:0 18px 0 14px;border-radius:24px}
+#fsBtn .ic-exit{display:none}
+.is-fs #fsBtn .ic-enter{display:none}.is-fs #fsBtn .ic-exit{display:block}
+#count{bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);height:40px;padding:0 18px;border-radius:20px;cursor:default;letter-spacing:.16em;font-weight:400}
+#count:hover{background:rgba(18,17,16,.62)}
+body.idle .ctl{opacity:0;pointer-events:none}
+body.idle{cursor:none}
+@media (max-width:820px),(max-height:500px){
+  .arrow{width:48px;height:48px;margin-top:-24px}.arrow svg{width:24px;height:24px}
+  #fsBtn{height:42px;padding:0 12px}#fsBtn span{display:none}
+  #count{height:30px;font-size:12px;padding:0 12px;left:auto;right:max(14px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));transform:none;opacity:.8}
+}
 #bar{position:absolute;left:0;bottom:0;height:3px;background:#c9b48f;z-index:100;transition:width .6s ease;opacity:.8}
 #hint{position:fixed;left:0;right:0;bottom:14px;text-align:center;color:#2b2925;font-size:13px;letter-spacing:.06em;opacity:.7;display:none}
 @media (orientation:portrait) and (max-width:700px){#hint{display:block}}
@@ -92,13 +121,13 @@ mark{background:none;color:inherit}
 <!-- общий фильтр «зерна» для рисунков -->
 <svg width="0" height="0" style="position:absolute">
   <defs>
-    <filter id="stip" x="-5%" y="-5%" width="110%" height="110%">
+    <filter id="stip" color-interpolation-filters="sRGB" x="-5%" y="-5%" width="110%" height="110%">
       <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" result="t"/>
       <feColorMatrix in="t" type="luminanceToAlpha" result="a"/>
       <feComponentTransfer in="a" result="b"><feFuncA type="linear" slope="-5" intercept="3.1"/></feComponentTransfer>
       <feComposite in="SourceGraphic" in2="b" operator="in"/>
     </filter>
-    <filter id="stip2" x="-5%" y="-5%" width="110%" height="110%">
+    <filter id="stip2" color-interpolation-filters="sRGB" x="-5%" y="-5%" width="110%" height="110%">
       <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9" result="t"/>
       <feColorMatrix in="t" type="luminanceToAlpha" result="a"/>
       <feComponentTransfer in="a" result="b"><feFuncA type="linear" slope="-4" intercept="2.2"/></feComponentTransfer>
@@ -269,14 +298,16 @@ mark{background:none;color:inherit}
 </section>
 
 <div id="bar"></div>
-<div id="ui">
-  <button id="prev" aria-label="Назад">‹</button>
-  <span id="count">01 / 10</span>
-  <button id="next" aria-label="Вперёд">›</button>
-  <button id="fs" aria-label="Во весь экран" title="Во весь экран (F)">⤢</button>
 </div>
 </div>
-</div>
+<button class="ctl arrow" id="navPrev" aria-label="Предыдущий слайд" title="Назад (←)"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+<button class="ctl arrow" id="navNext" aria-label="Следующий слайд" title="Вперёд (→)"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+<button class="ctl" id="fsBtn" aria-label="На весь экран" title="На весь экран (F)">
+  <svg class="ic-enter" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  <svg class="ic-exit" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+  <span>На весь экран</span>
+</button>
+<div class="ctl" id="count" aria-live="polite">01 / 10</div>
 <div id="hint">поверните телефон горизонтально</div>
 
 <script>
@@ -472,20 +503,44 @@ document.getElementById('finalGear').innerHTML =
 const slides=[...document.querySelectorAll('.slide')], stage=document.getElementById('stage');
 const count=document.getElementById('count'), bar=document.getElementById('bar');
 let cur=0;
-function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${s}) translate(-50%,-50%)`;}
+const useZoom=window.CSS&&CSS.supports&&CSS.supports('zoom','2');
+function fit(){const vw=document.documentElement.clientWidth||innerWidth, vh=document.documentElement.clientHeight||innerHeight;
+  const s=Math.min(vw/1600,vh/900);
+  if(useZoom){stage.style.zoom=s;stage.style.transform='';}   /* перерисовка в реальном разрешении экрана — чётко */
+  else{stage.style.transform=`scale(${s})`;}}
 function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  navPrev.disabled=cur===0; navNext.disabled=cur===slides.length-1;
   count.textContent=String(cur+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
   bar.style.width=((cur+1)/slides.length*100)+'%'; history.replaceState(null,'','#'+(cur+1));}
 const next=()=>go(cur+1), prev=()=>go(cur-1);
-function fs(){const el=document.documentElement; if(!document.fullscreenElement){(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);}else{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}}
-document.getElementById('next').onclick=e=>{e.stopPropagation();next()};
-document.getElementById('prev').onclick=e=>{e.stopPropagation();prev()};
-document.getElementById('fs').onclick=e=>{e.stopPropagation();fs()};
+const navPrev=document.getElementById('navPrev'), navNext=document.getElementById('navNext'), fsBtn=document.getElementById('fsBtn');
+const root=document.documentElement;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsApi=!!(root.requestFullscreen||root.webkitRequestFullscreen);
+let pseudo=false;   /* запасной вариант для iPhone, где нет Fullscreen API */
+function setFsUi(on){document.body.classList.toggle('is-fs',on);root.classList.toggle('fs',on);
+  fsBtn.querySelector('span').textContent=on?'Выйти':'На весь экран';
+  fsBtn.setAttribute('aria-label',on?'Выйти из полноэкранного режима':'На весь экран'); setTimeout(fit,60);}
+function fs(){
+  if(fsApi){ if(!fsEl()){const r=(root.requestFullscreen||root.webkitRequestFullscreen).call(root); if(r&&r.catch)r.catch(()=>{});}
+             else{(document.exitFullscreen||document.webkitExitFullscreen).call(document);} }
+  else{ pseudo=!pseudo; setFsUi(pseudo); window.scrollTo(0,1); }
+}
+document.addEventListener('fullscreenchange',()=>setFsUi(!!fsEl()));
+document.addEventListener('webkitfullscreenchange',()=>setFsUi(!!fsEl()));
+const stop=fn=>e=>{e.stopPropagation();e.preventDefault();fn();poke();};
+navNext.addEventListener('click',stop(next)); navPrev.addEventListener('click',stop(prev));
+fsBtn.addEventListener('click',stop(fs)); document.getElementById('count').addEventListener('click',e=>e.stopPropagation());
+/* автоскрытие кнопок при бездействии мыши (на сенсорных экранах — всегда видны) */
+const coarse=matchMedia('(pointer:coarse)').matches; let idleT;
+function poke(){document.body.classList.remove('idle');clearTimeout(idleT); if(!coarse)idleT=setTimeout(()=>document.body.classList.add('idle'),2600);}
+addEventListener('mousemove',poke); addEventListener('touchstart',poke,{passive:true}); poke();
 addEventListener('keydown',e=>{
   if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
   else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
   else if(e.key==='Home')go(0); else if(e.key==='End')go(slides.length-1);
   else if(e.key==='f'||e.key==='F'||e.key==='а'||e.key==='А')fs();
+  else if(e.key==='Escape'&&pseudo)fs();
 });
 document.getElementById('viewport').addEventListener('click',e=>{ if(e.clientX<innerWidth*.3)prev(); else next(); });
 let tx=null,ty=null;
@@ -493,7 +548,7 @@ addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].client
 addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
   if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){dx<0?next():prev();e.preventDefault();} tx=null;});
 let wl=0; addEventListener('wheel',e=>{const n=Date.now(); if(n-wl<700||Math.abs(e.deltaY)<20)return; wl=n; e.deltaY>0?next():prev();},{passive:true});
-addEventListener('resize',fit); fit();
+addEventListener('resize',fit); addEventListener('orientationchange',()=>setTimeout(fit,200)); fit();
 const h=parseInt(location.hash.slice(1)); go(isNaN(h)?0:h-1);
 </script>
 </body>
