@@ -72,7 +72,7 @@ button{font:inherit;cursor:pointer}
  <section id="sJoin" class="scr" hidden><h2>Вход в игру</h2><div class="card">
   <label for="jName">Ваше имя</label><input id="jName" maxlength="24" autocomplete="nickname" placeholder="Например, Маша">
   <label for="jTeam">Команда</label><select id="jTeam"></select><input id="jOwn" maxlength="24" placeholder="Название команды" hidden style="margin-top:8px">
-  <button class="go" id="jGo">Отправить заявку</button><p class="muted">Ведущий проверит и одобрит заявку.</p></div></section>
+  <button class="go" id="jGo">Отправить заявку</button><p class="muted">Ведущий проверит и одобрит заявку. Если команды ещё нет, она появится на табло.</p></div></section>
  <section id="sPend" class="scr" hidden><h2>Заявка отправлена</h2><div class="spin"></div><p class="muted">Ждём, пока ведущий её одобрит.</p></section>
  <section id="sPlay" class="scr" hidden><div class="hello"><b id="pName"></b><span id="pTeam"></span></div><div id="pNow"></div>
   <div class="banner" id="pMuted" hidden>🔇 Ведущий временно выключил вам реакции и сообщения.</div>
@@ -251,7 +251,8 @@ function tabMsg(a){const q=a.msgs.filter(m=>m.st==="q"),old=a.msgs.filter(m=>m.s
 function tabBrd(a){return `<h4>Написать на экран</h4><textarea id="bText" maxlength="300" placeholder="Текст для экрана или для озвучки"></textarea>
  <div class="row">${btn("board","📝 На доску",0,"pri")}${btn("boardHide","Убрать с доски")}</div>
  <label class="chk"><input type="checkbox" id="bShow" checked> показывать текст на доске при озвучке</label>
- <div class="row">${btn("say","🔊 Озвучить нашим голосом",0,"pri")}${btn("notice","📣 Оповещение")}${btn("ttsPrep","Подготовить голос")}</div>
+ <div class="row">${btn("say","🔊 Озвучить нашим голосом",0,"pri")}${btn("notice","📣 Оповещение")}${btn("ttsPrep",a.tts?"Голос готов ✓":"Подготовить голос")}</div>
+ <div class="row">${btn("readMsgs",a.readMsgs?"Читать одобренные сообщения: да":"Читать одобренные сообщения: нет",{on:!a.readMsgs})}</div>
  <p class="muted">На доске сейчас: ${a.board?"«"+esc(a.board)+"»":"ничего"}. Озвучка идёт голосом ${a.vn==="dmitri"?"Дмитрия":"Ирины"}; первая загрузка голоса занимает до минуты, без интернета прочитает голос браузера.</p>`}
 function tabMed(a){let h=`<div class="row">${btn("_medload","⟳ Обновить список с GitHub")}${btn("soundStop","■ Стоп звук")}${btn("photoHide","Скрыть фото")}</div>`;
  const M=P.media;if(!M)h+='<p class="muted">Нажмите «Обновить список», чтобы загрузить файлы из папки kapitanskaya/media на GitHub.</p>';
