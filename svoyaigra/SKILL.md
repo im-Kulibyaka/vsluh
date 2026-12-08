@@ -5,7 +5,7 @@ description: "Шаблон «svoyaigra» — максимально прораб
 
 # svoyaigra — «Своя игра» по шаблону
 
-Код шаблона — в репозитории пользователя `im-Kulibyaka/vsluh` (раньше `mikhailkulinskii1910-jpg/vsluh`), папка `svoyaigra/`. Эталонная игра — `svoyaigra/games/kapitanskaya` (сайт: https://im-kulibyaka.github.io/vsluh/kapitanskaya/).
+Весь шаблон лежит **внутри навыка**: `assets/template/` (движок, инструменты, эталонная игра), а `scripts/new_game.py` разворачивает его в рабочую папку и создаёт заготовку новой игры. Та же копия есть в репозитории пользователя `im-Kulibyaka/vsluh` (раньше `mikhailkulinskii1910-jpg/vsluh`), папка `svoyaigra/` — если работаешь в этом репозитории, разворачивай туда. Эталонная игра — `svoyaigra/games/kapitanskaya` (сайт: https://im-kulibyaka.github.io/vsluh/kapitanskaya/).
 
 ```
 svoyaigra/
@@ -23,10 +23,12 @@ svoyaigra/
 
 ## 1. Подготовка
 ```bash
-cd svoyaigra/tools && npm install          # mqtt, tweetnacl, qrcode-generator, aedes, websocket-stream
-pip install --break-system-packages -q piper-tts   # озвучка
-cp -r ../games/kapitanskaya ../games/<id> && rm -rf ../games/<id>/build ../games/<id>/dist
+# <навык> — папка этого навыка (где лежит SKILL.md)
+python3 <навык>/scripts/new_game.py <id> "<Название>" --dir <рабочая папка>/svoyaigra [--grade "8 класс"]
+cd <рабочая папка>/svoyaigra/tools && npm install         # mqtt, tweetnacl, qrcode-generator, aedes, websocket-stream
+pip install --break-system-packages -q piper-tts        # озвучка
 ```
+`new_game.py` копирует шаблон (если его ещё нет в папке), создаёт `games/<id>/` из эталона «Капитанская дочка» и подставляет id, название, заголовок, имя файла и ключ сохранения. Поля `subtitle` и `foot` он помечает «ЗАМЕНИТЬ» — их, правила, вопросы, иллюстрации и ключ ведущего заполняешь сам (ниже). Если в репозитории уже есть `svoyaigra/` с более новым движком — передай её в `--dir`, шаблон не перезапишется.
 Playwright с Chromium уже стоит в облачной среде (`require('playwright')`).
 
 ## 2. config.json

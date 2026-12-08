@@ -64,7 +64,7 @@ for a, b in COLORS.items():
     t = t.replace(a, b)
 
 # 3. тексты игры
-TL = C["titleLines"]; letters = "|".join(TL); big_from = len(TL[0]) if len(TL) > 1 else 999
+TL = C["titleLines"]; letters = "|".join(TL); big_from = len(TL[0]) if len(TL) > 1 else (-1 if len(TL[0]) <= 7 else 999)  # короткое однострочное название — крупно
 rep("<title>Своя игра «Недоросль»</title>", "<title>Своя игра «" + C["title"] + "»</title>")
 rep('aria-label="Недоросль"></h1>', 'aria-label="' + C["title"] + '"></h1>')
 rep('[..."НЕДОРОСЛЬ"].map((c,i)=>`<span style=', '[...' + json.dumps(letters, ensure_ascii=False) + '].map((c,i)=>c==="|"?"<br>":`<span${i>' + str(big_from) + '?\' class="big"\':""} style=')
