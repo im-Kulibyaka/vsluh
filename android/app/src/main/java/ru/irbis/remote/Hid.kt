@@ -490,6 +490,8 @@ class TouchpadView(c: Context, private val sens: () -> Float, private val link: 
 
     override fun onMeasure(w: Int, h: Int) {
         val width = MeasureSpec.getSize(w)
-        setMeasuredDimension(width, (width * 0.62f).roundToInt())
+        // в панели высота по ширине (0.62), на весь экран (точный размер от веса) — занимаем всё
+        val height = if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) MeasureSpec.getSize(h) else (width * 0.62f).roundToInt()
+        setMeasuredDimension(width, height)
     }
 }
