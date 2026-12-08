@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1418">
+<title>Пульт «{{TITLE}}»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prata&family=Montserrat:wght@400;600;700&display=swap&subset=cyrillic">
+<style>
+:root{--ink:#0e1418;--panel:#16212a;--line:rgba(156,192,74,.35);--lime:#c9e47c;--lime2:#9cc04a;--sky:#5a9ccb;--sky2:#2f6f98;--text:#e6eef3;--muted:#9fb1bd;--warn:#e07a5f;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse 120% 60% at 50% -10%,#1d3a50,var(--ink) 60%) fixed,var(--ink);color:var(--text);font-family:Montserrat,system-ui,sans-serif;font-size:16px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));background:rgba(14,20,24,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header b{font-family:Prata,serif;font-weight:400;font-size:20px;color:var(--sky)}header span{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--lime2)}
+#net{width:10px;height:10px;border-radius:50%;background:var(--warn);margin-left:auto;box-shadow:0 0 8px var(--warn)}#net.on{background:var(--lime);box-shadow:0 0 8px var(--lime)}
+#admBtn{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;width:34px;height:30px;font-size:14px;opacity:.7}
+main{padding:16px;max-width:620px;margin:0 auto}
+.scr h2{font-family:Prata,serif;font-weight:400;font-size:26px;margin:8px 0 12px;color:#fff}.muted{color:var(--muted);font-size:14px;line-height:1.45}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+label{display:block;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:17px;color:var(--text);background:#0b1218;border:1px solid var(--line);border-radius:10px;padding:12px}
+textarea{min-height:90px;resize:vertical}
+button{font:inherit;cursor:pointer}
+.go{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:var(--sky2);color:#fff;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.go:active{transform:translateY(1px)}
+.spin{width:42px;height:42px;border-radius:50%;border:3px solid rgba(156,192,74,.25);border-top-color:var(--lime);animation:sp 1s linear infinite;margin:26px auto}@keyframes sp{to{transform:rotate(360deg)}}
+.hello{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.hello b{font-family:Prata,serif;font-weight:400;font-size:24px}.hello span{color:var(--lime)}
+#pNow{font-size:13px;color:var(--muted);margin-top:4px}
+.banner{background:rgba(224,122,95,.15);border:1px solid var(--warn);color:#ffd2c4;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+#rxGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#rxGrid button{aspect-ratio:1;font-size:30px;border:1px solid var(--line);border-radius:14px;background:#0b1218;transition:transform .15s}
+#rxGrid button.pop{animation:pop .45s ease}@keyframes pop{40%{transform:scale(1.3) rotate(-8deg)}}
+#rxGrid button:disabled,#mSend:disabled{opacity:.35}
+.mrow{display:flex;gap:8px;align-items:flex-end}.mrow textarea{min-height:60px}#mSend{flex:none;width:58px;height:58px;border:0;border-radius:12px;background:var(--sky2);color:#fff;font-size:22px}
+#mCount{font-size:11px;color:var(--muted);text-align:right;margin-top:4px}
+#myMsgs{list-style:none;padding:0;margin:8px 0 0}#myMsgs li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed rgba(156,192,74,.2);font-size:14px}
+#myMsgs em{font-style:normal;font-size:11px;color:var(--muted);white-space:nowrap}#myMsgs li.ok em{color:var(--lime)}#myMsgs li.no em{color:var(--warn)}
+.modal{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px}.modal[hidden]{display:none}
+.modal .card{width:100%;max-width:400px}#pwErr{color:var(--warn);font-size:13px;min-height:18px;margin-top:8px}
+.two{display:flex;gap:8px}.two button{flex:1}.ghost{width:100%;margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--text)}
+#toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:#0b1218;border:1px solid var(--lime2);color:var(--text);padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;opacity:0;pointer-events:none}
+#toast.on{animation:tt 3.2s ease}@keyframes tt{0%{opacity:0;transform:translate(-50%,10px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+/* панель ведущего */
+#tabs{position:sticky;top:55px;z-index:4;display:flex;gap:4px;overflow-x:auto;background:rgba(14,20,24,.95);padding:8px 0;margin:-8px 0 8px}
+#tabs button{flex:1;min-width:0;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:10px;padding:9px 2px;font-size:11px;font-weight:600;position:relative}
+#tabs button.on{background:var(--sky2);color:#fff;border-color:var(--sky)}#tabs i{position:absolute;top:-6px;right:-4px;font-style:normal;background:var(--warn);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;line-height:18px}#tabs i:empty{display:none}
+#aBody h4{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--lime2);margin:18px 0 8px}
+#aBody .row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#aBody button{border:1px solid var(--line);background:#0b1218;color:var(--text);border-radius:10px;padding:10px 12px;font-size:14px}
+#aBody button.pri{background:var(--sky2);border-color:var(--sky);color:#fff;font-weight:600}#aBody button.big{flex:1;padding:14px;font-size:16px;background:var(--sky2);color:#fff}
+#aBody button.warn{border-color:var(--warn);color:#ffc4b3}#aBody button:disabled{opacity:.25}#aBody button.sm{padding:8px 9px;font-size:12px}
+.stat{font-size:14px;color:var(--muted)}.stat b{color:#fff}
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}.qcard .eb{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--lime2)}
+.qcard .qq{font-family:Prata,serif;font-size:18px;line-height:1.35;margin:8px 0}.qcard .ans{background:rgba(201,228,124,.12);border:1px solid var(--lime2);border-radius:10px;padding:10px;font-size:17px;font-weight:600;color:var(--lime)}
+.qcard .ans span{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600}.qcard .ans small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:6px}
+.teams{display:flex;flex-direction:column;gap:6px}.tm{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.tm b{flex:1;font-family:Prata,serif;font-weight:400;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm em{font-style:normal;color:var(--lime);font-weight:700;min-width:44px;text-align:right}
+.tm.turn{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}.tm.locked{opacity:.4}.tm .plus{color:#cfe8a0}.tm .minus{color:#ffc4b3}.tm .ic{padding:8px}
+#cv{width:120px;flex:none;padding:9px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.grid .th{grid-column:1/-1;font-size:12px;color:var(--muted);margin-top:6px}.grid button{padding:10px 0!important;font-family:Prata,serif;font-size:16px!important}
+.pl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0}
+.pl b{font-family:Prata,serif;font-weight:400}.pl span{flex:1;color:var(--muted);font-size:13px}.pl.mute{border-color:var(--warn)}.pl.kicked{opacity:.6}
+.msg{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0}.msg p{margin:6px 0;font-size:16px}.msg span{color:var(--muted);font-size:13px}
+.msg.old{font-size:13px;color:var(--muted)}.msg.old em{font-style:normal;font-size:11px}.msg.old.ok em{color:var(--lime)}.msg.old.no em{color:var(--warn)}
+.chk{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--text)}.chk input{width:auto}
+.mf{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed rgba(156,192,74,.2)}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.im{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;font-size:12px}.im img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}
+</style></head><body>
+<header><b>{{TITLE}}</b><span>пульт</span><i id="net" title="Нет связи"></i><button id="admBtn" title="Вход для ведущего" aria-label="Вход для ведущего">🔑</button></header>
+<main>
+ <section id="sNoRoom" class="scr" hidden><h2>Нет кода комнаты</h2><p class="muted">Отсканируйте QR-код с экрана презентации: он откроет этот пульт с правильной ссылкой.</p></section>
+ <section id="sConn" class="scr"><div class="spin"></div><p class="muted" style="text-align:center">Подключаюсь к презентации…</p></section>
+ <section id="sWait" class="scr" hidden><h2>Ожидаем ведущего</h2><div class="spin"></div><p class="muted">Вход для игроков откроется, когда ведущий войдёт в пульт. Страницу можно не закрывать.</p></section>
+ <section id="sJoin" class="scr" hidden><h2>Вход в игру</h2><div class="card">
+  <label for="jName">Ваше имя</label><input id="jName" maxlength="24" autocomplete="nickname" placeholder="Например, Маша">
+  <label for="jTeam">Команда</label><select id="jTeam"></select><input id="jOwn" maxlength="24" placeholder="Название команды" hidden style="margin-top:8px">
+  <button class="go" id="jGo">Отправить заявку</button><p class="muted">Ведущий проверит и одобрит заявку. Если команды ещё нет, она появится на табло.</p></div></section>
+ <section id="sPend" class="scr" hidden><h2>Заявка отправлена</h2><div class="spin"></div><p class="muted">Ждём, пока ведущий её одобрит.</p></section>
+ <section id="sPlay" class="scr" hidden><div class="hello"><b id="pName"></b><span id="pTeam"></span></div><div id="pNow"></div>
+  <div class="banner" id="pMuted" hidden>🔇 Ведущий временно выключил вам реакции и сообщения.</div>
+  <div class="card"><label>Реакции — сразу на экран</label><div id="rxGrid"></div></div>
+  <div class="card"><label for="mText">Сообщение — после проверки ведущим</label><div class="mrow"><textarea id="mText" maxlength="160" placeholder="Ваше сообщение"></textarea><button id="mSend" aria-label="Отправить">➤</button></div><div id="mCount">0/160</div><ul id="myMsgs"></ul></div></section>
+ <section id="sOut" class="scr" hidden><h2>Вы вне игры</h2><p class="muted" id="outText"></p></section>
+ <section id="sAdmin" class="scr" hidden><div id="tabs"><button data-t="ctl">Пульт</button><button data-t="pl">Игроки<i id="bdgP"></i></button><button data-t="msg">Чат<i id="bdgM"></i></button><button data-t="brd">Доска</button><button data-t="med">Медиа</button></div><div id="aBody"></div></section>
+</main>
+<div id="pwd" class="modal" hidden><div class="card"><h2 style="font-family:Prata,serif;font-weight:400;margin:0 0 6px">Вход для ведущего</h2>
+ <label for="pwIn">Пароль администратора</label><input id="pwIn" type="password" autocomplete="current-password"><div id="pwErr"></div>
+ <div class="two"><button class="ghost" id="pwCancel">Отмена</button><button class="go" id="pwGo">Войти</button></div></div></div>
+<div id="toast" role="status"></div>
+<script>{{MQTT}}</script>
+<script>{{NACL}}</script>
+<script>{{KDNET}}</script>
+<script>{{PULT}}</script>
+</body></html>

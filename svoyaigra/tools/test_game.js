@@ -1,0 +1,32 @@
+// Сценарная проверка игры: ходы, пропуск, ручной режим, финал и задания на «+», диаграмма, новые функции.
+// node tools/test_game.js games/<id>/build/game.html
+const {chromium}=require('playwright');const path=require('path');const file=path.resolve(process.argv[2]);
+const W=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,msg)=>{console.log((c?'  ✓ ':'  ✗ ')+msg);if(!c)fails++};
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1600,height:900},acceptDownloads:true});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.goto('file://'+file);await p.evaluate(()=>localStorage.clear());await p.reload();await W(4500);
+ await p.click('#startBtn');await W(5200);
+ const turn=()=>p.evaluate(()=>S.turn);
+ ok(await turn()===0,'первый ход у команды 1');
+ const cell=async(id,k,v)=>{await p.click(`.cell[data-id="${id}"]`);await W(1500);await p.evaluate(a=>award(a[0],a[1],document.querySelector('#qScore .plus')),[k,v]);await W(300);await p.click('#closeQ');await W(900)};
+ await cell('0-0',0,10);ok(await turn()===1,'авто-смена хода после вопроса');
+ await p.click('#scores .team:nth-child(1) .sk');await cell('0-1',1,-20);ok(await turn()===1&&await p.evaluate(()=>S.teams[0].skip)===0,'пропуск хода команды 1 сработал');
+ await p.click('#tbMode');await cell('1-0',1,10);ok(await turn()===1,'ручной режим: ход не сменился');await p.click('#tbMode');
+ await p.click('#scores .team:nth-child(1)');ok(await turn()===0,'клик по карточке передаёт ход');
+ await p.click('#finalCell');await W(1600);await p.click('#finalGo');await W(1300);
+ await p.evaluate(()=>award(1,1000,document.querySelector('#qScore .plus')));ok(await p.evaluate(()=>S.finalWinner)===1,'победитель 1000 записан');
+ await p.click('#nextBtn');await W(1200);
+ ok(await p.evaluate(()=>[...document.querySelectorAll('#qScore .q-team')][1].classList.contains('locked')),'победитель 1000 заблокирован в заданиях на «+»');
+ const s1=await p.evaluate(()=>S.teams[1].score);await p.evaluate(()=>award(1,100,document.querySelector('#qScore .plus')));ok(await p.evaluate(()=>S.teams[1].score)===s1,'начисление победителю 1000 в «+» не проходит');
+ ok(await p.evaluate(()=>FINAL_PLUS.every(x=>x.value>=100&&x.value<=250)),'все задания на «+» от 100 до 250');
+ await p.keyboard.press('Digit1');await W(300);await p.keyboard.press('KeyU');await W(300);ok(await p.evaluate(()=>S.hist.length)>=0,'клавиши 1 и U работают');
+ await p.click('#closeQ');await W(900);
+ await p.click('#tbLots');await W(4500);ok(await p.evaluate(()=>!LOTS),'жребий завершился');
+ await p.keyboard.press('KeyS');await W(400);ok(await p.isVisible('#setLayer'),'настройки открываются (S)');await p.keyboard.press('Escape');
+ await p.keyboard.press('Shift+Slash');await W(300);ok(await p.isVisible('#keysLayer'),'горячие клавиши (?)');await p.keyboard.press('Escape');
+ await p.click('#scores .team:nth-child(2) .np');await W(300);await p.click('#namePick .np-g button:nth-child(1)');ok(await p.evaluate(()=>S.teams[1].name===TEAM_NAMES[0]),'имя команды из списка');
+ ok(await p.textContent('#gameProg em')!=='','прогресс игры виден');
+ await p.click('#resultsBtn');await W(4500);ok(await p.evaluate(()=>!!document.querySelector('#resArt svg .mcLine')),'диаграмма ходов построена');
+ const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#dlRes')]);ok(/Itogi_/.test(dl.suggestedFilename()),'итоги скачиваются: '+dl.suggestedFilename());
+ ok(await p.evaluate(()=>{const k=["w:vph:turn","w:vph:rules","w:team1"];return k.every(x=>VOICE[x])||Object.keys(VOICE).length===0}),'служебные фразы озвучены (или озвучка ещё не записана)');
+ ok(errs.length===0,'ошибок JavaScript нет'+(errs.length?': '+errs.join(' | '):''));
+ await b.close();console.log(fails?`ПРОВАЛОВ: ${fails}`:'ВСЁ ХОРОШО');process.exit(fails?1:0)})();

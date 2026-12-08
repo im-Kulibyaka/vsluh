@@ -552,7 +552,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ochre-hi);outli
 .rx span{font-size:58px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
 .rx em{font-style:normal;font-family:var(--f-ui);font-size:12px;letter-spacing:.08em;color:#fff;background:rgba(14,20,24,.75);border:1px solid var(--line);padding:2px 8px;margin-top:2px;white-space:nowrap}
 @keyframes rxUp{0%{transform:translate(0,0) scale(.6);opacity:0}12%{opacity:1;transform:translate(calc(var(--dx)*.2),-120px) scale(1.1)}80%{opacity:1}100%{transform:translate(var(--dx),-760px) scale(.9);opacity:0}}
-#msgStack{position:absolute;right:26px;top:96px;z-index:29;width:420px;display:flex;flex-direction:column;gap:12px;pointer-events:none}
+#msgStack{position:absolute;right:26px;top:190px;transition:top .4s ease;z-index:29;width:420px;display:flex;flex-direction:column;gap:12px;pointer-events:none}
 .msgcard{padding:14px 18px 16px;color:var(--parch-ink);box-shadow:0 16px 40px rgba(0,0,0,.55);border-left:5px solid var(--crimson);animation:mcIn .5s cubic-bezier(.2,.7,.2,1)}
 .msgcard.out{animation:mcOut .6s ease forwards}
 @keyframes mcIn{from{opacity:0;transform:translateX(80px)}to{opacity:1;transform:none}}@keyframes mcOut{to{opacity:0;transform:translateX(80px)}}
@@ -3070,13 +3070,14 @@ var qrcode = function() {
 
 </script>
 <script>
+const GAME={"id": "kapitanskaya", "title": "Капитанская дочка", "file": "Kapitanskaya_Svoya_igra", "site": "https://im-kulibyaka.github.io/vsluh/", "repo": "im-Kulibyaka/vsluh", "adminPub": "xkqbFhUgtLZPO1HvLqcsv9GyBc6deWaNqGdr5/vyS6g=", "adminSalt": "kdochka-admin-v1"};
 
 /* ===================== СВЯЗЬ ПРЕЗЕНТАЦИИ И ПУЛЬТА (общая часть) ===================== */
 const KD={
  brokers:[["wss://public.cloud.shiftr.io",{username:"public",password:"public"}],["wss://broker.emqx.io:8084/mqtt",{}],["wss://broker.hivemq.com:8884/mqtt",{}]],
- adminPub:"xkqbFhUgtLZPO1HvLqcsv9GyBc6deWaNqGdr5/vyS6g=",salt:"kdochka-admin-v1",iter:120000,
- pult:"https://im-kulibyaka.github.io/vsluh/kapitanskaya/pult.html",
- media:{api:"https://api.github.com/repos/im-Kulibyaka/vsluh/contents/kapitanskaya/media",site:"https://im-kulibyaka.github.io/vsluh/kapitanskaya/media/"},
+ adminPub:GAME.adminPub,salt:GAME.adminSalt,iter:120000,
+ pult:GAME.site+GAME.id+"/pult.html",
+ media:{api:"https://api.github.com/repos/"+GAME.repo+"/contents/"+GAME.id+"/media",site:GAME.site+GAME.id+"/media/"},
  reacts:["👏","😂","😮","🔥","❤️","👍","🤔","😱","🎉","🙏"]};
 const KDenc=new TextEncoder(),KDdec=new TextDecoder();
 function kdB64(u){let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
@@ -4067,11 +4068,11 @@ const _rrF=renderResults;renderResults=function(){_rrF();const a=sortedTeams();
  if(!$("dlRes")){const b=document.createElement("button");b.className="btn ghost";b.id="dlRes";b.textContent="Скачать итоги";b.onclick=downloadResults;document.querySelector("#results .actions").appendChild(b)}
  if(S.voice)setTimeout(()=>{const win=a.length>1&&a[0].score===a[1].score?null:a[0];playKeys(win?[VK("over"),VK("winner"),nameKey(win.k)]:[VK("over"),VK("draw")],[.5,.25])},1200)};
 function downloadResults(){const a=sortedTeams(),d=new Date(),pad=n=>String(n).padStart(2,"0");
- const lines=["Своя игра «Капитанская дочка» — итоги",`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`,"",
+ const lines=["Своя игра «"+GAME.title+"» — итоги",`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`,"",
   ...a.map((t,i)=>{const tot=(t.ok|0)+(t.bad|0);return `${i+1}. ${t.name} — ${t.score} баллов (верно: ${t.ok|0}, неверно: ${t.bad|0}, ${tot?Math.round((t.ok|0)/tot*100):0}% верных)${S.finalWinner===t.k?" ★ взяла 1000":""}`}),
   "","Ходы по порядку:",...S.log.map((m,i)=>`${i+1}. ${S.teams[m.k]?S.teams[m.k].name:"?"} — ${m.ok?"верно":"неверно"}`)];
  const blob=new Blob([lines.join("\r\n")],{type:"text/plain;charset=utf-8"}),u=URL.createObjectURL(blob),l=document.createElement("a");
- l.href=u;l.download="Itogi_Kapitanskaya_dochka.txt";document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},500);toast("Итоги сохранены в файл")}
+ l.href=u;l.download="Itogi_"+GAME.file+".txt";document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},500);toast("Итоги сохранены в файл")}
 
 /* горячие клавиши */
 function sayLeader(){const a=sortedTeams();if(a.length>1&&a[0].score===a[1].score){toast("Пока ничья");return}toast("Лидирует «"+a[0].name+"»: "+a[0].score);if(S.voice){const nk=nameKey(a[0].k);if(nk)playKeys([VK("leader"),nk],[.25])}}
@@ -4099,7 +4100,7 @@ const PRON={"Бопре": "Бопре́", "Белогорцы": "Белого́�
 const RM={on:false,room:null,topic:null,key:null,cli:null,bi:0,pl:{},msgs:[],adm:{},pk:null,lastSt:"",lastAst:{},board:"",photo:null,notify:true,audio:null,vits:null};
 function rmSavePl(){try{localStorage.setItem("kd_pl_"+RM.room,JSON.stringify({pl:RM.pl,msgs:RM.msgs.slice(-40)}))}catch(e){}}
 function rmInit(fresh){if(typeof mqtt==="undefined"||typeof nacl==="undefined"||typeof KD==="undefined")return;
- try{RM.room=(!fresh&&localStorage.getItem("kd_room"))||kdRid(10);localStorage.setItem("kd_room",RM.room)}catch(e){RM.room=kdRid(10)}
+ try{RM.room=(!fresh&&localStorage.getItem("kd_room_"+GAME.id))||kdRid(10);localStorage.setItem("kd_room_"+GAME.id,RM.room)}catch(e){RM.room=kdRid(10)}
  const k=kdRoom(RM.room);RM.topic=k.topic;RM.key=k.key;RM.pk=nacl.box.keyPair();RM.adm={};RM.lastAst={};RM.lastSt="";RM.pl={};RM.msgs=[];
  try{const d=JSON.parse(localStorage.getItem("kd_pl_"+RM.room)||"null");if(d){RM.pl=d.pl||{};RM.msgs=d.msgs||[]}}catch(e){}
  if(RM.cli){try{RM.cli.end(true)}catch(e){}RM.cli=null}RM.on=false;rmQR();rmInd();rmConnect(0)}
@@ -4248,8 +4249,9 @@ function rmEnsureTeam(name){name=kdClean(name,30);if(!name)return;if(S.teams.som
  S.teams.push({name,score:0,ok:0,bad:0,skip:0});save();if(current==="board")renderScores();else renderTurn();toast("На табло добавлена команда «"+name+"»")}
 function rmShowMsg(name,team,text){if(RM.readMsgs)setTimeout(()=>rmTTS(name+" пишет: "+text),400);const box=$("msgStack");if(box.childElementCount>3)box.firstElementChild.remove();const d=document.createElement("div");d.className="msgcard paper";
  d.innerHTML='<div class="mc-h"><b></b><span></span></div><div class="mc-t"></div>';d.querySelector("b").textContent=name;d.querySelector("span").textContent=team?"«"+team+"»":"";
- d.querySelector(".mc-t").textContent=text;box.appendChild(d);tone(SND.open);setTimeout(()=>{d.classList.add("out");setTimeout(()=>d.remove(),600)},11000)}
-function rmBoard(){const b=$("adminBoard");if(RM.board){b.querySelector(".ab-t").textContent=RM.board;b.hidden=false;b.classList.remove("in");void b.offsetWidth;b.classList.add("in");tone(SND.reveal)}else b.hidden=true}
+ d.querySelector(".mc-t").textContent=text;box.appendChild(d);rmPlaceMsgs();tone(SND.open);setTimeout(()=>{d.classList.add("out");setTimeout(()=>d.remove(),600)},11000)}
+function rmPlaceMsgs(){const b=$("adminBoard"),m=$("msgStack");m.style.top=(!b.hidden?Math.max(190,b.offsetTop+b.offsetHeight+18):190)+"px"}
+function rmBoard(){const b=$("adminBoard");if(RM.board){b.querySelector(".ab-t").textContent=RM.board;b.hidden=false;b.classList.remove("in");void b.offsetWidth;b.classList.add("in");tone(SND.reveal)}else b.hidden=true;rmPlaceMsgs()}
 function rmNotice(t){const d=document.createElement("div");d.className="notice";d.textContent=t;stage.appendChild(d);tone(SND.minus);setTimeout(()=>d.remove(),4200)}
 function rmGoodUrl(u){return typeof u==="string"&&/^https:\/\/[^\s"'<>]+$/i.test(u)}
 function rmSound(u){if(!rmGoodUrl(u))return;try{if(!RM.audio)RM.audio=new Audio();RM.audio.src=u;RM.audio.currentTime=0;RM.audio.play().catch(()=>toast("Браузер не дал включить звук: щёлкните один раз по экрану презентации"))}catch(e){}}

@@ -1,0 +1,40 @@
+// Сквозная проверка пульта: локальный брокер, презентация, игрок и ведущий в одном браузере.
+// node tools/test_pult.js games/<id>/build/game.html games/<id>/build/pult.html
+const {chromium}=require('playwright');const path=require('path');const crypto=require('crypto');
+const nacl=require(path.join(__dirname,'node_modules','tweetnacl'));
+const game=path.resolve(process.argv[2]),pultF=path.resolve(process.argv[3]);const W=ms=>new Promise(r=>setTimeout(r,ms));
+let fails=0;const ok=(c,msg)=>{console.log((c?'  ✓ ':'  ✗ ')+msg);if(!c)fails++};
+const aedes=require(path.join(__dirname,'node_modules','aedes'))();const ws=require(path.join(__dirname,'node_modules','websocket-stream'));const http=require('http');
+(async()=>{const srv=http.createServer();ws.createServer({server:srv},aedes.handle);await new Promise(r=>srv.listen(0,r));const BR='ws://localhost:'+srv.address().port;
+ const b=await chromium.launch();const errs=[];const mk=async vw=>{const c=await b.newContext({viewport:vw});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));return p};
+ const scr=p=>p.evaluate(()=>[...document.querySelectorAll('.scr')].find(s=>!s.hidden).id);
+ const pres=await mk({width:1600,height:900});await pres.goto('file://'+game+'?broker='+encodeURIComponent(BR));
+ await pres.waitForFunction(()=>RM.on,null,{timeout:20000});
+ // тестовый ключ ведущего вместо настоящего пароля
+ const salt=await pres.evaluate(()=>KD.salt);const seed=crypto.pbkdf2Sync('svoyaigra-test',salt,120000,32,'sha256');const pub=Buffer.from(nacl.sign.keyPair.fromSeed(new Uint8Array(seed)).publicKey).toString('base64');
+ await pres.evaluate(k=>KD.adminPub=k,pub);const room=await pres.evaluate(()=>RM.room);
+ const purl='file://'+pultF+'?r='+room+'&b=0&broker='+encodeURIComponent(BR);
+ const pl=await mk({width:390,height:844});await pl.goto(purl);await W(2500);ok(await scr(pl)==='sWait','игрок ждёт ведущего');
+ const ad=await mk({width:390,height:844});await ad.goto(purl);await ad.evaluate(k=>KD.adminPub=k,pub);await W(1000);
+ await ad.click('#admBtn');await ad.fill('#pwIn','wrong');await ad.click('#pwGo');await W(1500);ok(/Неверный/.test(await ad.textContent('#pwErr')),'неверный пароль отклонён');
+ await ad.fill('#pwIn','svoyaigra-test');await ad.click('#pwGo');await ad.waitForFunction(()=>P.ast,null,{timeout:20000});ok(true,'ведущий вошёл');
+ await W(1500);ok(await scr(pl)==='sJoin','игроку открылся вход');
+ await pl.fill('#jName','Тест');await pl.selectOption('#jTeam','__own');await pl.fill('#jOwn','Новая');await pl.click('#jGo');await W(1500);ok(await scr(pl)==='sPend','заявка ждёт одобрения');
+ await ad.click('#tabs button[data-t="pl"]');await W(300);await ad.click('#aBody button[data-c="approve"]');await W(1500);ok(await scr(pl)==='sPlay','игрок одобрен');
+ ok(await pres.evaluate(()=>S.teams.some(t=>t.name==='Новая')),'новая команда игрока появилась на табло');
+ await pl.click('#rxGrid button:nth-child(1)');await W(800);ok(await pres.evaluate(()=>document.querySelectorAll('#rxLayer .rx').length)>0,'реакция на экране');
+ await pl.fill('#mText','Привет!');await pl.click('#mSend');await W(1200);ok(await pres.evaluate(()=>document.querySelectorAll('#msgStack .msgcard').length)===0,'сообщение ждёт модерации');
+ await ad.click('#tabs button[data-t="msg"]');await W(300);await ad.click('#aBody button[data-c="msgOk"]');await W(1200);ok(await pres.evaluate(()=>document.querySelectorAll('#msgStack .msgcard').length)===1,'сообщение показано после одобрения');
+ await ad.click('#tabs button[data-t="pl"]');await W(300);await ad.click('#aBody button[data-c="mute"]');await W(1200);ok(await pl.isVisible('#pMuted'),'мут у игрока');
+ const n=await pres.evaluate(()=>document.querySelectorAll('#rxLayer .rx').length);await pl.evaluate(()=>send({t:"react",e:"🔥"}));await W(700);ok(await pres.evaluate(()=>document.querySelectorAll('#rxLayer .rx').length)===n,'в муте реакции не проходят');
+ await pl.evaluate(()=>send({t:"adminHello",epk:kdB64(nacl.randomBytes(32)),ts:Date.now(),sig:kdB64(nacl.randomBytes(64))}));await W(700);ok(await pres.evaluate(()=>Object.keys(RM.adm).length)===1,'поддельный вход ведущего отклонён');
+ await ad.click('#tabs button[data-t="ctl"]');await W(300);await ad.click('#aBody button[data-c="start"]');await W(6000);ok(await pres.evaluate(()=>current)==='board','запуск игры с пульта');
+ await ad.click('#aBody .grid button:not([disabled])');await W(2500);ok(await pres.evaluate(()=>$("qlayer").classList.contains("open")),'вопрос открыт с пульта');
+ ok(await ad.evaluate(()=>!!document.querySelector('.qcard .ans')),'ведущий видит ответ');
+ await ad.click('#aBody .tm button.plus');await W(1000);ok(await pres.evaluate(()=>S.teams[0].score)>0,'баллы с пульта');
+ await ad.click('#aBody button[data-c="reveal"]');await W(1000);ok(await pres.evaluate(()=>$("ansCard").classList.contains("show")),'ответ показан с пульта');
+ await ad.click('#aBody button[data-c="close"]');await W(1500);
+ await ad.click('#tabs button[data-t="brd"]');await W(300);await ad.fill('#bText','Проверка доски');await ad.click('#aBody button[data-c="board"]');await W(1000);ok(await pres.evaluate(()=>!$("adminBoard").hidden),'доска ведущего');
+ await ad.click('#tabs button[data-t="pl"]');await W(300);ad.once('dialog',d=>d.accept());await ad.click('#aBody button[data-c="kick"]');await W(1500);ok(await scr(pl)==='sOut','игрок удалён');
+ ok(errs.length===0,'ошибок JavaScript нет'+(errs.length?': '+errs.join(' | '):''));
+ await b.close();srv.close();aedes.close();console.log(fails?`ПРОВАЛОВ: ${fails}`:'ВСЁ ХОРОШО');process.exit(fails?1:0)})().catch(e=>{console.error('СБОЙ ТЕСТА:',e.message);process.exit(1)});
