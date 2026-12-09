@@ -409,7 +409,9 @@ class MainActivity : Activity() {
         }
         root.addView(status)
 
-        frame.addView(ScrollView(this).apply { isFillViewport = true; addView(root) }, FrameLayout.LayoutParams(-1, -1))
+        // на широких экранах (планшет/альбомная) контент по центру с ограничением ширины
+        val bounded = MaxWidthFrame(this, dp(760)).apply { addView(root, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_HORIZONTAL)) }
+        frame.addView(ScrollView(this).apply { isFillViewport = true; addView(bounded) }, FrameLayout.LayoutParams(-1, -1))
 
         val showUi: () -> Unit = {
             title.type("krisa37™")
@@ -3437,5 +3439,16 @@ class MainActivity : Activity() {
         private const val PREF_PROJ = "proj_brand"
         private const val ACTION_PERMISSION = "ru.irbis.remote.USB_PERMISSION"
         private const val ACTION_FLASH_PERM = "ru.irbis.remote.USB_FLASH_PERMISSION"
+    }
+}
+
+/** Ограничивает ширину контента и центрирует его — на планшете/в альбомной ориентации не растягивается во всю ширину. */
+class MaxWidthFrame(c: android.content.Context, private val maxPx: Int) : android.widget.FrameLayout(c) {
+    override fun onMeasure(ws: Int, hs: Int) {
+        val avail = MeasureSpec.getSize(ws)
+        if (maxPx in 1 until avail) {
+            super.onMeasure(MeasureSpec.makeMeasureSpec(maxPx, MeasureSpec.EXACTLY), hs)
+            setMeasuredDimension(avail, measuredHeight)   // сам во всю ширину, ребёнок (layout_gravity=center) — по центру
+        } else super.onMeasure(ws, hs)
     }
 }
