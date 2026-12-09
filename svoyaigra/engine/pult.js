@@ -66,7 +66,7 @@ function onDirect(o){switch(o.t){
 $("admBtn").onclick=()=>{if(P.adm){adminLogout();return}$("pwd").hidden=false;$("pwIn").value="";setTimeout(()=>$("pwIn").focus(),50)};
 $("pwCancel").onclick=()=>$("pwd").hidden=true;
 $("pwIn").onkeydown=e=>{if(e.key==="Enter")$("pwGo").click()};
-$("pwGo").onclick=async()=>{const pw=$("pwIn").value;if(!pw)return;$("pwGo").disabled=true;$("pwErr").textContent="Проверяю…";
+$("pwGo").onclick=async()=>{const pw=$("pwIn").value.normalize("NFKC").trim();if(!pw)return;$("pwGo").disabled=true;$("pwErr").textContent="Проверяю…";
  try{if(!(window.crypto&&crypto.subtle))throw new Error("Браузер не поддерживает шифрование");
   const base=await crypto.subtle.importKey("raw",KDenc.encode(pw),"PBKDF2",false,["deriveBits"]);
   const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:KDenc.encode(KD.salt),iterations:KD.iter,hash:"SHA-256"},base,256);
