@@ -6,7 +6,7 @@
   python3 tools/make.py games/<id> --no-test    без проверок и скриншотов
   python3 tools/make.py games/<id> --draft      черновик: ошибки check_game.js (системы шаблона, свой вид) не останавливают сборку
 
-Результат: games/<id>/dist/ — содержимое папки <id>/ на сайте (index.html, <file>.html, .zip, skachat.html, pult.html, media/).
+Результат: games/<id>/dist/ — содержимое папки <id>/ на сайте (index.html, <file>.html, .zip, skachat.html, pult.html, qr.png, qr.svg, media/).
 """
 import os, sys, json, shutil, subprocess, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
@@ -37,6 +37,7 @@ sk = open(ROOT + "engine/skachat.template.html", encoding="utf-8").read()
 for k, v in {"{{TITLE}}": "Своя игра «" + C["title"] + "»", "{{TITLE_UPPER}}": C["title"].upper(), "{{GRADE}}": C.get("grade", ""), "{{FILE}}": C["file"] + ".html", "{{ZIP}}": C["file"] + ".zip"}.items(): sk = sk.replace(k, v)
 open(DIST + "skachat.html", "w", encoding="utf-8").write(sk)
 if os.path.isdir(G + "media"): shutil.copytree(G + "media", DIST + "media")
+run("node", T + "qr_card.js", G, DIST)  # QR на игру: dist/qr.png (карточка для печати) и qr.svg
 size = os.path.getsize(DIST + "index.html") / 1048576
 print(f"dist готов: {DIST}  (игра {size:.1f} МБ{' — больше 16 МБ, Artifact не примет' if size > 16 else ''})")
 if "--no-test" not in args:

@@ -120,8 +120,9 @@ python3 tools/make.py games/<id>            # всё: озвучка, офлай
 
 ## 9. Публикация
 - **Artifact:** `games/<id>/build/game.html` (icon `theater` при первой публикации, дальше — тот же путь).
+- **QR на игру:** `dist/qr.png` (карточка для печати и показа, в цветах стиля) и `dist/qr.svg` делает `make.py` (`node tools/qr_card.js games/<id> [папка]`); ссылка — `site + id + /`. Отправь пользователю qr.png вместе со ссылкой на игру.
 - **Файл для компьютера:** `games/<id>/dist/<file>.html` (SendUserFile, display: attach) — по просьбе.
-- **GitHub Pages:** скопируй `games/<id>/dist/*` в `<repo>/<id>/` (index.html, <file>.html, .zip, skachat.html, pult.html, media/), закоммить в рабочую ветку (с атрибуцией из system-reminder), PR и слияние — по просьбе пользователя. Если `gh api` отказывает из-за переименования репозитория — подключи новое имя через add_repo или попроси пользователя слить PR. Проверь сборку «pages build and deployment» для коммита слияния.
+- **GitHub Pages:** скопируй `games/<id>/dist/*` в `<repo>/<id>/` (index.html, <file>.html, .zip, skachat.html, pult.html, qr.png, qr.svg, media/), закоммить в рабочую ветку (с атрибуцией из system-reminder), PR и слияние — по просьбе пользователя. Если `gh api` отказывает из-за переименования репозитория — подключи новое имя через add_repo или попроси пользователя слить PR. Проверь сборку «pages build and deployment» для коммита слияния.
 - Фото и звуки с телефона ведущего идут частями по 16 КБ через тот же зашифрованный канал (shiftr.io пропускает сообщения < 64 КБ), хранятся в браузере презентации (IndexedDB) и переживают перезагрузку. Проверка через настоящий брокер: `BROKER=wss://public.cloud.shiftr.io node tools/test_pult.js …`.
 - Пульт работает только с сайта (QR ведёт на `site + id + /pult.html`); связь — публичный брокер shiftr.io через порт 443, всё зашифровано.
 
