@@ -237,6 +237,8 @@ class MainActivity : Activity() {
 
     private val keyViews = ArrayList<KeyView>()
     private lateinit var bg: TerminalBackground
+    private var rootFrame: FrameLayout? = null      // корень для оверлеев (полноэкранный тачпад)
+    private var fullTouch: View? = null             // активный оверлей полноэкранного тачпада
 
     private fun buildUi(withSplash: Boolean): View {
         getPreferences(MODE_PRIVATE).let {
@@ -431,6 +433,7 @@ class MainActivity : Activity() {
             splash = SplashView(this, boot) { frame.removeView(splash); showUi() }
             frame.addView(splash, FrameLayout.LayoutParams(-1, -1))
         } else ui.post(showUi)
+        rootFrame = frame
         return frame
     }
 
@@ -1985,6 +1988,7 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        if (fullTouch != null) { closeFullTouchpad(); return }
         val w = showWeb
         if (w != null && ::showPanel.isInitialized && showPanel.isShown && w.canGoBack()) { w.goBack(); return }
         @Suppress("DEPRECATION") super.onBackPressed()
@@ -2433,29 +2437,32 @@ class MainActivity : Activity() {
         mouseBtns.forEach { (b, _) -> styleTab(b, false) }
     }
 
-    /** Полноэкранный тачпад: большое поле + две кнопки (левая/правая) снизу, как на ноутбуке. */
+    /** Полноэкранный тачпад: большое поле + две кнопки (левая/правая) снизу, как на ноутбуке.
+     *  Делаем оверлеем внутри активности (а не Dialog) — так гарантированно рисуется и содержимое, и текстура. */
     private fun openFullTouchpad() {
-        val d = android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+        val frame = rootFrame ?: return
+        if (fullTouch != null) return
         val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setBackgroundColor(Term.BG); setPadding(dp(8), dp(8), dp(8), dp(8))
+            orientation = LinearLayout.VERTICAL; setBackgroundColor(Term.BG)
+            setPadding(dp(10), dp(10), dp(10), dp(10)); isClickable = true   // перехватываем касания, не пропускаем на фон
         }
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         top.addView(text("тачпад — ведите пальцем, кнопки снизу", 13f, Term.DIM).apply {
-            typeface = Term.ru; gravity = Gravity.CENTER_VERTICAL }, LinearLayout.LayoutParams(0, dp(40), 1f))
-        top.addView(mocButton("[ ✕ ]") { d.dismiss() }.apply { typeface = Term.ru; setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f) },
-            LinearLayout.LayoutParams(dp(64), dp(40)))
+            typeface = Term.ru; gravity = Gravity.CENTER_VERTICAL }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        top.addView(mocButton("[ ✕ закрыть ]") { closeFullTouchpad() }.apply { typeface = Term.ru; setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f) },
+            LinearLayout.LayoutParams(dp(140), dp(44)))
         root.addView(top)
-        // поле с выраженной текстурой (strong=true) на подложке-рамке, чтобы было видно на весь экран
+        // поле с выраженной текстурой (strong=true), занимает всё оставшееся место
         val pad = TouchpadView(this, { hidSens }, {
             hid?.takeIf { it.state == HidLink.State.READY || it.state == HidLink.State.USB_OFF }
                 ?: null.also { if (hid?.state != HidLink.State.SCANNING) say("> донгл не подключён — [ подключить ]", err = true) }
         }, { drawMode }, true)
-        root.addView(pad, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8) })
+        root.addView(pad, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(10) })
         var mask = 0
         fun hold(bit: Int, label: String): TextView {
             // выделенные кнопки: рамка-плашка + подсветка при нажатии
             val b = mocButton(label) {}.apply {
-                typeface = Term.ru; setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+                typeface = Term.ru; setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
                 background = Term.boxBg(this@MainActivity); setTextColor(Term.FG)
             }
             b.setOnTouchListener { v, e ->
@@ -2469,11 +2476,19 @@ class MainActivity : Activity() {
         }
         root.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            addView(hold(1, "ЛЕВАЯ"), LinearLayout.LayoutParams(0, dp(72), 1f))
-            addView(hold(2, "ПРАВАЯ"), LinearLayout.LayoutParams(0, dp(72), 1f).apply { leftMargin = dp(8) })
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        d.setOnDismissListener { hid?.buttons(0) }
-        d.show()
+            addView(hold(1, "ЛЕВАЯ"), LinearLayout.LayoutParams(0, dp(76), 1f))
+            addView(hold(2, "ПРАВАЯ"), LinearLayout.LayoutParams(0, dp(76), 1f).apply { leftMargin = dp(10) })
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        fullTouch = root
+        frame.addView(root, FrameLayout.LayoutParams(-1, -1))
+        root.bringToFront()
+    }
+
+    private fun closeFullTouchpad() {
+        val v = fullTouch ?: return
+        hid?.buttons(0)
+        rootFrame?.removeView(v)
+        fullTouch = null
     }
 
     /** Спросить название и открыть приложение на компьютере через меню «Пуск». */
