@@ -16,6 +16,8 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -34,6 +36,7 @@ class MainActivity : Activity() {
     private lateinit var permissions: LinearLayout
     private lateinit var crashBox: LinearLayout
     private lateinit var crashText: TextView
+    private lateinit var bluetoothStatus: TextView
 
     /** Разрешения, которые уже запрашивали в этом запуске (чтобы не открывать одно и то же снова и снова). */
     private val asked = mutableSetOf<String>()
@@ -74,9 +77,25 @@ class MainActivity : Activity() {
             text = "Режим без пароля: окно отключается одной кнопкой"
             isChecked = alarmNoPassword(this@MainActivity)
         }
+        val outputGroup = RadioGroup(this).apply {
+            orientation = RadioGroup.VERTICAL
+            addView(RadioButton(this@MainActivity).apply {
+                id = OUTPUT_DEFAULT
+                text = "Как сейчас (системный вывод звука)"
+            })
+            addView(RadioButton(this@MainActivity).apply {
+                id = OUTPUT_BLUETOOTH
+                text = "Bluetooth-наушники (если не подключены — как сейчас)"
+            })
+            check(if (alarmUseBluetooth(this@MainActivity)) OUTPUT_BLUETOOTH else OUTPUT_DEFAULT)
+        }
+        bluetoothStatus = TextView(this).apply {
+            textSize = 14f
+            setPadding(0, dp(6), 0, 0)
+        }
         val saveButton = Button(this).apply {
             text = "Сохранить настройки"
-            setOnClickListener { saveSettings(passwordField, delayField, noPasswordBox) }
+            setOnClickListener { saveSettings(passwordField, delayField, noPasswordBox, outputGroup) }
         }
 
         val permHeader = header("Разрешения (нужны все, отмеченные ✗)")
@@ -118,6 +137,9 @@ class MainActivity : Activity() {
             addView(label("Задержка до срабатывания, сек (0 — сразу)"))
             addView(delayField, LinearLayout.LayoutParams(match, wrap))
             addView(noPasswordBox, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+            addView(label("Вывод звука сигнализации"))
+            addView(outputGroup, LinearLayout.LayoutParams(match, wrap))
+            addView(bluetoothStatus, LinearLayout.LayoutParams(match, wrap))
             addView(saveButton, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
             addView(permHeader)
             addView(permissions, LinearLayout.LayoutParams(match, wrap))
@@ -133,7 +155,12 @@ class MainActivity : Activity() {
         if (flowActive) continueFlow()
     }
 
-    private fun saveSettings(passwordField: EditText, delayField: EditText, noPasswordBox: CheckBox) {
+    private fun saveSettings(
+        passwordField: EditText,
+        delayField: EditText,
+        noPasswordBox: CheckBox,
+        outputGroup: RadioGroup,
+    ) {
         val password = passwordField.text.toString().trim()
         val delay = delayField.text.toString().trim().toIntOrNull()
         when {
@@ -144,6 +171,7 @@ class MainActivity : Activity() {
                 setAlarmPassword(this, password)
                 setAlarmDelaySeconds(this, delay)
                 setAlarmNoPassword(this, noPasswordBox.isChecked)
+                setAlarmUseBluetooth(this, outputGroup.checkedRadioButtonId == OUTPUT_BLUETOOTH)
                 toast("Настройки сохранены")
             }
         }
@@ -218,6 +246,12 @@ class MainActivity : Activity() {
     }
 
     private fun refresh() {
+        val bt = findBluetoothOutput(this)
+        bluetoothStatus.text = if (bt != null) {
+            "Bluetooth-наушники подключены: ${bt.productName}"
+        } else {
+            "Bluetooth-наушники не подключены"
+        }
         val on = isAlarmEnabled(this)
         status.text = if (on) "Сигнализация ВКЛЮЧЕНА" else "Сигнализация выключена"
         status.setTextColor(if (on) Color.RED else Color.DKGRAY)
@@ -294,4 +328,9 @@ class MainActivity : Activity() {
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private companion object {
+        const val OUTPUT_DEFAULT = 1
+        const val OUTPUT_BLUETOOTH = 2
+    }
 }

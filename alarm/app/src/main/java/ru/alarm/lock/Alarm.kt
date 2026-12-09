@@ -2,10 +2,12 @@ package ru.alarm.lock
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
+import android.os.Build
 import android.view.KeyEvent
 import kotlin.math.PI
 import kotlin.math.sin
@@ -20,6 +22,7 @@ private const val KEY_ENABLED = "enabled"
 private const val KEY_PASSWORD = "password"
 private const val KEY_DELAY = "delay"
 private const val KEY_NO_PASSWORD = "no_password"
+private const val KEY_BLUETOOTH = "bluetooth_output"
 
 private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -43,6 +46,22 @@ fun alarmDelaySeconds(context: Context): Int = prefs(context).getInt(KEY_DELAY, 
 
 fun setAlarmDelaySeconds(context: Context, seconds: Int) {
     prefs(context).edit().putInt(KEY_DELAY, seconds).apply()
+}
+
+/** Вывод звука: true — на Bluetooth-наушники, false — как сейчас (системный выход). */
+fun alarmUseBluetooth(context: Context): Boolean = prefs(context).getBoolean(KEY_BLUETOOTH, false)
+
+fun setAlarmUseBluetooth(context: Context, enabled: Boolean) {
+    prefs(context).edit().putBoolean(KEY_BLUETOOTH, enabled).apply()
+}
+
+/** Bluetooth-наушники (A2DP или BLE), если подключены. */
+fun findBluetoothOutput(context: Context): AudioDeviceInfo? {
+    val audio = context.getSystemService(AudioManager::class.java)
+    return audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).firstOrNull { d ->
+        d.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+            (Build.VERSION.SDK_INT >= 31 && d.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
+    }
 }
 
 /** Режим без пароля: окно отключается одной кнопкой. */
@@ -98,6 +117,10 @@ class AlarmSound(private val context: Context) {
                 .build()
             track = t
             playing = true
+            // Вывод на Bluetooth-наушники, если выбран режим и они подключены; иначе — как сейчас.
+            if (alarmUseBluetooth(context)) {
+                findBluetoothOutput(context)?.let { runCatching { t.setPreferredDevice(it) } }
+            }
             t.play()
 
             thread = Thread {
