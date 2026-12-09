@@ -10,7 +10,7 @@ description: "Шаблон «svoyaigra» — максимально прораб
 ```
 svoyaigra/
   engine/     общий движок: template.html, turns.js (ходы), features.js (голоса, настройки, жребий…),
-              remote.js + kdnet.js (пульт: сторона презентации), pult_src.html + pult.js (сайт-пульт),
+              remote.js + kdnet.js (пульт: сторона презентации), pult_src.html + pult.js (сайт-пульт), perf.js (авто-лёгкие эффекты на слабых ПК),
               extra.css (оформление и анимации), skachat.template.html,
               styles/ — готовые стили (*.json + *.css): ink-sky, theatre, forest, cosmos, city
   games/<id>/ одна игра: config.json, content.js, art.js, pron.json, sig.png, media/ (звуки и фото для пульта)

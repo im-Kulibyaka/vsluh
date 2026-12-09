@@ -128,7 +128,8 @@ if not ST.get("colors"):  # не эталонная палитра: перекр
 FEAT = open(E + "features.js", encoding="utf-8").read()
 PRON = json.load(open(PRONF, encoding="utf-8")).get("replace", {}) if os.path.exists(PRONF) else {}
 REMOTE = "const PRON=" + json.dumps(PRON, ensure_ascii=False) + ";\n" + open(E + "remote.js", encoding="utf-8").read()
-i = t.rindex("</script>"); t = t[:i] + TURNS + FEAT + REMOTE + t[i:]
+PERFJS = open(E + "perf.js", encoding="utf-8").read()
+i = t.rindex("</script>"); t = t[:i] + TURNS + FEAT + REMOTE + PERFJS + t[i:]
 VEN = ROOT + "tools/node_modules/"
 if not os.path.isdir(VEN): sys.exit("Нет библиотек: выполните  cd svoyaigra/tools && npm install")
 def lib(p): return open(p, encoding="utf-8").read().replace("</script", "<\\/script")

@@ -193,3 +193,16 @@
 /* сообщение ведущего в чате */
 .msgcard.adm{border-left-color:var(--ochre);background:linear-gradient(180deg,#fffaf0,var(--parch))}
 .msgcard.adm .mc-h{color:var(--ochre)}
+
+/* ---------- производительность: не анимировать то, чего не видно ---------- */
+/* иконки тем на табло крошечные — без анимаций внутри (было ~220 анимаций на табло) */
+#grid .theme svg *{animation:none!important}
+/* скрытые экраны и табло под открытым вопросом / котом / финалом стоят на паузе */
+.screen:not(.active) *{animation-play-state:paused!important}
+#stage.ovl #board *,#stage.ovl #bgArt *{animation-play-state:paused!important}  /* .ovl ставит perf.js (без :has — он дорог) */
+/* облака перехода, улетевшие за край, не дрейфуют */
+#curtain:not(.closed) .cd,#curtain:not(.closed) .cd2{animation-play-state:paused!important}
+/* лёгкие эффекты (Настройки → Эффекты, или включаются сами на слабом компьютере):
+   картинки и фон неподвижны, остаются плавные движения целых карточек, переходы и частицы (меньше) */
+#stage.lite .svgA *,#stage.lite #bgArt *,#stage.lite #introTitle *{animation:none!important}
+#stage.lite .paper{box-shadow:0 10px 24px rgba(0,0,0,.45)}

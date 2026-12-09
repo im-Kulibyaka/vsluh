@@ -93,13 +93,15 @@ function renderSettings(){fx();const R=$("setRows");
   seg("Время на вопрос",[["std","30/45 с"],["60","60 с"],["90","90 с"],["off","Без таймера"]],S.timeMode)+
   seg("Тиканье таймера (5 с)",[[1,"Да"],[0,"Нет"]],S.tick?1:0)+
   seg("Звуки",[[1,"Вкл"],[0,"Выкл"]],S.sound?1:0)+
-  seg("Смена хода",[[1,"Авто"],[0,"Вручную"]],S.auto?1:0);
- const keys=["voice",...(HAS_V2?["voiceName"]:[]),"rate","readAns","annTurn","timeMode","tick","sound","auto"];
+  seg("Смена хода",[[1,"Авто"],[0,"Вручную"]],S.auto?1:0)+
+  seg("Эффекты"+(S.perf==="auto"&&typeof PERF!=="undefined"&&PERF.auto?" (сейчас лёгкие)":""),[["auto","Авто"],["full","Полные"],["lite","Лёгкие"]],S.perf||"auto");
+ const keys=["voice",...(HAS_V2?["voiceName"]:[]),"rate","readAns","annTurn","timeMode","tick","sound","auto","perf"];
  R.querySelectorAll(".seg").forEach((sg,i)=>sg.querySelectorAll("button").forEach(b=>b.onclick=()=>{const key=keys[i],v=b.dataset.v;
   if(key==="voice"){if((v==="1")!==!!S.voice)toggleVoice()}
   else if(key==="voiceName"){S.voiceName=v;save();applyVoice();if(S.voice)playKeys([VK(v)])}
   else if(key==="rate"){S.rate=+v;save();if(S.voice)playKeys([VK(S.voiceName)])}
   else if(key==="timeMode"){S.timeMode=v;save()}
+  else if(key==="perf"){S.perf=v;if(v!=="auto")PERF.auto=false;save();perfApply()}
   else{S[key]=v==="1";save();if(key==="sound")syncSound();if(key==="auto")renderTurn()}
   tone(SND.open);renderSettings()}))}
 function openSettings(){renderSettings();$("setLayer").hidden=false}
@@ -143,6 +145,6 @@ addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;
  if(e.code==="ArrowRight")advanceTurn(1,false);else if(e.code==="ArrowLeft")advanceTurn(-1,false);else if(e.code==="KeyL")drawLots();else if(e.code==="KeyS")openSettings()});
 
 /* новая игра сохраняет настройки */
-const _dyF=$("dlgYes").onclick;$("dlgYes").onclick=()=>{fx();const keep={voiceName:S.voiceName,rate:S.rate,readAns:S.readAns,annTurn:S.annTurn,tick:S.tick,timeMode:S.timeMode,auto:S.auto};_dyF();Object.assign(S,keep);S.hist=[];save();renderScores()};
+const _dyF=$("dlgYes").onclick;$("dlgYes").onclick=()=>{fx();const keep={voiceName:S.voiceName,rate:S.rate,readAns:S.readAns,annTurn:S.annTurn,tick:S.tick,timeMode:S.timeMode,auto:S.auto,perf:S.perf};_dyF();Object.assign(S,keep);S.hist=[];save();renderScores()};
 
 renderScores();

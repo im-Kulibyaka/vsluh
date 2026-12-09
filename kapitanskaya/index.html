@@ -563,6 +563,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ochre-hi);outli
 /* сообщение ведущего в чате */
 .msgcard.adm{border-left-color:var(--ochre);background:linear-gradient(180deg,#fffaf0,var(--parch))}
 .msgcard.adm .mc-h{color:var(--ochre)}
+
+/* ---------- производительность: не анимировать то, чего не видно ---------- */
+/* иконки тем на табло крошечные — без анимаций внутри (было ~220 анимаций на табло) */
+#grid .theme svg *{animation:none!important}
+/* скрытые экраны и табло под открытым вопросом / котом / финалом стоят на паузе */
+.screen:not(.active) *{animation-play-state:paused!important}
+#stage.ovl #board *,#stage.ovl #bgArt *{animation-play-state:paused!important}  /* .ovl ставит perf.js (без :has — он дорог) */
+/* облака перехода, улетевшие за край, не дрейфуют */
+#curtain:not(.closed) .cd,#curtain:not(.closed) .cd2{animation-play-state:paused!important}
+/* лёгкие эффекты (Настройки → Эффекты, или включаются сами на слабом компьютере):
+   картинки и фон неподвижны, остаются плавные движения целых карточек, переходы и частицы (меньше) */
+#stage.lite .svgA *,#stage.lite #bgArt *,#stage.lite #introTitle *{animation:none!important}
+#stage.lite .paper{box-shadow:0 10px 24px rgba(0,0,0,.45)}
 /* Стиль «Тушь и небо» (эталон «Капитанская дочка»): небесное свечение сцены */
 #stage{background:
   radial-gradient(ellipse 70% 55% at 50% -5%, rgba(90,156,203,.30), transparent 70%),
@@ -4059,13 +4072,15 @@ function renderSettings(){fx();const R=$("setRows");
   seg("Время на вопрос",[["std","30/45 с"],["60","60 с"],["90","90 с"],["off","Без таймера"]],S.timeMode)+
   seg("Тиканье таймера (5 с)",[[1,"Да"],[0,"Нет"]],S.tick?1:0)+
   seg("Звуки",[[1,"Вкл"],[0,"Выкл"]],S.sound?1:0)+
-  seg("Смена хода",[[1,"Авто"],[0,"Вручную"]],S.auto?1:0);
- const keys=["voice",...(HAS_V2?["voiceName"]:[]),"rate","readAns","annTurn","timeMode","tick","sound","auto"];
+  seg("Смена хода",[[1,"Авто"],[0,"Вручную"]],S.auto?1:0)+
+  seg("Эффекты"+(S.perf==="auto"&&typeof PERF!=="undefined"&&PERF.auto?" (сейчас лёгкие)":""),[["auto","Авто"],["full","Полные"],["lite","Лёгкие"]],S.perf||"auto");
+ const keys=["voice",...(HAS_V2?["voiceName"]:[]),"rate","readAns","annTurn","timeMode","tick","sound","auto","perf"];
  R.querySelectorAll(".seg").forEach((sg,i)=>sg.querySelectorAll("button").forEach(b=>b.onclick=()=>{const key=keys[i],v=b.dataset.v;
   if(key==="voice"){if((v==="1")!==!!S.voice)toggleVoice()}
   else if(key==="voiceName"){S.voiceName=v;save();applyVoice();if(S.voice)playKeys([VK(v)])}
   else if(key==="rate"){S.rate=+v;save();if(S.voice)playKeys([VK(S.voiceName)])}
   else if(key==="timeMode"){S.timeMode=v;save()}
+  else if(key==="perf"){S.perf=v;if(v!=="auto")PERF.auto=false;save();perfApply()}
   else{S[key]=v==="1";save();if(key==="sound")syncSound();if(key==="auto")renderTurn()}
   tone(SND.open);renderSettings()}))}
 function openSettings(){renderSettings();$("setLayer").hidden=false}
@@ -4109,7 +4124,7 @@ addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;
  if(e.code==="ArrowRight")advanceTurn(1,false);else if(e.code==="ArrowLeft")advanceTurn(-1,false);else if(e.code==="KeyL")drawLots();else if(e.code==="KeyS")openSettings()});
 
 /* новая игра сохраняет настройки */
-const _dyF=$("dlgYes").onclick;$("dlgYes").onclick=()=>{fx();const keep={voiceName:S.voiceName,rate:S.rate,readAns:S.readAns,annTurn:S.annTurn,tick:S.tick,timeMode:S.timeMode,auto:S.auto};_dyF();Object.assign(S,keep);S.hist=[];save();renderScores()};
+const _dyF=$("dlgYes").onclick;$("dlgYes").onclick=()=>{fx();const keep={voiceName:S.voiceName,rate:S.rate,readAns:S.readAns,annTurn:S.annTurn,tick:S.tick,timeMode:S.timeMode,auto:S.auto,perf:S.perf};_dyF();Object.assign(S,keep);S.hist=[];save();renderScores()};
 
 renderScores();
 const PRON={"Бопре": "Бопре́", "Белогорцы": "Белого́рцы", "Оренбуржцы": "Оренбу́ржцы", "Летописцы": "Ле́тописцы", "Вороны": "Во́роны"};
@@ -4361,6 +4376,22 @@ addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.code===
  $("setQR").onclick=()=>{$("setLayer").hidden=true;$("qrLayer").hidden=false};
  $("setRoom").onclick=()=>{rmInit(true);toast("Создана новая комната: покажите игрокам новый QR-код")}})();
 rmInit(false);
+
+/* ===================== ПРОИЗВОДИТЕЛЬНОСТЬ: лёгкие эффекты ===================== */
+/* S.perf: "auto" (по умолчанию — замер плавности и автопереключение), "full", "lite" */
+const PERF={motes0:typeof motes!=="undefined"?motes.slice():[],auto:false,checks:0};
+function perfApply(){const lite=S.perf==="lite"||(S.perf!=="full"&&PERF.auto);$("stage").classList.toggle("lite",lite);
+ if(typeof motes!=="undefined"){const n=lite?Math.min(40,PERF.motes0.length):PERF.motes0.length;motes.splice(0,motes.length,...PERF.motes0.slice(0,n))}}
+function perfMeasure(ms){return new Promise(res=>{let n=0;const t0=performance.now();function f(t){n++;if(t-t0<ms)requestAnimationFrame(f);else res(n*1000/(t-t0))}requestAnimationFrame(f)})}
+async function perfCheck(){if(S.perf!=="auto"||PERF.auto||document.hidden||PERF.checks>=4)return;PERF.checks++;const fps=await perfMeasure(2000);
+ if(fps<42&&S.perf==="auto"&&!document.hidden){PERF.auto=true;perfApply();toast("Компьютер не успевает — включены лёгкие эффекты (Настройки → Эффекты)")}}
+(function(){if(S.perf==null)S.perf="auto";perfApply();setTimeout(perfCheck,3500);
+ // повторный замер на табло и при первом вопросе
+ new MutationObserver(()=>{if($("board").classList.contains("active"))setTimeout(perfCheck,2500)}).observe($("board"),{attributes:true,attributeFilter:["class"]});
+ new MutationObserver(()=>{if($("qlayer").classList.contains("open"))setTimeout(perfCheck,1800)}).observe($("qlayer"),{attributes:true,attributeFilter:["class"]});
+ // табло и фон под открытым вопросом / котом / финалом — на паузу
+ const ov=["qlayer","catlayer","finallayer"].map(id=>$(id)).filter(Boolean),upd=()=>$("stage").classList.toggle("ovl",ov.some(e=>e.classList.contains("open")));
+ ov.forEach(e=>new MutationObserver(upd).observe(e,{attributes:true,attributeFilter:["class"]}));upd()})();
 </script>
 
 </body>
