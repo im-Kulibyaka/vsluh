@@ -11,8 +11,8 @@ android {
         applicationId = "ru.irbis.remote"
         minSdk = 26
         targetSdk = 35
-        versionCode = 59
-        versionName = "1.58"
+        versionCode = 63
+        versionName = "1.62"
     }
 
     buildTypes {

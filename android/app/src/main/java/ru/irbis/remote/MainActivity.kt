@@ -237,6 +237,8 @@ class MainActivity : Activity() {
 
     private val keyViews = ArrayList<KeyView>()
     private lateinit var bg: TerminalBackground
+    private var rootFrame: FrameLayout? = null      // корень для оверлеев (полноэкранный тачпад)
+    private var fullTouch: View? = null             // активный оверлей полноэкранного тачпада
 
     private fun buildUi(withSplash: Boolean): View {
         getPreferences(MODE_PRIVATE).let {
@@ -409,7 +411,9 @@ class MainActivity : Activity() {
         }
         root.addView(status)
 
-        frame.addView(ScrollView(this).apply { isFillViewport = true; addView(root) }, FrameLayout.LayoutParams(-1, -1))
+        // на широких экранах (планшет/альбомная) контент по центру с ограничением ширины
+        val bounded = MaxWidthFrame(this, dp(760)).apply { addView(root, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_HORIZONTAL)) }
+        frame.addView(ScrollView(this).apply { isFillViewport = true; addView(bounded) }, FrameLayout.LayoutParams(-1, -1))
 
         val showUi: () -> Unit = {
             title.type("krisa37™")
@@ -429,6 +433,7 @@ class MainActivity : Activity() {
             splash = SplashView(this, boot) { frame.removeView(splash); showUi() }
             frame.addView(splash, FrameLayout.LayoutParams(-1, -1))
         } else ui.post(showUi)
+        rootFrame = frame
         return frame
     }
 
@@ -1428,6 +1433,11 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             v.forEachIndexed { i, x -> addView(x, LinearLayout.LayoutParams(0, dp(h), 1f).apply { if (i > 0) leftMargin = dp(6) }) }
         }
+        // кнопка текст-рисунка: системный шрифт (есть все глифы) + автоподгон размера, чтобы не обрезалось
+        fun artBtn(a: String) = mocButton(a) { hidSend { text(a) } }.apply {
+            typeface = android.graphics.Typeface.DEFAULT; isSingleLine = true
+            try { setAutoSizeTextTypeUniformWithConfiguration(10, 18, 1, TypedValue.COMPLEX_UNIT_SP) } catch (e: Exception) { setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f) }
+        }
         // статус и «подключить»
         hidStatus = text("не подключён", 14f, Term.FG).apply { typeface = Term.ru; gravity = Gravity.CENTER_VERTICAL }
         hidBtn = small("[ подключить ]") { if (hid?.state?.let { it != HidLink.State.OFF } == true) { hidReleaseAll(); hid?.disconnect() } else hidConnect() }
@@ -1491,6 +1501,7 @@ class MainActivity : Activity() {
             typeface = Term.ru; setPadding(dp(4), dp(4), 0, 0) })
         p.addView(row(48, small("[ Л ]") { hidSend { click(1) } }, small("[ С ]") { hidSend { click(4) } }, small("[ П ]") { hidSend { click(2) } }),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        p.addView(small("[ тачпад на весь экран ]") { openFullTouchpad() }, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(6) })
         // кнопки мыши с залипанием: касание фиксирует, ещё касание отпускает; тащите по полю = перетаскивание
         mouseBtns.clear()
         val mL = small("⬇Л") { toggleMouseBtn(1) }.apply { mouseBtns += this to 1 }
@@ -1522,6 +1533,23 @@ class MainActivity : Activity() {
             addView(input, LinearLayout.LayoutParams(0, dp(48), 2f))
             addView(small("[ отправить ]") { sendText(enter = false) }, LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(6) })
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        // текст-рисунки: печатаются на компьютере как обычный текст (только ASCII — рисуется любым шрифтом и всегда печатается)
+        p.addView(text("текст-рисунки (печатаются на компьютере):", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), dp(10), 0, 0) })
+        val artAscii = listOf(":)", ":D", ";)", ":P", ":(", "<3", "^_^", ">_<", "o_O", "-_-", "T_T", ":3", "\\o/", "=)", "xD", ":|")
+        artAscii.chunked(4).forEach { r ->
+            p.addView(row(44, *r.map { a -> artBtn(a) }.toTypedArray()),
+                LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        }
+        // запуск приложений на компьютере (Windows) через плату
+        p.addView(text("открыть на компьютере (Windows):", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), dp(12), 0, 0) })
+        p.addView(row(46,
+            small("Пуск") { hidSend { key(HidLink.WIN, 0) } },
+            small("Проводник") { hidSend { key(HidLink.WIN, 0x08) } },      // Win+E
+            small("Выполнить") { hidSend { key(HidLink.WIN, 0x15) } }),     // Win+R
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        p.addView(small("[ открыть приложение… ]") { promptOpenApp() }, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(6) })
+        p.addView(text("«открыть приложение» наберёт название в Пуске и нажмёт Enter — так запускается любое по умолчанию.", 12f, Term.DIM).apply {
+            typeface = Term.ru; setPadding(dp(4), dp(4), 0, 0) })
         // раскладка
         hidLangBtn = small("") { hidLang = (hidLang + 1) % HID_LANG.size; prefs.edit().putInt("hid_lang", hidLang).apply(); hidLangBtn.text = btnLabel("[ ${HID_LANG[hidLang].first} ▾ ]") }
         hidLangBtn.text = btnLabel("[ ${HID_LANG[hidLang].first} ▾ ]")
@@ -1960,6 +1988,7 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        if (fullTouch != null) { closeFullTouchpad(); return }
         val w = showWeb
         if (w != null && ::showPanel.isInitialized && showPanel.isShown && w.canGoBack()) { w.goBack(); return }
         @Suppress("DEPRECATION") super.onBackPressed()
@@ -2406,6 +2435,85 @@ class MainActivity : Activity() {
         heldKeys.clear()
         mouseLatch = 0
         mouseBtns.forEach { (b, _) -> styleTab(b, false) }
+    }
+
+    /** Полноэкранный тачпад: большое поле + две кнопки (левая/правая) снизу, как на ноутбуке.
+     *  Делаем оверлеем внутри активности (а не Dialog) — так гарантированно рисуется и содержимое, и текстура. */
+    private fun openFullTouchpad() {
+        val frame = rootFrame ?: return
+        if (fullTouch != null) return
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setBackgroundColor(Term.BG)
+            setPadding(dp(10), dp(10), dp(10), dp(10)); isClickable = true   // перехватываем касания, не пропускаем на фон
+        }
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        top.addView(text("тачпад — ведите пальцем, кнопки снизу", 13f, Term.DIM).apply {
+            typeface = Term.ru; gravity = Gravity.CENTER_VERTICAL }, LinearLayout.LayoutParams(0, dp(44), 1f))
+        top.addView(mocButton("[ ✕ закрыть ]") { closeFullTouchpad() }.apply { typeface = Term.ru; setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f) },
+            LinearLayout.LayoutParams(dp(140), dp(44)))
+        root.addView(top)
+        // поле с выраженной текстурой (strong=true), занимает всё оставшееся место
+        val pad = TouchpadView(this, { hidSens }, {
+            hid?.takeIf { it.state == HidLink.State.READY || it.state == HidLink.State.USB_OFF }
+                ?: null.also { if (hid?.state != HidLink.State.SCANNING) say("> донгл не подключён — [ подключить ]", err = true) }
+        }, { drawMode }, true)
+        root.addView(pad, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(10) })
+        var mask = 0
+        fun hold(bit: Int, label: String): TextView {
+            // выделенные кнопки: рамка-плашка + подсветка при нажатии
+            val b = mocButton(label) {}.apply {
+                typeface = Term.ru; setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+                background = Term.boxBg(this@MainActivity); setTextColor(Term.FG)
+            }
+            b.setOnTouchListener { v, e ->
+                when (e.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> { mask = mask or bit; hidSend { buttons(mask) }; styleTab(b, true); v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY) }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { mask = mask and bit.inv(); hid?.buttons(mask); styleTab(b, false) }
+                }
+                true
+            }
+            return b
+        }
+        root.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(hold(1, "ЛЕВАЯ"), LinearLayout.LayoutParams(0, dp(76), 1f))
+            addView(hold(2, "ПРАВАЯ"), LinearLayout.LayoutParams(0, dp(76), 1f).apply { leftMargin = dp(10) })
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        fullTouch = root
+        frame.addView(root, FrameLayout.LayoutParams(-1, -1))
+        root.bringToFront()
+    }
+
+    private fun closeFullTouchpad() {
+        val v = fullTouch ?: return
+        hid?.buttons(0)
+        rootFrame?.removeView(v)
+        fullTouch = null
+    }
+
+    /** Спросить название и открыть приложение на компьютере через меню «Пуск». */
+    private fun promptOpenApp() {
+        val input = android.widget.EditText(this).apply {
+            hint = "например: chrome, word, калькулятор"; setTextColor(Term.FG); setHintTextColor(Term.DIM); typeface = Term.ru
+            background = Term.boxBg(this@MainActivity); setPadding(dp(12), dp(4), dp(12), dp(4)); setSingleLine()
+        }
+        AlertDialog.Builder(this).setTitle("Открыть приложение на ПК")
+            .setMessage("Название наберётся в меню «Пуск» (Windows) и нажмётся Enter.")
+            .setView(input)
+            .setNegativeButton("Отмена", null)
+            .setPositiveButton("Открыть") { _, _ -> val n = input.text.toString().trim(); if (n.isNotEmpty()) hidOpenApp(n) }
+            .showThemed()
+    }
+
+    /** Открыть приложение по имени: Win → набрать имя → Enter (для Windows-ПК). */
+    private fun hidOpenApp(name: String) {
+        val l = hid?.takeIf { it.state == HidLink.State.READY || it.state == HidLink.State.USB_OFF }
+            ?: return say("> донгл не подключён — [ подключить ]", err = true)
+        val h = android.os.Handler(android.os.Looper.getMainLooper())
+        l.key(HidLink.WIN, 0)                                               // открыть Пуск
+        h.postDelayed({ l.text(name) }, 500)
+        h.postDelayed({ l.key(0, 0x28) }, 500L + 80L * name.length + 350L)  // Enter
+        say("> открываю «$name» на компьютере…", ok = true)
     }
 
     private fun comboLabel(mods: Int, code: Int): String {
@@ -3346,5 +3454,16 @@ class MainActivity : Activity() {
         private const val PREF_PROJ = "proj_brand"
         private const val ACTION_PERMISSION = "ru.irbis.remote.USB_PERMISSION"
         private const val ACTION_FLASH_PERM = "ru.irbis.remote.USB_FLASH_PERMISSION"
+    }
+}
+
+/** Ограничивает ширину контента и центрирует его — на планшете/в альбомной ориентации не растягивается во всю ширину. */
+class MaxWidthFrame(c: android.content.Context, private val maxPx: Int) : android.widget.FrameLayout(c) {
+    override fun onMeasure(ws: Int, hs: Int) {
+        val avail = MeasureSpec.getSize(ws)
+        if (maxPx in 1 until avail) {
+            super.onMeasure(MeasureSpec.makeMeasureSpec(maxPx, MeasureSpec.EXACTLY), hs)
+            setMeasuredDimension(avail, measuredHeight)   // сам во всю ширину, ребёнок (layout_gravity=center) — по центру
+        } else super.onMeasure(ws, hs)
     }
 }
