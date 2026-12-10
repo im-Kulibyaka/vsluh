@@ -2787,18 +2787,17 @@ function hidText(text) {
   let sub = 0;
   try { sub = parseInt(localStorage.getItem('krisa-hid-sub'), 10) || 0; } catch {}
   const subBox = box.querySelector('.hsub');
-  sub = Math.max(0, Math.min(6, sub));
+  sub = Math.max(0, Math.min(4, sub));
   let prevSub = sub;
   const showSub = () => {
-    if (prevSub === 4 && sub !== 4) gpNeutral();   // ушли с геймпада — нейтраль
     [...subBox.children].forEach((c, i) => c.classList.toggle('on', i === sub));
     box.querySelector('.hpad').hidden = sub !== 0; box.querySelector('.hled').hidden = sub !== 1; box.querySelector('.hscr').hidden = sub !== 2;
-    box.querySelector('.htv').hidden = sub !== 3; box.querySelector('.hgp').hidden = sub !== 4; box.querySelector('.hpres').hidden = sub !== 5;
-    box.querySelector('.hfw').hidden = sub !== 6;
-    if (sub === 1) ledRender(); else if (sub === 2) scrRender(); else if (sub === 3) tvRender(); else if (sub === 4) gpRender(); else if (sub === 5) presRender(); else if (sub === 6) fwRender();
+    box.querySelector('.htv').hidden = sub !== 3; box.querySelector('.hfw').hidden = sub !== 4;
+    if (sub === 1) ledRender(); else if (sub === 2) scrRender(); else if (sub === 3) tvRender(); else if (sub === 4) fwRender();
     prevSub = sub;
   };
-  chipRow(subBox, ['тачпад', 'светодиод', 'скрипт', 'ТВ', 'геймпад', 'презентер', 'прошивка'], i => { sub = i; try { localStorage.setItem('krisa-hid-sub', String(i)); } catch {} showSub(); });
+  // v2 «только тачпад»: подвкладки «геймпад» и «презентер» убраны
+  chipRow(subBox, ['тачпад', 'светодиод', 'скрипт', 'ТВ', 'прошивка'], i => { sub = i; try { localStorage.setItem('krisa-hid-sub', String(i)); } catch {} showSub(); });
 
   /* «светодиод»: пакет 0x08 LED [0x08, mode, r, g, b, bright] — 0 авто (статус), 1 цвет, 2 дыхание, 3 радуга (на C3 — мигает), 4 выкл.
      При движении ползунка — не чаще раза в 60 мс и финальный при отпускании. Состояние хранится и шлётся при каждом подключении (после AUTH), если не «авто». */

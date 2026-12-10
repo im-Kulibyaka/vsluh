@@ -19,6 +19,7 @@
  *   0x09 CONSUMER[0x09, lo, hi]              — медиа-клавиша ТВ/телефона (16-битный Consumer usage)
  *   0x0A GAMEPAD [0x0A, btnLo, btnHi, lx, ly, rx, ry, hat] — игровой пульт: 16 кнопок (маска),
  *                2 стика (int8 −127..127), hat 0 центр / 1 вверх … 8 влево-вверх. Доска видит USB-геймпад.
+ *                В сборке «только тачпад» (-DKRISA_NOPAD, прошивка v2) геймпад выключён — USB-геймпад не создаётся.
  *   Прошивка по воздуху (OTA) с телефона: 0x30 начать [0x30, размер 4 байта LE], 0x31 <кусок> данные (≤243 Б),
  *                0x32 завершить (проверить и перезагрузиться), 0x33 отменить. Образ — app-раздел (krisa37-hid-app.bin).
  *                Нужна привязка (auth). В INFO — «chip=s3 ota=go|ok|err». Пишется в соседний OTA-раздел, при сбое
@@ -48,7 +49,9 @@
 #include "USBHIDKeyboard.h"
 #include "USBHIDMouse.h"
 #include "USBHIDConsumerControl.h"
+#ifndef KRISA_NOPAD
 #include "USBHIDGamepad.h"
+#endif
 #endif
 #include "soc/soc.h"
 #include "soc/rtc_cntl_reg.h"
@@ -86,7 +89,9 @@
 USBHIDKeyboard Keyboard;
 USBHIDMouse Mouse;
 USBHIDConsumerControl Consumer;   // медиа-клавиши для ТВ/телефона
+#ifndef KRISA_NOPAD
 USBHIDGamepad Gamepad;            // игровой пульт (стики, кнопки, hat)
+#endif
 #define LOG(...) Serial0.printf(__VA_ARGS__)    // журнал в UART0: на платах с разъёмом COM его видно в консоли
 #else
 /* Диагностика: вместо USB-клавиатуры и мыши — строки в журнал. */
@@ -322,7 +327,9 @@ void releaseAll() {
   memset(heldKeys, 0, sizeof(heldKeys));
   sendHeld();
   for (uint8_t b : {MOUSE_LEFT, MOUSE_RIGHT, MOUSE_MIDDLE}) if (Mouse.isPressed(b)) Mouse.release(b);
+#ifndef KRISA_NOPAD
   Gamepad.send(0, 0, 0, 0, 0, 0, 0, 0);          // геймпад — в нейтраль
+#endif
 }
 
 /* UTF-8 может разрезаться между пакетами — держим незаконченный символ здесь. */
@@ -427,12 +434,14 @@ void handle(const Packet &p) {
     case 0x09:                                   // ТВ/телефон: медиа-клавиша (16-битный Consumer usage)
       if (p.len >= 3) { uint16_t u = p.data[1] | (p.data[2] << 8); Consumer.press(u); delay(60); Consumer.release(); }
       break;
+#ifndef KRISA_NOPAD
     case 0x0A:                                   // игровой пульт: кнопки + стики + hat
       if (p.len >= 8) {
         uint32_t btn = p.data[1] | (p.data[2] << 8);
         Gamepad.send((int8_t)p.data[3], (int8_t)p.data[4], (int8_t)p.data[5], (int8_t)p.data[6], 0, 0, p.data[7], btn);
       }
       break;
+#endif
     case 0x30: {   // OTA: начать приём прошивки в соседний раздел
       if (p.len >= 5) {
         otaSize = (uint32_t)p.data[1] | ((uint32_t)p.data[2] << 8) | ((uint32_t)p.data[3] << 16) | ((uint32_t)p.data[4] << 24);
@@ -547,7 +556,9 @@ void setup() {
   Keyboard.begin();
   Mouse.begin();
   Consumer.begin();
+#ifndef KRISA_NOPAD
   Gamepad.begin();
+#endif
   USB.begin();
 #endif
   LOG("usb ok\n");

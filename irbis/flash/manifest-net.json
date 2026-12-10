@@ -1,5 +1,5 @@
 {
-  "name": "krisa37 v2 — всё в одном (Bluetooth + Wi-Fi + смена данных)",
+  "name": "krisa37 v2 — тачпад (Bluetooth + Wi-Fi + смена данных)",
   "version": "v2",
   "new_install_prompt_erase": true,
   "builds": [ { "chipFamily": "ESP32-S3", "parts": [{ "path": "krisa37-hid-net.bin", "offset": 0 }] } ]
