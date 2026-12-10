@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>krisa touch</title>
+<link rel="icon" href="../favicon.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  @font-face{font-family:VT323;src:url(../vt323.ttf)}
+  @font-face{font-family:Manrope;src:url(../manrope.ttf)}
+  @font-face{font-family:Unbounded;src:url(../unbounded.ttf)}
+  :root{
+    --fg:#EDEDED; --dim:#8A8A8A; --line:#5C5C5C; --ink:#000; --panel:#0c0c0c; --bg:#000;
+    --on:#EDEDED; --tfont:'VT323',ui-monospace,monospace; --bfont:ui-monospace,Menlo,Consolas,monospace; --radius:0px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--bfont);
+    overscroll-behavior:none;touch-action:manipulation}
+  body{display:flex;flex-direction:column;max-width:760px;margin:0 auto;
+    padding:max(8px,env(safe-area-inset-top)) 14px calc(8px + env(safe-area-inset-bottom))}
+  h1{font-family:var(--tfont);font-weight:400;letter-spacing:1px;margin:6px 0 2px;font-size:30px}
+  h1 .rat{opacity:.85}
+  .sub{color:var(--dim);font-size:13px;margin:0 0 10px}
+  .warn{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:9px 11px;font-size:12.5px;color:var(--dim);margin:0 0 10px;line-height:1.45}
+  .warn b{color:var(--fg)}
+  .tabs{display:flex;gap:8px;margin:0 0 12px}
+  .tab{flex:1;font-family:var(--tfont);font-size:22px;letter-spacing:.5px;padding:10px;cursor:pointer;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);color:var(--fg);text-align:center}
+  .tab.on{background:var(--on);color:var(--ink);border-color:var(--fg)}
+  .page{display:none;flex:1;min-height:0;flex-direction:column}
+  .page.on{display:flex}
+  .row{display:flex;gap:8px;margin:8px 0}
+  .row.wrap{flex-wrap:wrap}
+  button,.btn{font-family:var(--tfont);font-size:18px;letter-spacing:.5px;padding:12px 10px;cursor:pointer;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);color:var(--fg);flex:1;min-width:0}
+  button.big{background:var(--on);color:var(--ink);border-color:var(--fg)}
+  button:active,.btn:active{background:var(--on);color:var(--ink)}
+  button[disabled]{opacity:.4;pointer-events:none}
+  .st{font-size:13px;color:var(--dim);margin:2px 0 0;min-height:17px}
+  .st.ok{color:var(--fg)}
+  .st.err{color:#ff6b6b}
+  /* --- тачпад --- */
+  .pad{position:relative;flex:1;min-height:200px;margin:8px 0;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    touch-action:none;overflow:hidden}
+  .pad canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .pad .hint{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+    text-align:center;color:var(--dim);font-size:14px;pointer-events:none;padding:0 20px;line-height:1.5}
+  .mb{display:flex;gap:8px}
+  .mb button{padding:16px 10px;font-size:17px}
+  .scrollnote{color:var(--dim);font-size:12px;text-align:center;margin:4px 0 0}
+  input,textarea{width:100%;font-family:var(--bfont);font-size:16px;padding:11px;color:var(--fg);
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+  input::placeholder,textarea::placeholder{color:var(--dim)}
+  .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .keys button{font-size:15px;padding:11px 4px}
+  .sec{color:var(--dim);font-size:12px;letter-spacing:1px;margin:14px 0 2px;text-transform:uppercase}
+  details{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:0 11px;margin:8px 0}
+  summary{font-family:var(--tfont);font-size:18px;padding:11px 0;cursor:pointer;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:'▸ ';color:var(--dim)}
+  details[open] summary::before{content:'▾ '}
+  /* --- темы --- */
+  .themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tcard{border:1px solid var(--line);border-radius:var(--radius);padding:12px;cursor:pointer;position:relative;overflow:hidden}
+  .tcard.on{outline:2px solid var(--fg);outline-offset:-2px}
+  .tcard .nm{font-family:var(--tfont);font-size:20px;margin-bottom:8px}
+  .tcard .sw{display:flex;gap:5px}
+  .tcard .sw i{width:20px;height:20px;border-radius:3px;display:block;border:1px solid rgba(255,255,255,.2)}
+  .accent{color:var(--dim);font-size:13px;margin:16px 0 6px}
+  .swatches{display:flex;gap:9px;flex-wrap:wrap}
+  .swatches i{width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid transparent;display:block}
+  .swatches i.on{border-color:var(--fg)}
+</style>
+</head>
+<body>
+  <h1><span class="rat">🐀</span> krisa touch</h1>
+  <p class="sub">беспроводной тачпад для донгла krisa37</p>
+
+  <div class="warn" id="warn"></div>
+
+  <div class="tabs">
+    <div class="tab on" data-p="pad" onclick="tab('pad')">Тачпад</div>
+    <div class="tab" data-p="theme" onclick="tab('theme')">Темы</div>
+  </div>
+
+  <!-- ============ ТАЧПАД ============ -->
+  <section class="page on" id="p-pad">
+    <div class="row">
+      <button class="big" id="conn" onclick="toggleConn()">Подключить донгл</button>
+    </div>
+    <p class="st" id="status">не подключено</p>
+
+    <div class="pad" id="pad">
+      <canvas id="cv"></canvas>
+      <div class="hint" id="hint">ведите пальцем — курсор<br>коснитесь — клик · двумя пальцами — прокрутка</div>
+    </div>
+
+    <div class="mb">
+      <button id="bL" onmousedown="hold(1,1)" ontouchstart="hold(1,1,event)">ЛЕВАЯ</button>
+      <button id="bM" onclick="clk(4)">СРЕДНЯЯ</button>
+      <button id="bR" onclick="clk(2)">ПРАВАЯ</button>
+    </div>
+
+    <details>
+      <summary>Ввод текста</summary>
+      <div class="row"><input id="txt" placeholder="текст — отправится на компьютер" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+      <div class="row">
+        <button class="big" onclick="sendText()">Напечатать</button>
+        <button onclick="key(0,0x28)">⏎ Enter</button>
+      </div>
+    </details>
+
+    <details>
+      <summary>Клавиши</summary>
+      <div class="keys">
+        <button onclick="key(0,0x29)">Esc</button>
+        <button onclick="key(0,0x2A)">⌫ Backspace</button>
+        <button onclick="key(0,0x2B)">⇥ Tab</button>
+        <button onclick="key(0,0x2C)">␣ Space</button>
+        <button onclick="key(0,0x52)">▲</button>
+        <button onclick="key(0,0x51)">▼</button>
+        <button onclick="key(0,0x50)">◀</button>
+        <button onclick="key(0,0x4F)">▶</button>
+        <button onclick="key(8,0)">⊞ Пуск</button>
+        <button onclick="key(8,0x08)">Проводник</button>
+        <button onclick="key(8,0x15)">Выполнить</button>
+        <button onclick="key(1,0x06)">Копир.</button>
+        <button onclick="key(1,0x19)">Встав.</button>
+        <button onclick="key(1,0x1B)">Вырез.</button>
+        <button onclick="key(1,0x1D)">Отмена</button>
+        <button onclick="key(4,0x2B)">Alt+Tab</button>
+      </div>
+    </details>
+
+    <details>
+      <summary>Медиа и громкость</summary>
+      <div class="row wrap">
+        <button onclick="media(0xCD)">⏯</button>
+        <button onclick="media(0xB6)">⏮</button>
+        <button onclick="media(0xB5)">⏭</button>
+      </div>
+      <div class="row wrap">
+        <button onclick="media(0xEA)">Громче −</button>
+        <button onclick="media(0xE2)">Без звука</button>
+        <button onclick="media(0xE9)">Громче +</button>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ ТЕМЫ ============ -->
+  <section class="page" id="p-theme">
+    <p class="sub">оформление приложения — сохраняется на этом устройстве</p>
+    <div class="themes" id="themes"></div>
+    <p class="accent">Цвет акцента</p>
+    <div class="swatches" id="swatches"></div>
+  </section>
+
+<script>
+'use strict';
+/* ====== ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ====== */
+function tab(p){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p));
+  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));
+}
+
+/* ====== ТЕМЫ (как в приложении krisa37) ====== */
+var THEMES = {
+  terminal:  {nm:'Терминал',  fg:'#EDEDED', dim:'#8A8A8A', line:'#5C5C5C', panel:'#0c0c0c', bg:'#000000', ink:'#000000', tfont:"'VT323'", bfont:'ui-monospace,Menlo,Consolas,monospace', radius:'0px', sw:['#000','#0c0c0c','#EDEDED']},
+  thermal:   {nm:'Тепловизор',fg:'#ffd166', dim:'#b07a2a', line:'#7a4a12', panel:'#160d03', bg:'#0a0600', ink:'#120a00', tfont:"'VT323'", bfont:'ui-monospace,Menlo,Consolas,monospace', radius:'0px', sw:['#0a0600','#ff7b00','#ffd166']},
+  blueprint: {nm:'Чертёж',    fg:'#dbeafe', dim:'#6f8fb5', line:'#3a5a82', panel:'#0a1626', bg:'#061020', ink:'#061020', tfont:"'Manrope'", bfont:'Manrope,system-ui,sans-serif', radius:'0px', sw:['#061020','#1e3a5f','#dbeafe']},
+  prism:     {nm:'Призма',    fg:'#f0eaff', dim:'#9a86d6', line:'#5a4a9a', panel:'#140f2a', bg:'#0b0820', ink:'#0b0820', tfont:"'Unbounded'", bfont:'Manrope,system-ui,sans-serif', radius:'16px', sw:['#8b6cff','#c86bff','#6bc8ff']}
+};
+var ACCENTS = ['#EDEDED','#39ff14','#ff6bd6','#ffd166','#6bc8ff','#ff5252','#c86bff','#00e5c0'];
+var curTheme = localStorage.getItem('kt_theme') || 'terminal';
+var curAccent = localStorage.getItem('kt_accent') || '';
+
+function applyTheme(){
+  var t = THEMES[curTheme] || THEMES.terminal, s = document.documentElement.style;
+  s.setProperty('--fg',t.fg); s.setProperty('--dim',t.dim); s.setProperty('--line',t.line);
+  s.setProperty('--panel',t.panel); s.setProperty('--bg',t.bg); s.setProperty('--ink',t.ink);
+  s.setProperty('--tfont',t.tfont+",ui-monospace,monospace"); s.setProperty('--bfont',t.bfont);
+  s.setProperty('--radius',t.radius);
+  s.setProperty('--on', curAccent || t.fg);
+  var tc = document.querySelector('meta[name=theme-color]'); if(tc) tc.content = t.bg;
+  document.querySelectorAll('.tcard').forEach(c=>c.classList.toggle('on',c.dataset.t===curTheme));
+  document.querySelectorAll('.swatches i').forEach(i=>i.classList.toggle('on', i.dataset.c===(curAccent||'')));
+  drawPad();
+}
+function buildThemes(){
+  var wrap = document.getElementById('themes'); wrap.innerHTML='';
+  Object.keys(THEMES).forEach(k=>{
+    var t=THEMES[k], el=document.createElement('div'); el.className='tcard'; el.dataset.t=k;
+    el.style.background=t.bg; el.style.color=t.fg; el.style.borderColor=t.line;
+    el.innerHTML='<div class="nm" style="font-family:'+t.tfont+'">'+t.nm+'</div><div class="sw">'+
+      t.sw.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div>';
+    el.onclick=function(){ curTheme=k; localStorage.setItem('kt_theme',k); applyTheme(); };
+    wrap.appendChild(el);
+  });
+  var sw=document.getElementById('swatches'); sw.innerHTML='';
+  ACCENTS.forEach(function(c){
+    var i=document.createElement('i'); i.style.background=c; i.dataset.c=(c==='#EDEDED'?'':c);
+    i.onclick=function(){ curAccent=(c==='#EDEDED'?'':c); localStorage.setItem('kt_accent',curAccent); applyTheme(); };
+    sw.appendChild(i);
+  });
+}
+
+/* ====== BLE: протокол донгла krisa37 ====== */
+var SVC='6b7e0001-3a1f-4c7e-9d2a-6b72697361a0',
+    RX ='6b7e0002-3a1f-4c7e-9d2a-6b72697361a0',
+    INFO='6b7e0003-3a1f-4c7e-9d2a-6b72697361a0';
+var dev=null, rxCh=null, infoCh=null, ready=false;
+
+function token(){
+  var h=localStorage.getItem('kt_token');
+  if(!h || h.length!==16){ var a=new Uint8Array(8); crypto.getRandomValues(a);
+    h=Array.from(a).map(b=>b.toString(16).padStart(2,'0')).join(''); localStorage.setItem('kt_token',h); }
+  var out=new Uint8Array(8); for(var i=0;i<8;i++) out[i]=parseInt(h.substr(i*2,2),16); return out;
+}
+function setStatus(msg,cls){ var e=document.getElementById('status'); e.textContent=msg; e.className='st'+(cls?' '+cls:''); }
+function hasBLE(){ return !!(navigator.bluetooth && navigator.bluetooth.requestDevice); }
+
+var writeQ=Promise.resolve();
+function send(bytes){
+  if(!rxCh) return;
+  var buf=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
+  writeQ=writeQ.then(function(){
+    if(!rxCh) return;
+    var fn=rxCh.writeValueWithoutResponse?rxCh.writeValueWithoutResponse.bind(rxCh):rxCh.writeValue.bind(rxCh);
+    return fn(buf).catch(function(){});
+  });
+  return writeQ;
+}
+
+async function toggleConn(){
+  if(dev){ try{ if(dev.gatt.connected) dev.gatt.disconnect(); }catch(e){} return; }
+  if(!hasBLE()){ setStatus('этот браузер не умеет Web Bluetooth — см. подсказку сверху','err'); return; }
+  try{
+    setStatus('поиск донгла…');
+    dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}],optionalServices:[SVC]});
+    dev.addEventListener('gattserverdisconnected',onDisc);
+    setStatus('подключение…');
+    var g=await dev.gatt.connect();
+    var s=await g.getPrimaryService(SVC);
+    rxCh=await s.getCharacteristic(RX);
+    try{ infoCh=await s.getCharacteristic(INFO);
+      await infoCh.startNotifications();
+      infoCh.addEventListener('characteristicvaluechanged',e=>onInfo(e.target.value));
+    }catch(e){ infoCh=null; }
+    await send(concat([0x10],token()));           // привязка
+    ready=true;
+    document.getElementById('conn').textContent='Отключить';
+    setStatus('подключено','ok');
+    if(infoCh){ try{ onInfo(await infoCh.readValue()); }catch(e){} }
+  }catch(e){
+    dev=null; rxCh=null;
+    setStatus(/cancel|User cancelled|chooser/i.test(e&&e.message||'')?'выбор отменён':'не удалось подключиться','err');
+  }
+}
+function onDisc(){ rxCh=null; infoCh=null; ready=false; dev=null;
+  document.getElementById('conn').textContent='Подключить донгл'; setStatus('связь потеряна','err'); }
+function onInfo(dv){
+  try{ var s=new TextDecoder().decode(dv);
+    if(/auth=ok/.test(s) && /usb=1/.test(s)) setStatus('готово — донгл подключён к ПК','ok');
+    else if(/usb=0/.test(s)) setStatus('донгл не воткнут в ПК по USB','err');
+    else if(/auth=denied/.test(s)) setStatus('донгл привязан к другому пульту','err');
+  }catch(e){}
+}
+function concat(a,b){ var o=new Uint8Array(a.length+b.length); o.set(a,0); o.set(b,a.length); return o; }
+function i8(v){ v=Math.max(-127,Math.min(127,Math.round(v))); return v<0?v+256:v; }
+
+/* команды */
+function clk(mask){ send([0x03,mask,1]); }
+function key(mods,code){ send([0x04,mods&0xFF,code&0xFF]); }
+function media(usage){ send([0x09,usage&0xFF,(usage>>8)&0xFF]); }
+var heldBtn=0;
+function hold(mask,down,ev){ if(ev) ev.preventDefault();
+  if(down){ heldBtn=mask; send([0x02,mask]); } }
+function releaseBtns(){ if(heldBtn){ heldBtn=0; send([0x02,0]); } }
+window.addEventListener('mouseup',releaseBtns); window.addEventListener('touchend',releaseBtns);
+
+/* текст — UTF-8 чанки ≤18 байт, не разрывая кодовые точки */
+function sendText(){
+  var el=document.getElementById('txt'), t=el.value; if(!t) return;
+  var bytes=new TextEncoder().encode(t), i=0;
+  while(i<bytes.length){
+    var end=Math.min(i+18,bytes.length);
+    while(end>i+1 && (bytes[end]&0xC0)===0x80) end--;     // не резать посреди символа
+    send(concat([0x07],bytes.slice(i,end))); i=end;
+  }
+  el.value='';
+}
+
+/* ====== ТАЧПАД: жесты ====== */
+var cv=document.getElementById('cv'), pad=document.getElementById('pad'), ctx=cv.getContext('2d'), dpr=1;
+var mx=0,my=0,mw=0, flushT=0, lastFlush=0;
+function flushSoon(){ var wait=15-(performance.now()-lastFlush);
+  if(wait<=0) flushMove(); else if(!flushT) flushT=setTimeout(flushMove,wait); }
+function flushMove(){ clearTimeout(flushT); flushT=0; lastFlush=performance.now();
+  var x=Math.trunc(mx),y=Math.trunc(my),w=Math.trunc(mw); mx-=x; my-=y; mw-=w;
+  while(x||y||w){ var sx=Math.max(-127,Math.min(127,x)),sy=Math.max(-127,Math.min(127,y)),sw=Math.max(-127,Math.min(127,w));
+    send([0x01,i8(sx),i8(sy),i8(sw),0]); x-=sx; y-=sy; w-=sw; } }
+function moveBy(dx,dy){ mx+=dx; my+=dy; flushSoon(); }
+function scrollBy(st){ mw+=st; flushSoon(); }
+
+function fitCanvas(){ dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=pad.clientWidth*dpr; cv.height=pad.clientHeight*dpr; drawPad(); }
+function drawPad(){
+  if(!cv.width) return;
+  var g=document.documentElement.style, cs=getComputedStyle(document.documentElement);
+  var fg=cs.getPropertyValue('--fg').trim()||'#EDEDED', line=cs.getPropertyValue('--line').trim()||'#5C5C5C';
+  ctx.clearRect(0,0,cv.width,cv.height);
+  var step=24*dpr, r=1.6*dpr;
+  ctx.fillStyle=line; ctx.globalAlpha=.5;
+  for(var y=step;y<cv.height;y+=step) for(var x=step;x<cv.width;x+=step){ ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); }
+  ctx.globalAlpha=1;
+}
+window.addEventListener('resize',fitCanvas);
+
+/* касания */
+var pts={}, moved=false, startT=0, twoStart=null, tapMax=10;
+pad.addEventListener('touchstart',function(e){ e.preventDefault();
+  for(var i=0;i<e.changedTouches.length;i++){ var t=e.changedTouches[i]; pts[t.identifier]={x:t.clientX,y:t.clientY}; }
+  var ids=Object.keys(pts);
+  if(ids.length===1){ moved=false; startT=performance.now(); document.getElementById('hint').style.opacity=0; }
+  if(ids.length===2){ twoStart=avgY(e.touches); }
+},{passive:false});
+pad.addEventListener('touchmove',function(e){ e.preventDefault();
+  var ids=Object.keys(pts);
+  if(e.touches.length>=2){
+    var y=avgY(e.touches); if(twoStart!=null){ scrollBy((twoStart-y)*0.2); } twoStart=y; moved=true; return;
+  }
+  var t=e.changedTouches[0], p=pts[t.identifier]; if(!p) return;
+  var dx=t.clientX-p.x, dy=t.clientY-p.y; p.x=t.clientX; p.y=t.clientY;
+  if(Math.abs(dx)+Math.abs(dy)>tapMax/3) moved=true;
+  moveBy(dx*1.6,dy*1.6);
+},{passive:false});
+pad.addEventListener('touchend',function(e){ e.preventDefault();
+  for(var i=0;i<e.changedTouches.length;i++) delete pts[e.changedTouches[i].identifier];
+  if(Object.keys(pts).length===0){
+    if(!moved && performance.now()-startT<250) clk(1);   // тап = левый клик
+    twoStart=null;
+  }
+},{passive:false});
+function avgY(tl){ var s=0; for(var i=0;i<tl.length;i++) s+=tl[i].clientY; return s/tl.length; }
+
+/* мышь (десктоп Chrome) */
+var md=false,mp=null;
+pad.addEventListener('mousedown',function(e){ md=true;mp={x:e.clientX,y:e.clientY};moved=false;startT=performance.now();
+  document.getElementById('hint').style.opacity=0; });
+window.addEventListener('mousemove',function(e){ if(!md||!mp)return; var dx=e.clientX-mp.x,dy=e.clientY-mp.y;
+  mp.x=e.clientX;mp.y=e.clientY; if(Math.abs(dx)+Math.abs(dy)>2)moved=true; moveBy(dx*1.6,dy*1.6); });
+window.addEventListener('mouseup',function(e){ if(md&&!moved&&performance.now()-startT<250)clk(1); md=false;mp=null; });
+pad.addEventListener('wheel',function(e){ e.preventDefault(); scrollBy(-e.deltaY*0.05); },{passive:false});
+
+/* ====== старт ====== */
+function initWarn(){
+  var w=document.getElementById('warn');
+  var iOS=/iP(hone|ad|od)/.test(navigator.platform)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+  if(hasBLE()){
+    w.innerHTML='<b>Нажмите «Подключить донгл»</b> и выберите krisa37 в списке. Работает по Bluetooth — компьютер видит донгл как обычную USB-мышь и клавиатуру.';
+  } else if(iOS){
+    w.innerHTML='<b>Safari на iPhone/iPad не умеет Bluetooth для сайтов.</b> Откройте эту страницу в браузере <b>Bluefy</b> или <b>WebBLE</b> (есть в App Store) — там тачпад заработает. Темы можно смотреть и здесь.';
+  } else {
+    w.innerHTML='<b>Этот браузер не поддерживает Web Bluetooth.</b> Откройте в Chrome или Edge (Android/ПК), либо в Bluefy/WebBLE на iPhone.';
+  }
+  if(!hasBLE()) document.getElementById('conn').textContent='Bluetooth недоступен';
+}
+buildThemes(); applyTheme(); initWarn(); fitCanvas();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
