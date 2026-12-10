@@ -241,6 +241,11 @@ class HidLink(private val c: Context, private val token: ByteArray, private val 
 
     /** Светодиод донгла: true — один синий (C3), false — цветной (S3), null — прошивка старая или ещё не ответила. */
     var ledMono: Boolean? = null; private set
+    /** Wi-Fi на донгле (прошивка «сеть»): «off» / «ap» / «sta» / «» (старая прошивка), и IP, если есть. */
+    var wifiMode: String = ""; private set
+    var wifiIp: String = ""; private set
+    /** Вызывается после разбора INFO — чтобы обновить статус Wi-Fi и т.п. в интерфейсе. */
+    var onInfoExtra: (() -> Unit)? = null
     /** На плате сохранён скрипт автозапуска. */
     var hasScript = false; private set
 
@@ -260,6 +265,9 @@ class HidLink(private val c: Context, private val token: ByteArray, private val 
         if ("led=mono" in s) ledMono = true else if ("led=rgb" in s) ledMono = false
         if ("scr=1" in s) hasScript = true else if ("scr=0" in s) hasScript = false
         if ("ota=ok" in s) finishOta(true) else if ("ota=err" in s) finishOta(false)
+        wifiMode = Regex("wifi=(\\S+)").find(s)?.groupValues?.get(1) ?: ""
+        wifiIp = Regex("\\bip=(\\S+)").find(s)?.groupValues?.get(1)?.takeIf { it != "…" } ?: ""
+        onInfoExtra?.invoke()
         set(when {
             "auth=denied" in s -> State.DENIED
             "auth=ok" in s && "usb=0" in s -> State.USB_OFF
@@ -322,6 +330,17 @@ class HidLink(private val c: Context, private val token: ByteArray, private val 
     fun consumer(usage: Int) = send(byteArrayOf(0x09, (usage and 0xFF).toByte(), ((usage shr 8) and 0xFF).toByte()))
     fun runStored() = send(byteArrayOf(0x23))
     fun clearScript() = send(byteArrayOf(0x24))
+
+    /** Wi-Fi на донгле (прошивка «сеть», 1.9): mode 0 выкл, 1 своя точка (AP), 2 домашняя сеть (STA).
+     *  Для STA — имя и пароль сети; для AP имя/пароль можно оставить пустыми (возьмёт свои). */
+    fun wifi(mode: Int, ssid: String = "", pass: String = ""): Boolean {
+        val s = ssid.toByteArray(Charsets.UTF_8); val p = pass.toByteArray(Charsets.UTF_8)
+        val out = ArrayList<Byte>()
+        out.add(0x40); out.add((mode and 0xFF).toByte())
+        out.add((s.size and 0xFF).toByte()); s.forEach { out.add(it) }
+        out.add((p.size and 0xFF).toByte()); p.forEach { out.add(it) }
+        return send(out.toByteArray())
+    }
 
     /* ---------- игровой пульт (0x0A) ---------- */
     private var pBtn = 0; private var pHat = 0

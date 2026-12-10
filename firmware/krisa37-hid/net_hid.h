@@ -59,7 +59,7 @@ details{border:1px solid #5C5C5C;background:#0c0c0c;padding:0 11px;margin:8px 0}
 summary{font-size:17px;padding:11px 0;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 summary::before{content:'\25B8 ';color:#8A8A8A}details[open] summary::before{content:'\25BE '}
 </style></head><body>
-<h1>&#128000; krisa touch</h1><p class=st id=status>подключение…</p>
+<h1>krisa touch</h1><p class=st id=status>подключение…</p>
 <div class=pad id=pad><canvas id=cv></canvas><div class=hint>ведите пальцем — курсор<br>коснитесь — клик · двумя пальцами — прокрутка</div></div>
 <div class=row>
 <button id=bL onmousedown="hold(1)" ontouchstart="hold(1,event)">ЛЕВАЯ</button>
@@ -77,7 +77,7 @@ summary::before{content:'\25B8 ';color:#8A8A8A}details[open] summary::before{con
 <button onclick="key(1,0x06)">Копир.</button><button onclick="key(1,0x19)">Встав.</button>
 <button onclick="key(1,0x1B)">Выр.</button><button onclick="key(1,0x1D)">Отмена</button></div></details>
 <details><summary>Медиа и громкость</summary>
-<div class="row wrap"><button onclick="media(0xCD)">&#9199;</button><button onclick="media(0xB6)">&#9198;</button><button onclick="media(0xB5)">&#9197;</button></div>
+<div class="row wrap"><button onclick="media(0xB6)">пред</button><button onclick="media(0xCD)">пауза</button><button onclick="media(0xB5)">след</button></div>
 <div class="row wrap"><button onclick="media(0xEA)">Тише</button><button onclick="media(0xE2)">Без звука</button><button onclick="media(0xE9)">Громче</button></div></details>
 <script>
 var TOKEN="%TOKEN%";

@@ -102,7 +102,7 @@
 </head>
 <body>
   <button class="help" onclick="tutOpen(0)" title="как пользоваться" aria-label="помощь">?</button>
-  <h1><span class="rat">🐀</span> krisa touch</h1>
+  <h1>krisa touch</h1>
   <p class="sub">беспроводной тачпад для донгла krisa37</p>
 
   <div class="warn" id="warn"></div>
@@ -164,15 +164,26 @@
     <details>
       <summary>Медиа и громкость</summary>
       <div class="row wrap">
-        <button onclick="media(0xCD)">⏯</button>
-        <button onclick="media(0xB6)">⏮</button>
-        <button onclick="media(0xB5)">⏭</button>
+        <button onclick="media(0xB6)">пред</button>
+        <button onclick="media(0xCD)">пауза</button>
+        <button onclick="media(0xB5)">след</button>
       </div>
       <div class="row wrap">
         <button onclick="media(0xEA)">Громче −</button>
         <button onclick="media(0xE2)">Без звука</button>
         <button onclick="media(0xE9)">Громче +</button>
       </div>
+    </details>
+
+    <details>
+      <summary>Wi-Fi донгла</summary>
+      <p class="st" id="wifiSt" style="margin:2px 0 8px">донгл не подключён</p>
+      <div class="row wrap">
+        <button onclick="wifiSet(0)">выкл</button>
+        <button onclick="wifiSet(1)">своя точка</button>
+        <button onclick="wifiSta()">домашняя сеть</button>
+      </div>
+      <p class="st" style="margin:4px 0 2px">«Своя точка» — донгл раздаёт свой Wi-Fi (пароль krisa3737), откройте на нём страницу тачпада. Нужна прошивка «сеть».</p>
     </details>
   </section>
 
@@ -187,7 +198,6 @@
   <!-- ============ ТУТОРИАЛ ============ -->
   <div class="tut" id="tut">
     <div class="tut-card">
-      <div class="tut-ic" id="tutIc"></div>
       <h2 class="tut-h" id="tutH"></h2>
       <p class="tut-b" id="tutB"></p>
       <div class="tut-dots" id="tutDots"></div>
@@ -203,16 +213,15 @@
 'use strict';
 /* ====== ТУТОРИАЛ (показывается при первом запуске) ====== */
 var TUT = [
-  { ic:'🐀', h:'krisa touch', b:'Это беспроводной <b>тачпад для компьютера</b>: телефон управляет мышью и клавиатурой через донгл krisa37. Коротко покажем, как пользоваться.' },
-  { ic:'🔗', h:'Подключение', b:'Нажмите <b>«Подключить донгл»</b> и выберите krisa37 в списке. Нужен браузер <b>Chrome или Edge</b> (Android, ПК).<br><br>На <b>iPhone</b> Safari не умеет Bluetooth — откройте сайт в приложении <b>Bluefy</b>, либо прошейте донгл версией с Wi-Fi и откройте его страницу.' },
-  { ic:'👆', h:'Тачпад', b:'<b>Ведите пальцем</b> — двигается курсор. <b>Коснитесь</b> — левый клик. <b>Двумя пальцами</b> — прокрутка. Кнопки снизу — <b>левая, средняя, правая</b> мыши.' },
-  { ic:'⌨️', h:'Текст и клавиши', b:'Раскройте разделы внизу: <b>«Ввод текста»</b> печатает на компьютере, <b>«Клавиши»</b> — стрелки, Enter, копировать/вставить, Пуск. <b>«Медиа»</b> — громкость и воспроизведение.' },
-  { ic:'🎨', h:'Темы', b:'Вкладка <b>«Темы»</b> — выберите оформление и цвет акцента. Выбор сохраняется на этом устройстве.<br><br>Открыть подсказку снова можно кнопкой <b>«?»</b> вверху.' }
+  { h:'krisa touch', b:'Это беспроводной <b>тачпад для компьютера</b>: телефон управляет мышью и клавиатурой через донгл krisa37. Коротко покажем, как пользоваться.' },
+  { h:'Подключение', b:'Нажмите <b>«Подключить донгл»</b> и выберите krisa37 в списке. Нужен браузер <b>Chrome или Edge</b> (Android, ПК).<br><br>На <b>iPhone</b> Safari не умеет Bluetooth — откройте сайт в приложении <b>Bluefy</b>, либо прошейте донгл версией с Wi-Fi и откройте его страницу.' },
+  { h:'Тачпад', b:'<b>Ведите пальцем</b> — двигается курсор. <b>Коснитесь</b> — левый клик. <b>Двумя пальцами</b> — прокрутка. Кнопки снизу — <b>левая, средняя, правая</b> мыши.' },
+  { h:'Текст и клавиши', b:'Раскройте разделы внизу: <b>«Ввод текста»</b> печатает на компьютере, <b>«Клавиши»</b> — стрелки, Enter, копировать/вставить, Пуск. <b>«Медиа»</b> — громкость и воспроизведение.' },
+  { h:'Темы', b:'Вкладка <b>«Темы»</b> — выберите оформление и цвет акцента. Выбор сохраняется на этом устройстве.<br><br>Открыть подсказку снова можно кнопкой <b>«?»</b> вверху.' }
 ];
 var tutI = 0;
 function tutRender(){
   var s = TUT[tutI];
-  document.getElementById('tutIc').textContent = s.ic;
   document.getElementById('tutH').textContent = s.h;
   document.getElementById('tutB').innerHTML = s.b;
   var d = document.getElementById('tutDots'); d.innerHTML = '';
@@ -324,12 +333,18 @@ async function toggleConn(){
   }
 }
 function onDisc(){ rxCh=null; infoCh=null; ready=false; dev=null;
-  document.getElementById('conn').textContent='Подключить донгл'; setStatus('связь потеряна','err'); }
+  document.getElementById('conn').textContent='Подключить донгл'; setStatus('связь потеряна','err'); setWifiSt('донгл не подключён'); }
 function onInfo(dv){
   try{ var s=new TextDecoder().decode(dv);
     if(/auth=ok/.test(s) && /usb=1/.test(s)) setStatus('готово — донгл подключён к ПК','ok');
     else if(/usb=0/.test(s)) setStatus('донгл не воткнут в ПК по USB','err');
     else if(/auth=denied/.test(s)) setStatus('донгл привязан к другому пульту','err');
+    // статус Wi-Fi
+    var wm=(s.match(/wifi=(\S+)/)||[])[1], ip=(s.match(/\bip=(\S+)/)||[])[1];
+    if(wm===undefined) setWifiSt('нужна прошивка «сеть» (кнопка «Bluetooth + Wi-Fi» на сайте прошивки)');
+    else if(wm==='off') setWifiSt('Wi-Fi выключен');
+    else if(wm==='ap') setWifiSt('своя точка · откройте http://'+(ip&&ip!=='…'?ip:'192.168.4.1'),'ok');
+    else if(wm==='sta') setWifiSt(ip&&ip!=='…'?('домашняя сеть · откройте http://'+ip):'домашняя сеть · подключение…', ip&&ip!=='…'?'ok':'');
   }catch(e){}
 }
 function concat(a,b){ var o=new Uint8Array(a.length+b.length); o.set(a,0); o.set(b,a.length); return o; }
@@ -339,6 +354,25 @@ function i8(v){ v=Math.max(-127,Math.min(127,Math.round(v))); return v<0?v+256:v
 function clk(mask){ send([0x03,mask,1]); }
 function key(mods,code){ send([0x04,mods&0xFF,code&0xFF]); }
 function media(usage){ send([0x09,usage&0xFF,(usage>>8)&0xFF]); }
+/* Wi-Fi на донгле (команда 0x40): 0 выкл, 1 своя точка (AP), 2 домашняя сеть (STA) */
+function wifiSet(mode, ssid, pass){
+  if(!rxCh){ setWifiSt('сначала подключите донгл','err'); return; }
+  var s = new TextEncoder().encode(ssid||''), p = new TextEncoder().encode(pass||'');
+  var b = new Uint8Array(3 + s.length + 1 + p.length);
+  b[0]=0x40; b[1]=mode&0xFF; b[2]=s.length&0xFF; b.set(s,3);
+  b[3+s.length]=p.length&0xFF; b.set(p,4+s.length);
+  send(b);
+  if(mode===1) setWifiSt('включаю свою точку «krisa37-hid»…');
+  else if(mode===0) setWifiSt('выключаю Wi-Fi…');
+}
+function wifiSta(){
+  if(!rxCh){ setWifiSt('сначала подключите донгл','err'); return; }
+  var ssid = prompt('Имя домашней сети Wi-Fi (SSID):'); if(ssid===null||!ssid.trim()) return;
+  var pass = prompt('Пароль сети:') || '';
+  wifiSet(2, ssid.trim(), pass);
+  setWifiSt('подключаюсь к «'+ssid.trim()+'»…');
+}
+function setWifiSt(m,c){ var e=document.getElementById('wifiSt'); if(e){ e.textContent=m; e.className='st'+(c?' '+c:''); } }
 var heldBtn=0;
 function hold(mask,down,ev){ if(ev) ev.preventDefault();
   if(down){ heldBtn=mask; send([0x02,mask]); } }

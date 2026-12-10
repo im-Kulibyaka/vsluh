@@ -1,5 +1,5 @@
 /* krisa touch: офлайн-кэш. */
-const V = 'krisa-touch-2';
+const V = 'krisa-touch-3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest',
   '../favicon.png', '../vt323.ttf', '../manrope.ttf', '../unbounded.ttf',
   '../icon-180.png', '../icon-192.png', '../icon-512.png', '../icon-maskable-512.png'];

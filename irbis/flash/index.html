@@ -48,38 +48,38 @@
 
   <div class="card install">
     <esp-web-install-button manifest="manifest.json">
-      <button slot="activate">⚡ Прошить донгл</button>
+      <button slot="activate">Прошить донгл</button>
       <span slot="unsupported" class="warn">Этот браузер не умеет прошивать по USB. Откройте страницу на компьютере в <b>Chrome</b> или <b>Edge</b>.</span>
       <span slot="not-allowed" class="warn">Прошивка доступна только по https — откройте страницу по ссылке с сайта.</span>
     </esp-web-install-button>
     <p class="note">Для ESP32-S3 SuperMini и ESP32-C3 SuperMini — сайт сам выберет прошивку.</p>
     <p style="margin-top:18px">
       <esp-web-install-button manifest="manifest-opi.json">
-        <button slot="activate">⚡ ESP32-S3 с двумя USB-C (N16R8 / N8R8)</button>
+        <button slot="activate">ESP32-S3 с двумя USB-C (N16R8 / N8R8)</button>
       </esp-web-install-button>
     </p>
     <p class="note">Для больших плат ESP32-S3 DevKit с надписью <b>N16R8</b> или <b>N8R8</b> на модуле (две USB-C: «COM» и «USB»). Обычная прошивка на них перезагружается по кругу — нужна эта.</p>
     <p style="margin-top:18px">
       <esp-web-install-button manifest="manifest-s3bt.json">
-        <button slot="activate">⚡ ESP32-S3 — Bluetooth-пульт</button>
+        <button slot="activate">ESP32-S3 — Bluetooth-пульт</button>
       </esp-web-install-button>
     </p>
     <p class="note">Второй режим для ESP32-S3: плата работает <b>по Bluetooth</b> (как ESP32-C3) — подключается к ТВ, телефону или ПК в их настройках Bluetooth, USB не нужен. Для обычного режима (в USB доски) берите кнопку выше.</p>
     <p style="margin-top:18px">
       <esp-web-install-button manifest="manifest-show.json">
-        <button slot="activate">⚡ ESP32-S3 — режим «Шоу» (Wi-Fi)</button>
+        <button slot="activate">ESP32-S3 — режим «Шоу» (Wi-Fi)</button>
       </esp-web-install-button>
     </p>
     <p class="note">Отдельный режим для ESP32-S3: плата создаёт свою Wi-Fi «krisa37-show» (пароль <b>krisa3737</b>) и работает локальным сервером показа. Доска/ТВ и телефон подключаются к этой Wi-Fi и открывают <b>http://192.168.4.1</b> — чёрный экран, саундпад и показ фото/видео, всё через плату, без интернета. Это не «мышь/клавиатура» — для пульта/геймпада берите обычную прошивку выше.</p>
     <p style="margin-top:18px">
       <esp-web-install-button manifest="manifest-combo.json">
-        <button slot="activate">⚡ ESP32-S3 — всё в одном (мышь/клавиатура + Шоу)</button>
+        <button slot="activate">ESP32-S3 — всё в одном (мышь/клавиатура + Шоу)</button>
       </esp-web-install-button>
     </p>
     <p class="note"><b>Два в одном</b> для ESP32-S3: и USB-мышь/клавиатура/геймпад по Bluetooth (как обычная прошивка — вкладки «Тачпад», «Геймпад», «Презентер»), и Wi-Fi «krisa37-show» для показа — одновременно. Лучше для плат с запасом памяти (N16R8). Без OTA-обновления по воздуху; питание — от хорошего USB (Wi-Fi + Bluetooth берут больше тока).</p>
     <p style="margin-top:18px">
       <esp-web-install-button manifest="manifest-net.json">
-        <button slot="activate">⚡ ESP32-S3 — Bluetooth + Wi-Fi (для iPhone)</button>
+        <button slot="activate">ESP32-S3 — Bluetooth + Wi-Fi (для iPhone)</button>
       </esp-web-install-button>
     </p>
     <p class="note"><b>Тачпад и по Wi-Fi.</b> Всё как обычная прошивка (USB-мышь/клавиатура/геймпад, Bluetooth), плюс донгл умеет поднимать Wi-Fi и сам отдаёт страницу тачпада — тогда управлять можно прямо из <b>Safari на iPhone, без приложения Bluefy</b>. Wi-Fi включается из приложения и бывает двух видов: «своя точка» (донгл раздаёт защищённый Wi-Fi) или «домашняя сеть». Для платы с запасом памяти (N16R8). Без OTA-обновления по воздуху; питание — от хорошего USB.</p>
@@ -100,7 +100,7 @@
     <h2>1. Прошить (один раз)</h2>
     <ol>
       <li>Подключите ESP32-S3 SuperMini к компьютеру кабелем USB-C (кабель должен передавать данные, не только зарядку).</li>
-      <li>Нажмите «⚡ Прошить донгл», выберите порт платы (<code>USB JTAG/serial debug unit</code> или <code>ESP32-S3</code>) и «Установить».</li>
+      <li>Нажмите «Прошить донгл», выберите порт платы (<code>USB JTAG/serial debug unit</code> или <code>ESP32-S3</code>) и «Установить».</li>
       <li>Через минуту появится «Готово». Отключите плату.</li>
     </ol>
     <p class="note"><b>Порт не появляется</b> или плату уже прошивали: зажмите на плате <kbd>BOOT</kbd>, нажмите и отпустите <kbd>RST</kbd>, отпустите <kbd>BOOT</kbd> — плата перейдёт в режим прошивки. Затем снова «Прошить». После прошивки нажмите <kbd>RST</kbd>.</p>
@@ -111,7 +111,7 @@
     <ol>
       <li>Подождите 2 минуты — если выбрано «Erase device», стирание памяти идёт долго.</li>
       <li>Не помогло — закройте окно и отключите плату. <b>Зажмите <kbd>BOOT</kbd></b>, вставьте кабель (или нажмите и отпустите <kbd>RST</kbd>), <b>отпустите <kbd>BOOT</kbd></b>. Красный огонёк питания горит — это нормально.</li>
-      <li>Снова «⚡ Прошить донгл» → тот же порт → «Install». Галочку «Erase device» лучше <b>снять</b>.</li>
+      <li>Снова «Прошить донгл» → тот же порт → «Install». Галочку «Erase device» лучше <b>снять</b>.</li>
       <li>После «Installation complete» нажмите <kbd>RST</kbd> — цветной светодиод замигает синим.</li>
     </ol>
     <p><b>Запасной способ</b> (видно, что происходит): скачайте <a href="krisa37-hid.bin" download>krisa37-hid.bin</a>, откройте <a href="https://espressif.github.io/esptool-js/" target="_blank" rel="noopener">esptool-js</a> (тоже Chrome/Edge), плату — в режим BOOT, как выше.
@@ -126,7 +126,7 @@
     <p><b>Диагностика:</b> прошейте диагностическую версию (она не работает как мышь, а пишет журнал), затем нажмите кнопку ещё раз → «Logs &amp; Console» и пришлите снимок журнала.</p>
     <p style="text-align:center">
       <esp-web-install-button manifest="manifest-diag.json">
-        <button slot="activate" class="btn" style="font-size:15px;padding:8px 18px">🩺 Диагностическая прошивка</button>
+        <button slot="activate" class="btn" style="font-size:15px;padding:8px 18px">Диагностическая прошивка</button>
       </esp-web-install-button>
     </p>
   </div>

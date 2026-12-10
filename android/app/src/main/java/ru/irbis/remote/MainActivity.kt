@@ -228,9 +228,9 @@ class MainActivity : Activity() {
     }
 
     private fun noTxMessage() = when (mode) {
-        Mode.USB -> "USB-C передатчик не найден — ⚙ → Проверка"
+        Mode.USB -> "USB-C передатчик не найден — вкладка «Проверка»"
         Mode.BUILTIN -> "Встроенный ИК-порт не найден"
-        else -> "Передатчик не найден — нажмите ⚙ → Проверка"
+        else -> "Передатчик не найден — вкладка «Проверка»"
     }
 
     /* ---------- Интерфейс ---------- */
@@ -1347,7 +1347,40 @@ class MainActivity : Activity() {
                     .setItems(list.map { it.second }.toTypedArray()) { _, w -> l.choose(list[w].first) }
                     .setNegativeButton("Отмена", null).showThemed()
             }
+            l.onInfoExtra = { runOnUiThread { refreshWifiStatus() } }
         }
+
+    private var wifiStatusView: TextView? = null
+    private fun refreshWifiStatus() {
+        val v = wifiStatusView ?: return
+        val l = hid
+        v.text = when {
+            l == null || l.state == HidLink.State.OFF -> "донгл не подключён"
+            l.wifiMode.isEmpty() -> "Wi-Fi недоступен — нужна прошивка «сеть» (1.9)"
+            l.wifiMode == "off" -> "Wi-Fi выключен"
+            l.wifiMode == "ap" -> "своя точка · откройте http://" + l.wifiIp.ifEmpty { "192.168.4.1" } + " · сеть «krisa37-hid»"
+            l.wifiMode == "sta" -> "домашняя сеть · " + l.wifiIp.ifEmpty { "подключение…" }.let { if (it != "подключение…") "откройте http://$it" else it }
+            else -> l.wifiMode
+        }
+    }
+
+    private fun promptWifiSta() {
+        val l = hid
+        if (l == null || l.state == HidLink.State.OFF) { say("> донгл не подключён — [ подключить ]", err = true); return }
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
+        val eSsid = android.widget.EditText(this).apply { hint = "имя сети (Wi-Fi)"; setSingleLine() }
+        val ePass = android.widget.EditText(this).apply { hint = "пароль сети"; setSingleLine() }
+        box.addView(eSsid); box.addView(ePass)
+        AlertDialog.Builder(this).setTitle("Домашняя сеть Wi-Fi")
+            .setMessage("Донгл войдёт в эту сеть. Телефон должен быть в той же сети.")
+            .setView(box).setNegativeButton("Отмена", null)
+            .setPositiveButton("Подключить") { _, _ ->
+                val ssid = eSsid.text.toString().trim()
+                if (ssid.isEmpty()) { say("> укажите имя сети", err = true); return@setPositiveButton }
+                hidSend { wifi(2, ssid, ePass.text.toString()) }
+                say("> донгл подключается к «$ssid» — адрес появится в статусе", ok = true)
+            }.showThemed()
+    }
 
     private fun hidStatusText(s: HidLink.State) = when (s) {
         HidLink.State.OFF -> "не подключён"
@@ -1375,6 +1408,7 @@ class MainActivity : Activity() {
         }
         ledRender()
         hidBtn.text = btnLabel(if (on) "[ отключить ]" else "[ подключить ]"); styleTab(hidBtn, on)
+        refreshWifiStatus()
         if (s == HidLink.State.READY || s == HidLink.State.USB_OFF) {
             hid?.address?.let { getPreferences(MODE_PRIVATE).edit().putString("hid_addr", it).apply() }
             if (s == HidLink.State.READY) say("> донгл krisa37 HID подключён", ok = true)
@@ -1504,9 +1538,9 @@ class MainActivity : Activity() {
         p.addView(small("[ тачпад на весь экран ]") { openFullTouchpad() }, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(6) })
         // кнопки мыши с залипанием: касание фиксирует, ещё касание отпускает; тащите по полю = перетаскивание
         mouseBtns.clear()
-        val mL = small("⬇Л") { toggleMouseBtn(1) }.apply { mouseBtns += this to 1 }
-        val mS = small("⬇С") { toggleMouseBtn(4) }.apply { mouseBtns += this to 4 }
-        val mP = small("⬇П") { toggleMouseBtn(2) }.apply { mouseBtns += this to 2 }
+        val mL = small("↓Л") { toggleMouseBtn(1) }.apply { mouseBtns += this to 1 }
+        val mS = small("↓С") { toggleMouseBtn(4) }.apply { mouseBtns += this to 4 }
+        val mP = small("↓П") { toggleMouseBtn(2) }.apply { mouseBtns += this to 2 }
         p.addView(text("кнопки мыши с залипанием (касание — зажать, ещё раз — отпустить; тащите по полю):", 12f, Term.DIM).apply {
             typeface = Term.ru; setPadding(dp(4), dp(8), 0, 0) })
         p.addView(row(48, mL, mS, mP), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
@@ -1602,17 +1636,17 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             v.forEachIndexed { i, x -> addView(x, LinearLayout.LayoutParams(0, dp(h), 1f).apply { if (i > 0) leftMargin = dp(6) }) }
         }
-        p.addView(row(54, btn("⏻") { tvC(0x0030) }, btn("🏠") { tvC(0x0223) }, btn("↩") { tvC(0x0224) }, btn("☰") { tvC(0x0040) }),
+        p.addView(row(54, btn("вкл") { tvC(0x0030) }, btn("дом") { tvC(0x0223) }, btn("↩") { tvC(0x0224) }, btn("☰") { tvC(0x0040) }),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         // крестовина
         p.addView(row(56, View(this), btn("▲") { tvK(0x52) }, View(this)), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         p.addView(row(56, btn("◀") { tvK(0x50) }, btn("OK") { tvK(0x28) }, btn("▶") { tvK(0x4F) }), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         p.addView(row(56, View(this), btn("▼") { tvK(0x51) }, View(this)), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-        p.addView(row(54, btn("🔉−") { tvC(0x00EA) }, btn("🔇") { tvC(0x00E2) }, btn("🔊＋") { tvC(0x00E9) }),
+        p.addView(row(54, btn("гром −") { tvC(0x00EA) }, btn("без звука") { tvC(0x00E2) }, btn("гром +") { tvC(0x00E9) }),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         p.addView(row(50, btn("Канал −") { tvC(0x009D) }, btn("Канал ＋") { tvC(0x009C) }),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        p.addView(row(50, btn("⏮") { tvC(0x00B6) }, btn("⏯") { tvC(0x00CD) }, btn("⏹") { tvC(0x00B7) }, btn("⏭") { tvC(0x00B5) }),
+        p.addView(row(50, btn("пред") { tvC(0x00B6) }, btn("пауза") { tvC(0x00CD) }, btn("стоп") { tvC(0x00B7) }, btn("след") { tvC(0x00B5) }),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         p.addView(text("Медиа-клавиши работают на ТВ, телефоне или ПК, подключённом к донглу. Нужна прошивка донгла 1.6 (ESP32-C3 — 1.4).", 12f, Term.DIM).apply {
             typeface = Term.ru; setPadding(dp(4), dp(12), 0, 0) })
@@ -1796,7 +1830,7 @@ class MainActivity : Activity() {
         // управление показом
         p.addView(row(50, btn("▶ с начала") { hidSend { key(0, 0x3E) } }, btn("▶ с текущего") { hidSend { key(HidLink.SHIFT, 0x3E) } }, btn("⤬ выход") { hidSend { key(0, 0x29) } }),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        p.addView(row(50, btn("⬛ чёрный") { hidSend { key(0, 0x05) } }, btn("⬜ белый") { hidSend { key(0, 0x1A) } }),
+        p.addView(row(50, btn("чёрный") { hidSend { key(0, 0x05) } }, btn("белый") { hidSend { key(0, 0x1A) } }),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
 
         // таймер выступления (только в телефоне)
@@ -1809,7 +1843,7 @@ class MainActivity : Activity() {
         lateinit var startBtn: TextView
         startBtn = btn("▷ старт") {
             if (running) { acc += System.currentTimeMillis() - base; running = false; startBtn.text = btnLabel("▷ старт") }
-            else { base = System.currentTimeMillis(); running = true; startBtn.text = btnLabel("⏸ пауза"); ui.post(tick) }
+            else { base = System.currentTimeMillis(); running = true; startBtn.text = btnLabel("пауза"); ui.post(tick) }
         }
         val resetBtn = btn("⟲ сброс") { running = false; acc = 0; timeLbl.text = "00:00"; startBtn.text = btnLabel("▷ старт") }
         p.addView(text("таймер выступления", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), dp(14), 0, 0) })
@@ -1844,6 +1878,22 @@ class MainActivity : Activity() {
             typeface = Term.ru; paintFlags = paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG; setPadding(dp(4), dp(8), 0, dp(4))
             setOnClickListener { openExternal(android.net.Uri.parse(FLASH_URL)) }
         })
+        // --- Wi-Fi донгла (прошивка «сеть») ---
+        p.addView(text("Wi-Fi донгла", 15f, Term.FG).apply { typeface = Term.ru; setPadding(dp(4), dp(18), 0, dp(2)) })
+        p.addView(text("Тачпад из браузера, в том числе в Safari на iPhone без приложения.", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), 0, 0, dp(4)) })
+        val ws = text("", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), 0, 0, dp(6)) }
+        wifiStatusView = ws; p.addView(ws)
+        fun wsmall(label: String, click: () -> Unit) = mocButton(label) { click() }.apply { typeface = Term.ru; setTextSize(TypedValue.COMPLEX_UNIT_SP, if (clean) 12f else 14f) }
+        p.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
+            val btns = listOf(
+                wsmall("[ выкл ]") { hidSend { wifi(0) } },
+                wsmall("[ своя точка ]") { hidSend { wifi(1) }; say("> донгл поднимает Wi-Fi «krisa37-hid» (пароль krisa3737). Подключитесь к ней и откройте http://192.168.4.1", ok = true) },
+                wsmall("[ домашняя сеть ]") { promptWifiSta() })
+            btns.forEachIndexed { i, b -> addView(b, LinearLayout.LayoutParams(0, dp(46), 1f).apply { if (i > 0) leftMargin = dp(6) }) }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+        p.addView(text("«Своя точка» — донгл раздаёт свой Wi-Fi (надёжно, без роутера). «Домашняя сеть» — донгл войдёт в вашу сеть. Нужна прошивка «сеть» (1.9) — кнопка «Bluetooth + Wi-Fi» на сайте прошивки.", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), dp(4), 0, dp(4)) })
+        refreshWifiStatus()
         return p
     }
 
@@ -2939,7 +2989,7 @@ class MainActivity : Activity() {
     }
 
     /**
-     * Вкладка «Цвет» в «Чертеже»: ползунок светлоты ⬜ — 🟦 — ⬛.
+     * Вкладка «Цвет» в «Чертеже»: ползунок светлоты (белый — синий — чёрный).
      * Пока тянешь — сразу меняется фон, при отпускании оттенок запоминается и применяется ко всему экрану.
      */
     private fun buildShadePanel(): View {
