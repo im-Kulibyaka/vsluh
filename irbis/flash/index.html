@@ -44,45 +44,59 @@
 <main>
   <p class="note"><a href="../">← krisa37™</a> · <a href="../guide/">гид</a></p>
   <h1>krisa37 HID</h1>
-  <p class="sub">Прошивка ESP32-S3 SuperMini в донгл «мышь, клавиатура и геймпад» для доски. Телефон с krisa37™ управляет им по Bluetooth — вкладки «Тачпад», «Геймпад», «Презентер».</p>
+  <p class="sub">Прошивка ESP32-S3 SuperMini в донгл «мышь, клавиатура и геймпад» для доски. Телефон с krisa37™ управляет им по Bluetooth — вкладки «Тачпад», «Геймпад», «Презентер». Новая сборка <b>v2</b> умеет ещё и Wi-Fi — тачпад из Safari на iPhone, без приложения.</p>
 
-  <div class="card install">
-    <esp-web-install-button manifest="manifest.json">
-      <button slot="activate">Прошить донгл</button>
+  <div class="card install" style="border-color:var(--fg)">
+    <p style="margin:0 0 4px;font-family:VT323,ui-monospace,monospace;font-size:28px">Прошивка v2 — всё в одном</p>
+    <p class="note" style="margin:0 0 14px">рекомендуется · самая новая, со всеми функциями</p>
+    <esp-web-install-button manifest="manifest-net.json">
+      <button slot="activate">Прошить v2 (Bluetooth + Wi-Fi)</button>
       <span slot="unsupported" class="warn">Этот браузер не умеет прошивать по USB. Откройте страницу на компьютере в <b>Chrome</b> или <b>Edge</b>.</span>
       <span slot="not-allowed" class="warn">Прошивка доступна только по https — откройте страницу по ссылке с сайта.</span>
     </esp-web-install-button>
-    <p class="note">Для ESP32-S3 SuperMini и ESP32-C3 SuperMini — сайт сам выберет прошивку.</p>
+    <p class="note" style="text-align:left;margin-top:14px">Для <b>ESP32-S3</b> (лучше с запасом памяти — N16R8/N8R8). Одна прошивка со всеми возможностями:</p>
+    <ul style="text-align:left">
+      <li>USB-мышь, клавиатура и геймпад — вкладки «Тачпад», «Геймпад», «Презентер»;</li>
+      <li>управление по <b>Bluetooth</b> из приложения krisa37™;</li>
+      <li><b>Wi-Fi-тачпад</b>: донгл сам раздаёт страницу управления — работает прямо из <b>Safari на iPhone, без Bluefy</b>. Wi-Fi включается в приложении: «своя точка» (донгл раздаёт защищённый Wi-Fi) или «домашняя сеть»;</li>
+      <li><b>смена данных платы</b> (как ПК её опознаёт): имя, производитель, серийный номер, VID/PID, имя Bluetooth — из приложения, вкладка «прошивка»;</li>
+      <li>управление и по <b>USB-кабелю (Serial)</b> — для отладки без Bluetooth.</li>
+    </ul>
+    <p class="note" style="text-align:left">Обновлять эту сборку по воздуху нельзя (память занята под Wi-Fi) — для обновления прошейте заново с этого сайта. Питание — от хорошего USB (Wi-Fi + Bluetooth берут больше тока).</p>
+  </div>
+
+  <div class="card install">
+    <h2 style="margin-top:0">Другие варианты</h2>
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate">Прошить донгл (классическая)</button>
+      <span slot="unsupported" class="warn">Этот браузер не умеет прошивать по USB. Откройте страницу на компьютере в <b>Chrome</b> или <b>Edge</b>.</span>
+      <span slot="not-allowed" class="warn">Прошивка доступна только по https — откройте страницу по ссылке с сайта.</span>
+    </esp-web-install-button>
+    <p class="note">Базовая прошивка для <b>ESP32-S3 SuperMini</b> и <b>ESP32-C3 SuperMini</b> — сайт сам выберет нужную. Без Wi-Fi, зато с <b>обновлением по воздуху (OTA)</b> прямо с телефона. Берите её, если Wi-Fi-тачпад для iPhone не нужен.</p>
     <p style="margin-top:18px">
       <esp-web-install-button manifest="manifest-opi.json">
         <button slot="activate">ESP32-S3 с двумя USB-C (N16R8 / N8R8)</button>
       </esp-web-install-button>
     </p>
-    <p class="note">Для больших плат ESP32-S3 DevKit с надписью <b>N16R8</b> или <b>N8R8</b> на модуле (две USB-C: «COM» и «USB»). Обычная прошивка на них перезагружается по кругу — нужна эта.</p>
+    <p class="note">Классическая прошивка для больших плат ESP32-S3 DevKit с надписью <b>N16R8</b> или <b>N8R8</b> на модуле (две USB-C: «COM» и «USB»). Обычная прошивка на них перезагружается по кругу — нужна эта.</p>
     <p style="margin-top:18px">
       <esp-web-install-button manifest="manifest-s3bt.json">
         <button slot="activate">ESP32-S3 — Bluetooth-пульт</button>
       </esp-web-install-button>
     </p>
-    <p class="note">Второй режим для ESP32-S3: плата работает <b>по Bluetooth</b> (как ESP32-C3) — подключается к ТВ, телефону или ПК в их настройках Bluetooth, USB не нужен. Для обычного режима (в USB доски) берите кнопку выше.</p>
+    <p class="note">Режим для ESP32-S3: плата работает <b>по Bluetooth</b> (как ESP32-C3) — подключается к ТВ, телефону или ПК в их настройках Bluetooth, USB не нужен. Для обычного режима (в USB доски) берите v2 или классическую.</p>
     <p style="margin-top:18px">
       <esp-web-install-button manifest="manifest-show.json">
         <button slot="activate">ESP32-S3 — режим «Шоу» (Wi-Fi)</button>
       </esp-web-install-button>
     </p>
-    <p class="note">Отдельный режим для ESP32-S3: плата создаёт свою Wi-Fi «krisa37-show» (пароль <b>krisa3737</b>) и работает локальным сервером показа. Доска/ТВ и телефон подключаются к этой Wi-Fi и открывают <b>http://192.168.4.1</b> — чёрный экран, саундпад и показ фото/видео, всё через плату, без интернета. Это не «мышь/клавиатура» — для пульта/геймпада берите обычную прошивку выше.</p>
+    <p class="note">Отдельный режим для ESP32-S3: плата создаёт свою Wi-Fi «krisa37-show» (пароль <b>krisa3737</b>) и работает локальным сервером показа. Доска/ТВ и телефон подключаются к этой Wi-Fi и открывают <b>http://192.168.4.1</b> — чёрный экран, саундпад и показ фото/видео, всё через плату, без интернета. Это не «мышь/клавиатура».</p>
     <p style="margin-top:18px">
       <esp-web-install-button manifest="manifest-combo.json">
-        <button slot="activate">ESP32-S3 — всё в одном (мышь/клавиатура + Шоу)</button>
+        <button slot="activate">ESP32-S3 — мышь/клавиатура + Шоу</button>
       </esp-web-install-button>
     </p>
-    <p class="note"><b>Два в одном</b> для ESP32-S3: и USB-мышь/клавиатура/геймпад по Bluetooth (как обычная прошивка — вкладки «Тачпад», «Геймпад», «Презентер»), и Wi-Fi «krisa37-show» для показа — одновременно. Лучше для плат с запасом памяти (N16R8). Без OTA-обновления по воздуху; питание — от хорошего USB (Wi-Fi + Bluetooth берут больше тока).</p>
-    <p style="margin-top:18px">
-      <esp-web-install-button manifest="manifest-net.json">
-        <button slot="activate">ESP32-S3 — Bluetooth + Wi-Fi (для iPhone)</button>
-      </esp-web-install-button>
-    </p>
-    <p class="note"><b>Тачпад и по Wi-Fi.</b> Всё как обычная прошивка (USB-мышь/клавиатура/геймпад, Bluetooth), плюс донгл умеет поднимать Wi-Fi и сам отдаёт страницу тачпада — тогда управлять можно прямо из <b>Safari на iPhone, без приложения Bluefy</b>. Wi-Fi включается из приложения и бывает двух видов: «своя точка» (донгл раздаёт защищённый Wi-Fi) или «домашняя сеть». Для платы с запасом памяти (N16R8). Без OTA-обновления по воздуху; питание — от хорошего USB.</p>
+    <p class="note"><b>Два в одном</b> для ESP32-S3: и USB-мышь/клавиатура/геймпад по Bluetooth, и Wi-Fi «krisa37-show» для показа — одновременно. Лучше для плат с запасом памяти (N16R8). В «Шоу» и Wi-Fi-тачпаде v2 задействован один и тот же веб-сервер платы, поэтому «Шоу» и Wi-Fi-тачпад для iPhone в одной прошивке совместить нельзя — это разные сборки.</p>
     <p class="note">Нужен компьютер с Chrome или Edge (Windows, macOS, Linux). С телефона прошить нельзя.</p>
   </div>
 
@@ -156,7 +170,7 @@
     <p>Донгл нажимает клавиши, как настоящая клавиатура. Чтобы печатать по-русски, на доске должна быть включена русская раскладка — переключите её кнопкой «РУС/ENG» во вкладке «Тачпад» (комбинацию можно выбрать: Alt+Shift, Win+Space, Ctrl+Shift, Ctrl+Space).</p>
   </div>
 
-  <footer>Прошивка 2.0: ESP32-S3, USB-HID (TinyUSB, мышь + клавиатура + геймпад) + Bluetooth LE, обновление по воздуху (OTA). После первой прошивки плату можно обновлять прямо с телефона — в приложении krisa37™, вкладка «Тачпад» → «прошивка». Исходный код — <a href="https://github.com/im-Kulibyaka/vsluh/tree/main/firmware/krisa37-hid">firmware/krisa37-hid</a>.</footer>
+  <footer>Прошивка v2 (ядро 2.0): ESP32-S3, USB-HID (TinyUSB, мышь + клавиатура + геймпад) + Bluetooth LE + Wi-Fi-тачпад (для iPhone) + смена данных платы + управление по USB (Serial). Классическая прошивка — с обновлением по воздуху (OTA): после первой прошивки плату можно обновлять прямо с телефона (в приложении krisa37™, вкладка «Тачпад» → «прошивка»). Исходный код — <a href="https://github.com/im-Kulibyaka/vsluh/tree/main/firmware/krisa37-hid">firmware/krisa37-hid</a>.</footer>
 </main>
 </body>
 </html>
