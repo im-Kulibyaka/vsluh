@@ -32,9 +32,12 @@
  *                команды по ws://<ip>:81/ (те же пакеты). Так тачпад работает в Safari на iPhone без
  *                сторонних браузеров. В INFO — «wifi=off|ap|sta ip=…». Та же сборка принимает команды
  *                по UART0 (COM): кадр 0xA5 len <байты команды> — проверить сигнал «не по Bluetooth».
+ *   Данные опознавания: 0x41 [vidLo vidHi pidLo pidHi] + 4 строки (имя, производитель, серийник, имя BLE) —
+ *                как плата видна компьютеру по USB и телефону по Bluetooth. Пустое поле — заводское значение;
+ *                всё пустое и vid/pid=0 — сброс к заводским. Применяется после авто-перезагрузки. Хранится в памяти.
  * Зажатые модификаторы действуют и на KEY, TEXT и клики мыши (Shift+клик, Ctrl+колесо).
  * Телефон отключился — всё зажатое отпускается само.
- * Сброс привязки: удерживать BOOT 3 секунды.
+ * Сброс: удерживать BOOT 3 секунды — забыть телефон и вернуть заводские данные опознавания (перезагрузка).
  * Светодиод (RGB на GPIO48): синий мигает — ждёт телефон, зелёный — подключён, красный — чужой телефон.
  * Защита от перезагрузок по кругу: если плата 3 раза подряд упала (просадка питания, сбой), Bluetooth
  * не включается, а светодиод мигает: жёлтым — просадка питания, фиолетовым — сбой программы.
@@ -57,7 +60,7 @@
 #include "esp_ota_ops.h"
 #include "types.h"
 
-#define VERSION "1.9"
+#define VERSION "2.0"
 #if defined(CONFIG_IDF_TARGET_ESP32C3)
 #define CHIP "c3"
 #else
@@ -465,6 +468,23 @@ void handle(const Packet &p) {
     case 0x22: scriptAuto = p.len >= 2 && p.data[1]; scriptSave(); publishInfo(); break;
     case 0x23: runBytecode(scriptBuf, scriptLen); break;
     case 0x24: scriptLen = scriptRecv = 0; scriptAuto = false; prefs.remove("scr"); prefs.remove("scrauto"); publishInfo(); break;
+    case 0x41: {   // сменить данные опознавания платы: [vidLo vidHi pidLo pidHi] + 4 строки (имя, произв., серийник, имя BLE)
+      size_t i = 1;
+      uint16_t vid = 0, pid = 0;
+      if (i + 1 < p.len) { vid = p.data[i] | (p.data[i + 1] << 8); i += 2; }
+      if (i + 1 < p.len) { pid = p.data[i] | (p.data[i + 1] << 8); i += 2; }
+      auto rd = [&]() -> String { String r = ""; if (i < p.len) { uint8_t n = p.data[i++]; while (n-- && i < p.len) r += (char)p.data[i++]; } return r; };
+      String nm = rd(), mfg = rd(), ser = rd(), ble = rd();
+      bool reset = vid == 0 && pid == 0 && !nm.length() && !mfg.length() && !ser.length() && !ble.length();
+      if (reset) { prefs.remove("idName"); prefs.remove("idMfg"); prefs.remove("idSer"); prefs.remove("idBle"); prefs.remove("idVid"); prefs.remove("idPid"); }
+      else {
+        prefs.putString("idName", nm); prefs.putString("idMfg", mfg); prefs.putString("idSer", ser); prefs.putString("idBle", ble);
+        prefs.putUShort("idVid", vid); prefs.putUShort("idPid", pid);
+      }
+      LOG("identity %s, restart\n", reset ? "reset" : "set");
+      delay(300); esp_restart();     // новые данные USB/BLE применяются только при перезапуске
+      break;
+    }
 #ifdef KRISA_NET
     case 0x40: {   // Wi-Fi: 0 выкл, 1 AP, 2 STA; далее необязательно [ssilen ssid palen pass]
       if (p.len < 2) break;
@@ -511,9 +531,19 @@ void setup() {
   if (sl > 0 && sl <= SCRIPT_MAX) { scriptLen = prefs.getBytes("scr", scriptBuf, sl); scriptRecv = scriptLen; }
   scriptAuto = prefs.getUChar("scrauto", 0) == 1;
 
+  // данные опознавания платы (как её видит компьютер) — пустое значение = заводское по умолчанию
+  String idName = prefs.getString("idName", "");
+  String idMfg  = prefs.getString("idMfg", "");
+  String idSer  = prefs.getString("idSer", "");
+  String idBle  = prefs.getString("idBle", "");
+  uint16_t idVid = prefs.getUShort("idVid", 0);
+  uint16_t idPid = prefs.getUShort("idPid", 0);
 #ifndef KRISA_DIAG
-  USB.productName("krisa37 HID");
-  USB.manufacturerName("krisa37");
+  if (idVid) USB.VID(idVid);
+  if (idPid) USB.PID(idPid);
+  USB.productName(idName.length() ? idName.c_str() : "krisa37 HID");
+  USB.manufacturerName(idMfg.length() ? idMfg.c_str() : "krisa37");
+  if (idSer.length()) USB.serialNumber(idSer.c_str());
   Keyboard.begin();
   Mouse.begin();
   Consumer.begin();
@@ -527,7 +557,7 @@ void setup() {
 
   delay(600);                                   // даём USB подняться до того, как радио возьмёт ток
   LOG("ble init\n");
-  BLEDevice::init("krisa37 HID");
+  BLEDevice::init(idBle.length() ? idBle.c_str() : "krisa37 HID");
   BLEDevice::setPower(ESP_PWR_LVL_N0);          // поменьше мощность — поменьше ток; на 5–10 м хватает
   BLEServer *server = BLEDevice::createServer();
   server->setCallbacks(new ServerCb());
@@ -587,14 +617,15 @@ void loop() {
 #endif
   if (ready != usbReady) { usbReady = ready; publishInfo(); }
 
-  // удерживать BOOT 3 с — забыть привязанный телефон
+  // удерживать BOOT 3 с — сброс: забыть телефон И вернуть заводские данные опознавания (безопасное восстановление)
   if (digitalRead(BOOT_PIN) == LOW) {
     if (!bootDown) bootDown = millis();
     else if (millis() - bootDown > 3000) {
-      prefs.remove("token"); hasToken = false; auth = AUTH_NEED; publishInfo();
+      prefs.remove("token"); hasToken = false; auth = AUTH_NEED;
+      prefs.remove("idName"); prefs.remove("idMfg"); prefs.remove("idSer"); prefs.remove("idBle"); prefs.remove("idVid"); prefs.remove("idPid");
       for (int i = 0; i < 3; i++) { led(60, 60, 60); delay(150); led(0, 0, 0); delay(150); }
-      bootDown = 0;
       while (digitalRead(BOOT_PIN) == LOW) delay(10);
+      delay(200); esp_restart();                 // перезапуск — чтобы заводские USB/BLE-данные применились
     }
   } else bootDown = 0;
 

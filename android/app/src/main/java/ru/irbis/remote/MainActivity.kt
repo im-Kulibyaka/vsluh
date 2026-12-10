@@ -1892,9 +1892,52 @@ class MainActivity : Activity() {
                 wsmall("[ домашняя сеть ]") { promptWifiSta() })
             btns.forEachIndexed { i, b -> addView(b, LinearLayout.LayoutParams(0, dp(46), 1f).apply { if (i > 0) leftMargin = dp(6) }) }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
-        p.addView(text("«Своя точка» — донгл раздаёт свой Wi-Fi (надёжно, без роутера). «Домашняя сеть» — донгл войдёт в вашу сеть. Нужна прошивка «сеть» (1.9) — кнопка «Bluetooth + Wi-Fi» на сайте прошивки.", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), dp(4), 0, dp(4)) })
+        p.addView(text("«Своя точка» — донгл раздаёт свой Wi-Fi (надёжно, без роутера). «Домашняя сеть» — донгл войдёт в вашу сеть. Нужна прошивка «сеть» (2.0) — кнопка «Bluetooth + Wi-Fi» на сайте прошивки.", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), dp(4), 0, dp(4)) })
         refreshWifiStatus()
+        // --- данные опознавания платы ---
+        p.addView(text("Данные платы", 15f, Term.FG).apply { typeface = Term.ru; setPadding(dp(4), dp(18), 0, dp(2)) })
+        p.addView(text("Как плата видна компьютеру (USB) и телефону (Bluetooth): имя, производитель, серийник, VID/PID, имя Bluetooth.", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), 0, 0, dp(4)) })
+        p.addView(big("[ сменить данные платы ]") { promptIdentity() }, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(4) })
+        p.addView(text("Нужна прошивка 2.0. После смены плата перезагрузится и появится как новое устройство. Сброс к заводским — в диалоге или удержанием BOOT 3 с на плате.", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), dp(4), 0, dp(4)) })
         return p
+    }
+
+    private fun promptIdentity() {
+        val l = hid
+        if (l == null || l.state == HidLink.State.OFF) { say("> донгл не подключён — [ подключить ]", err = true); return }
+        val prefs = getPreferences(MODE_PRIVATE)
+        fun field(key: String, hintText: String, def: String) = android.widget.EditText(this).apply {
+            hint = hintText; setSingleLine(); setText(prefs.getString(key, def)); setTextColor(Term.FG); setHintTextColor(Term.DIM)
+        }
+        val eName = field("id_name", "название (напр. krisa37 HID)", "")
+        val eMfg = field("id_mfg", "производитель (напр. krisa37)", "")
+        val eSer = field("id_ser", "серийный номер (пусто — авто)", "")
+        val eBle = field("id_ble", "имя Bluetooth (напр. krisa37 HID)", "")
+        val eVid = field("id_vid", "VID hex (пусто — заводской, 303A)", "")
+        val ePid = field("id_pid", "PID hex (пусто — заводской)", "")
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(4), dp(20), 0)
+            addView(text("Пустое поле — заводское значение. Чужой VID указывать не стоит.", 12f, Term.DIM).apply { typeface = Term.ru })
+            listOf(eName, eMfg, eSer, eBle, eVid, ePid).forEach { addView(it) }
+        }
+        fun hex(s: String): Int = s.trim().removePrefix("0x").removePrefix("0X").ifEmpty { "0" }.toIntOrNull(16) ?: -1
+        AlertDialog.Builder(this).setTitle("Данные опознавания платы")
+            .setView(android.widget.ScrollView(this).apply { addView(box) })
+            .setNeutralButton("Сбросить") { _, _ ->
+                prefs.edit().remove("id_name").remove("id_mfg").remove("id_ser").remove("id_ble").remove("id_vid").remove("id_pid").apply()
+                hidSend { identityReset() }
+                say("> сброс к заводским — плата перезагружается", ok = true)
+            }
+            .setNegativeButton("Отмена", null)
+            .setPositiveButton("Применить") { _, _ ->
+                val vid = hex(eVid.text.toString()); val pid = hex(ePid.text.toString())
+                if (vid < 0 || pid < 0 || vid > 0xFFFF || pid > 0xFFFF) { say("> VID/PID — это hex, напр. 303A", err = true); return@setPositiveButton }
+                prefs.edit().putString("id_name", eName.text.toString()).putString("id_mfg", eMfg.text.toString())
+                    .putString("id_ser", eSer.text.toString()).putString("id_ble", eBle.text.toString())
+                    .putString("id_vid", eVid.text.toString()).putString("id_pid", ePid.text.toString()).apply()
+                hidSend { identity(eName.text.toString().trim(), eMfg.text.toString().trim(), eSer.text.toString().trim(), eBle.text.toString().trim(), vid, pid) }
+                say("> данные применяются — плата перезагрузится и появится заново", ok = true)
+            }.showThemed()
     }
 
     /* ---------- Вкладка «Шоу»: саундпад, показ фото/видео, библиотека (GitHub), экран/пульт по коду ---------- */

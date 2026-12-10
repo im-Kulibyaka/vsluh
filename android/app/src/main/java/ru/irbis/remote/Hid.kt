@@ -342,6 +342,21 @@ class HidLink(private val c: Context, private val token: ByteArray, private val 
         return send(out.toByteArray())
     }
 
+    /** Сменить данные опознавания платы (прошивка 2.0): как её видит компьютер по USB и телефон по Bluetooth.
+     *  Пустые строки и vid/pid=0 — заводские значения. Применяется после авто-перезагрузки платы. */
+    fun identity(product: String, manufacturer: String, serial: String, bleName: String, vid: Int, pid: Int): Boolean {
+        val out = ArrayList<Byte>()
+        out.add(0x41)
+        out.add((vid and 0xFF).toByte()); out.add(((vid shr 8) and 0xFF).toByte())
+        out.add((pid and 0xFF).toByte()); out.add(((pid shr 8) and 0xFF).toByte())
+        for (str in listOf(product, manufacturer, serial, bleName)) {
+            val b = str.toByteArray(Charsets.UTF_8)
+            out.add((b.size and 0xFF).toByte()); b.forEach { out.add(it) }
+        }
+        return send(out.toByteArray())
+    }
+    fun identityReset(): Boolean = identity("", "", "", "", 0, 0)
+
     /* ---------- игровой пульт (0x0A) ---------- */
     private var pBtn = 0; private var pHat = 0
     private var pLx = 0; private var pLy = 0; private var pRx = 0; private var pRy = 0

@@ -1,6 +1,6 @@
 {
   "name": "krisa37 — сеть (Bluetooth + Wi-Fi)",
-  "version": "1.9+net",
+  "version": "2.0+net",
   "new_install_prompt_erase": true,
   "builds": [ { "chipFamily": "ESP32-S3", "parts": [{ "path": "krisa37-hid-net.bin", "offset": 0 }] } ]
 }
