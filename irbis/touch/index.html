@@ -75,9 +75,33 @@
   .swatches{display:flex;gap:9px;flex-wrap:wrap}
   .swatches i{width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid transparent;display:block}
   .swatches i.on{border-color:var(--fg)}
+  /* --- кнопка помощи и туториал --- */
+  .help{position:absolute;top:max(8px,env(safe-area-inset-top));right:14px;width:36px;height:36px;
+    font-family:var(--tfont);font-size:22px;line-height:1;padding:0;flex:none;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);color:var(--fg);cursor:pointer}
+  .help:active{background:var(--on);color:var(--ink)}
+  .tut{position:fixed;inset:0;z-index:50;display:none;background:rgba(0,0,0,.72);
+    align-items:center;justify-content:center;padding:18px}
+  .tut.on{display:flex}
+  .tut-card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:22px 20px 18px;max-height:90vh;overflow:auto}
+  .tut-ic{font-size:40px;line-height:1;margin-bottom:10px}
+  .tut-h{font-family:var(--tfont);font-size:26px;margin:0 0 8px;letter-spacing:.5px}
+  .tut-b{color:var(--dim);font-size:15px;line-height:1.5;margin:0 0 16px}
+  .tut-b b{color:var(--fg)}
+  .tut-dots{display:flex;gap:7px;justify-content:center;margin:0 0 16px}
+  .tut-dots i{width:8px;height:8px;border-radius:50%;background:var(--line);display:block;transition:all .2s}
+  .tut-dots i.on{background:var(--fg);width:20px;border-radius:5px}
+  .tut-nav{display:flex;gap:8px}
+  .tut-nav button{font-family:var(--tfont);font-size:18px;padding:12px 10px;cursor:pointer;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);color:var(--fg);flex:1}
+  .tut-nav button.pri{background:var(--on);color:var(--ink);border-color:var(--fg);flex:2}
+  .tut-skip{display:block;width:100%;text-align:center;margin-top:12px;color:var(--dim);
+    font-size:13px;background:none;border:0;cursor:pointer;padding:4px}
 </style>
 </head>
 <body>
+  <button class="help" onclick="tutOpen(0)" title="как пользоваться" aria-label="помощь">?</button>
   <h1><span class="rat">🐀</span> krisa touch</h1>
   <p class="sub">беспроводной тачпад для донгла krisa37</p>
 
@@ -160,8 +184,46 @@
     <div class="swatches" id="swatches"></div>
   </section>
 
+  <!-- ============ ТУТОРИАЛ ============ -->
+  <div class="tut" id="tut">
+    <div class="tut-card">
+      <div class="tut-ic" id="tutIc"></div>
+      <h2 class="tut-h" id="tutH"></h2>
+      <p class="tut-b" id="tutB"></p>
+      <div class="tut-dots" id="tutDots"></div>
+      <div class="tut-nav">
+        <button id="tutBack" onclick="tutGo(-1)">Назад</button>
+        <button class="pri" id="tutNext" onclick="tutGo(1)">Далее</button>
+      </div>
+      <button class="tut-skip" onclick="tutClose()">пропустить</button>
+    </div>
+  </div>
+
 <script>
 'use strict';
+/* ====== ТУТОРИАЛ (показывается при первом запуске) ====== */
+var TUT = [
+  { ic:'🐀', h:'krisa touch', b:'Это беспроводной <b>тачпад для компьютера</b>: телефон управляет мышью и клавиатурой через донгл krisa37. Коротко покажем, как пользоваться.' },
+  { ic:'🔗', h:'Подключение', b:'Нажмите <b>«Подключить донгл»</b> и выберите krisa37 в списке. Нужен браузер <b>Chrome или Edge</b> (Android, ПК).<br><br>На <b>iPhone</b> Safari не умеет Bluetooth — откройте сайт в приложении <b>Bluefy</b>, либо прошейте донгл версией с Wi-Fi и откройте его страницу.' },
+  { ic:'👆', h:'Тачпад', b:'<b>Ведите пальцем</b> — двигается курсор. <b>Коснитесь</b> — левый клик. <b>Двумя пальцами</b> — прокрутка. Кнопки снизу — <b>левая, средняя, правая</b> мыши.' },
+  { ic:'⌨️', h:'Текст и клавиши', b:'Раскройте разделы внизу: <b>«Ввод текста»</b> печатает на компьютере, <b>«Клавиши»</b> — стрелки, Enter, копировать/вставить, Пуск. <b>«Медиа»</b> — громкость и воспроизведение.' },
+  { ic:'🎨', h:'Темы', b:'Вкладка <b>«Темы»</b> — выберите оформление и цвет акцента. Выбор сохраняется на этом устройстве.<br><br>Открыть подсказку снова можно кнопкой <b>«?»</b> вверху.' }
+];
+var tutI = 0;
+function tutRender(){
+  var s = TUT[tutI];
+  document.getElementById('tutIc').textContent = s.ic;
+  document.getElementById('tutH').textContent = s.h;
+  document.getElementById('tutB').innerHTML = s.b;
+  var d = document.getElementById('tutDots'); d.innerHTML = '';
+  TUT.forEach(function(_,i){ var el=document.createElement('i'); if(i===tutI) el.className='on'; d.appendChild(el); });
+  document.getElementById('tutBack').style.visibility = tutI===0 ? 'hidden' : 'visible';
+  document.getElementById('tutNext').textContent = tutI===TUT.length-1 ? 'Понятно' : 'Далее';
+}
+function tutOpen(i){ tutI = i||0; tutRender(); document.getElementById('tut').classList.add('on'); }
+function tutGo(d){ tutI += d; if(tutI >= TUT.length){ tutClose(); return; } if(tutI<0) tutI=0; tutRender(); }
+function tutClose(){ document.getElementById('tut').classList.remove('on'); try{ localStorage.setItem('kt_seen','1'); }catch(e){} }
+
 /* ====== ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ====== */
 function tab(p){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p));
@@ -371,6 +433,7 @@ function initWarn(){
   if(!hasBLE()) document.getElementById('conn').textContent='Bluetooth недоступен';
 }
 buildThemes(); applyTheme(); initWarn(); fitCanvas();
+try{ if(!localStorage.getItem('kt_seen')) tutOpen(0); }catch(e){}
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
