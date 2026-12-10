@@ -27,6 +27,11 @@
  *                0x23 выполнить сохранённый сейчас, 0x24 стереть. Байткод: 01 len текст | 02 mods key нажать |
  *                03 lo hi пауза мс | 04 dx dy мышь | 05 mask count клик | 08 wheel колесо. В INFO — «scr=1» если сохранён.
  *                Автозапуск: при включении плата один раз проигрывает сохранённый скрипт (печатает на компьютер).
+ *   Wi-Fi (сборка -DKRISA_NET): 0x40 режим [ssilen ssid palen pass] — 0 выкл, 1 своя точка (AP),
+ *                2 домашняя сеть (STA). Плата сама отдаёт страницу тачпада по http://<ip>/ и принимает
+ *                команды по ws://<ip>:81/ (те же пакеты). Так тачпад работает в Safari на iPhone без
+ *                сторонних браузеров. В INFO — «wifi=off|ap|sta ip=…». Та же сборка принимает команды
+ *                по UART0 (COM): кадр 0xA5 len <байты команды> — проверить сигнал «не по Bluetooth».
  * Зажатые модификаторы действуют и на KEY, TEXT и клики мыши (Shift+клик, Ctrl+колесо).
  * Телефон отключился — всё зажатое отпускается само.
  * Сброс привязки: удерживать BOOT 3 секунды.
@@ -52,7 +57,7 @@
 #include "esp_ota_ops.h"
 #include "types.h"
 
-#define VERSION "1.8"
+#define VERSION "1.9"
 #if defined(CONFIG_IDF_TARGET_ESP32C3)
 #define CHIP "c3"
 #else
@@ -60,6 +65,13 @@
 #endif
 #ifdef KRISA_SHOW
 #include "show_page.h"      // «всё в одном»: + Wi-Fi сервер показа (krisa37-show)
+#endif
+#if defined(KRISA_NET) && defined(KRISA_SHOW)
+#error "KRISA_NET и KRISA_SHOW используют один веб-порт — собирайте по отдельности"
+#endif
+#ifdef KRISA_NET
+#include "net_hid.h"        // + Wi-Fi транспорт (AP/STA) и страница тачпада на самой плате
+#include "serial_hid.h"     // + приём команд по UART0 (COM) для проверки «не по Bluetooth»
 #endif
 #define SERVICE_UUID "6b7e0001-3a1f-4c7e-9d2a-6b72697361a0"
 #define RX_UUID      "6b7e0002-3a1f-4c7e-9d2a-6b72697361a0"
@@ -171,6 +183,9 @@ void publishInfo() {
   String s = String("krisa37-hid ") + VERSION + " usb=" + (usbReady ? "1" : "0") + " auth=" +
              (auth == AUTH_OK ? "ok" : auth == AUTH_DENIED ? "denied" : "need") + " led=rgb scr=" + (scriptLen > 0 ? "1" : "0") +
              " chip=" + CHIP + " ota=" + ota;
+#ifdef KRISA_NET
+  s += netInfoStr();
+#endif
   info->setValue(s.c_str());
   if (connected) info->notify();
 }
@@ -195,6 +210,24 @@ class RxCb : public BLECharacteristicCallbacks {
     xQueueSend(queue, &p, 0);
   }
 };
+
+#ifdef KRISA_NET
+/* Wi-Fi и Serial кладут команды в ту же очередь и проходят ту же привязку, что BLE. */
+void netEnqueue(const uint8_t *data, size_t len) {
+  Packet p;
+  p.len = len > sizeof(p.data) ? sizeof(p.data) : len;
+  memcpy(p.data, data, p.len);
+  xQueueSend(queue, &p, 0);
+}
+/* Токен привязки платы в hex — чтобы страница тачпада авторизовалась им сама. */
+String netTokenHex() {
+  if (!hasToken) return "";
+  char h[17];
+  for (int i = 0; i < 8; i++) sprintf(h + i * 2, "%02x", token[i]);
+  h[16] = 0;
+  return String(h);
+}
+#endif
 
 /* ---------- текст: символ → клавиша ---------- */
 
@@ -432,6 +465,20 @@ void handle(const Packet &p) {
     case 0x22: scriptAuto = p.len >= 2 && p.data[1]; scriptSave(); publishInfo(); break;
     case 0x23: runBytecode(scriptBuf, scriptLen); break;
     case 0x24: scriptLen = scriptRecv = 0; scriptAuto = false; prefs.remove("scr"); prefs.remove("scrauto"); publishInfo(); break;
+#ifdef KRISA_NET
+    case 0x40: {   // Wi-Fi: 0 выкл, 1 AP, 2 STA; далее необязательно [ssilen ssid palen pass]
+      if (p.len < 2) break;
+      uint8_t mode = p.data[1] > 2 ? 0 : p.data[1];
+      String ssid = "", pass = "";
+      size_t i = 2;
+      if (i < p.len) { uint8_t sl = p.data[i++]; while (sl-- && i < p.len) ssid += (char)p.data[i++]; }
+      if (i < p.len) { uint8_t pl = p.data[i++]; while (pl-- && i < p.len) pass += (char)p.data[i++]; }
+      netSave(prefs, mode, ssid, pass);
+      netApply(mode, ssid, pass);
+      publishInfo();
+      break;
+    }
+#endif
   }
 }
 
@@ -501,6 +548,10 @@ void setup() {
   showSetup();
   LOG("show wi-fi ap up\n");
 #endif
+#ifdef KRISA_NET
+  netBoot(prefs);                               // восстановить сохранённый режим Wi-Fi (если был включён)
+  LOG("net ready%s\n", prefs.getUChar("wifimode", 0) ? "" : " (wi-fi off)");
+#endif
 }
 
 uint32_t bootDown = 0;
@@ -509,6 +560,10 @@ void loop() {
   uint32_t t = millis();
 #ifdef KRISA_SHOW
   showLoop();
+#endif
+#ifdef KRISA_NET
+  netLoop();
+  serialHidLoop();
 #endif
   if (safeMode) {                               // мигаем причиной: жёлтый — питание, фиолетовый — сбой
     bool on = (t / 400) % 2;

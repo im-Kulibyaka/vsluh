@@ -69,6 +69,14 @@ jobs:
           arduino-cli compile --fqbn "esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=default,FlashSize=4M,PartitionScheme=huge_app,PSRAM=opi" \
             --export-binaries --output-dir out-combo combo/krisa37-combo
           cp out-combo/krisa37-combo.ino.merged.bin krisa37-combo.bin
+      - name: Build «сеть» (HID + BLE + Wi-Fi AP/STA + Serial, ESP32-S3 N16R8)
+        run: |
+          mkdir -p net/krisa37-hid-net
+          cp firmware/krisa37-hid/types.h firmware/krisa37-hid/net_hid.h firmware/krisa37-hid/serial_hid.h net/krisa37-hid-net/
+          { echo '#define KRISA_NET'; cat firmware/krisa37-hid/krisa37-hid.ino; } > net/krisa37-hid-net/krisa37-hid-net.ino
+          arduino-cli compile --fqbn "esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=default,FlashSize=4M,PartitionScheme=huge_app,PSRAM=opi" \
+            --export-binaries --output-dir out-net net/krisa37-hid-net
+          cp out-net/krisa37-hid-net.ino.merged.bin krisa37-hid-net.bin
       - uses: actions/upload-artifact@v4
         with:
           name: krisa37-hid
@@ -83,3 +91,4 @@ jobs:
             krisa37-hid-s3bt-app.bin
             krisa37-show.bin
             krisa37-combo.bin
+            krisa37-hid-net.bin
