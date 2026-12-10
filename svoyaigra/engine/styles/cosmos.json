@@ -1,0 +1,21 @@
+{
+ "title": "Космос",
+ "about": "Ночное небо, фиолетовые туманности и бирюза; звёзды, затемнение-переход; для физики, астрономии, фантастики.",
+ "palette": {
+  "bg": "#0b0b1c",
+  "text": "#e8e8ff",
+  "muted": "#9d9cc4",
+  "paper": "#dcdcf4",
+  "ink": "#1b1a33",
+  "primary": "#6a4cd6",
+  "gold": "#3fc9c0"
+ },
+ "transition": "fade",
+ "particles": "stars",
+ "background": "sky",
+ "fonts": {
+  "display": "Unbounded",
+  "body": "PT Serif",
+  "ui": "Exo 2"
+ }
+}

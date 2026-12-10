@@ -1,0 +1,6 @@
+tools/node_modules
+tools/.voice
+games/*/build/
+games/*/dist/
+tools/.fonts
+__pycache__/

@@ -1,0 +1,9 @@
+{
+ "title": "Театр",
+ "about": "Исходный вид igrunok: бордовый бархат, охра, пергамент; шторы, золотая пыль, без фона-сцены.",
+ "palette": {},
+ "transition": "curtain",
+ "particles": "dust",
+ "background": "none",
+ "fonts": {}
+}
