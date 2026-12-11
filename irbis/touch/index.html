@@ -204,7 +204,7 @@
       </div>
     </details>
 
-    <details>
+    <details id="wifiDetails">
       <summary>Wi-Fi донгла</summary>
       <p class="st" id="wifiSt" style="margin:2px 0 8px"><span class="dot"></span><span id="wifiTxt">донгл не подключён</span></p>
       <div class="row wrap">
@@ -248,7 +248,7 @@
 /* ====== ТУТОРИАЛ (показывается при первом запуске) ====== */
 var TUT = [
   { h:'krisa touch', b:'Это беспроводной <b>тачпад для компьютера</b>: телефон управляет мышью и клавиатурой через донгл krisa37. Коротко покажем, как пользоваться.' },
-  { h:'Подключение', b:'Нажмите <b>«Подключить донгл»</b> и выберите krisa37 в списке. Нужен браузер <b>Chrome или Edge</b> (Android, ПК).<br><br>На <b>iPhone</b> Safari не умеет Bluetooth — откройте сайт в приложении <b>Bluefy</b>, либо прошейте донгл версией v2 с Wi-Fi и откройте его страницу.' },
+  { h:'Подключение', b:'На <b>Android и ПК</b> (Chrome/Edge): нажмите <b>«Подключить донгл»</b> и выберите krisa37 — связь по Bluetooth.<br><br>На <b>iPhone</b> (Safari): управление идёт <b>по Wi-Fi</b> — включите Wi-Fi на донгле (прошивка v2), подключите телефон к его сети и откройте <b>http://krisa37.local</b>. Эта же страница откроется там и будет работать по Wi-Fi.' },
   { h:'Жесты', b:'<b>Ведите пальцем</b> — двигается курсор, и чем быстрее ведёте, тем дальше (как настоящий тачпад). <b>Коснитесь</b> — левый клик. <b>Удержите и ведите</b> — выделение (левая зажата). <b>Двумя пальцами</b> — прокрутка, а <b>касание двумя</b> — правый клик.' },
   { h:'Скорость и кнопки', b:'Ползунок <b>медленно/быстро</b> под полем настраивает чувствительность. Кнопки снизу — <b>левая, средняя, правая</b> мыши. Левую можно <b>удерживать</b> для перетаскивания.' },
   { h:'Текст, клавиши, темы', b:'Разделы внизу: <b>«Ввод текста»</b>, <b>«Клавиши»</b> (стрелки, Enter, копировать/вставить, Пуск), <b>«Медиа»</b> (громкость). Вкладка <b>«Темы»</b> — оформление и цвет.<br><br>Открыть подсказку снова — кнопка <b>«?»</b> вверху.' }
@@ -315,16 +315,20 @@ function buildThemes(){
   });
 }
 
-/* ====== BLE: протокол донгла krisa37 ====== */
+/* ====== Транспорт: Wi-Fi (WebSocket) по http, Bluetooth (Web BLE) по https ======
+   Эту же страницу отдаёт сам донгл по http://krisa37.local — тогда управление идёт по Wi-Fi
+   (WebSocket), что работает в Safari на iPhone. На сайте (https) — по Bluetooth. */
 var SVC='6b7e0001-3a1f-4c7e-9d2a-6b72697361a0',
     RX ='6b7e0002-3a1f-4c7e-9d2a-6b72697361a0',
     INFO='6b7e0003-3a1f-4c7e-9d2a-6b72697361a0';
-var dev=null, rxCh=null, infoCh=null, ready=false;
+var WIFI = location.protocol==='http:';
+var INJECTED_TOKEN="%TOKEN%";                 // донгл подставит сюда свой токен; на сайте остаётся как есть
+var dev=null, rxCh=null, infoCh=null, ready=false, ws=null, wantWs=false;
 
 function token(){
-  var h=localStorage.getItem('kt_token');
-  if(!h || h.length!==16){ var a=new Uint8Array(8); crypto.getRandomValues(a);
-    h=Array.from(a).map(b=>b.toString(16).padStart(2,'0')).join(''); localStorage.setItem('kt_token',h); }
+  var h = /^[0-9a-f]{16}$/.test(INJECTED_TOKEN) ? INJECTED_TOKEN : (localStorage.getItem('kt_token')||'');
+  if(h.length!==16){ var a=new Uint8Array(8); crypto.getRandomValues(a);
+    h=Array.from(a).map(b=>b.toString(16).padStart(2,'0')).join(''); try{localStorage.setItem('kt_token',h);}catch(e){} }
   var out=new Uint8Array(8); for(var i=0;i<8;i++) out[i]=parseInt(h.substr(i*2,2),16); return out;
 }
 function setStatus(msg,cls){
@@ -336,8 +340,9 @@ function vib(ms){ try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} }
 
 var writeQ=Promise.resolve();
 function send(bytes){
-  if(!rxCh) return;
   var buf=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
+  if(WIFI){ try{ if(ws&&ws.readyState===1) ws.send(buf); }catch(e){} return writeQ; }
+  if(!rxCh) return;
   writeQ=writeQ.then(function(){
     if(!rxCh) return;
     var fn=rxCh.writeValueWithoutResponse?rxCh.writeValueWithoutResponse.bind(rxCh):rxCh.writeValue.bind(rxCh);
@@ -345,8 +350,25 @@ function send(bytes){
   });
   return writeQ;
 }
+function connected(){ return WIFI ? !!(ws&&ws.readyState===1) : !!rxCh; }
+
+/* ---- Wi-Fi (WebSocket) ---- */
+function wsConnect(){
+  try{ ws=new WebSocket('ws://'+location.hostname+':81/'); }catch(e){ setStatus('не удалось открыть Wi-Fi','err'); return; }
+  ws.binaryType='arraybuffer';
+  ws.onopen=function(){ var t=token(); var b=new Uint8Array(9); b[0]=0x10; b.set(t,1); try{ws.send(b);}catch(e){}
+    setStatus('подключено по Wi-Fi','ok'); vib(20); document.getElementById('conn').textContent='Отключить'; };
+  ws.onclose=function(){ setStatus(wantWs?'нет связи — переподключение…':'отключено', wantWs?'err':'');
+    document.getElementById('conn').textContent='Подключить по Wi-Fi'; if(wantWs) setTimeout(wsConnect,1500); };
+  ws.onerror=function(){ try{ws.close()}catch(e){} };
+}
 
 async function toggleConn(){
+  if(WIFI){
+    if(ws && ws.readyState<=1){ wantWs=false; try{ws.close()}catch(e){} ws=null;
+      setStatus('отключено'); document.getElementById('conn').textContent='Подключить по Wi-Fi'; return; }
+    wantWs=true; setStatus('подключение по Wi-Fi…','busy'); wsConnect(); return;
+  }
   if(dev){ try{ if(dev.gatt.connected) dev.gatt.disconnect(); }catch(e){} return; }
   if(!hasBLE()){ setStatus('этот браузер не умеет Web Bluetooth — см. подсказку сверху','err'); return; }
   try{
@@ -471,7 +493,7 @@ var pts={}, downX=0,downY=0,downT=0, lastX=0,lastY=0,lastT=0, maxP=1, moved=fals
 var SLOP=8;
 function clearLP(){ if(lpT){ clearTimeout(lpT); lpT=0; } }
 function startLP(){ clearLP(); lpT=setTimeout(function(){
-  if(!moved && maxP===1 && Object.keys(pts).length===1 && rxCh){ dragging=true; send([0x02,1]); vib(18); padState(); }
+  if(!moved && maxP===1 && Object.keys(pts).length===1 && connected()){ dragging=true; send([0x02,1]); vib(18); padState(); }
 },500); }
 
 pad.addEventListener('touchstart',function(e){ e.preventDefault();
@@ -528,29 +550,41 @@ pad.addEventListener('wheel',function(e){ e.preventDefault(); scrollBy(-e.deltaY
 /* ---- кнопки мыши ---- */
 var heldBtn=0;
 function hold(mask,down,ev){ if(ev) ev.preventDefault();
-  if(down && rxCh){ heldBtn=mask; send([0x02,mask]); vib(8); } }
+  if(down && connected()){ heldBtn=mask; send([0x02,mask]); vib(8); } }
 function releaseBtns(){ if(heldBtn){ heldBtn=0; send([0x02,0]); } }
 window.addEventListener('mouseup',releaseBtns); window.addEventListener('touchend',releaseBtns);
 
 /* ====== старт ====== */
+function openIp(){ var v=((document.getElementById('ipin')||{}).value||'').trim(); if(v) location.href='http://'+v+'/'; }
 function initWarn(){
   var w=document.getElementById('warn');
   var iOS=/iP(hone|ad|od)/.test(navigator.platform)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+  if(WIFI){
+    w.innerHTML='<b>Управление по Wi-Fi.</b> Эту страницу отдаёт сам донгл — работает в Safari на iPhone без приложений. Подключение произойдёт само.';
+    document.getElementById('conn').textContent='Подключить по Wi-Fi';
+    var wd=document.getElementById('wifiDetails'); if(wd) wd.style.display='none';   // не трогаем Wi-Fi, через который подключены
+    return;
+  }
   if(hasBLE()){
     w.innerHTML='<b>Нажмите «Подключить донгл»</b> и выберите krisa37 в списке. Работает по Bluetooth — компьютер видит донгл как обычную USB-мышь и клавиатуру.';
   } else if(iOS){
-    w.innerHTML='<b>Safari на iPhone/iPad не умеет Bluetooth для сайтов.</b> Откройте эту страницу в браузере <b>Bluefy</b> или <b>WebBLE</b> (есть в App Store) — там тачпад заработает. Темы можно смотреть и здесь.';
+    w.innerHTML='<b>На iPhone управление идёт по Wi-Fi.</b> Прошейте донгл версией <b>v2</b>, включите на нём Wi-Fi, подключите телефон к сети донгла и откройте его страницу — тачпад заработает прямо в Safari.'
+      +'<div style="margin-top:10px"><a class="btn" style="display:block;text-align:center;text-decoration:none;padding:12px" href="http://krisa37.local/">Открыть тачпад по Wi-Fi →</a></div>'
+      +'<div class="row" style="margin-top:8px"><input id="ipin" placeholder="или IP донгла, напр. 192.168.4.1" inputmode="decimal" autocapitalize=off autocomplete=off spellcheck=false style="flex:2"><button style="flex:1" onclick="openIp()">Открыть</button></div>'
+      +'<p class="st" style="margin-top:8px;color:var(--dim)">Нет Wi-Fi на донгле? Можно открыть сайт в браузере <b>Bluefy</b> (App Store) — там работает Bluetooth.</p>';
+    document.getElementById('conn').textContent='недоступно в Safari'; document.getElementById('conn').disabled=true;
   } else {
-    w.innerHTML='<b>Этот браузер не поддерживает Web Bluetooth.</b> Откройте в Chrome или Edge (Android/ПК), либо в Bluefy/WebBLE на iPhone.';
+    w.innerHTML='<b>Этот браузер не поддерживает Web Bluetooth.</b> Откройте в Chrome или Edge (Android/ПК), либо на iPhone — по Wi-Fi (http://krisa37.local) или в Bluefy/WebBLE.';
+    document.getElementById('conn').textContent='Bluetooth недоступен';
   }
-  if(!hasBLE()) document.getElementById('conn').textContent='Bluetooth недоступен';
 }
 (function initSens(){ var se=document.getElementById('sens'); se.value=((SENS-0.3)/2.7).toFixed(2);
   se.addEventListener('input',function(){ SENS=0.3+2.7*parseFloat(se.value); try{localStorage.setItem('kt_sens',String(SENS));}catch(e){} });
 })();
 buildThemes(); applyTheme(); initWarn(); fitCanvas();
+if(WIFI){ wantWs=true; setStatus('подключение по Wi-Fi…','busy'); wsConnect(); }
 try{ if(!localStorage.getItem('kt_seen')) tutOpen(0); }catch(e){}
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
