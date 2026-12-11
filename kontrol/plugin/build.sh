@@ -13,8 +13,6 @@ json.dump({"name": "controle",
            "description": "Команда /controle КОД: подключиться к телефону с приложением «Контроль», видеть выбранную область экрана в прямом эфире и полностью управлять ею (касания, свайпы, рисование, текст), отвечать в чате поверх экрана."},
           open(sys.argv[1], "w"), ensure_ascii=False)
 PY
-rm -f kontrol/controle-plugin.zip kontrol/controle-skill.zip
+rm -f kontrol/controle-plugin.zip
 (cd "$T" && zip -qr - controle) > kontrol/controle-plugin.zip
-(cd "$T/controle/skills" && zip -qr - controle) > kontrol/controle-skill.zip
 rm -rf "$T"
-echo "kontrol/controle-plugin.zip, kontrol/controle-skill.zip"
