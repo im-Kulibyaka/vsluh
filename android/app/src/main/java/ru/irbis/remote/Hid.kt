@@ -244,6 +244,8 @@ class HidLink(private val c: Context, private val token: ByteArray, private val 
     /** Wi-Fi на донгле (прошивка «сеть»): «off» / «ap» / «sta» / «» (старая прошивка), и IP, если есть. */
     var wifiMode: String = ""; private set
     var wifiIp: String = ""; private set
+    /** Имя mDNS (krisa37.local), если прошивка его сообщает — удобнее, чем IP. */
+    var wifiHost: String = ""; private set
     /** Вызывается после разбора INFO — чтобы обновить статус Wi-Fi и т.п. в интерфейсе. */
     var onInfoExtra: (() -> Unit)? = null
     /** На плате сохранён скрипт автозапуска. */
@@ -267,6 +269,7 @@ class HidLink(private val c: Context, private val token: ByteArray, private val 
         if ("ota=ok" in s) finishOta(true) else if ("ota=err" in s) finishOta(false)
         wifiMode = Regex("wifi=(\\S+)").find(s)?.groupValues?.get(1) ?: ""
         wifiIp = Regex("\\bip=(\\S+)").find(s)?.groupValues?.get(1)?.takeIf { it != "…" } ?: ""
+        wifiHost = Regex("host=(\\S+)").find(s)?.groupValues?.get(1) ?: ""
         onInfoExtra?.invoke()
         set(when {
             "auth=denied" in s -> State.DENIED

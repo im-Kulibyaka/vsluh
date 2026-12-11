@@ -1354,12 +1354,14 @@ class MainActivity : Activity() {
     private fun refreshWifiStatus() {
         val v = wifiStatusView ?: return
         val l = hid
+        // адрес: имя krisa37.local удобнее IP, если прошивка его сообщает
+        val addr = l?.wifiHost?.ifEmpty { l.wifiIp } ?: ""
         v.text = when {
             l == null || l.state == HidLink.State.OFF -> "донгл не подключён"
-            l.wifiMode.isEmpty() -> "Wi-Fi недоступен — нужна прошивка «сеть» (1.9)"
+            l.wifiMode.isEmpty() -> "Wi-Fi недоступен — нужна прошивка v2 («сеть»)"
             l.wifiMode == "off" -> "Wi-Fi выключен"
-            l.wifiMode == "ap" -> "своя точка · откройте http://" + l.wifiIp.ifEmpty { "192.168.4.1" } + " · сеть «krisa37-hid»"
-            l.wifiMode == "sta" -> "домашняя сеть · " + l.wifiIp.ifEmpty { "подключение…" }.let { if (it != "подключение…") "откройте http://$it" else it }
+            l.wifiMode == "ap" -> "своя точка · откройте http://" + addr.ifEmpty { "192.168.4.1" } + " · сеть «krisa37-hid»"
+            l.wifiMode == "sta" -> "домашняя сеть · " + (if (addr.isNotEmpty()) "откройте http://$addr" else "подключение…")
             else -> l.wifiMode
         }
     }

@@ -378,12 +378,13 @@ function onInfo(dv){
     if(/auth=ok/.test(s) && /usb=1/.test(s)) setStatus('готово — донгл подключён к ПК','ok');
     else if(/usb=0/.test(s)) setStatus('донгл не воткнут в ПК по USB','err');
     else if(/auth=denied/.test(s)) setStatus('донгл привязан к другому пульту','err');
-    // статус Wi-Fi
-    var wm=(s.match(/wifi=(\S+)/)||[])[1], ip=(s.match(/\bip=(\S+)/)||[])[1];
+    // статус Wi-Fi (krisa37.local удобнее IP, если прошивка его сообщает)
+    var wm=(s.match(/wifi=(\S+)/)||[])[1], ip=(s.match(/\bip=(\S+)/)||[])[1], host=(s.match(/host=(\S+)/)||[])[1];
+    var addr=(host&&host!=='…')?host:(ip&&ip!=='…'?ip:null);
     if(wm===undefined) setWifiSt('нужна прошивка v2 (кнопка «Bluetooth + Wi-Fi» на сайте прошивки)');
     else if(wm==='off') setWifiSt('Wi-Fi выключен');
-    else if(wm==='ap') setWifiSt('своя точка · откройте http://'+(ip&&ip!=='…'?ip:'192.168.4.1'),'ok');
-    else if(wm==='sta') setWifiSt(ip&&ip!=='…'?('домашняя сеть · откройте http://'+ip):'домашняя сеть · подключение…', ip&&ip!=='…'?'ok':'busy');
+    else if(wm==='ap') setWifiSt('своя точка · откройте http://'+(addr||'192.168.4.1'),'ok');
+    else if(wm==='sta') setWifiSt(addr?('домашняя сеть · откройте http://'+addr):'домашняя сеть · подключение…', addr?'ok':'busy');
   }catch(e){}
 }
 function concat(a,b){ var o=new Uint8Array(a.length+b.length); o.set(a,0); o.set(b,a.length); return o; }
