@@ -1698,6 +1698,23 @@ class MainActivity : Activity() {
         p.addView(text("Как плата видна компьютеру (USB) и телефону (Bluetooth): имя, производитель, серийник, VID/PID, имя Bluetooth.", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), 0, 0, dp(4)) })
         p.addView(big("[ сменить данные платы ]") { promptIdentity() }, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(8) })
         p.addView(text("Нужна прошивка 2.0 и подключённый донгл. После смены плата перезагрузится и появится как новое устройство. Сброс к заводским — в диалоге или удержанием BOOT 3 с на плате.", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), dp(6), 0, dp(4)) })
+        // --- krisa touch: тачпад из браузера (в т.ч. iPhone/Safari) ---
+        p.addView(text("krisa touch — тачпад в браузере", 14f, Term.FG).apply { typeface = Term.ru; setPadding(dp(4), dp(20), 0, dp(2)) })
+        p.addView(text("Открыть тачпад на другом телефоне или на iPhone без приложения — наведите камеру на QR или нажмите ссылку.", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), 0, 0, dp(6)) })
+        p.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.krisa_touch_qr)
+            adjustViewBounds = true
+            scaleType = android.widget.ImageView.ScaleType.FIT_START
+            contentDescription = "QR на krisa touch"
+            setBackgroundColor(android.graphics.Color.WHITE)
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            setOnClickListener { openExternal(android.net.Uri.parse(TOUCH_URL)) }
+        }, LinearLayout.LayoutParams(dp(200), dp(200)).apply { leftMargin = dp(4) })
+        p.addView(text("$TOUCH_URL →", 14f, Term.FG).apply {
+            typeface = Term.ru; paintFlags = paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG; setPadding(dp(4), dp(10), 0, dp(4))
+            setOnClickListener { openExternal(android.net.Uri.parse(TOUCH_URL)) }
+        })
+        p.addView(text("На этом телефоне тачпад уже есть во вкладке «Тачпад». QR и ссылка нужны, чтобы дать управление с другого устройства (например, iPhone — там работает по Wi-Fi через http://krisa37.local).", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), dp(4), 0, dp(4)) })
         return p
     }
 
@@ -3341,6 +3358,7 @@ class MainActivity : Activity() {
         private const val SHOW_URL = "https://im-kulibyaka.github.io/vsluh/irbis/show/"
         private const val PAD_URL = "https://im-kulibyaka.github.io/vsluh/irbis/pad/"
         private const val SP_URL = "https://im-kulibyaka.github.io/vsluh/irbis/sp/"
+        private const val TOUCH_URL = "https://im-kulibyaka.github.io/vsluh/irbis/touch/"
         private const val REQ_FILE = 73
         private const val SHORT_URL = "https://clck.ru/3XGzyf"   // российский сокращатель (Яндекс) — работает без VPN
         private const val PREF_PROJ = "proj_brand"
