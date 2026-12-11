@@ -52,7 +52,7 @@ class MainActivity : Activity() {
             chip(s, color, f).also { addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }) }
 
         root.addView(text("Контроль", 28f, Color.WHITE, true))
-        root.addView(text("Меню поверх приложений. Вы выделяете область, а Claude видит её и нажимает, листает и рисует в ней."))
+        root.addView(text("Меню поверх приложений. Вы выделяете область, Claude видит её в прямом эфире и полностью управляет ею: нажимает, листает, пишет, рисует."))
         gap()
 
         // Код связи
@@ -72,7 +72,7 @@ class MainActivity : Activity() {
         // Разрешения
         card().apply {
             addView(text("1. Спец. возможности", 17f, Color.WHITE, true))
-            addView(text("Нужны для меню поверх других приложений, снимка выбранной области, нажатий и рисования.", 13f))
+            addView(text("Нужны для меню поверх других приложений, эфира выбранной области, нажатий и рисования.", 13f))
             accState = text("", 14f, bold = true); addView(accState)
             btn("Открыть настройки спец. возможностей", ACCENT) {
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
@@ -100,7 +100,6 @@ class MainActivity : Activity() {
             menuBtn = chip("", 0xFF3A3552.toInt()) { CtlService.inst?.let { it.setMenuShown(!it.isMenuShown()); h.postDelayed({ update() }, 100) } }
             addView(menuBtn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
             btn("Выбрать область") { CtlService.inst?.pickArea() ?: needService() }
-            btn("Отметить кнопки") { CtlService.inst?.pickMarkers() ?: needService() }
         }
 
         // Как пользоваться
@@ -109,21 +108,20 @@ class MainActivity : Activity() {
             addView(text(
                 "1. Включите разрешения выше: появится круглая кнопка поверх экрана.\n" +
                 "2. Нажмите на неё → «Область» и выделите пальцем зону, где будет работать Claude.\n" +
-                "3. По желанию «Кнопки»: отметьте кнопки номерами, чтобы Claude нажимал их по номеру.\n" +
-                "4. «Claude»: команда /controle с кодом скопируется, откроется приложение Claude. Вставьте её в чат Claude Code с репозиторием vsluh.\n" +
-                "5. Кнопка станет зелёной: Claude видит зону и управляет ею. В меню можно писать ему сообщения.\n" +
-                "6. «Пауза» сразу запрещает снимки и нажатия. Красная кнопка значит, что пауза включена.", 14f))
+                "3. «Claude»: команда /controle с кодом скопируется, откроется приложение Claude. Вставьте её в чат Claude Code с репозиторием vsluh.\n" +
+                "4. Кнопка станет зелёной с точкой ●: идёт эфир. Claude видит зону вживую и полностью управляет ею. В меню можно писать ему сообщения.\n" +
+                "5. «Эфир: выкл» — Claude видит кадр только после своих действий. «Пауза» сразу останавливает и эфир, и управление (кнопка красная).", 14f))
         }
 
         // Сервер
         card().apply {
-            addView(text("Сервер связи", 13f, 0xFF9A93B5.toInt()))
+            addView(text("Сервер связи (piping-server)", 13f, 0xFF9A93B5.toInt()))
             val ed = EditText(this@MainActivity).apply {
                 setText(Store.server(this@MainActivity)); setTextColor(Color.WHITE); textSize = 14f; isSingleLine = true
             }
             addView(ed)
             btn("Сохранить сервер") {
-                Store.setServer(this@MainActivity, ed.text.toString().ifBlank { "https://ntfy.sh" })
+                Store.setServer(this@MainActivity, ed.text.toString().ifBlank { Store.DEFAULT_SERVER })
                 CtlService.inst?.restartRelay()
                 Toast.makeText(this@MainActivity, "Сохранено", Toast.LENGTH_SHORT).show()
             }
@@ -159,7 +157,7 @@ class MainActivity : Activity() {
         linkState.text = when {
             s == null -> "Связь начнётся после включения спец. возможностей"
             s.paused -> "Пауза: управление запрещено"
-            s.online -> "Связь с сервером: есть. Команда: ${Store.command(this)}"
+            s.online -> "Связь с сервером есть. Команда: ${Store.command(this)}"
             else -> "Связь: " + s.stateText
         }
         menuBtn.text = if (s == null) "Меню появится после включения" else if (s.isMenuShown()) "Скрыть меню поверх экрана" else "Показать меню поверх экрана"

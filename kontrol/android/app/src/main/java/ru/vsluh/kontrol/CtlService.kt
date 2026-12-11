@@ -34,6 +34,7 @@ class CtlService : AccessibilityService() {
     companion object {
         @Volatile var inst: CtlService? = null
         const val CLAUDE_PKG = "com.anthropic.claude"
+        const val ACTIVE_MS = 10 * 60_000L // столько трансляция идёт после последней команды Claude
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -49,6 +50,8 @@ class CtlService : AccessibilityService() {
     private lateinit var panel: LinearLayout
     private lateinit var log: TextView
     private lateinit var input: EditText
+    private lateinit var liveBtn: TextView
+    private lateinit var pauseBtn: TextView
     private var picker: View? = null
     private var menuShown = true
 
@@ -56,12 +59,19 @@ class CtlService : AccessibilityService() {
     @Volatile var stateText = "подключение…"; private set
     @Volatile private var claudeAt = 0L
     @Volatile var paused = false; private set
+    @Volatile var liveOn = true; private set
     private val lines = ArrayDeque<String>()
 
-    // Последний снимок: элементы интерфейса (центры в координатах экрана).
+    // Трансляция
+    @Volatile private var alive = false
+    @Volatile private var fps = 2.0
+    @Volatile private var maxSide = 900
+    @Volatile private var quality = 60
+    private val shotLock = Object()
+    private var prevThumb: IntArray? = null
+    private var lastSent = 0L
+    private var seq = 0
     private var lastEls: List<Point> = emptyList()
-    private var lastMax = 1000
-    private var shotNo = 0
 
     // ---------- жизненный цикл ----------
 
@@ -71,12 +81,15 @@ class CtlService : AccessibilityService() {
         buildBoard()
         buildMenu()
         restartRelay()
+        alive = true
+        Thread({ liveLoop() }, "live").apply { isDaemon = true }.start()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
     override fun onInterrupt() {}
 
     override fun onDestroy() {
+        alive = false
         relay?.stop(); relay = null
         inst = null
         try { wm.removeView(board) } catch (_: Exception) {}
@@ -85,7 +98,7 @@ class CtlService : AccessibilityService() {
         super.onDestroy()
     }
 
-    override fun onUnbind(intent: Intent?): Boolean { inst = null; relay?.stop(); return super.onUnbind(intent) }
+    override fun onUnbind(intent: Intent?): Boolean { alive = false; inst = null; relay?.stop(); return super.onUnbind(intent) }
 
     fun restartRelay() {
         relay?.stop()
@@ -95,6 +108,8 @@ class CtlService : AccessibilityService() {
         }.also { it.start() }
         main.post { refresh() }
     }
+
+    private fun claudeActive() = System.currentTimeMillis() - claudeAt < ACTIVE_MS
 
     // ---------- окна поверх приложений ----------
 
@@ -113,17 +128,13 @@ class CtlService : AccessibilityService() {
     private fun buildBoard() {
         board = Board(this)
         board.area = Store.area(this)
-        board.markers = Store.markers(this)
         wm.addView(board, fullLp(false))
     }
 
     @SuppressLint("ClickableViewAccessibility", "SetTextI18n")
     private fun buildMenu() {
         val c = this
-        menu = LinearLayout(c).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(6), dp(6), dp(6), dp(6))
-        }
+        menu = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(6), dp(6), dp(6), dp(6)) }
         val head = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         bubble = TextView(c).apply {
             text = "◎"; textSize = 22f; gravity = Gravity.CENTER; setTextColor(Color.BLACK)
@@ -140,10 +151,10 @@ class CtlService : AccessibilityService() {
             orientation = LinearLayout.HORIZONTAL
             v.forEach { addView(it, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) }) }
         }
-        lateinit var pauseBtn: TextView
-        pauseBtn = chip("Пауза") { setPaused(!paused); pauseBtn.text = if (paused) "Разрешить" else "Пауза" }
-        panel.addView(row(chip("Область") { pickArea() }, chip("Кнопки") { pickMarkers() }, chip("Снимок") { worker.execute { safeShot(null) } }))
-        panel.addView(row(pauseBtn, chip("Стереть") { board.clearInk() }, chip("Claude", 0xFF6B4FBB.toInt()) { openClaude() }))
+        pauseBtn = chip("Пауза") { setPaused(!paused) }
+        liveBtn = chip("Эфир: вкл") { setLive(!liveOn) }
+        panel.addView(row(chip("Область") { pickArea() }, liveBtn, pauseBtn))
+        panel.addView(row(chip("Стереть") { board.clearInk() }, chip("Claude", 0xFF6B4FBB.toInt()) { openClaude() }))
         log = TextView(c).apply {
             setTextColor(0xFFE8E4F5.toInt()); textSize = 13f; maxLines = 7
             setPadding(dp(6), dp(6), dp(6), dp(6))
@@ -207,7 +218,6 @@ class CtlService : AccessibilityService() {
         else imm.hideSoftInputFromWindow(input.windowToken, 0)
     }
 
-    /** Показать/скрыть меню из главного окна приложения. */
     fun setMenuShown(show: Boolean) = main.post {
         menuShown = show
         menu.visibility = if (show) View.VISIBLE else View.GONE
@@ -217,16 +227,20 @@ class CtlService : AccessibilityService() {
     @SuppressLint("SetTextI18n")
     private fun refresh() {
         if (!::bubble.isInitialized) return
-        val active = System.currentTimeMillis() - claudeAt < 5 * 60_000
+        val active = claudeActive()
         val col = when { paused -> 0xFFE05A5A.toInt(); !online -> 0xFF8A8799.toInt(); active -> 0xFF5AD08A.toInt(); else -> ACCENT }
         (bubble.background as GradientDrawable).setColor(col)
+        bubble.text = if (active && liveOn && !paused) "●" else "◎"
         val open = panel.visibility == View.VISIBLE
         status.visibility = if (open) View.VISIBLE else View.GONE
         status.text = "Код ${Store.code(this)}\n" + when {
-            paused -> "пауза: управление запрещено"
-            active -> "Claude подключён"
+            paused -> "пауза: Claude не видит и не управляет"
+            active && liveOn -> "Claude подключён · эфир идёт"
+            active -> "Claude подключён · эфир выключен"
             else -> stateText
         }
+        pauseBtn.text = if (paused) "Разрешить" else "Пауза"
+        liveBtn.text = if (liveOn) "Эфир: вкл" else "Эфир: выкл"
         menu.background = if (open) GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(PANEL) } else null
     }
 
@@ -236,15 +250,21 @@ class CtlService : AccessibilityService() {
     }
 
     private fun setPaused(p: Boolean) {
-        paused = p; refresh()
-        relay?.send(JSONObject().put("t", "state").put("paused", p))
-        addLine(if (p) "Управление на паузе" else "Управление разрешено")
+        paused = p; main.post { refresh() }
+        relay?.send(JSONObject().put("t", "state").put("paused", p).put("live", liveOn))
+        addLine(if (p) "Пауза: эфир и управление остановлены" else "Управление разрешено")
+    }
+
+    private fun setLive(on: Boolean) {
+        liveOn = on; prevThumb = null; main.post { refresh() }
+        relay?.send(JSONObject().put("t", "state").put("paused", paused).put("live", on))
+        addLine(if (on) "Эфир включён" else "Эфир выключен")
     }
 
     private fun sendChat() {
         val s = input.text.toString().trim()
         if (s.isEmpty()) return
-        relay?.send(JSONObject().put("t", "msg").put("s", s).put("ts", System.currentTimeMillis() / 1000))
+        relay?.send(JSONObject().put("t", "msg").put("s", s))
         addLine("Вы: $s")
         input.setText("")
         setMenuFocusable(false)
@@ -261,14 +281,7 @@ class CtlService : AccessibilityService() {
         toggleMenu(false)
     }
 
-    // ---------- выбор области и кнопок ----------
-
-    private fun showPicker(v: View) {
-        closePicker()
-        picker = v
-        menu.visibility = View.GONE
-        wm.addView(v, fullLp(true))
-    }
+    // ---------- выбор области ----------
 
     private fun closePicker() {
         picker?.let { try { wm.removeView(it) } catch (_: Exception) {} }
@@ -277,19 +290,32 @@ class CtlService : AccessibilityService() {
     }
 
     fun pickArea() = main.post {
-        showPicker(AreaPicker(this, Store.area(this), { r ->
+        closePicker()
+        val v = AreaPicker(this, Store.area(this), { r ->
             Store.setArea(this, r); board.area = r; board.invalidate(); closePicker()
+            prevThumb = null
             addLine(if (r == null) "Область: весь экран" else "Область: ${r.width()}×${r.height()}")
+            r?.let { moveMenuOutside(it) }
             relay?.send(info(null))
-        }, { closePicker() }))
+        }, { closePicker() })
+        picker = v
+        menu.visibility = View.GONE
+        wm.addView(v, fullLp(true))
     }
 
-    fun pickMarkers() = main.post {
-        showPicker(MarkerPicker(this, Store.markers(this), Store.area(this), { m ->
-            Store.setMarkers(this, m); board.markers = m; board.invalidate(); closePicker()
-            addLine("Отмечено кнопок: ${m.size}")
-            relay?.send(info(null))
-        }, { closePicker() }))
+    /** Убрать кнопку меню из области, чтобы она не попадала в эфир и не мешала касаниям. */
+    private fun moveMenuOutside(a: Rect) {
+        val s = screen(); val size = dp(60)
+        val cur = Rect(menuLp.x, menuLp.y, menuLp.x + size, menuLp.y + size)
+        if (!Rect.intersects(cur, a)) return
+        when {
+            a.top - size >= 0 -> { menuLp.y = a.top - size }
+            a.bottom + size <= s.bottom -> { menuLp.y = a.bottom + dp(4) }
+            a.left - size >= 0 -> { menuLp.x = a.left - size }
+            a.right + size <= s.right -> { menuLp.x = a.right + dp(4) }
+            else -> return
+        }
+        wm.updateViewLayout(menu, menuLp); Store.setMenuPos(this, menuLp.x, menuLp.y)
     }
 
     // ---------- геометрия ----------
@@ -301,11 +327,11 @@ class CtlService : AccessibilityService() {
     private fun geo(): Geo {
         val s = screen()
         val a = Store.area(this)?.let { Rect(it) }?.takeIf { it.intersect(s) && it.width() > 4 && it.height() > 4 } ?: Rect(s)
-        val scale = minOf(1f, lastMax.toFloat() / maxOf(a.width(), a.height()))
+        val scale = minOf(1f, maxSide.toFloat() / maxOf(a.width(), a.height()))
         return Geo(a, scale)
     }
 
-    /** Координаты на снимке → точка экрана (внутри выбранной области). */
+    /** Координаты кадра → точка экрана (всегда внутри выбранной области). */
     private fun toScreen(g: Geo, x: Double, y: Double): PointF {
         val px = (g.area.left + x / g.scale).toFloat().coerceIn(g.area.left.toFloat(), g.area.right - 1f)
         val py = (g.area.top + y / g.scale).toFloat().coerceIn(g.area.top.toFloat(), g.area.bottom - 1f)
@@ -314,9 +340,15 @@ class CtlService : AccessibilityService() {
 
     private fun toImg(g: Geo, x: Int, y: Int) = intArrayOf(((x - g.area.left) * g.scale).toInt(), ((y - g.area.top) * g.scale).toInt())
 
-    private fun strokes(g: Geo, arr: JSONArray): List<List<PointF>> = (0 until arr.length()).map { i ->
-        val s = arr.getJSONArray(i)
+    private fun pts(g: Geo, s: JSONArray): List<PointF> =
         (0 until s.length()).map { j -> val p = s.getJSONArray(j); toScreen(g, p.getDouble(0), p.getDouble(1)) }
+
+    private fun pathOf(p: List<PointF>) = Path().apply { moveTo(p[0].x, p[0].y); for (i in 1 until p.size) lineTo(p[i].x, p[i].y) }
+
+    private fun lengthOf(p: List<PointF>): Double {
+        var len = 0.0
+        for (i in 1 until p.size) len += hypot((p[i].x - p[i - 1].x).toDouble(), (p[i].y - p[i - 1].y).toDouble())
+        return len
     }
 
     // ---------- команды от Claude ----------
@@ -329,14 +361,23 @@ class CtlService : AccessibilityService() {
 
     private fun handle(o: JSONObject) {
         val a = o.optString("a")
-        val ack = JSONObject().put("t", "ack").put("id", o.opt("id") ?: JSONObject.NULL).put("a", a)
+        val id = o.opt("id") ?: JSONObject.NULL
+        val ack = JSONObject().put("t", "ack").put("id", id).put("a", a)
         try {
             when (a) {
                 "hello" -> {
                     addLine("Claude: " + o.optString("s").ifEmpty { "подключился" })
-                    relay?.send(info(o.opt("id"))); return
+                    relay?.send(info(id)); prevThumb = null; return
                 }
-                "say" -> { say(o.optString("s")) }
+                "ping" -> { return }
+                "say" -> say(o.optString("s"))
+                "live" -> {
+                    if (o.has("on")) setLive(o.getBoolean("on"))
+                    if (o.has("fps")) fps = o.getDouble("fps").coerceIn(0.2, 3.0)
+                    if (o.has("max")) maxSide = o.getInt("max").coerceIn(200, 2400)
+                    if (o.has("q")) quality = o.getInt("q").coerceIn(20, 95)
+                    prevThumb = null
+                }
                 else -> {
                     if (paused) throw IllegalStateException("paused: пользователь поставил паузу")
                     if (a != "shot") runOne(o)
@@ -346,45 +387,67 @@ class CtlService : AccessibilityService() {
         } catch (e: Exception) {
             ack.put("ok", false).put("err", e.message ?: e.javaClass.simpleName)
         }
-        val wantShot = (a == "shot" || o.optBoolean("shot")) && !paused
-        if (wantShot && ack.optBoolean("ok")) {
-            if (a != "shot") Thread.sleep(o.optLong("delay", 600).coerceIn(0, 10000))
-            safeShot(o, ack)
-        } else relay?.send(ack)
+        relay?.send(ack)
+        // Свежий кадр после действия (даже если эфир выключен — Claude должен видеть результат).
+        if (!paused && ack.optBoolean("ok") && !o.optBoolean("noshot") && a !in setOf("say", "live")) {
+            if (a != "shot") Thread.sleep(o.optLong("delay", 450).coerceIn(0, 10000))
+            try { frame(true, o.opt("id")) } catch (e: Exception) {
+                relay?.send(JSONObject().put("t", "err").put("s", "кадр: " + (e.message ?: "")))
+            }
+        }
     }
 
     private fun runOne(o: JSONObject) {
         val g = geo()
         when (val a = o.optString("a")) {
-            "tap" -> { val p = toScreen(g, o.getDouble("x"), o.getDouble("y")); tap(p, 60) }
-            "long" -> { val p = toScreen(g, o.getDouble("x"), o.getDouble("y")); tap(p, o.optLong("ms", 700)) }
+            "tap" -> tap(toScreen(g, o.getDouble("x"), o.getDouble("y")), 60)
+            "double" -> { val p = toScreen(g, o.getDouble("x"), o.getDouble("y")); tap(p, 40); Thread.sleep(90); tap(p, 40) }
+            "long" -> tap(toScreen(g, o.getDouble("x"), o.getDouble("y")), o.optLong("ms", 700))
             "swipe" -> {
-                val p1 = toScreen(g, o.getDouble("x1"), o.getDouble("y1"))
-                val p2 = toScreen(g, o.getDouble("x2"), o.getDouble("y2"))
-                stroke(listOf(p1, p2), o.optLong("ms", 300))
+                val p = listOf(toScreen(g, o.getDouble("x1"), o.getDouble("y1")), toScreen(g, o.getDouble("x2"), o.getDouble("y2")))
+                stroke(p, o.optLong("ms", 300))
+            }
+            "drag" -> { // перетаскивание: удержать, затем вести
+                val p = listOf(toScreen(g, o.getDouble("x1"), o.getDouble("y1")), toScreen(g, o.getDouble("x2"), o.getDouble("y2")))
+                drag(p, o.optLong("hold", 600), o.optLong("ms", 600))
             }
             "draw" -> {
-                val list = strokes(g, o.getJSONArray("strokes"))
-                for (s in list) { if (s.size == 1) tap(s[0], 50) else stroke(s, o.optLong("ms", 0)); Thread.sleep(40) }
+                val arr = o.getJSONArray("strokes")
+                for (i in 0 until arr.length()) {
+                    val s = pts(g, arr.getJSONArray(i))
+                    if (s.isEmpty()) continue
+                    if (s.size == 1) tap(s[0], 50) else stroke(s, o.optLong("ms", 0))
+                    Thread.sleep(40)
+                }
+            }
+            "gesture" -> { // мультитач: до 10 пальцев одновременно, например щипок для масштаба
+                val arr = o.getJSONArray("fingers")
+                val b = GestureDescription.Builder()
+                val traces = mutableListOf<List<PointF>>()
+                for (i in 0 until minOf(arr.length(), GestureDescription.getMaxStrokeCount())) {
+                    val f = arr.getJSONObject(i)
+                    val s = pts(g, f.getJSONArray("pts"))
+                    if (s.isEmpty()) continue
+                    b.addStroke(GestureDescription.StrokeDescription(pathOf(s), f.optLong("start", 0), f.optLong("ms", 400).coerceIn(1, 20000)))
+                    traces.add(s)
+                }
+                gesture(b.build())
+                main.post { board.ink(traces, 0x995AD08A.toInt(), dp(3).toFloat(), 1200) }
             }
             "ink" -> {
-                val list = strokes(g, o.getJSONArray("strokes"))
+                val arr = o.getJSONArray("strokes")
+                val list = (0 until arr.length()).map { pts(g, arr.getJSONArray(it)) }
                 val col = try { Color.parseColor(o.optString("color", "#FF3B30")) } catch (_: Exception) { Color.RED }
                 val w = dp(o.optInt("w", 4)).toFloat()
                 main.post { board.ink(list, col, w) }
             }
             "clear" -> main.post { board.clearInk() }
-            "press" -> {
-                val m = Store.markers(this); val n = o.getInt("n")
-                if (n < 1 || n > m.size) throw IllegalArgumentException("нет кнопки №$n (отмечено ${m.size})")
-                tap(PointF(m[n - 1][0].toFloat(), m[n - 1][1].toFloat()), 60)
-            }
             "click" -> {
                 val i = o.getInt("i")
-                val p = lastEls.getOrNull(i) ?: throw IllegalArgumentException("нет элемента $i — сделайте новый снимок")
+                val p = lastEls.getOrNull(i) ?: throw IllegalArgumentException("нет элемента $i в последнем кадре")
                 tap(PointF(p.x.toFloat(), p.y.toFloat()), 60)
             }
-            "text" -> setText(o.getString("s"), o.optBoolean("append"))
+            "text" -> setText(o.getString("s"), o.optBoolean("append"), o.optBoolean("enter"))
             "key" -> {
                 val act = when (o.getString("k")) {
                     "back" -> GLOBAL_ACTION_BACK; "home" -> GLOBAL_ACTION_HOME; "recents" -> GLOBAL_ACTION_RECENTS
@@ -415,29 +478,32 @@ class CtlService : AccessibilityService() {
     private fun info(id: Any?): JSONObject {
         val g = geo(); val s = screen()
         return JSONObject().put("t", "info").put("id", id ?: JSONObject.NULL)
-            .put("ver", "1.0")
+            .put("ver", "2.0")
             .put("screen", JSONArray().put(s.width()).put(s.height()))
             .put("area", JSONArray().put(g.area.left).put(g.area.top).put(g.area.right).put(g.area.bottom))
             .put("areaSet", Store.area(this) != null)
-            .put("markers", Store.markers(this).size)
-            .put("paused", paused)
+            .put("paused", paused).put("live", liveOn).put("fps", fps).put("max", maxSide)
     }
 
     // ---------- жесты ----------
 
     private fun tap(p: PointF, ms: Long) {
-        val path = Path().apply { moveTo(p.x, p.y) }
-        gesture(GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path, 0, ms.coerceIn(1, 10000))).build())
+        gesture(GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(pathOf(listOf(p)), 0, ms.coerceIn(1, 10000))).build())
         main.post { board.ink(listOf(listOf(p)), 0xAA5AD08A.toInt(), dp(5).toFloat(), 700) }
     }
 
-    private fun stroke(pts: List<PointF>, msGiven: Long) {
-        val path = Path().apply { moveTo(pts[0].x, pts[0].y); for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y) }
-        var len = 0.0
-        for (i in 1 until pts.size) len += hypot((pts[i].x - pts[i - 1].x).toDouble(), (pts[i].y - pts[i - 1].y).toDouble())
-        val ms = if (msGiven > 0) msGiven else (len / 1.2).toLong().coerceIn(80, 8000)
-        gesture(GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path, 0, ms.coerceIn(1, 20000))).build())
-        main.post { board.ink(listOf(pts), 0x995AD08A.toInt(), dp(3).toFloat(), 1200) }
+    private fun stroke(p: List<PointF>, msGiven: Long) {
+        val ms = if (msGiven > 0) msGiven else (lengthOf(p) / 1.2).toLong().coerceIn(80, 8000)
+        gesture(GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(pathOf(p), 0, ms.coerceIn(1, 20000))).build())
+        main.post { board.ink(listOf(p), 0x995AD08A.toInt(), dp(3).toFloat(), 1200) }
+    }
+
+    private fun drag(p: List<PointF>, hold: Long, ms: Long) {
+        val first = GestureDescription.StrokeDescription(pathOf(listOf(p[0])), 0, hold.coerceIn(50, 5000), true)
+        gesture(GestureDescription.Builder().addStroke(first).build())
+        val move = first.continueStroke(pathOf(p), 0, ms.coerceIn(50, 10000), false)
+        gesture(GestureDescription.Builder().addStroke(move).build())
+        main.post { board.ink(listOf(p), 0x995AD08A.toInt(), dp(3).toFloat(), 1200) }
     }
 
     /** Выполнить жест и дождаться окончания. Меню на это время пропускает касания насквозь. */
@@ -463,80 +529,87 @@ class CtlService : AccessibilityService() {
         try { wm.updateViewLayout(menu, menuLp) } catch (_: Exception) {}
     }
 
-    private fun setText(s: String, append: Boolean) {
+    private fun setText(s: String, append: Boolean, enter: Boolean) {
         var node: AccessibilityNodeInfo? = null
         for (w in windows) { node = w.root?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT); if (node != null && node.packageName != packageName) break; node = null }
         node ?: throw IllegalStateException("нет поля ввода в фокусе — сначала нажмите на поле")
         val text = if (append) (node.text?.toString() ?: "") + s else s
         val b = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text) }
         if (!node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b)) throw IllegalStateException("поле не принимает текст")
+        if (enter) node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
     }
 
-    // ---------- снимок области ----------
+    // ---------- трансляция ----------
 
-    private fun safeShot(o: JSONObject?, ack: JSONObject? = null) {
-        try { shot(o, ack) } catch (e: Exception) {
-            relay?.send((ack ?: JSONObject().put("t", "ack").put("a", "shot")).put("ok", false).put("err", "снимок: " + (e.message ?: "")))
+    private fun liveLoop() {
+        while (alive) {
+            val period = (1000 / fps).toLong()
+            try { Thread.sleep(period) } catch (_: InterruptedException) {}
+            if (!liveOn || paused || !claudeActive() || picker != null) continue
+            try { frame(false, null) } catch (_: Exception) { try { Thread.sleep(1000) } catch (_: InterruptedException) {} }
         }
     }
 
-    private fun shot(o: JSONObject?, ack: JSONObject?) {
-        if (paused) throw IllegalStateException("paused")
-        o?.optInt("max", 0)?.takeIf { it in 200..2400 }?.let { lastMax = it }
-        val q = o?.optInt("q", 70)?.coerceIn(20, 95) ?: 70
+    /** Снять область и отправить кадр: если картинка изменилась, раз в 10 с или принудительно. */
+    private fun frame(force: Boolean, after: Any?) = synchronized(shotLock) {
         val full = capture() ?: throw IllegalStateException("система не дала снимок экрана")
         val g = geo()
         val a = Rect(g.area); a.intersect(0, 0, full.width, full.height)
         val w = maxOf(1, (a.width() * g.scale).toInt()); val h = maxOf(1, (a.height() * g.scale).toInt())
         val crop = Bitmap.createBitmap(full, a.left, a.top, a.width(), a.height())
         val img = if (w != a.width()) Bitmap.createScaledBitmap(crop, w, h, true) else crop
-        val out = ByteArrayOutputStream(); img.compress(Bitmap.CompressFormat.JPEG, q, out)
 
-        val meta = JSONObject().put("t", "shot").put("sid", "${System.currentTimeMillis() / 1000}-${++shotNo}")
+        val thumb = thumb(img)
+        val now = System.currentTimeMillis()
+        val changed = prevThumb?.let { diff(it, thumb) > 1.5 } ?: true
+        if (!force && !changed && now - lastSent < 10_000) return@synchronized
+        prevThumb = thumb; lastSent = now
+
+        val out = ByteArrayOutputStream(); img.compress(Bitmap.CompressFormat.JPEG, quality, out)
+        val meta = JSONObject().put("t", "frame").put("seq", ++seq)
             .put("w", w).put("h", h).put("scale", g.scale.toDouble())
             .put("area", JSONArray().put(g.area.left).put(g.area.top).put(g.area.right).put(g.area.bottom))
-            .put("paused", paused)
             .put("app", rootInActiveWindow?.packageName?.toString() ?: "")
-        ack?.let { meta.put("ack", it) }
-        val mk = JSONArray()
-        Store.markers(this).forEachIndexed { i, m ->
-            if (g.area.contains(m[0], m[1])) { val p = toImg(g, m[0], m[1]); mk.put(JSONArray().put(i + 1).put(p[0]).put(p[1])) }
-        }
-        meta.put("markers", mk)
+            .put("live", liveOn).put("changed", changed)
+        if (after != null) meta.put("after", after)
         meta.put("els", elements(g))
-        relay?.sendShot(out.toByteArray(), meta)
+        relay?.sendFrame(meta, out.toByteArray())
     }
 
-    /** Снимок всего экрана (меню и рисунки на миг прячутся, чтобы не попасть в кадр). */
+    private fun thumb(b: Bitmap): IntArray {
+        val t = Bitmap.createScaledBitmap(b, 24, 24, true)
+        val px = IntArray(24 * 24); t.getPixels(px, 0, 24, 0, 0, 24, 24)
+        return IntArray(px.size) { val c = px[it]; (Color.red(c) * 3 + Color.green(c) * 6 + Color.blue(c)) / 10 }
+    }
+
+    private fun diff(a: IntArray, b: IntArray): Double { var s = 0L; for (i in a.indices) s += abs(a[i] - b[i]); return s.toDouble() / a.size }
+
+    /** Снимок всего экрана через спец. возможности (не чаще ~3 раз в секунду). */
     private fun capture(): Bitmap? {
-        repeat(4) {
+        repeat(3) {
             var bmp: Bitmap? = null
             val latch = CountDownLatch(1)
             main.post {
-                board.alpha = 0f; menu.alpha = 0f
-                main.postDelayed({
-                    takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
-                        override fun onSuccess(r: ScreenshotResult) {
-                            board.alpha = 1f; menu.alpha = 1f
-                            try {
-                                val hb = r.hardwareBuffer
-                                bmp = Bitmap.wrapHardwareBuffer(hb, r.colorSpace)?.copy(Bitmap.Config.ARGB_8888, false)
-                                hb.close()
-                            } catch (_: Exception) {}
-                            latch.countDown()
-                        }
-                        override fun onFailure(code: Int) { board.alpha = 1f; menu.alpha = 1f; latch.countDown() }
-                    })
-                }, 120)
+                takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
+                    override fun onSuccess(r: ScreenshotResult) {
+                        try {
+                            val hb = r.hardwareBuffer
+                            bmp = Bitmap.wrapHardwareBuffer(hb, r.colorSpace)?.copy(Bitmap.Config.ARGB_8888, false)
+                            hb.close()
+                        } catch (_: Exception) {}
+                        latch.countDown()
+                    }
+                    override fun onFailure(code: Int) { latch.countDown() }
+                })
             }
             latch.await(6, TimeUnit.SECONDS)
             bmp?.let { return it }
-            Thread.sleep(450) // система разрешает снимок не чаще ~3 раз в секунду
+            Thread.sleep(400)
         }
         return null
     }
 
-    /** Элементы интерфейса внутри области: текст, рамка на снимке, можно ли нажать. */
+    /** Элементы интерфейса внутри области: текст, рамка на кадре, можно ли нажать. */
     private fun elements(g: Geo): JSONArray {
         val arr = JSONArray(); val centers = mutableListOf<Point>()
         val r = Rect()
@@ -552,6 +625,7 @@ class CtlService : AccessibilityService() {
                     if (!label.isNullOrEmpty()) e.put("s", label.take(40))
                     if (n.isClickable) e.put("c", 1)
                     if (n.isEditable) e.put("e", 1)
+                    if (n.isScrollable) e.put("sc", 1)
                     arr.put(e); centers.add(Point(c.centerX(), c.centerY()))
                 }
             }

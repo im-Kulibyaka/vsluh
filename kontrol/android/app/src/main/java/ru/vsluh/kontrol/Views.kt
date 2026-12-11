@@ -32,11 +32,10 @@ private fun View.origin(): IntArray = IntArray(2).also { getLocationOnScreen(it)
 
 /**
  * Прозрачный слой во весь экран, не принимает касания:
- * рамка выбранной области, номера отмеченных кнопок, рисунки и следы касаний Claude.
+ * рамка выбранной области, рисунки и следы касаний Claude.
  */
 class Board(c: Context) : View(c) {
     var area: Rect? = null
-    var markers: List<IntArray> = emptyList()
     private class Ink(val path: Path, val paint: Paint, val until: Long)
     private val inks = mutableListOf<Ink>()
 
@@ -44,11 +43,6 @@ class Board(c: Context) : View(c) {
         style = Paint.Style.STROKE; strokeWidth = c.dp(2).toFloat(); color = ACCENT
         pathEffect = DashPathEffect(floatArrayOf(c.dp(8).toFloat(), c.dp(5).toFloat()), 0f)
     }
-    private val mark = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xCCF2A65A.toInt() }
-    private val markText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.BLACK; textSize = c.dp(11).toFloat(); textAlign = Paint.Align.CENTER; isFakeBoldText = true
-    }
-
     /** Постоянный рисунок (до команды «стереть»). */
     fun ink(points: List<List<PointF>>, color: Int, width: Float, ttlMs: Long = Long.MAX_VALUE) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -74,11 +68,6 @@ class Board(c: Context) : View(c) {
         val o = origin()
         cv.save(); cv.translate(-o[0].toFloat(), -o[1].toFloat())
         area?.let { val pad = dp(3); cv.drawRect((it.left - pad).toFloat(), (it.top - pad).toFloat(), (it.right + pad).toFloat(), (it.bottom + pad).toFloat(), frame) }
-        val r = dp(10).toFloat()
-        markers.forEachIndexed { i, m ->
-            cv.drawCircle(m[0].toFloat(), m[1].toFloat(), r, mark)
-            cv.drawText("${i + 1}", m[0].toFloat(), m[1] + r / 2.6f, markText)
-        }
         val now = System.currentTimeMillis()
         inks.removeAll { it.until < now }
         inks.forEach { cv.drawPath(it.path, it.paint) }
@@ -136,58 +125,5 @@ class AreaPicker(c: Context, start: Rect?, onDone: (Rect?) -> Unit, onCancel: ()
         cv.drawRect(0f, r.top.toFloat(), r.left.toFloat(), r.bottom.toFloat(), dim)
         cv.drawRect(r.right.toFloat(), r.top.toFloat(), width.toFloat(), r.bottom.toFloat(), dim)
         cv.drawRect(r, line)
-    }
-}
-
-/** Отметка кнопок: нажмите на кнопки чужого приложения — они получат номера 1, 2, 3… */
-@SuppressLint("ViewConstructor")
-class MarkerPicker(c: Context, start: List<IntArray>, private val area: Rect?, onDone: (List<IntArray>) -> Unit, onCancel: () -> Unit) : FrameLayout(c) {
-    private val pts = start.map { it.copyOf() }.toMutableList()
-    private val dim = Paint().apply { color = 0x55000000.toInt() }
-    private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ACCENT }
-    private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; textSize = c.dp(14).toFloat(); textAlign = Paint.Align.CENTER; isFakeBoldText = true }
-    private val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = c.dp(2).toFloat(); color = ACCENT }
-
-    init {
-        setWillNotDraw(false)
-        val hint = TextView(c).apply {
-            text = "Нажмите на кнопки, которые Claude может нажимать по номеру.\nПовторное нажатие убирает метку."
-            setTextColor(Color.WHITE); textSize = 14f; gravity = Gravity.CENTER
-            setPadding(dp(16), dp(10), dp(16), dp(10))
-            background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(PANEL) }
-        }
-        addView(hint, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(60) })
-        val bar = LinearLayout(c).apply {
-            val gap = dp(6)
-            fun add(v: View) = addView(v, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(gap, 0, gap, 0) })
-            add(c.chip("Готово", ACCENT) { onDone(pts) })
-            add(c.chip("Очистить") { pts.clear(); invalidate() })
-            add(c.chip("Отмена") { onCancel() })
-        }
-        addView(bar, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(70) })
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_UP) {
-            val x = e.rawX.toInt(); val y = e.rawY.toInt(); val r = dp(18)
-            val hit = pts.indexOfFirst { (it[0] - x) * (it[0] - x) + (it[1] - y) * (it[1] - y) < r * r }
-            if (hit >= 0) pts.removeAt(hit) else pts.add(intArrayOf(x, y))
-            invalidate()
-        }
-        return true
-    }
-
-    override fun onDraw(cv: Canvas) {
-        cv.drawRect(0f, 0f, width.toFloat(), height.toFloat(), dim)
-        val o = IntArray(2).also { getLocationOnScreen(it) }
-        cv.save(); cv.translate(-o[0].toFloat(), -o[1].toFloat())
-        area?.let { cv.drawRect(it, frame) }
-        val r = dp(14).toFloat()
-        pts.forEachIndexed { i, p ->
-            cv.drawCircle(p[0].toFloat(), p[1].toFloat(), r, dot)
-            cv.drawText("${i + 1}", p[0].toFloat(), p[1] + r / 2.8f, txt)
-        }
-        cv.restore()
     }
 }
