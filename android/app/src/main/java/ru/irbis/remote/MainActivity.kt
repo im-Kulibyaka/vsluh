@@ -1496,14 +1496,15 @@ class MainActivity : Activity() {
         val scrPage = buildScriptHidPage()
         val tvPage = buildTvPage()
         val fwPage = buildFirmwarePage()
-        val subPages = listOf(p, ledPage, scrPage, tvPage, fwPage)
+        val idPage = buildIdentityPage()
+        val subPages = listOf(p, ledPage, scrPage, tvPage, fwPage, idPage)
         val sub = prefs.getInt("touch_sub", 0).coerceIn(0, subPages.size - 1)
         val subViews = ArrayList<TextView>()
         fun showSub(i: Int) {
             subViews.forEachIndexed { k, v -> styleTab(v, k == i) }
             subPages.forEachIndexed { k, v -> v.visibility = if (k == i) View.VISIBLE else View.GONE }
         }
-        val subLabels = listOf("тачпад", "светодиод", "скрипт", "ТВ", "прошивка")
+        val subLabels = listOf("тачпад", "светодиод", "скрипт", "ТВ", "прошивка", "данные")
         subLabels.forEachIndexed { i, l ->
             subViews += tabButton(l) { showSub(i); prefs.edit().putInt("touch_sub", i).apply() }
                 .apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, if (clean) 11.5f else 14f) }
@@ -1685,11 +1686,18 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         p.addView(text("«Своя точка» — донгл раздаёт свой Wi-Fi (надёжно, без роутера). «Домашняя сеть» — донгл войдёт в вашу сеть. Нужна прошивка «сеть» (2.0) — кнопка «Bluetooth + Wi-Fi» на сайте прошивки.", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), dp(4), 0, dp(4)) })
         refreshWifiStatus()
-        // --- данные опознавания платы ---
-        p.addView(text("Данные платы", 15f, Term.FG).apply { typeface = Term.ru; setPadding(dp(4), dp(18), 0, dp(2)) })
+        p.addView(text("Как плата видна компьютеру и телефону (имя, VID/PID, Bluetooth) — в под-вкладке «данные».", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), dp(14), 0, dp(4)) })
+        return p
+    }
+
+    /* ---------- «Тачпад» → «данные»: как плата представляется компьютеру и телефону ---------- */
+    private fun buildIdentityPage(): View {
+        val p = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun big(label: String, click: () -> Unit) = mocButton(label) { click() }.apply { typeface = Term.ru; setTextSize(TypedValue.COMPLEX_UNIT_SP, if (clean) 15f else 18f) }
+        p.addView(text("Данные платы", 14f, Term.FG).apply { typeface = Term.ru; setPadding(dp(4), dp(8), 0, dp(2)) })
         p.addView(text("Как плата видна компьютеру (USB) и телефону (Bluetooth): имя, производитель, серийник, VID/PID, имя Bluetooth.", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), 0, 0, dp(4)) })
-        p.addView(big("[ сменить данные платы ]") { promptIdentity() }, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(4) })
-        p.addView(text("Нужна прошивка 2.0. После смены плата перезагрузится и появится как новое устройство. Сброс к заводским — в диалоге или удержанием BOOT 3 с на плате.", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), dp(4), 0, dp(4)) })
+        p.addView(big("[ сменить данные платы ]") { promptIdentity() }, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(8) })
+        p.addView(text("Нужна прошивка 2.0 и подключённый донгл. После смены плата перезагрузится и появится как новое устройство. Сброс к заводским — в диалоге или удержанием BOOT 3 с на плате.", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(4), dp(6), 0, dp(4)) })
         return p
     }
 
