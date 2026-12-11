@@ -123,7 +123,11 @@ def daemon(code):
 def daemon_alive(code):
     pf = os.path.join(ddir(code), "live.pid")
     try:
-        os.kill(int(open(pf).read()), 0); return True
+        pid = int(open(pf).read())
+        os.kill(pid, 0)
+        # номер процесса мог достаться другой программе — проверяем, что это наш приёмник
+        cmd = open(f"/proc/{pid}/cmdline", "rb").read()
+        return b"_daemon" in cmd and code.encode() in cmd
     except Exception:
         return False
 
@@ -350,6 +354,7 @@ def main():
         watch(code, False, 0)
     elif op == "stop":
         try:
+            if not daemon_alive(code): raise RuntimeError
             os.kill(int(open(os.path.join(ddir(code), "live.pid")).read()), signal.SIGTERM); print("приёмник остановлен")
         except Exception:
             print("приёмник не запущен")
