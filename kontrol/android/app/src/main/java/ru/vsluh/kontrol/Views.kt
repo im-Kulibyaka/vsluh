@@ -11,19 +11,19 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 
-const val ACCENT = 0xFFF2A65A.toInt()
-const val PANEL = 0xF01E1B2E.toInt()
+const val ACCENT = 0xFFD97757.toInt()
+const val PANEL = 0xF0262624.toInt()
 
 fun Context.dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 fun View.dp(v: Int) = context.dp(v)
 
-fun Context.chip(text: String, color: Int = 0xFF3A3552.toInt(), onClick: (() -> Unit)? = null) = TextView(this).apply {
+fun Context.chip(text: String, color: Int = 0xFF30302E.toInt(), onClick: (() -> Unit)? = null) = TextView(this).apply {
     this.text = text
     setTextColor(Color.WHITE)
     textSize = 14f
     gravity = Gravity.CENTER
     setPadding(dp(12), dp(9), dp(12), dp(9))
-    background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(color) }
+    background = GradientDrawable().apply { cornerRadius = dp(18).toFloat(); setColor(color) }
     if (onClick != null) setOnClickListener { onClick() }
 }
 

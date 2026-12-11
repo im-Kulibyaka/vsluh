@@ -19,7 +19,8 @@
   ctl.py КОД click I                 нажать элемент [I] из последнего кадра
   ctl.py КОД text "строка" [--append] [--enter]
   ctl.py КОД key back|home|recents|notifications
-  ctl.py КОД say "текст"             сообщение в меню на телефоне
+  ctl.py КОД say "текст"             ответ в чате на телефоне (поддерживает **жирный**)
+  ctl.py КОД idle                    убрать «Claude думает…» без ответа
   ctl.py КОД live on|off [fps] [max] эфир и его параметры (fps 0.2–3, max — размер кадра)
   ctl.py КОД do '{"a":"batch","cmds":[...]}'   любая команда JSON
   ctl.py КОД watch [--timeout 3000]  ждать сообщение пользователя из меню
@@ -267,7 +268,10 @@ def watch(code, wait, timeout):
         open(of, "w").write(str(off))
         evs = [e for e in evs if e.get("t") in ("msg", "state")]
         if evs:
-            print_events(evs); return
+            print_events(evs)
+            if any(e.get("t") == "msg" for e in evs):
+                post_cmd(code, {"a": "seen"}, 15)  # на телефоне: ✓✓ прочитано и «Claude думает…»
+            return
         if not wait or time.time() > end:
             print("новых сообщений нет"); return
         touch(code)
@@ -328,6 +332,8 @@ def main():
         command(code, {"a": "text", "s": args[0], "append": append, "enter": enter}, want)
     elif op == "key":
         command(code, {"a": "key", "k": args[0]}, want)
+    elif op == "idle":
+        post_cmd(code, {"a": "idle"}, 15); print("ok")
     elif op == "say":
         command(code, {"a": "say", "s": " ".join(args)}, False)
     elif op == "live":

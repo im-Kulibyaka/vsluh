@@ -44,15 +44,14 @@ class CtlService : AccessibilityService() {
     private var relay: Relay? = null
 
     private lateinit var board: Board
-    private lateinit var menu: LinearLayout
+    private lateinit var menu: FrameLayout
     private lateinit var menuLp: WindowManager.LayoutParams
-    private lateinit var bubble: TextView
-    private lateinit var status: TextView
-    private lateinit var panel: LinearLayout
-    private lateinit var log: TextView
-    private lateinit var input: EditText
-    private lateinit var liveBtn: TextView
-    private lateinit var pauseBtn: TextView
+    private lateinit var bubble: Bubble
+    private lateinit var chat: ChatPanel
+    private var chatOpen = false
+    private var savedY = -1
+    @Volatile private var thinking = false
+    @Volatile private var actAt = 0L
     private var picker: View? = null
     private var menuShown = true
 
@@ -133,50 +132,26 @@ class CtlService : AccessibilityService() {
         wm.addView(board, fullLp(false))
     }
 
-    @SuppressLint("ClickableViewAccessibility", "SetTextI18n")
+    @SuppressLint("ClickableViewAccessibility")
     private fun buildMenu() {
-        val c = this
-        menu = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(6), dp(6), dp(6), dp(6)) }
-        val head = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        bubble = TextView(c).apply {
-            text = "◎"; textSize = 22f; gravity = Gravity.CENTER; setTextColor(Color.BLACK)
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(ACCENT) }
-            elevation = dp(4).toFloat()
-        }
-        head.addView(bubble, LinearLayout.LayoutParams(dp(48), dp(48)))
-        status = TextView(c).apply { setTextColor(Color.WHITE); textSize = 13f; setPadding(dp(10), 0, dp(6), 0) }
-        head.addView(status)
-        menu.addView(head)
-
-        panel = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(6), 0, 0); visibility = View.GONE }
-        fun row(vararg v: View) = LinearLayout(c).apply {
-            orientation = LinearLayout.HORIZONTAL
-            v.forEach { addView(it, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) }) }
-        }
-        pauseBtn = chip("Пауза") { setPaused(!paused) }
-        liveBtn = chip("Эфир: вкл") { setLive(!liveOn) }
-        panel.addView(row(chip("Область") { pickArea() }, liveBtn, pauseBtn))
-        panel.addView(row(chip("Стереть") { board.clearInk() }, chip("Claude", 0xFF6B4FBB.toInt()) { openClaude() }))
-        log = TextView(c).apply {
-            setTextColor(0xFFE8E4F5.toInt()); textSize = 13f; maxLines = 7
-            setPadding(dp(6), dp(6), dp(6), dp(6))
-            text = "Нажмите «Claude»: команда «${Store.command(c)}» скопируется. Вставьте её в чат Claude Code."
-        }
-        panel.addView(log, LinearLayout.LayoutParams(dp(260), LinearLayout.LayoutParams.WRAP_CONTENT))
-        input = EditText(c).apply {
-            hint = "Сообщение для Claude"; setHintTextColor(0xFF9A93B5.toInt()); setTextColor(Color.WHITE); textSize = 14f
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            imeOptions = EditorInfo.IME_ACTION_SEND
-            background = GradientDrawable().apply { cornerRadius = dp(8).toFloat(); setColor(0xFF2B2740.toInt()) }
-            setPadding(dp(10), dp(8), dp(10), dp(8))
-            setOnTouchListener { _, e -> if (e.action == MotionEvent.ACTION_DOWN) setMenuFocusable(true); false }
-            setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_SEND) { sendChat(); true } else false }
-        }
-        val inRow = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        inRow.addView(input, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) })
-        inRow.addView(chip("➤", ACCENT) { sendChat() })
-        panel.addView(inRow, LinearLayout.LayoutParams(dp(260), LinearLayout.LayoutParams.WRAP_CONTENT))
-        menu.addView(panel)
+        menu = FrameLayout(this)
+        bubble = Bubble(this)
+        chat = ChatPanel(this,
+            onSend = { sendChat(it) },
+            onDrag = { dx, dy, end ->
+                if (end) Store.setMenuPos(this, menuLp.x, menuLp.y)
+                else { menuLp.x += dx; menuLp.y += dy; wm.updateViewLayout(menu, menuLp) }
+            },
+            onInputFocus = { setMenuFocusable(it) },
+            onArea = { pickArea() },
+            onLive = { setLive(!liveOn) },
+            onPause = { setPaused(!paused) },
+            onClear = { board.clearInk() },
+            onOpenClaude = { openClaude() },
+            onClose = { toggleMenu(false) })
+        chat.visibility = View.GONE
+        menu.addView(bubble, FrameLayout.LayoutParams(dp(62), dp(62)))
+        menu.addView(chat, FrameLayout.LayoutParams(dp(330), FrameLayout.LayoutParams.WRAP_CONTENT))
 
         val pos = Store.menuPos(this)
         menuLp = WindowManager.LayoutParams(
@@ -187,7 +162,7 @@ class CtlService : AccessibilityService() {
             PixelFormat.TRANSLUCENT
         ).apply { gravity = Gravity.TOP or Gravity.START; x = pos[0]; y = pos[1] }
 
-        // Пузырь: тап — развернуть/свернуть, перетаскивание — переместить меню.
+        // Кнопка: тап — открыть чат, перетаскивание — переместить.
         var dx = 0f; var dy = 0f; var sx = 0; var sy = 0; var moved = false
         bubble.setOnTouchListener { _, e ->
             when (e.actionMasked) {
@@ -197,27 +172,41 @@ class CtlService : AccessibilityService() {
                     if (abs(mx) + abs(my) > dp(8)) moved = true
                     if (moved) { menuLp.x = sx + mx.toInt(); menuLp.y = sy + my.toInt(); wm.updateViewLayout(menu, menuLp) }
                 }
-                MotionEvent.ACTION_UP -> if (moved) Store.setMenuPos(this, menuLp.x, menuLp.y) else toggleMenu()
+                MotionEvent.ACTION_UP -> if (moved) Store.setMenuPos(this, menuLp.x, menuLp.y) else toggleMenu(true)
             }
             true
         }
         wm.addView(menu, menuLp)
-        refresh()
+        main.post(object : Runnable { override fun run() { refresh(); main.postDelayed(this, 2000) } })
     }
 
-    private fun toggleMenu(open: Boolean = panel.visibility != View.VISIBLE) {
-        panel.visibility = if (open) View.VISIBLE else View.GONE
-        if (!open) setMenuFocusable(false)
+    private fun toggleMenu(open: Boolean = !chatOpen) {
+        chatOpen = open
+        bubble.visibility = if (open) View.GONE else View.VISIBLE
+        chat.visibility = if (open) View.VISIBLE else View.GONE
+        if (open) {
+            bubble.unread = 0
+            // окно чата целиком на экране
+            val s = screen()
+            menuLp.x = menuLp.x.coerceIn(0, maxOf(0, s.width() - dp(330)))
+            menuLp.y = menuLp.y.coerceIn(0, maxOf(0, s.height() - dp(520)))
+            wm.updateViewLayout(menu, menuLp)
+        } else setMenuFocusable(false)
         refresh()
     }
 
     private fun setMenuFocusable(f: Boolean) {
         val flag = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
         val want = if (f) menuLp.flags and flag.inv() else menuLp.flags or flag
-        if (want != menuLp.flags) { menuLp.flags = want; wm.updateViewLayout(menu, menuLp) }
+        if (want != menuLp.flags) menuLp.flags = want
+        // Клавиатура занимает низ экрана: поднимаем чат, пока идёт ввод.
+        val limit = (screen().height() * 0.42).toInt() - dp(500)
+        if (f && menuLp.y > limit) { savedY = menuLp.y; menuLp.y = maxOf(0, limit) }
+        else if (!f && savedY >= 0) { menuLp.y = savedY; savedY = -1 }
+        try { wm.updateViewLayout(menu, menuLp) } catch (_: Exception) {}
         val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-        if (f) { input.requestFocus(); input.post { imm.showSoftInput(input, 0) } }
-        else imm.hideSoftInputFromWindow(input.windowToken, 0)
+        if (f) { chat.input.requestFocus(); chat.input.post { imm.showSoftInput(chat.input, 0) } }
+        else imm.hideSoftInputFromWindow(chat.input.windowToken, 0)
     }
 
     fun setMenuShown(show: Boolean) = main.post {
@@ -226,30 +215,25 @@ class CtlService : AccessibilityService() {
     }
     fun isMenuShown() = menuShown
 
-    @SuppressLint("SetTextI18n")
     private fun refresh() {
-        if (!::bubble.isInitialized) return
+        if (!::chat.isInitialized) return
+        val now = System.currentTimeMillis()
         val active = claudeActive()
-        val col = when { paused -> 0xFFE05A5A.toInt(); !online -> 0xFF8A8799.toInt(); active -> 0xFF5AD08A.toInt(); else -> ACCENT }
-        (bubble.background as GradientDrawable).setColor(col)
-        bubble.text = if (active && liveOn && !paused) "●" else "◎"
-        val open = panel.visibility == View.VISIBLE
-        status.visibility = if (open) View.VISIBLE else View.GONE
-        status.text = "Код ${Store.code(this)}\n" + when {
-            paused -> "пауза: Claude не видит и не управляет"
-            active && liveOn -> "Claude подключён · эфир идёт"
-            active -> "Claude подключён · эфир выключен"
-            else -> stateText
+        val (text, col) = when {
+            paused -> "пауза: эфир и управление остановлены" to Pal.RED
+            !online -> stateText to Pal.GREY
+            now - actAt < 4000 -> "работает с экраном…" to Pal.ACCENT
+            thinking -> "думает…" to Pal.ACCENT
+            active && liveOn -> "в сети · видит область" to Pal.GREEN
+            active -> "в сети · эфир выключен" to Pal.GREEN
+            else -> "не подключён · код ${Store.code(this)}" to Pal.GREY
         }
-        pauseBtn.text = if (paused) "Разрешить" else "Пауза"
-        liveBtn.text = if (liveOn) "Эфир: вкл" else "Эфир: выкл"
-        menu.background = if (open) GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(PANEL) } else null
+        chat.setStatus(text, col, liveOn, paused)
+        bubble.setState(if (paused) Pal.RED else if (active && online) Pal.ACCENT else Pal.GREY, active && liveOn && !paused)
     }
 
-    private fun addLine(s: String) = main.post {
-        lines.addLast(s); while (lines.size > 20) lines.removeFirst()
-        log.text = lines.joinToString("\n")
-    }
+    /** Служебная строка в ленте чата. */
+    private fun addLine(s: String) = main.post { chat.add("system", s) }
 
     private fun setPaused(p: Boolean) {
         paused = p; main.post { refresh() }
@@ -263,13 +247,8 @@ class CtlService : AccessibilityService() {
         addLine(if (on) "Эфир включён" else "Эфир выключен")
     }
 
-    private fun sendChat() {
-        val s = input.text.toString().trim()
-        if (s.isEmpty()) return
+    private fun sendChat(s: String) {
         relay?.send(JSONObject().put("t", "msg").put("s", s))
-        addLine("Вы: $s")
-        input.setText("")
-        setMenuFocusable(false)
     }
 
     fun openClaude() {
@@ -280,7 +259,7 @@ class CtlService : AccessibilityService() {
             ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://claude.ai/code"))
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try { startActivity(i) } catch (_: Exception) {}
-        toggleMenu(false)
+        main.post { toggleMenu(false) }
     }
 
     // ---------- выбор области ----------
@@ -373,10 +352,13 @@ class CtlService : AccessibilityService() {
         try {
             when (a) {
                 "hello" -> {
-                    addLine("Claude: " + o.optString("s").ifEmpty { "подключился" })
+                    addLine("Claude подключился")
+                    o.optString("s").takeIf { it.isNotBlank() && it != "Claude подключился" }?.let { say(it) }
                     relay?.send(info(id)); prevThumb = null; return
                 }
                 "ping" -> { return }
+                "seen" -> { thinking = true; main.post { chat.markRead(); refresh() }; return }
+                "idle" -> { thinking = false; main.post { chat.setTyping(false); refresh() }; return }
                 "say" -> say(o.optString("s"))
                 "live" -> {
                     if (o.has("on")) setLive(o.getBoolean("on"))
@@ -387,7 +369,7 @@ class CtlService : AccessibilityService() {
                 }
                 else -> {
                     if (paused) throw IllegalStateException("paused: пользователь поставил паузу")
-                    if (a != "shot") runOne(o)
+                    if (a != "shot") { actAt = System.currentTimeMillis(); main.post { refresh() }; runOne(o) }
                 }
             }
             ack.put("ok", true)
@@ -478,14 +460,18 @@ class CtlService : AccessibilityService() {
 
     private fun say(s: String) {
         if (s.isBlank()) return
-        addLine("Claude: $s")
-        main.post { if (panel.visibility != View.VISIBLE) toggleMenu(true) }
+        thinking = false
+        main.post {
+            chat.add("claude", s)
+            if (!chatOpen) bubble.unread += 1
+            refresh()
+        }
     }
 
     private fun info(id: Any?): JSONObject {
         val g = geo(); val s = screen()
         return JSONObject().put("t", "info").put("id", id ?: JSONObject.NULL)
-            .put("ver", "2.1")
+            .put("ver", "3.0")
             .put("screen", JSONArray().put(s.width()).put(s.height()))
             .put("area", JSONArray().put(g.area.left).put(g.area.top).put(g.area.right).put(g.area.bottom))
             .put("areaSet", Store.area(this) != null)
