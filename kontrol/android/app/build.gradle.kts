@@ -9,10 +9,10 @@ android {
 
     defaultConfig {
         applicationId = "ru.vsluh.kontrol"
-        minSdk = 30          // Android 11+: снимок экрана через спец. возможности
+        minSdk = 26          // Android 8+; на 8–10 эфир через системную запись экрана
         targetSdk = 35
-        versionCode = 2
-        versionName = "2.0"
+        versionCode = 3
+        versionName = "2.1"
     }
 
     // Постоянный ключ в репозитории: обновления ставятся поверх старой версии.
@@ -22,6 +22,9 @@ android {
             storePassword = "kontrol"
             keyAlias = "kontrol"
             keyPassword = "kontrol"
+            enableV1Signing = true   // старые установщики (MIUI и др.)
+            enableV2Signing = true
+            enableV3Signing = true
         }
     }
     buildTypes {

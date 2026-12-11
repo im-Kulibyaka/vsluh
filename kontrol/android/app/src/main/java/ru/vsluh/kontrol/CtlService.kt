@@ -10,6 +10,7 @@ import android.content.Intent
 import android.graphics.*
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -121,7 +122,8 @@ class CtlService : AccessibilityService() {
             (if (touchable) 0 else WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE),
         PixelFormat.TRANSLUCENT
     ).apply {
-        layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        if (Build.VERSION.SDK_INT >= 30) layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        else if (Build.VERSION.SDK_INT >= 28) layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         gravity = Gravity.TOP or Gravity.START
     }
 
@@ -320,7 +322,12 @@ class CtlService : AccessibilityService() {
 
     // ---------- геометрия ----------
 
-    private fun screen(): Rect = wm.currentWindowMetrics.bounds
+    private fun screen(): Rect {
+        if (Build.VERSION.SDK_INT >= 30) return wm.currentWindowMetrics.bounds
+        val m = android.util.DisplayMetrics()
+        @Suppress("DEPRECATION") wm.defaultDisplay.getRealMetrics(m)
+        return Rect(0, 0, m.widthPixels, m.heightPixels)
+    }
 
     private class Geo(val area: Rect, val scale: Float)
 
@@ -478,7 +485,7 @@ class CtlService : AccessibilityService() {
     private fun info(id: Any?): JSONObject {
         val g = geo(); val s = screen()
         return JSONObject().put("t", "info").put("id", id ?: JSONObject.NULL)
-            .put("ver", "2.0")
+            .put("ver", "2.1")
             .put("screen", JSONArray().put(s.width()).put(s.height()))
             .put("area", JSONArray().put(g.area.left).put(g.area.top).put(g.area.right).put(g.area.bottom))
             .put("areaSet", Store.area(this) != null)
@@ -536,7 +543,7 @@ class CtlService : AccessibilityService() {
         val text = if (append) (node.text?.toString() ?: "") + s else s
         val b = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text) }
         if (!node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b)) throw IllegalStateException("поле не принимает текст")
-        if (enter) node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
+        if (enter && Build.VERSION.SDK_INT >= 30) node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
     }
 
     // ---------- трансляция ----------
@@ -586,6 +593,7 @@ class CtlService : AccessibilityService() {
 
     /** Снимок всего экрана через спец. возможности (не чаще ~3 раз в секунду). */
     private fun capture(): Bitmap? {
+        if (Build.VERSION.SDK_INT < 30) return captureOld()
         repeat(3) {
             var bmp: Bitmap? = null
             val latch = CountDownLatch(1)
@@ -606,6 +614,19 @@ class CtlService : AccessibilityService() {
             bmp?.let { return it }
             Thread.sleep(400)
         }
+        return null
+    }
+
+    /** Android 8–10: кадр из системной записи экрана (разрешение спрашивается один раз). */
+    private var askedAt = 0L
+    private fun captureOld(): Bitmap? {
+        CapService.inst?.grab()?.let { return it }
+        if (CapService.inst == null && System.currentTimeMillis() - askedAt > 60_000) {
+            askedAt = System.currentTimeMillis()
+            main.post { CapService.request(this); addLine("Разрешите запись экрана, чтобы Claude видел область") }
+        }
+        // ждём первый кадр после разрешения
+        repeat(20) { Thread.sleep(250); CapService.inst?.grab()?.let { return it } }
         return null
     }
 
