@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Контроль</string>
+    <string name="service_name">Контроль: управление зоной</string>
+    <string name="service_desc">Показывает меню поверх приложений. Делает снимки только выбранной области и выполняет в ней касания и рисование по командам Claude, когда вы сами подключили его кодом. Кнопка «Пауза» в меню сразу запрещает любое управление.</string>
+</resources>

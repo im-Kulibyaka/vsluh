@@ -11,6 +11,10 @@
 
 Тот же пульт как приложение: работает со встроенным ИК-портом телефона (Xiaomi, Redmi, POCO…) и с USB-C ИК-передатчиком (VID 045E/10C4, PID 8468). Готовый APK: `irbis/irbis-remote.apk`. Сборка: `cd android && ./gradlew assembleRelease`.
 
+### Контроль: Claude управляет зоной экрана (`kontrol/`)
+
+Android-приложение (11+) с меню поверх других приложений. Пользователь выделяет область и по желанию отмечает кнопки номерами. Claude получает снимки только этой области и выполняет в ней касания, свайпы, рисование и ввод текста. В меню можно писать Claude сообщения. Связь идёт через ntfy.sh (сервер меняется в приложении). Подключение: кнопка «Claude» копирует `/controle КОД`, эту команду нужно вставить в Claude Code с этим репозиторием. Работу Claude описывает скилл `.claude/skills/controle`, инструмент — `kontrol/ctl.py`. Нужны спец. возможности: снимок экрана, жесты, оверлей. «Пауза» в меню сразу запрещает управление. Готовый APK: `kontrol/kontrol.apk`, страница: https://im-kulibyaka.github.io/vsluh/kontrol/. Сборка: `cd kontrol/android && ./gradlew assembleRelease`.
+
 ### iOS (`ios/`)
 
 SwiftUI-версия krisa. У iPhone нет ИК-порта, поэтому сигнал идёт через звуковой ИК-адаптер (разъём наушников / USB-C) или Wi-Fi модуль с Tasmota. Проект описан в `ios/project.yml` (XcodeGen); GitHub Actions (`.github/workflows/ios.yml`) собирает неподписанный `krisa.ipa` (копия: `irbis/krisa.ipa`) — его можно поставить через Sideloadly/AltStore со своим Apple ID, или собрать на Mac: `brew install xcodegen && cd ios && xcodegen && open Krisa.xcodeproj`.

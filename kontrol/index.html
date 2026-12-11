@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контроль — Claude управляет зоной экрана</title>
+<style>
+  :root { --bg:#14121f; --card:#221f33; --text:#e8e4f5; --muted:#9a93b5; --accent:#f2a65a; --violet:#6b4fbb; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:34px; margin:0 0 6px; }
+  h2 { font-size:19px; margin:0 0 8px; }
+  p { margin:6px 0; }
+  .lead { color:var(--muted); font-size:17px; }
+  .card { background:var(--card); border-radius:18px; padding:18px 18px 14px; margin:16px 0; }
+  .btn { display:block; text-align:center; text-decoration:none; background:var(--accent); color:#1b1726; font-weight:700; padding:15px; border-radius:14px; font-size:18px; margin:18px 0 6px; }
+  ol { padding-left:22px; margin:6px 0; } li { margin:6px 0; }
+  code { background:#2b2740; padding:1px 6px; border-radius:6px; color:var(--accent); }
+  .small { color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Контроль</h1>
+  <p class="lead">Меню поверх любых приложений на Android. Вы выделяете область, Claude видит её и нажимает, листает, пишет и рисует в ней.</p>
+  <a class="btn" href="kontrol.apk" download>Скачать APK (Android 11+)</a>
+  <p class="small">Версия 1.0 · ru.vsluh.kontrol</p>
+
+  <div class="card">
+    <h2>Установка</h2>
+    <ol>
+      <li>Откройте скачанный <code>kontrol.apk</code> и разрешите установку из этого источника. Если появится плашка Play Защиты, нажмите «Подробнее» → «Всё равно установить».</li>
+      <li>Откройте «Контроль» → «Открыть настройки спец. возможностей» → «Контроль» → включите.</li>
+      <li>На Android 13+ переключатель может быть серым («Ограниченная настройка»). Тогда: «О приложении» → ⋮ → «Разрешить ограниченные настройки» и включите снова.</li>
+      <li>«Разрешить работу без ограничений», чтобы связь не обрывалась в фоне.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Как связаться с Claude</h2>
+    <ol>
+      <li>Нажмите круглую кнопку поверх экрана → «Область» и выделите пальцем зону.</li>
+      <li>По желанию «Кнопки»: отметьте кнопки номерами 1, 2, 3…</li>
+      <li>«Claude»: в буфер скопируется <code>/controle КОД</code> и откроется приложение Claude.</li>
+      <li>Вставьте команду в чат Claude Code с репозиторием <code>vsluh</code> и напишите, что сделать.</li>
+      <li>Кнопка станет зелёной, значит Claude подключился. В меню можно писать ему сообщения.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Безопасность</h2>
+    <p>Claude видит только выделенную область, и только после того, как вы сами отправили ему код. Касания вне области не выполняются. «Пауза» в меню сразу запрещает снимки и действия, кнопка при этом становится красной. «Новый код» в приложении отключает старый код.</p>
+    <p class="small">Связь идёт через публичный сервер ntfy.sh, адрес можно сменить на свой в приложении. Снимки хранятся на сервере несколько часов. Не открывайте в выбранной области пароли и банковские данные.</p>
+  </div>
+</main>
+</body>
+</html>
