@@ -11,8 +11,8 @@ android {
         applicationId = "ru.vsluh.kontrol"
         minSdk = 26          // Android 8+; на 8–10 эфир через системную запись экрана
         targetSdk = 35
-        versionCode = 4
-        versionName = "3.0"
+        versionCode = 5
+        versionName = "3.1"
     }
 
     // Постоянный ключ в репозитории: обновления ставятся поверх старой версии.

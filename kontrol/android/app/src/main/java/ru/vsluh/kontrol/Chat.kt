@@ -79,6 +79,7 @@ class ChatPanel(
     private val onDrag: (Int, Int, Boolean) -> Unit,   // dx, dy, конец перетаскивания
     private val onInputFocus: (Boolean) -> Unit,
     onArea: () -> Unit,
+    onMask: () -> Unit,
     onLive: () -> Unit,
     onPause: () -> Unit,
     onClear: () -> Unit,
@@ -128,7 +129,7 @@ class ChatPanel(
         val tools = LinearLayout(c).apply { orientation = HORIZONTAL; setPadding(dp(12), 0, dp(12), dp(6)) }
         liveChip = pill("Эфир") { onLive() }
         pauseChip = pill("Пауза") { onPause() }
-        listOf(pill("Область") { onArea() }, liveChip, pauseChip, pill("Стереть") { onClear() }).forEach {
+        listOf(pill("Область") { onArea() }, pill("Скрыть") { onMask() }, liveChip, pauseChip, pill("Стереть") { onClear() }).forEach {
             tools.addView(it, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { rightMargin = dp(6) })
         }
         val hs = android.widget.HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; addView(tools) }

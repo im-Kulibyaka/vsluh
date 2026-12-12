@@ -37,6 +37,13 @@ object Store {
     fun setArea(c: Context, r: Rect?) =
         p(c).edit().putString("area", r?.let { "${it.left},${it.top},${it.right},${it.bottom}" }).apply()
 
+    /** Скрытые зоны: прямоугольники экрана, которые Claude не видит и не трогает. */
+    fun masks(c: Context): List<Rect> = (p(c).getString("masks", "") ?: "").split(";").filter { it.isNotBlank() }.map {
+        val a = it.split(",").map { v -> v.toInt() }; Rect(a[0], a[1], a[2], a[3])
+    }
+    fun setMasks(c: Context, m: List<Rect>) =
+        p(c).edit().putString("masks", m.joinToString(";") { "${it.left},${it.top},${it.right},${it.bottom}" }).apply()
+
     fun menuPos(c: Context): IntArray = intArrayOf(p(c).getInt("mx", 0), p(c).getInt("my", 300))
     fun setMenuPos(c: Context, x: Int, y: Int) = p(c).edit().putInt("mx", x).putInt("my", y).apply()
 

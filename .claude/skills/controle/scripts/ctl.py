@@ -190,6 +190,10 @@ def show_frame(code, m):
         print(f"С СЕТКОЙ: {g}")
     print(f"№{m.get('seq')} получен {age:.1f} с назад · {m['w']}x{m['h']} · масштаб {m['scale']:.3f} · "
           f"область экрана {m['area']} · приложение {m.get('app')} · эфир {'вкл' if m.get('live') else 'выкл'}")
+    masks = m.get("masks") or []
+    if masks:
+        print("СКРЫТЫЕ ЗОНЫ (пользователь закрыл, чёрные «скрыто»; не пытайся их открыть, прочитать или действовать там):",
+              " ".join(f"({a},{b},{c},{e})" for a, b, c, e in masks))
     els = m.get("els") or []
     if els:
         print("элементы [i] текст (x1,y1,x2,y2 на кадре):")
@@ -205,7 +209,8 @@ def print_events(evs):
         if t == "msg":
             print("ПОЛЬЗОВАТЕЛЬ:", e.get("s"))
         elif t == "state":
-            print("СОСТОЯНИЕ:", "ПАУЗА" if e.get("paused") else "управление разрешено", "· эфир", "вкл" if e.get("live") else "выкл")
+            print("СОСТОЯНИЕ:", "ПАУЗА" if e.get("paused") else "управление разрешено", "· эфир", "вкл" if e.get("live") else "выкл",
+                  f"· скрытых зон {e['masks']}" if e.get("masks") is not None else "")
         elif t == "err":
             print("ТЕЛЕФОН:", e.get("s"))
 

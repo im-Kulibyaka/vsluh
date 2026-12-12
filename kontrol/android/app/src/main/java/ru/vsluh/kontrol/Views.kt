@@ -36,6 +36,11 @@ private fun View.origin(): IntArray = IntArray(2).also { getLocationOnScreen(it)
  */
 class Board(c: Context) : View(c) {
     var area: Rect? = null
+    var masks: List<Rect> = emptyList()
+    private val maskFill = Paint().apply { color = 0x66000000 }
+    private val maskLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = c.dp(2).toFloat(); color = 0xCCFFFFFF.toInt()
+        pathEffect = DashPathEffect(floatArrayOf(c.dp(6).toFloat(), c.dp(4).toFloat()), 0f) }
+    private val maskText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = c.dp(11).toFloat() }
     private class Ink(val path: Path, val paint: Paint, val until: Long)
     private val inks = mutableListOf<Ink>()
 
@@ -68,6 +73,10 @@ class Board(c: Context) : View(c) {
         val o = origin()
         cv.save(); cv.translate(-o[0].toFloat(), -o[1].toFloat())
         area?.let { val pad = dp(3); cv.drawRect((it.left - pad).toFloat(), (it.top - pad).toFloat(), (it.right + pad).toFloat(), (it.bottom + pad).toFloat(), frame) }
+        masks.forEach {
+            cv.drawRect(it, maskFill); cv.drawRect(it, maskLine)
+            cv.drawText("скрыто от Claude", it.left + dp(6).toFloat(), it.top + dp(15).toFloat(), maskText)
+        }
         val now = System.currentTimeMillis()
         inks.removeAll { it.until < now }
         inks.forEach { cv.drawPath(it.path, it.paint) }
@@ -125,5 +134,62 @@ class AreaPicker(c: Context, start: Rect?, onDone: (Rect?) -> Unit, onCancel: ()
         cv.drawRect(0f, r.top.toFloat(), r.left.toFloat(), r.bottom.toFloat(), dim)
         cv.drawRect(r.right.toFloat(), r.top.toFloat(), width.toFloat(), r.bottom.toFloat(), dim)
         cv.drawRect(r, line)
+    }
+}
+
+/** Скрытые зоны: протяните прямоугольники поверх того, что Claude не должен видеть. Нажатие на зону убирает её. */
+@SuppressLint("ViewConstructor")
+class MaskPicker(c: Context, start: List<Rect>, onDone: (List<Rect>) -> Unit, onCancel: () -> Unit) : FrameLayout(c) {
+    private val rects = start.map { Rect(it) }.toMutableList()
+    private var cur: Rect? = null
+    private var sx = 0f; private var sy = 0f
+    private val dim = Paint().apply { color = 0x44000000 }
+    private val fill = Paint().apply { color = 0xDD000000.toInt() }
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = c.dp(2).toFloat(); color = ACCENT }
+    private val txt = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = c.dp(12).toFloat() }
+
+    init {
+        setWillNotDraw(false)
+        val hint = TextView(c).apply {
+            text = "Выделите пальцем то, что Claude не должен видеть: текст, поля, уведомления.\nМожно несколько зон. Нажатие на зону убирает её."
+            setTextColor(Color.WHITE); textSize = 14f; gravity = Gravity.CENTER
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            background = GradientDrawable().apply { cornerRadius = dp(14).toFloat(); setColor(PANEL) }
+        }
+        addView(hint, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(60); leftMargin = dp(16); rightMargin = dp(16) })
+        val bar = LinearLayout(c).apply {
+            val gap = dp(6)
+            fun add(v: View) = addView(v, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(gap, 0, gap, 0) })
+            add(c.chip("Готово", ACCENT) { onDone(rects) })
+            add(c.chip("Убрать все") { rects.clear(); invalidate() })
+            add(c.chip("Отмена") { onCancel() })
+        }
+        addView(bar, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(70) })
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; cur = null }
+            MotionEvent.ACTION_MOVE -> cur = Rect(minOf(sx, e.rawX).toInt(), minOf(sy, e.rawY).toInt(), maxOf(sx, e.rawX).toInt(), maxOf(sy, e.rawY).toInt())
+            MotionEvent.ACTION_UP -> {
+                val r = cur
+                if (r != null && r.width() > dp(12) && r.height() > dp(12)) rects.add(r)
+                else rects.indexOfLast { it.contains(e.rawX.toInt(), e.rawY.toInt()) }.takeIf { it >= 0 }?.let { rects.removeAt(it) }
+                cur = null
+            }
+        }
+        invalidate(); return true
+    }
+
+    override fun onDraw(cv: Canvas) {
+        cv.drawRect(0f, 0f, width.toFloat(), height.toFloat(), dim)
+        val o = IntArray(2).also { getLocationOnScreen(it) }
+        cv.save(); cv.translate(-o[0].toFloat(), -o[1].toFloat())
+        (rects + listOfNotNull(cur)).forEach {
+            cv.drawRect(it, fill); cv.drawRect(it, line)
+            cv.drawText("скрыто", it.left + dp(6).toFloat(), it.top + dp(16).toFloat(), txt)
+        }
+        cv.restore()
     }
 }

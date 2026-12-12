@@ -129,6 +129,7 @@ class CtlService : AccessibilityService() {
     private fun buildBoard() {
         board = Board(this)
         board.area = Store.area(this)
+        board.masks = Store.masks(this)
         wm.addView(board, fullLp(false))
     }
 
@@ -144,6 +145,7 @@ class CtlService : AccessibilityService() {
             },
             onInputFocus = { setMenuFocusable(it) },
             onArea = { pickArea() },
+            onMask = { pickMasks() },
             onLive = { setLive(!liveOn) },
             onPause = { setPaused(!paused) },
             onClear = { board.clearInk() },
@@ -268,6 +270,26 @@ class CtlService : AccessibilityService() {
         picker?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         picker = null
         menu.visibility = if (menuShown) View.VISIBLE else View.GONE
+    }
+
+    fun pickMasks() = main.post {
+        closePicker()
+        val v = MaskPicker(this, Store.masks(this), { m ->
+            Store.setMasks(this, m); board.masks = m; board.invalidate(); closePicker()
+            prevThumb = null
+            addLine(if (m.isEmpty()) "Скрытых зон нет" else "Скрытых зон: ${m.size} — Claude их не видит")
+            relay?.send(JSONObject().put("t", "state").put("paused", paused).put("live", liveOn).put("masks", m.size))
+        }, { closePicker() })
+        picker = v
+        menu.visibility = View.GONE
+        wm.addView(v, fullLp(true))
+    }
+
+    /** Точки в скрытой зоне Claude трогать нельзя: он их не видит. */
+    private fun guard(pts: List<PointF>) {
+        val m = Store.masks(this)
+        if (pts.any { p -> m.any { it.contains(p.x.toInt(), p.y.toInt()) } })
+            throw IllegalStateException("скрытая зона: пользователь закрыл это место, действовать там нельзя")
     }
 
     fun pickArea() = main.post {
@@ -417,6 +439,7 @@ class CtlService : AccessibilityService() {
                     val f = arr.getJSONObject(i)
                     val s = pts(g, f.getJSONArray("pts"))
                     if (s.isEmpty()) continue
+                    guard(s)
                     b.addStroke(GestureDescription.StrokeDescription(pathOf(s), f.optLong("start", 0), f.optLong("ms", 400).coerceIn(1, 20000)))
                     traces.add(s)
                 }
@@ -471,7 +494,7 @@ class CtlService : AccessibilityService() {
     private fun info(id: Any?): JSONObject {
         val g = geo(); val s = screen()
         return JSONObject().put("t", "info").put("id", id ?: JSONObject.NULL)
-            .put("ver", "3.0")
+            .put("ver", "3.1")
             .put("screen", JSONArray().put(s.width()).put(s.height()))
             .put("area", JSONArray().put(g.area.left).put(g.area.top).put(g.area.right).put(g.area.bottom))
             .put("areaSet", Store.area(this) != null)
@@ -481,17 +504,20 @@ class CtlService : AccessibilityService() {
     // ---------- жесты ----------
 
     private fun tap(p: PointF, ms: Long) {
+        guard(listOf(p))
         gesture(GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(pathOf(listOf(p)), 0, ms.coerceIn(1, 10000))).build())
         main.post { board.ink(listOf(listOf(p)), 0xAA5AD08A.toInt(), dp(5).toFloat(), 700) }
     }
 
     private fun stroke(p: List<PointF>, msGiven: Long) {
+        guard(p)
         val ms = if (msGiven > 0) msGiven else (lengthOf(p) / 1.2).toLong().coerceIn(80, 8000)
         gesture(GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(pathOf(p), 0, ms.coerceIn(1, 20000))).build())
         main.post { board.ink(listOf(p), 0x995AD08A.toInt(), dp(3).toFloat(), 1200) }
     }
 
     private fun drag(p: List<PointF>, hold: Long, ms: Long) {
+        guard(p)
         val first = GestureDescription.StrokeDescription(pathOf(listOf(p[0])), 0, hold.coerceIn(50, 5000), true)
         gesture(GestureDescription.Builder().addStroke(first).build())
         val move = first.continueStroke(pathOf(p), 0, ms.coerceIn(50, 10000), false)
@@ -526,6 +552,8 @@ class CtlService : AccessibilityService() {
         var node: AccessibilityNodeInfo? = null
         for (w in windows) { node = w.root?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT); if (node != null && node.packageName != packageName) break; node = null }
         node ?: throw IllegalStateException("нет поля ввода в фокусе — сначала нажмите на поле")
+        val nb = Rect().also { node.getBoundsInScreen(it) }
+        if (Store.masks(this).any { Rect.intersects(it, nb) }) throw IllegalStateException("поле в скрытой зоне")
         val text = if (append) (node.text?.toString() ?: "") + s else s
         val b = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text) }
         if (!node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b)) throw IllegalStateException("поле не принимает текст")
@@ -550,7 +578,19 @@ class CtlService : AccessibilityService() {
         val a = Rect(g.area); a.intersect(0, 0, full.width, full.height)
         val w = maxOf(1, (a.width() * g.scale).toInt()); val h = maxOf(1, (a.height() * g.scale).toInt())
         val crop = Bitmap.createBitmap(full, a.left, a.top, a.width(), a.height())
-        val img = if (w != a.width()) Bitmap.createScaledBitmap(crop, w, h, true) else crop
+        var img = if (w != a.width()) Bitmap.createScaledBitmap(crop, w, h, true) else crop
+        // Скрытые зоны закрашиваются ещё на телефоне: в кадр они не попадают.
+        val masks = Store.masks(this).mapNotNull { m ->
+            val r = Rect(m); if (!r.intersect(g.area)) null
+            else { val p1 = toImg(g, r.left, r.top); val p2 = toImg(g, r.right, r.bottom); Rect(p1[0], p1[1], p2[0], p2[1]) }
+        }
+        if (masks.isNotEmpty()) {
+            img = img.copy(Bitmap.Config.ARGB_8888, true)
+            val cv = Canvas(img)
+            val black = Paint().apply { color = Color.BLACK }
+            val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF888888.toInt(); textSize = 13f }
+            masks.forEach { cv.drawRect(it, black); cv.drawText("скрыто", it.left + 4f, it.top + 16f, tp) }
+        }
 
         val thumb = thumb(img)
         val now = System.currentTimeMillis()
@@ -566,6 +606,7 @@ class CtlService : AccessibilityService() {
             .put("live", liveOn).put("changed", changed)
         if (after != null) meta.put("after", after)
         meta.put("els", elements(g))
+        if (masks.isNotEmpty()) meta.put("masks", JSONArray().apply { masks.forEach { put(JSONArray().put(it.left).put(it.top).put(it.right).put(it.bottom)) } })
         relay?.sendFrame(meta, out.toByteArray())
     }
 
@@ -620,10 +661,12 @@ class CtlService : AccessibilityService() {
     private fun elements(g: Geo): JSONArray {
         val arr = JSONArray(); val centers = mutableListOf<Point>()
         val r = Rect()
+        val masks = Store.masks(this)
         fun walk(n: AccessibilityNodeInfo, depth: Int) {
             if (depth > 40 || centers.size >= 80 || !n.isVisibleToUser) return
             n.getBoundsInScreen(r)
-            if (n.packageName != packageName && Rect.intersects(r, g.area) && r.width() > 2 && r.height() > 2) {
+            if (n.packageName != packageName && Rect.intersects(r, g.area) && r.width() > 2 && r.height() > 2 &&
+                masks.none { Rect.intersects(it, r) }) {
                 val label = (n.text ?: n.contentDescription ?: n.hintText)?.toString()?.trim()?.replace('\n', ' ')
                 if (!label.isNullOrEmpty() || n.isClickable || n.isEditable) {
                     val c = Rect(r); c.intersect(g.area)

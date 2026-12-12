@@ -34,7 +34,7 @@ class ShotTest {
     @Test
     fun chat() {
         val c = RuntimeEnvironment.getApplication()
-        val p = ChatPanel(c, {}, { _, _, _ -> }, {}, {}, {}, {}, {}, {}, {})
+        val p = ChatPanel(c, {}, { _, _, _ -> }, {}, {}, {}, {}, {}, {}, {}, {})
         p.add("user", "Открыто приложение заметок, напиши в области «test1»")
         p.add("claude", "Готово: нажал на поле «Начните ввод» и ввёл **test1**. В заметке теперь 5 символов.")
         p.add("system", "Эфир включён")
@@ -46,6 +46,15 @@ class ShotTest {
         save(box, "chat", (c.resources.displayMetrics.density * 330).toInt() + 48, 3000)
         val b = Bubble(c).apply { unread = 2; setState(Pal.ACCENT, true) }
         save(FrameLayout(c).apply { setPadding(20, 20, 20, 20); addView(b, FrameLayout.LayoutParams(200, 200)) }, "bubble", 240, 240)
+    }
+
+    @Test
+    fun masks() {
+        val c = RuntimeEnvironment.getApplication()
+        val dm = c.resources.displayMetrics
+        val v = MaskPicker(c, listOf(android.graphics.Rect(80, 700, 1000, 1000), android.graphics.Rect(80, 1500, 600, 1700)), {}, {})
+        val box = FrameLayout(c).apply { setBackgroundColor(Color.parseColor("#F4F1EA")); addView(v) }
+        save(box, "masks", dm.widthPixels, dm.heightPixels)
     }
 
     @Test
