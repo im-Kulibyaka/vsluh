@@ -413,7 +413,9 @@ class MainActivity : Activity() {
 
         // на широких экранах (планшет/альбомная) контент по центру с ограничением ширины
         val bounded = MaxWidthFrame(this, dp(760)).apply { addView(root, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_HORIZONTAL)) }
-        frame.addView(ScrollView(this).apply { isFillViewport = true; addView(bounded) }, FrameLayout.LayoutParams(-1, -1))
+        val scroll = ScrollView(this).apply { isFillViewport = true; addView(bounded) }
+        frame.addView(scroll, FrameLayout.LayoutParams(-1, -1))
+        attachLibAz(frame, scroll)
 
         val showUi: () -> Unit = {
             title.type("krisa37™")
@@ -519,7 +521,7 @@ class MainActivity : Activity() {
         colorPanel?.visibility = if (tab == TAB_COLOR) View.VISIBLE else View.GONE
         if (::tabLib.isInitialized) styleTab(tabLib, tab == TAB_LIB)
         if (::libPanel.isInitialized) libPanel.visibility = if (tab == TAB_LIB) View.VISIBLE else View.GONE
-        if (tab == TAB_LIB) loadLibIndex()
+        if (tab == TAB_LIB) loadLibIndex() else libHideAz()
         if (::tabShow.isInitialized) styleTab(tabShow, tab == TAB_SHOW)
         if (::showPanel.isInitialized) showPanel.visibility = if (tab == TAB_SHOW) View.VISIBLE else View.GONE
         if (tab == TAB_SHOW) showWebLoad()
@@ -531,7 +533,7 @@ class MainActivity : Activity() {
             TAB_ROULETTE -> "рулетка :: подбор :: NEC"
             TAB_PROJ -> PROJECTORS[projIdx].let { "проектор :: ${it.brand} :: ${projSource(it)}" }
             TAB_COLOR -> if (Term.thermal) "thermal :: palette" else if (Term.blueprint) "blueprint :: оттенок" else if (Term.prism) "призма :: стекло и свет" else "terminal :: phosphor color"
-            TAB_LIB -> "библиотека :: ${libCat ?: "пультов"}${libBrand?.let { " :: $it" } ?: ""}"
+            TAB_LIB -> libSubtitle()
             TAB_SHOW -> "шоу :: саундпад, фото и видео"
             else -> boardSubtitle()
         }
@@ -1898,6 +1900,7 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (fullTouch != null) { closeFullTouchpad(); return }
+        if (::libPanel.isInitialized && libPanel.visibility == View.VISIBLE && libBack()) return
         val w = showWeb
         if (w != null && ::showPanel.isInitialized && showPanel.isShown && w.canGoBack()) { w.goBack(); return }
         @Suppress("DEPRECATION") super.onBackPressed()
@@ -2523,144 +2526,468 @@ class MainActivity : Activity() {
 
     private var libIndex: LinkedHashMap<String, List<String>>? = null
     private val libBrandCache = HashMap<String, List<Lib.Model>>()
-    private var libCat: String? = null
-    private var libBrand: String? = null
+    private var libCat: String? = null            // null — экран «Тип устройства»
+    private var libBrand: String? = null          // null — экран «Бренды»
     private var libModels: List<Lib.Model> = emptyList()
     private var libModelIdx = 0
+    private var libCands: List<Lib.Candidate> = emptyList()
+    private var libCandIdx = 0
+    private var libMode = LIB_MATCH               // после бренда: подбор / список моделей / пульт
+    private var libFromList = false               // пульт открыт из списка (назад — в список)
     @Volatile private var libLoading = false
     private lateinit var libPanel: View
-    private lateinit var libCatBtn: TextView
     private lateinit var libFilter: android.widget.EditText
     private lateinit var libInfo: TextView
     private lateinit var libBody: LinearLayout
+    private lateinit var libTop: LinearLayout
+    private var mainScroll: ScrollView? = null
+    private var libAz: LinearLayout? = null       // липкий алфавит справа (экран брендов)
+    private val libSections = LinkedHashMap<String, View>()
 
     /**
-     * Библиотека: категория → бренд → модель → сетка кнопок. Данные грузятся с сайта и кэшируются
-     * в памяти; файл бренда — по требованию. Нажатие кнопки — отправить ИК через текущий передатчик.
+     * Библиотека как у «умных пультов»: Тип устройства → Бренды (поиск, частые, алфавит) →
+     * Подбор пульта (жмёте POWER, «да» / «нет», перебор) → пульт со всеми кнопками.
+     * Можно и без подбора — понятным списком моделей. Данные — открытая база Flipper-IRDB с сайта.
      */
     private fun buildLibPanel(): View {
         val p = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        libCatBtn = mocButton("[ категория ▾ ]") { libPickCategory() }.apply { typeface = Term.ru; setTextSize(TypedValue.COMPLEX_UNIT_SP, if (clean) 14f else 17f) }
-        p.addView(libCatBtn, LinearLayout.LayoutParams(-1, dp(48)))
+        libTop = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        p.addView(libTop, LinearLayout.LayoutParams(-1, -2))
+        libInfo = text("Загрузка библиотеки…", 13f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(2), dp(2), 0, dp(4)) }
+        p.addView(libInfo)
         libFilter = android.widget.EditText(this).apply {
-            hint = "поиск бренда…"; setTextColor(Term.FG); setHintTextColor(Term.DIM); typeface = Term.ru
-            background = Term.boxBg(this@MainActivity); setPadding(dp(12), 0, dp(12), 0); setSingleLine()
+            hint = "🔍  поиск"; setTextColor(Term.FG); setHintTextColor(Term.DIM); typeface = Term.ru
+            background = Term.boxBg(this@MainActivity); setPadding(dp(14), 0, dp(12), 0); setSingleLine()
             addTextChangedListener(object : android.text.TextWatcher {
                 override fun afterTextChanged(e: android.text.Editable?) {}
                 override fun beforeTextChanged(c: CharSequence?, a: Int, b: Int, d: Int) {}
-                override fun onTextChanged(c: CharSequence?, a: Int, b: Int, d: Int) { if (libBrand == null) renderLib() }
+                override fun onTextChanged(c: CharSequence?, a: Int, b: Int, d: Int) {
+                    if (libCat != null && (libBrand == null || libMode == LIB_LIST)) renderLib()
+                }
             })
         }
-        p.addView(libFilter, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(8) })
-        libInfo = text("Загрузка библиотеки…", 13f, Term.DIM).apply { typeface = Term.ru; setPadding(dp(2), dp(8), 0, dp(4)) }
-        p.addView(libInfo)
+        p.addView(libFilter, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(4) })
         libBody = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        p.addView(libBody, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
-        p.addView(text("Пульты из открытой базы Flipper-IRDB. Выберите категорию и бренд — кнопки отправляются через текущий [tx].", 12f, Term.DIM).apply {
-            typeface = Term.ru; setPadding(dp(2), dp(12), 0, 0) })
+        p.addView(libBody, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        p.addView(text("Пульты из открытой базы Flipper-IRDB. Команды уходят через текущий [tx].", 12f, Term.DIM).apply {
+            typeface = Term.ru; setPadding(dp(2), dp(14), 0, 0) })
         return p
     }
+
+    /** Липкий алфавит справа экрана: тап или проведение пальцем — прыжок к разделу. */
+    private fun attachLibAz(frame: FrameLayout, scroll: ScrollView) {
+        mainScroll = scroll
+        val az = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(4), dp(6), dp(4), dp(6)); visibility = View.GONE
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat(); setColor(Term.BG and 0x00FFFFFF or (0xCC shl 24)); setStroke(dp(1), Term.LINE)
+            }
+        }
+        az.setOnTouchListener { v, e ->
+            val n = (v as LinearLayout).childCount
+            if (n > 0 && (e.action == android.view.MotionEvent.ACTION_DOWN || e.action == android.view.MotionEvent.ACTION_MOVE)) {
+                val inner = (e.y - v.paddingTop).coerceIn(0f, (v.height - v.paddingTop - v.paddingBottom - 1).toFloat())
+                val i = (inner / ((v.height - v.paddingTop - v.paddingBottom).toFloat() / n)).toInt().coerceIn(0, n - 1)
+                val l = (v.getChildAt(i) as TextView).text.toString()
+                libSections[l]?.let { libScrollTo(it) }
+                if (e.action == android.view.MotionEvent.ACTION_DOWN) v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            }
+            if (e.action == android.view.MotionEvent.ACTION_UP) v.performClick()
+            true
+        }
+        frame.addView(az, FrameLayout.LayoutParams(-2, -2, Gravity.END or Gravity.TOP).apply {
+            rightMargin = dp(2); topMargin = (resources.displayMetrics.heightPixels * 0.30f).toInt() })
+        libAz = az
+    }
+
+    private fun libScrollTo(v: View) {
+        val sc = mainScroll ?: return
+        var y = 0; var c: View = v
+        while (c !== sc) { y += c.top; c = (c.parent as? View) ?: return }
+        sc.scrollTo(0, (y - dp(8)).coerceAtLeast(0))
+    }
+
+    private fun libUpdateAz(letters: List<String>) {
+        val az = libAz ?: return
+        val show = letters.size > 3 && ::libPanel.isInitialized && libPanel.visibility == View.VISIBLE
+        az.removeAllViews()
+        if (!show) { az.visibility = View.GONE; return }
+        val h = resources.displayMetrics.heightPixels
+        val each = ((h * 0.60f) / letters.size).toInt().coerceIn(dp(11), dp(20))
+        letters.forEach { l ->
+            az.addView(TextView(this).apply {
+                text = l; typeface = Term.ru; gravity = Gravity.CENTER; includeFontPadding = false
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, each * 0.72f); setTextColor(Term.FG)
+            }, LinearLayout.LayoutParams(dp(22), each))
+        }
+        az.visibility = View.VISIBLE
+    }
+
+    private fun libHideAz() { libAz?.visibility = View.GONE }
 
     /** Загрузить index.json один раз (в фоне), закэшировать в памяти. */
     private fun loadLibIndex() {
         if (libIndex != null) { if (::libBody.isInitialized) renderLib(); return }
         if (libLoading) return
         libLoading = true
-        if (::libInfo.isInitialized) libInfo.text = "Загрузка библиотеки…"
+        if (::libInfo.isInitialized) { libInfo.text = "Загрузка библиотеки…"; libFilter.visibility = View.GONE }
         io.execute {
             val idx = runCatching { Lib.parseIndex(Lib.get(Lib.BASE + "index.json")) }.getOrNull()
             ui.post {
                 libLoading = false
                 if (idx == null) {
-                    if (::libInfo.isInitialized) libInfo.text = "Не удалось загрузить — проверьте интернет и повторите"
+                    if (::libInfo.isInitialized) libInfo.text = "Не удалось загрузить — проверьте интернет"
+                    if (::libBody.isInitialized) { libBody.removeAllViews(); libBody.addView(libBtn("[ ⟳ повторить ]") { loadLibIndex() }, LinearLayout.LayoutParams(-1, dp(50))) }
                     say("Библиотека недоступна", err = true)
                 } else {
                     libIndex = idx
-                    if (libCat == null) libCat = idx.keys.firstOrNull()
-                    updateLibBtns(); renderLib()
-                    subtitle.text = "библиотека :: ${libCat ?: "пультов"}"
+                    if (libCat != null && libCat !in idx) libCat = null
+                    renderLib()
                 }
             }
         }
     }
 
-    private fun updateLibBtns() {
-        if (::libCatBtn.isInitialized) libCatBtn.text = btnLabel("[ ${libCat ?: "категория"} ▾ ]")
+    private fun libSubtitle(): String {
+        val c = libCat ?: return "библиотека :: тип устройства"
+        val k = Lib.kindOf(c).ru
+        val b = libBrand ?: return "библиотека :: $k"
+        return when (libMode) {
+            LIB_MATCH -> "подбор пульта :: $k :: ${Lib.pretty(b)}"
+            LIB_LIST -> "библиотека :: $k :: ${Lib.pretty(b)}"
+            else -> "пульт :: ${Lib.pretty(b)} :: ${libModels.getOrNull(libModelIdx)?.name?.let { Lib.pretty(it) } ?: ""}"
+        }
     }
 
-    private fun libPickCategory() {
-        val idx = libIndex ?: return say("Библиотека ещё не загружена", err = true)
-        val cats = idx.keys.toList()
-        AlertDialog.Builder(this).setTitle("Категория")
-            .setItems(cats.toTypedArray()) { _, w ->
-                libCat = cats[w]; libBrand = null; libModels = emptyList(); libModelIdx = 0
-                libFilter.setText(""); updateLibBtns(); renderLib(); subtitle.text = "библиотека :: ${libCat}"
-            }.showThemed()
+    private fun libBtn(label: String, big: Boolean = false, click: () -> Unit) = mocButton(label) { click() }.apply {
+        typeface = Term.ru; setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) (if (clean) 18f else 22f) else if (clean) 13f else 15f)
     }
 
-    private fun libPickModel() {
-        if (libModels.isEmpty()) return
-        AlertDialog.Builder(this).setTitle(libBrand ?: "Модель")
-            .setItems(libModels.map { it.name }.toTypedArray()) { _, w -> libModelIdx = w.coerceIn(0, libModels.size - 1); renderLib() }
-            .showThemed()
+    /** Шаг назад по библиотеке; false — назад некуда (уже на «Тип устройства»). */
+    private fun libBack(): Boolean {
+        when {
+            libCat == null -> return false
+            libBrand == null -> libCat = null
+            libMode == LIB_REMOTE && libFromList -> libMode = LIB_LIST
+            libMode == LIB_REMOTE -> libMode = LIB_MATCH
+            else -> { libBrand = null; libModels = emptyList(); libCands = emptyList() }
+        }
+        libFilter.setText(""); renderLib(); mainScroll?.scrollTo(0, 0)
+        return true
     }
 
-    /** Загрузить файл бренда (кэш в памяти) и показать его модели. */
-    private fun libOpenBrand(cat: String, brand: String) {
+    /** Строка «◀ назад · где мы». */
+    private fun libHeader(title: String) {
+        libTop.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            addView(libBtn("[ ◀ ]") { libBack() }, LinearLayout.LayoutParams(dp(58), dp(44)))
+            addView(text(title, 17f, Term.FG).apply {
+                typeface = Term.ru; setPadding(dp(12), 0, 0, 0); isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+    }
+
+    private fun renderLib() {
+        if (!::libBody.isInitialized) return
+        libBody.removeAllViews(); libTop.removeAllViews(); libSections.clear()
+        val idx = libIndex
+        if (idx == null) { libInfo.text = if (libLoading) "Загрузка библиотеки…" else "Нет данных"; libFilter.visibility = View.GONE; libHideAz(); return }
+        val cat = libCat
+        when {
+            cat == null -> renderLibKinds(idx)
+            libBrand == null -> renderLibBrands(cat, idx[cat] ?: emptyList())
+            libMode == LIB_MATCH -> renderLibMatch()
+            libMode == LIB_LIST -> renderLibList()
+            else -> renderLibRemote()
+        }
+        if (cat == null || libBrand != null) libHideAz()
+        if (::subtitle.isInitialized && libPanel.visibility == View.VISIBLE) subtitle.text = libSubtitle()
+    }
+
+    /* ---------- 1. Тип устройства: плитки ---------- */
+
+    private fun libTile(icon: String, name: String, sub: String, big: Boolean, click: () -> Unit) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+        background = Term.boxBg(this@MainActivity); setPadding(dp(4), dp(6), dp(4), dp(6))
+        addView(TextView(this@MainActivity).apply { text = icon; gravity = Gravity.CENTER; setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) 34f else 26f) })
+        addView(TextView(this@MainActivity).apply {
+            text = name; typeface = Term.ru; gravity = Gravity.CENTER; setTextColor(Term.FG); maxLines = 2
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) 16f else 13f); setPadding(0, dp(4), 0, 0)
+        })
+        if (sub.isNotEmpty()) addView(TextView(this@MainActivity).apply {
+            text = sub; typeface = Term.ru; gravity = Gravity.CENTER; setTextColor(Term.DIM); setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+        })
+        isClickable = true
+        setOnClickListener { glitch(it); it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); click() }
+    }
+
+    private fun renderLibKinds(idx: LinkedHashMap<String, List<String>>) {
+        libFilter.visibility = View.GONE
+        libInfo.text = "Тип устройства"
+        // последний подобранный пульт — в одно касание
+        val last = getPreferences(MODE_PRIVATE).getString(PREF_LIB_LAST, null)?.split('\t')
+        if (last != null && last.size == 3 && idx[last[0]]?.contains(last[1]) == true) {
+            libBody.addView(libBtn("[ ↩ ${Lib.pretty(last[1])} · ${Lib.pretty(last[2])} ]") { libOpenBrand(last[0], last[1], last[2]) }.apply {
+                isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END
+            }, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(10) })
+        }
+        val kinds = Lib.kinds(idx.keys)
+        fun row(items: List<Lib.Kind>, cols: Int, big: Boolean) {
+            items.chunked(cols).forEach { chunk ->
+                libBody.addView(LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL; isBaselineAligned = false
+                    for (i in 0 until cols) {
+                        val k = chunk.getOrNull(i)
+                        val v: View = if (k == null) View(this@MainActivity) else {
+                            val n = idx[k.cat]?.size ?: 0
+                            libTile(k.icon, k.ru, "$n ${plural(n, "бренд", "бренда", "брендов")}", big) {
+                                libCat = k.cat; libBrand = null; libFilter.setText(""); renderLib(); mainScroll?.scrollTo(0, 0)
+                            }
+                        }
+                        addView(v, LinearLayout.LayoutParams(0, dp(if (big) 116 else 104), 1f).apply { if (i > 0) leftMargin = dp(8) })
+                    }
+                }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+            }
+        }
+        row(kinds.take(4), 2, true)
+        row(kinds.drop(4), 3, false)
+    }
+
+    private fun plural(n: Int, one: String, few: String, many: String): String {
+        val m10 = n % 10; val m100 = n % 100
+        return if (m10 == 1 && m100 != 11) one else if (m10 in 2..4 && m100 !in 12..14) few else many
+    }
+
+    /* ---------- 2. Бренды: поиск, частые, алфавит ---------- */
+
+    private fun libSection(title: String, key: String) {
+        val h = text(title, 14f, Term.FG).apply {
+            typeface = Term.ru; setPadding(dp(12), dp(6), dp(12), dp(6))
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(Term.FAINT); cornerRadius = dp(6).toFloat() }
+        }
+        libBody.addView(h, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10); bottomMargin = dp(2); rightMargin = dp(30) })
+        libSections[key] = h
+    }
+
+    private fun libRow(title: String, sub: String?, click: () -> Unit) {
+        libBody.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(8), dp(12), dp(8))
+            background = Term.boxBg(this@MainActivity); isClickable = true
+            setOnClickListener { glitch(it); click() }
+            addView(text(title, 16f, Term.FG).apply { typeface = Term.ru; isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END })
+            if (!sub.isNullOrEmpty()) addView(text(sub, 12f, Term.DIM).apply { typeface = Term.ru; isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END })
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5); rightMargin = dp(30) })
+    }
+
+    private fun renderLibBrands(cat: String, all: List<String>) {
+        val kind = Lib.kindOf(cat)
+        libHeader("${kind.icon}  ${kind.ru} · бренды")
+        libFilter.visibility = View.VISIBLE; libFilter.hint = "🔍  поиск бренда"
+        (libFilter.layoutParams as? LinearLayout.LayoutParams)?.let { it.rightMargin = dp(30); libFilter.layoutParams = it }
+        val q = libFilter.text.toString().trim().lowercase()
+        val sorted = all.sortedBy { it.lowercase() }
+        if (q.isNotEmpty()) {
+            val found = sorted.filter { Lib.pretty(it).lowercase().contains(q) || it.lowercase().contains(q) }
+            libInfo.text = "Найдено: ${found.size}"
+            found.forEach { b -> libRow(Lib.pretty(b), null) { libOpenBrand(cat, b) } }
+            if (found.isEmpty()) libBody.addView(text("Нет такого бренда. Попробуйте «Разное» или другой тип устройства.", 13f, Term.DIM).apply { typeface = Term.ru })
+            libHideAz(); return
+        }
+        libInfo.text = "${all.size} ${plural(all.size, "бренд", "бренда", "брендов")} · выберите свой"
+        val letters = ArrayList<String>()
+        val pop = Lib.popular(all)
+        if (pop.isNotEmpty()) {
+            libSection("Часто используемые", "★"); letters += "★"
+            pop.forEach { b -> libRow(Lib.pretty(b), null) { libOpenBrand(cat, b) } }
+        }
+        sorted.groupBy { Lib.letter(it) }.toSortedMap(compareBy<String> { if (it == "#") "￿" else it }).forEach { (l, bs) ->
+            libSection(if (l == "#") "Другое" else l, l); letters += l
+            bs.forEach { b -> libRow(Lib.pretty(b), null) { libOpenBrand(cat, b) } }
+        }
+        libUpdateAz(letters)
+    }
+
+    /** Загрузить файл бренда (кэш в памяти) и начать подбор; [model] — сразу открыть этот пульт. */
+    private fun libOpenBrand(cat: String, brand: String, model: String? = null) {
         val key = "$cat/$brand"
-        libBrandCache[key]?.let { libBrand = brand; libModels = it; libModelIdx = 0; renderLib(); subtitle.text = "библиотека :: $cat :: $brand"; return }
-        libInfo.text = "Загрузка $brand…"
+        fun open(models: List<Lib.Model>) {
+            libCat = cat; libBrand = brand; libModels = models; libCands = Lib.candidates(models); libCandIdx = 0
+            libFromList = false; libFilter.setText("")
+            val mi = model?.let { n -> models.indexOfFirst { it.name == n } } ?: -1
+            if (mi >= 0) { libModelIdx = mi; libMode = LIB_REMOTE }
+            else { libModelIdx = 0; libMode = if (libCands.isEmpty()) LIB_LIST else LIB_MATCH }
+            renderLib(); mainScroll?.scrollTo(0, 0)
+        }
+        libBrandCache[key]?.let { open(it); return }
+        libInfo.text = "Загрузка ${Lib.pretty(brand)}…"
         io.execute {
             val models = runCatching {
                 Lib.parseBrand(Lib.get(Lib.BASE + android.net.Uri.encode(cat) + "/" + android.net.Uri.encode(brand) + ".json"))
             }.getOrNull()
             ui.post {
-                if (models == null) { say("Не удалось загрузить $brand", err = true); libInfo.text = "$cat :: ошибка загрузки — повторите" }
-                else {
-                    libBrandCache[key] = models; libBrand = brand; libModels = models; libModelIdx = 0
-                    renderLib(); subtitle.text = "библиотека :: $cat :: $brand"
-                }
+                if (models == null) { say("Не удалось загрузить ${Lib.pretty(brand)}", err = true); libInfo.text = "Ошибка загрузки — проверьте интернет" }
+                else { libBrandCache[key] = models; open(models) }
             }
         }
     }
 
-    private fun renderLib() {
-        if (!::libBody.isInitialized) return
-        libBody.removeAllViews()
-        val idx = libIndex
-        val cat = libCat
-        if (idx == null || cat == null) { libInfo.text = if (libLoading) "Загрузка библиотеки…" else "Нажмите «категория»"; return }
-        fun small(label: String, click: () -> Unit) = mocButton(label) { click() }.apply { typeface = Term.ru; setTextSize(TypedValue.COMPLEX_UNIT_SP, if (clean) 13f else 15f) }
-        if (libBrand == null) {
-            libFilter.visibility = View.VISIBLE
-            val q = libFilter.text.toString().trim().lowercase()
-            val brands = (idx[cat] ?: emptyList()).filter { q.isEmpty() || it.lowercase().contains(q) }
-            libInfo.text = "$cat :: ${brands.size} брендов" + if (q.isEmpty()) "" else " (фильтр)"
-            brands.forEach { b ->
-                libBody.addView(small(b) { libOpenBrand(cat, b) }.apply {
-                    gravity = Gravity.CENTER_VERTICAL or Gravity.START; setPadding(dp(14), 0, dp(10), 0)
-                    isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END
-                }, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(6) })
-            }
-        } else {
-            libFilter.visibility = View.GONE
-            val m = libModels.getOrNull(libModelIdx)
-            libInfo.text = "$cat :: $libBrand :: ${m?.buttons?.size ?: 0} кнопок"
-            libBody.addView(LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                addView(small("[ ◀ бренды ]") { libBrand = null; libModels = emptyList(); renderLib(); subtitle.text = "библиотека :: $cat" }, LinearLayout.LayoutParams(0, dp(46), 1f))
-                addView(small(btnLabel("[ ${m?.name ?: "модель"} ▾ ]")) { libPickModel() }.apply {
-                    isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END
-                }, LinearLayout.LayoutParams(0, dp(46), 1.6f).apply { leftMargin = dp(6) })
-            }, LinearLayout.LayoutParams(-1, -2))
-            if (m != null && m.buttons.isNotEmpty()) libBody.addView(libButtons(m), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+    /* ---------- 3. Подбор пульта ---------- */
+
+    private fun renderLibMatch() {
+        libFilter.visibility = View.GONE
+        val kind = Lib.kindOf(libCat ?: "")
+        libHeader("Подбор пульта · ${Lib.pretty(libBrand ?: "")}")
+        val n = libCands.size
+        if (n == 0) { libMode = LIB_LIST; renderLib(); return }
+        libCandIdx = libCandIdx.coerceIn(0, n - 1)
+        val cand = libCands[libCandIdx]
+        libInfo.text = "${kind.icon}  Наведите телефон на ${kind.ru.lowercase()} и нажмите кнопку"
+        // ‹  ● 3-й пульт / Всего 12  ›
+        libBody.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            addView(libBtn("[ ‹ ]") { if (libCandIdx > 0) { libCandIdx--; renderLib() } }.apply { alpha = if (libCandIdx > 0) 1f else 0.35f },
+                LinearLayout.LayoutParams(dp(56), dp(48)))
+            addView(text("● ${libCandIdx + 1}-й пульт / Всего $n", 16f, Term.FG).apply { typeface = Term.ru; gravity = Gravity.CENTER },
+                LinearLayout.LayoutParams(0, -2, 1f))
+            addView(libBtn("[ › ]") { libNextCand() }.apply { alpha = if (libCandIdx < n - 1) 1f else 0.35f },
+                LinearLayout.LayoutParams(dp(56), dp(48)))
+        }, LinearLayout.LayoutParams(-1, -2))
+        // карточка с крупной кнопкой проверки
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+            background = Term.boxBg(this@MainActivity); setPadding(dp(16), dp(26), dp(16), dp(18))
         }
+        card.addView(libBtn("[ ${Lib.pretty(cand.test.name).uppercase()} ]", big = true) { libSend(cand.test) }.apply {
+            isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END
+        }, LinearLayout.LayoutParams(-1, dp(92)).apply { leftMargin = dp(24); rightMargin = dp(24) })
+        val extra = Lib.extraTests(cand.best, cand.test)
+        if (extra.isNotEmpty()) {
+            card.addView(text("или проверьте:", 12f, Term.DIM).apply { typeface = Term.ru; setPadding(0, dp(12), 0, dp(4)) })
+            card.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                extra.forEachIndexed { i, b ->
+                    addView(libBtn(Lib.pretty(b.name)) { libSend(b) }.apply { isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END },
+                        LinearLayout.LayoutParams(0, dp(44), 1f).apply { if (i > 0) leftMargin = dp(6) })
+                }
+            }, LinearLayout.LayoutParams(-1, -2))
+        }
+        val more = cand.models.size - 1
+        card.addView(text("модель: ${Lib.pretty(cand.best.name)}" + (if (more > 0) "  (+$more с тем же кодом)" else ""), 12f, Term.DIM).apply {
+            typeface = Term.ru; gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0)
+        })
+        libBody.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        libBody.addView(text("Устройство реагирует? Выберите ✓ — да, ✕ — нет.", 15f, Term.FG).apply {
+            typeface = Term.ru; gravity = Gravity.CENTER; setPadding(0, dp(14), 0, dp(8))
+        })
+        libBody.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(libBtn("[ ✕ нет ]", big = true) { libNextCand() }, LinearLayout.LayoutParams(0, dp(60), 1f))
+            addView(libBtn("[ ✓ да ]", big = true) { libAccept(cand) }, LinearLayout.LayoutParams(0, dp(60), 1f).apply { leftMargin = dp(10) })
+        }, LinearLayout.LayoutParams(-1, -2))
+        libBody.addView(text("Нет отклика? Нажмите здесь", 14f, Term.FG).apply {
+            typeface = Term.ru; gravity = Gravity.CENTER; setPadding(0, dp(16), 0, dp(4))
+            paintFlags = paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
+            setOnClickListener { libNoResponseHelp() }
+        })
+        libBody.addView(text("все модели ${Lib.pretty(libBrand ?: "")} списком (${libModels.size}) →", 14f, Term.FG).apply {
+            typeface = Term.ru; gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(4))
+            paintFlags = paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
+            setOnClickListener { libMode = LIB_LIST; libFilter.setText(""); renderLib() }
+        })
+    }
+
+    private fun libNextCand() {
+        if (libCandIdx < libCands.size - 1) { libCandIdx++; renderLib() }
+        else AlertDialog.Builder(this).setTitle("Пульты закончились")
+            .setMessage("Проверены все ${libCands.size} вариантов ${Lib.pretty(libBrand ?: "")}. Можно начать сначала, открыть список моделей или выбрать другой бренд.")
+            .setPositiveButton("Сначала") { _, _ -> libCandIdx = 0; renderLib() }
+            .setNeutralButton("Список моделей") { _, _ -> libMode = LIB_LIST; renderLib() }
+            .setNegativeButton("Другой бренд") { _, _ -> libBack() }
+            .showThemed()
+    }
+
+    private fun libNoResponseHelp() {
+        AlertDialog.Builder(this).setTitle("Нет отклика?")
+            .setMessage("1. Направьте телефон (ИК-окошко сверху) прямо на устройство, 1–3 м.\n" +
+                "2. Проверьте, что выбран рабочий передатчик [tx] и он подключён.\n" +
+                "3. Если ничего не меняется — жмите ✕ и пробуйте следующий пульт.\n" +
+                "4. Кондиционеры часто реагируют только на POWER/вкл — пробуйте его.")
+            .setPositiveButton("Следующий пульт") { _, _ -> libNextCand() }
+            .setNegativeButton("Понятно", null)
+            .showThemed()
+    }
+
+    private fun libAccept(c: Lib.Candidate) {
+        libModelIdx = libModels.indexOf(c.best).coerceAtLeast(0)
+        libMode = LIB_REMOTE; libFromList = false
+        libSaveLast(); say("> пульт подобран: ${Lib.pretty(c.best.name)}", ok = true)
+        renderLib(); mainScroll?.scrollTo(0, 0)
+    }
+
+    private fun libSaveLast() {
+        val m = libModels.getOrNull(libModelIdx) ?: return
+        getPreferences(MODE_PRIVATE).edit().putString(PREF_LIB_LAST, "${libCat}\t${libBrand}\t${m.name}").apply()
+    }
+
+    /* ---------- список моделей ---------- */
+
+    private fun renderLibList() {
+        libHeader("${Lib.pretty(libBrand ?: "")} · модели")
+        libFilter.visibility = View.VISIBLE; libFilter.hint = "🔍  поиск модели"
+        (libFilter.layoutParams as? LinearLayout.LayoutParams)?.let { it.rightMargin = 0; libFilter.layoutParams = it }
+        val q = libFilter.text.toString().trim().lowercase()
+        val list = libModels.withIndex().filter { q.isEmpty() || Lib.pretty(it.value.name).lowercase().contains(q) }
+        libInfo.text = "${libModels.size} ${plural(libModels.size, "модель", "модели", "моделей")}" + if (q.isEmpty()) "" else " · найдено ${list.size}"
+        if (q.isEmpty() && libCands.isNotEmpty()) libBody.addView(libBtn("[ 🎯 подобрать пульт ]") { libMode = LIB_MATCH; libCandIdx = 0; renderLib() },
+            LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(4); rightMargin = dp(30) })
+        list.forEach { (i, m) ->
+            val protos = m.buttons.map { if (it is Lib.Button.Parsed) it.protocol else "raw" }.distinct().take(2).joinToString(", ")
+            libRow("${i + 1}. ${Lib.pretty(m.name)}", "${m.buttons.size} ${plural(m.buttons.size, "кнопка", "кнопки", "кнопок")} · $protos") {
+                libModelIdx = i; libMode = LIB_REMOTE; libFromList = true; libSaveLast(); renderLib(); mainScroll?.scrollTo(0, 0)
+            }
+        }
+    }
+
+    /* ---------- пульт: все кнопки + перебор моделей ---------- */
+
+    private fun renderLibRemote() {
+        libFilter.visibility = View.GONE
+        libModelIdx = libModelIdx.coerceIn(0, (libModels.size - 1).coerceAtLeast(0))
+        val m = libModels.getOrNull(libModelIdx) ?: run { libMode = LIB_LIST; renderLib(); return }
+        libHeader(Lib.pretty(libBrand ?: ""))
+        libInfo.text = "${m.buttons.size} ${plural(m.buttons.size, "кнопка", "кнопки", "кнопок")} · не то? листайте модели ‹ ›"
+        libBody.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            addView(libBtn("[ ‹ ]") { if (libModelIdx > 0) { libModelIdx--; libSaveLast(); renderLib() } }.apply { alpha = if (libModelIdx > 0) 1f else 0.35f },
+                LinearLayout.LayoutParams(dp(56), dp(48)))
+            addView(libBtn("${Lib.pretty(m.name)} ▾\n${libModelIdx + 1} / ${libModels.size}") { libPickModel() }.apply {
+                isSingleLine = false; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            }, LinearLayout.LayoutParams(0, dp(56), 1f).apply { leftMargin = dp(6); rightMargin = dp(6) })
+            addView(libBtn("[ › ]") { if (libModelIdx < libModels.size - 1) { libModelIdx++; libSaveLast(); renderLib() } }.apply { alpha = if (libModelIdx < libModels.size - 1) 1f else 0.35f },
+                LinearLayout.LayoutParams(dp(56), dp(48)))
+        }, LinearLayout.LayoutParams(-1, -2))
+        if (m.buttons.isNotEmpty()) libBody.addView(libButtons(m), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        libBody.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            if (libCands.isNotEmpty()) addView(libBtn("[ 🎯 подобрать заново ]") { libMode = LIB_MATCH; libCandIdx = 0; renderLib() }, LinearLayout.LayoutParams(0, dp(46), 1f))
+            addView(libBtn("[ ☰ все модели ]") { libMode = LIB_LIST; libFilter.setText(""); renderLib() },
+                LinearLayout.LayoutParams(0, dp(46), 1f).apply { if (libCands.isNotEmpty()) leftMargin = dp(6) })
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+    }
+
+    private fun libPickModel() {
+        if (libModels.isEmpty()) return
+        AlertDialog.Builder(this).setTitle(Lib.pretty(libBrand ?: "Модель"))
+            .setItems(libModels.mapIndexed { i, m -> "${i + 1}. ${Lib.pretty(m.name)}  (${m.buttons.size})" }.toTypedArray()) { _, w ->
+                libModelIdx = w.coerceIn(0, libModels.size - 1); libSaveLast(); renderLib()
+            }.showThemed()
     }
 
     private fun libButtons(m: Lib.Model): View {
         val grid = GridLayout(this).apply { columnCount = 3; useDefaultMargins = false }
         m.buttons.forEachIndexed { i, b ->
-            val btn = mocButton(b.name) { libSend(b) }.apply {
+            val btn = mocButton(Lib.pretty(b.name)) { libSend(b) }.apply {
                 typeface = Term.ru; setTextSize(TypedValue.COMPLEX_UNIT_SP, if (clean) 12f else 14f)
                 isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END
             }
@@ -3352,6 +3679,10 @@ class MainActivity : Activity() {
         private const val TAB_PROJ = "proj"
         private const val TAB_TOUCH = "touch"
         private const val TAB_LIB = "lib"
+        private const val LIB_MATCH = 0
+        private const val LIB_LIST = 1
+        private const val LIB_REMOTE = 2
+        private const val PREF_LIB_LAST = "lib_last"
         private const val TAB_SHOW = "show"
         private const val REQ_BT = 38
         private const val FLASH_URL = "https://im-kulibyaka.github.io/vsluh/irbis/flash/"

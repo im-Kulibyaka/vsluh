@@ -24,6 +24,108 @@ object Lib {
 
     class Model(val name: String, val buttons: List<Button>)
 
+    /* ---------- подбор пульта: типы устройств, бренды, кандидаты ---------- */
+
+    /** Тип устройства: русское имя и значок. Порядок списка — порядок плиток (первые 4 — крупные). */
+    class Kind(val cat: String, val ru: String, val icon: String)
+
+    private val KINDS = listOf(
+        Kind("TVs", "ТВ", "📺"), Kind("Streaming_Devices", "Приставка", "📡"),
+        Kind("ACs", "Кондиционер", "❄️"), Kind("Projectors", "Проектор", "📽️"),
+        Kind("Cable_Boxes", "ТВ-приставка", "🗃️"), Kind("DVB-T", "Цифровое ТВ", "📶"),
+        Kind("DVD_Players", "DVD", "📀"), Kind("Blu-Ray", "Blu-ray", "💿"),
+        Kind("Audio_and_Video_Receivers", "Ресивер", "🎚️"), Kind("SoundBars", "Саундбар", "🔉"),
+        Kind("Speakers", "Колонки", "🔊"), Kind("Cameras", "Камера", "📷"),
+        Kind("Fans", "Вентилятор", "🌀"), Kind("LED_Lighting", "Лампа", "💡"),
+        Kind("Heaters", "Обогреватель", "♨️"), Kind("Humidifiers", "Увлажнитель", "💧"),
+        Kind("Air_Purifiers", "Очиститель воздуха", "🍃"), Kind("Vacuum_Cleaners", "Робот-пылесос", "🤖"),
+        Kind("Fireplaces", "Камин", "🔥"), Kind("Monitors", "Монитор", "🖥️"),
+        Kind("Consoles", "Консоль", "🎮"), Kind("Multimedia", "Медиаплеер", "🎞️"),
+        Kind("CD_Players", "CD-плеер", "💽"), Kind("VCR", "Видеомагнитофон", "📼"),
+        Kind("Car_Multimedia", "Автомагнитола", "🚗"), Kind("Head_Units", "Головное устройство", "🚘"),
+        Kind("TV_Tuner", "ТВ-тюнер", "📻"), Kind("Universal_TV_Remotes", "Универсальный пульт", "🎛️"),
+        Kind("Touchscreen_Displays", "Сенсорный экран", "👆"), Kind("Whiteboards", "Интерактивная доска", "🧑‍🏫"),
+        Kind("Videoconferencing", "Видеосвязь", "📹"), Kind("Digital_Signs", "Рекламный экран", "🪧"),
+        Kind("CCTV", "Видеонаблюдение", "🎥"), Kind("Picture_Frames", "Фоторамка", "🖼️"),
+        Kind("Toys", "Игрушки", "🧸"), Kind("Clocks", "Часы", "⏰"), Kind("Computers", "Компьютер", "💻"),
+        Kind("Converters", "Конвертер", "🔀"), Kind("KVM", "KVM", "🔌"), Kind("Bidet", "Биде", "🚽"),
+        Kind("Dust_Collectors", "Пылесборник", "🧹"), Kind("Window_cleaners", "Мойщик окон", "🪟"),
+        Kind("Handicap_Ceiling_Lifts", "Подъёмник", "🛗"), Kind("Laserdisc", "Laserdisc", "💿"),
+        Kind("MiniDisc", "MiniDisc", "💽"), Kind("Miscellaneous", "Разное", "📦"),
+    )
+
+    /** Типы в порядке плиток; неизвестные категории — в конец, служебная _Converted_ скрыта. */
+    fun kinds(cats: Collection<String>): List<Kind> {
+        val known = KINDS.filter { it.cat in cats }
+        val rest = cats.filter { c -> c != "_Converted_" && KINDS.none { it.cat == c } }.sorted()
+            .map { Kind(it, it.replace('_', ' '), "📦") }
+        val misc = known.filter { it.cat == "Miscellaneous" }
+        return known.filter { it.cat != "Miscellaneous" } + rest + misc
+    }
+
+    fun kindOf(cat: String): Kind = KINDS.firstOrNull { it.cat == cat } ?: Kind(cat, cat.replace('_', ' '), "📦")
+
+    /** Имя бренда/модели/кнопки для людей: подчёркивания → пробелы. */
+    fun pretty(s: String) = s.replace('_', ' ').trim()
+
+    private fun key(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
+
+    private val POPULAR = listOf("samsung", "lg", "xiaomi", "sony", "haier", "sharp", "tcl", "bbk", "dexp", "supra",
+        "philips", "panasonic", "hisense", "toshiba", "hitachi", "mitsubishi", "daikin", "ballu", "electrolux", "gree",
+        "midea", "epson", "benq", "acer", "optoma", "viewsonic", "yamaha", "pioneer", "denon", "jbl", "dyson", "polaris",
+        "vitek", "thomson", "telefunken", "grundig", "akai", "hyundai", "starwind", "roku", "apple", "nvidia", "amazon", "fujitsu")
+
+    /** «Часто используемые» — популярные бренды, которые есть в категории (до [max]). */
+    fun popular(brands: List<String>, max: Int = 10): List<String> =
+        POPULAR.mapNotNull { p -> brands.firstOrNull { key(it) == p } }.distinct().take(max)
+
+    /** Буква раздела алфавита: A–Z и А–Я как есть, цифры и прочее — «#». */
+    fun letter(s: String): String {
+        val c = s.trim().firstOrNull()?.uppercaseChar() ?: return "#"
+        return if (c in 'A'..'Z' || c in 'А'..'Я' || c == 'Ё') c.toString() else "#"
+    }
+
+    private val TEST_ORDER = listOf(
+        Regex("^power$", RegexOption.IGNORE_CASE), Regex("^pwr$", RegexOption.IGNORE_CASE),
+        Regex("power", RegexOption.IGNORE_CASE), Regex("on.?off|standby", RegexOption.IGNORE_CASE),
+        Regex("^off$", RegexOption.IGNORE_CASE), Regex("^on$", RegexOption.IGNORE_CASE),
+        Regex("off", RegexOption.IGNORE_CASE), Regex("mute", RegexOption.IGNORE_CASE),
+        Regex("vol.*(up|\\+)", RegexOption.IGNORE_CASE))
+
+    /** Кнопка для проверки «реагирует ли»: POWER, иначе вкл/выкл, mute, громкость, иначе первая. */
+    fun testButton(m: Model): Button? {
+        for (r in TEST_ORDER) m.buttons.firstOrNull { r.containsMatchIn(it.name) }?.let { return it }
+        return m.buttons.firstOrNull()
+    }
+
+    /** Дополнительные кнопки проверки (громкость, mute, канал) — если POWER страшно жать. */
+    fun extraTests(m: Model, main: Button?): List<Button> {
+        val rs = listOf(Regex("vol.*(up|\\+)", RegexOption.IGNORE_CASE), Regex("mute", RegexOption.IGNORE_CASE),
+            Regex("(ch|chan).*(up|\\+)", RegexOption.IGNORE_CASE), Regex("menu", RegexOption.IGNORE_CASE))
+        return rs.mapNotNull { r -> m.buttons.firstOrNull { it !== main && r.containsMatchIn(it.name) } }.distinct().take(3)
+    }
+
+    /** Подпись кода кнопки: одинаковый код — один и тот же пульт для подбора. */
+    fun signature(b: Button): String = when (b) {
+        is Button.Parsed -> "${key(b.protocol)}|${b.a.uppercase()}|${b.c.uppercase()}"
+        is Button.Raw -> "raw|" + b.raw.take(40).joinToString(",") { ((it + 50) / 100).toString() }
+    }
+
+    /** Кандидат подбора: модели с одинаковым кодом тест-кнопки; показывается самая полная. */
+    class Candidate(val test: Button, val models: List<Model>) {
+        val best: Model get() = models.maxByOrNull { it.buttons.size } ?: models[0]
+    }
+
+    /** Модели бренда → кандидаты для перебора: дубли кода склеены, частые коды — первыми. */
+    fun candidates(models: List<Model>): List<Candidate> {
+        val groups = LinkedHashMap<String, Pair<Button, MutableList<Model>>>()
+        for (m in models) {
+            val t = testButton(m) ?: continue
+            groups.getOrPut(signature(t)) { t to ArrayList() }.second += m
+        }
+        return groups.values.map { Candidate(it.first, it.second) }.sortedByDescending { it.models.size }
+    }
+
     /* ---------- сеть ---------- */
 
     /** Простой GET без кэширования; бросает исключение при ошибке. */
