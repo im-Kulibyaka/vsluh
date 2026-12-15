@@ -167,10 +167,11 @@ def size(path):
 
 def grid(src, dst, w, h):
     try:
-        from PIL import Image, ImageDraw
-    except ImportError:
+        from PIL import Image, ImageDraw, ImageFile
+        ImageFile.LOAD_TRUNCATED_IMAGES = True
+        im = Image.open(src).convert("RGB"); dr = ImageDraw.Draw(im)
+    except Exception:
         return None
-    im = Image.open(src).convert("RGB"); dr = ImageDraw.Draw(im)
     step = 100 if max(w, h) > 400 else 50
     for x in range(0, w, step):
         dr.line([(x, 0), (x, h)], fill=(255, 0, 255), width=1); dr.text((x + 2, 2), str(x), fill=(255, 0, 255))
