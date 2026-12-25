@@ -1,0 +1,13 @@
+{
+  "name": "vsluh",
+  "owner": { "name": "im-kulibyaka" },
+  "metadata": { "description": "Плагины vsluh для Claude" },
+  "plugins": [
+    {
+      "name": "controle",
+      "source": "./plugins/controle",
+      "version": "3.1.0",
+      "description": "/controle КОД — прямой эфир и управление зоной экрана телефона через приложение «Контроль»."
+    }
+  ]
+}

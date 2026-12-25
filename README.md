@@ -11,6 +11,16 @@
 
 Тот же пульт как приложение: работает со встроенным ИК-портом телефона (Xiaomi, Redmi, POCO…) и с USB-C ИК-передатчиком (VID 045E/10C4, PID 8468). Готовый APK: `irbis/irbis-remote.apk`. Сборка: `cd android && ./gradlew assembleRelease`.
 
+### Контроль: Claude управляет зоной экрана (`kontrol/`)
+
+Android-приложение (8+; на 8–10 эфир через системную запись экрана) с меню поверх других приложений. Пользователь выделяет область, приложение транслирует её Claude в прямом эфире: кадр уходит при изменении картинки, до ~2 кадров/с. Claude полностью управляет зоной: касания, двойные и долгие нажатия, свайпы, перетаскивание, мультитач-щипок, рисование, ввод текста, системные кнопки. Поверх экрана открывается чат с Claude в стиле его приложения: статус «в сети / думает… / работает с экраном…», отметки «прочитано», история переписки. В чате есть кнопки «Область», «Скрыть» (зоны, которые Claude не видит: на кадре они закрашены чёрным, касания и ввод там запрещены), «Эфир» и «Пауза». Связь идёт через piping-server ppng.io, без хранения (сервер меняется в приложении). Подключение: кнопка «Claude» копирует `/controle КОД`, эту команду нужно вставить в Claude Code с этим репозиторием. Работу Claude описывает скилл `.claude/skills/controle`, инструмент — `kontrol/ctl.py` (сам держит фоновый приёмник эфира). Чтобы `/controle` работала в любом чате, установите плагин из этого репозитория (маркетплейс `.claude-plugin/marketplace.json`, плагин `plugins/controle`):
+
+```
+/plugin install controle --marketplace im-Kulibyaka/vsluh
+```
+
+или в два шага: `/plugin marketplace add im-Kulibyaka/vsluh`, затем `/plugin install controle@vsluh`. Обновление: `/plugin marketplace update vsluh`. Запуск: `/controle КОД`. Можно и вручную загрузить в свой профиль Claude скилл `kontrol/controle.skill` (или плагин `kontrol/controle-plugin.zip` — туда же, где /geometriya и /next). Пересборка плагина и архива: `kontrol/plugin/build.sh`. Готовый APK: `kontrol/kontrol.apk`, страница: https://im-kulibyaka.github.io/vsluh/kontrol/. Сборка: `cd kontrol/android && ./gradlew assembleRelease`.
+
 ### iOS (`ios/`)
 
 SwiftUI-версия krisa. У iPhone нет ИК-порта, поэтому сигнал идёт через звуковой ИК-адаптер (разъём наушников / USB-C) или Wi-Fi модуль с Tasmota. Проект описан в `ios/project.yml` (XcodeGen); GitHub Actions (`.github/workflows/ios.yml`) собирает неподписанный `krisa.ipa` (копия: `irbis/krisa.ipa`) — его можно поставить через Sideloadly/AltStore со своим Apple ID, или собрать на Mac: `brew install xcodegen && cd ios && xcodegen && open Krisa.xcodeproj`.
