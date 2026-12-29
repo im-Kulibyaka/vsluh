@@ -191,6 +191,7 @@ local function newPlayer(name, id, display)
 	Instance.new("Humanoid").Parent = character
 	Instance.new("Backpack").Parent = player
 	Instance.new("StarterGear").Parent = player
+	Instance.new("PlayerGui").Parent = player
 	character.Parent = place:GetService("Workspace")
 	player.Character = character
 	player.Parent = place:GetService("Players")
@@ -218,6 +219,7 @@ source.UserId = 2
 source.Parent = channel
 channel.Parent = place:GetService("TextChatService")
 
+stored.kept = { boot = { at = 1, code = 'workspace:SetAttribute("Boot", true)' }, broken = { at = 0, code = "error(1" } }
 local gameFolder = place:GetService("ServerScriptService"):FindFirstChild("Game")
 run(gameFolder:FindFirstChild("Main"))
 task.wait(0.1)
@@ -242,16 +244,33 @@ live({ Data = '{"id":"a3","command":"give petya 5"}' })
 check("живое: чужой ID", stored.result.id == "a3" and not stored.result.servers.testserv.ok)
 live({ Data = '{"id":"a4","command":"take petya"}' })
 check("живое: забрать", petya.Backpack:FindFirstChildOfClass("Tool") == nil)
-live({ Data = '{"id":"b1","part":2,"total":2,"code":"Args=\\"\\", Help=\\"\\", Run=function() return \\"привет\\" end}) return \\"добавлено\\""}' })
-live({ Data = '{"id":"b1","part":1,"total":2,"code":"local api = ... api.Registry.add({Name=\\"hello\\", Category=\\"Новое\\", Rank=2, "}' })
-check("живое: новая команда частями", stored.result.id == "b1" and stored.result.servers.testserv.text == "добавлено")
+live({ Data = '{"id":"b1","name":"hello","keep":true,"part":2,"total":2,"code":"Args=\\"\\", Help=\\"\\", Run=function() return \\"привет\\" end}) return \\"добавлено\\""}' })
+live({ Data = '{"id":"b1","name":"hello","keep":true,"part":1,"total":2,"code":"local api = ... api.command({Name=\\"hello\\", Category=\\"Новое\\", Rank=2, "}' })
+check("живое: новая команда частями", stored.result.id == "b1" and stored.result.servers.testserv.text == "добавлено (сохранено)")
 live({ Data = '{"id":"b2","command":"grant vasya hello"}' })
 check("живое: выдана новая команда", exec(vasya, "/hello") and visible(vasya) == 1)
-live({ Data = '{"id":"b3","part":1,"total":1,"code":"error(1"}' })
-check("живое: ошибка кода", stored.result.id == "b3" and not stored.result.servers.testserv.ok)
+live({ Data = '{"id":"b3","name":"hello","part":1,"total":1,"code":"error(1"}' })
+check("живое: ошибка не ломает прошлую версию", exec(vasya, "/hello") and stored.result.id == "b3" and not stored.result.servers.testserv.ok)
+check("живое: сохранено для новых серверов", stored.kept.hello ~= nil)
+live({ Data = '{"id":"b6","stop":"hello"}' })
+check("живое: отмена", visible(vasya) == 0 and stored.kept.hello == nil and stored.result.servers.testserv.text == "Отменено")
+local Live = modules[gameFolder:FindFirstChild("Live"):GetFullName()]
+check("пример запускается", Live.run("example", fs.readFile("live/example.luau")) and vasya.PlayerGui:FindFirstChild("LaunchGui") ~= nil)
+local y = vasya.Character.HumanoidRootPart.Position.Y
+local Input = place:GetService("ReplicatedStorage").Remotes.Input
+Input.OnServerEvent:Fire(vasya, "button", "Launch")
+check("ввод игрока доходит до живого кода", vasya.Character.HumanoidRootPart.Position.Y == y + 60)
+Input.OnServerEvent:Fire(vasya, {}, 5)
+check("повтор заменяет, а не дублирует", Live.run("example", fs.readFile("live/example.luau")) and #vasya.PlayerGui:GetChildren() == 1)
+Live.stop("example")
+Input.OnServerEvent:Fire(vasya, "key", "T")
+check("отмена убирает всё", #vasya.PlayerGui:GetChildren() == 0 and vasya.Character.HumanoidRootPart.Position.Y == y + 60)
+check("сбой посередине откатывается", not Live.run("half", 'local a = ... a.add(Instance.new("Folder"), workspace).Name = "Half" error("x")')
+	and place:GetService("Workspace"):FindFirstChild("Half") == nil)
 live({ Data = '{"id":"b4","command":"normal vasya"}' })
 live({ Data = '{"id":"b5","command":"rank creator owner"}' })
 
+check("новый сервер получил сохранённое", place:GetService("Workspace"):GetAttribute("Boot") == true)
 check("стартовая карта baseplate", Map.Current == "baseplate" and Map.Folder:FindFirstChild("Baseplate") ~= nil)
 check("ранг владельца", owner:GetAttribute("Rank") == 4 and owner:GetAttribute("Tag") == "ВЛАДЕЛЕЦ")
 check("обычный игрок без прав", not exec(vasya, "/fly"))

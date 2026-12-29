@@ -1,5 +1,6 @@
--- Живое управление без перезапуска: команды и новый код приходят через MessagingService,
--- ответ каждого сервера пишется в DataStore, откуда его читает tools/roblox.py.
+-- Живые изменения: код пишется во время игры и сразу выполняется на работающих серверах.
+-- У каждого изменения есть имя: повторная отправка заменяет его, stop отменяет,
+-- а сохранённые (keep) изменения получают и новые серверы.
 -- Отправить сюда что-либо может только владелец ключа Open Cloud и сам серверный код игры.
 local DataStoreService = game:GetService("DataStoreService")
 local HttpService = game:GetService("HttpService")
@@ -10,11 +11,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Server = script.Parent
 local Config = require(ReplicatedStorage.Shared.Config)
 local Registry = require(Server.Registry)
+local Remotes = require(Server.Remotes)
 
 local Live = {}
 
--- Доступно живому коду: local api = ...
-local api = {
+local modules = {
 	Abilities = require(Server.Abilities),
 	Chat = require(Server.Chat),
 	Data = require(Server.Data),
@@ -22,11 +23,28 @@ local api = {
 	ModeService = require(Server.ModeService),
 	Perms = require(Server.Perms),
 	Registry = Registry,
-	Remotes = require(Server.Remotes),
+	Remotes = Remotes,
 	Text = require(Server.Text),
 }
 
 local serverName = if game.JobId ~= "" then game.JobId:sub(1, 8) else "studio"
+local active: { [string]: { () -> () } } = {} -- имя изменения -> что сделать при отмене
+
+local function store(): any
+	return DataStoreService:GetDataStore("Live_v1")
+end
+
+-- DataStore не принимает оборванные символы UTF-8.
+local function shorten(text: string): string
+	text = text:sub(1, 3000)
+	for _ = 1, 4 do
+		if utf8.len(text) then
+			return text
+		end
+		text = text:sub(1, -2)
+	end
+	return "(ответ не является текстом)"
+end
 
 local function reply(id: string, ok: boolean, text: string)
 	local names = {}
@@ -34,9 +52,9 @@ local function reply(id: string, ok: boolean, text: string)
 		table.insert(names, player.Name)
 	end
 	local saved, err = pcall(function()
-		DataStoreService:GetDataStore("Live_v1"):UpdateAsync("result", function(old)
+		store():UpdateAsync("result", function(old)
 			local result = if type(old) == "table" and old.id == id then old else { id = id, servers = {} }
-			result.servers[serverName] = { ok = ok, text = text:sub(1, 2000), players = names }
+			result.servers[serverName] = { ok = ok, text = shorten(text), players = names }
 			return result
 		end)
 	end)
@@ -45,13 +63,149 @@ local function reply(id: string, ok: boolean, text: string)
 	end
 end
 
-local function runCode(code: string): (boolean, string)
-	local chunk, problem = loadstring(code, "live")
+function Live.stop(name: string): boolean
+	local cleanup = active[name]
+	if not cleanup then
+		return false
+	end
+	active[name] = nil
+	for index = #cleanup, 1, -1 do
+		local ok, err = pcall(cleanup[index])
+		if not ok then
+			warn(`[Живое] {name}: отмена:`, err)
+		end
+	end
+	return true
+end
+
+-- Инструменты живого кода: local api = ...
+-- Всё созданное через них исчезает при отмене изменения.
+local function makeApi(name: string, cleanup: { () -> () }): any
+	local api = table.clone(modules) :: any
+	api.Name = name
+
+	function api.onStop(callback: () -> ())
+		if active[name] == cleanup then
+			table.insert(cleanup, callback)
+		else
+			callback() -- изменение уже отменили
+		end
+	end
+	function api.add(item: Instance, parent: Instance?): Instance
+		if parent then
+			item.Parent = parent
+		end
+		api.onStop(function()
+			item:Destroy()
+		end)
+		return item
+	end
+	function api.connect(signal: any, callback: (...any) -> ())
+		local connection = signal:Connect(callback)
+		api.onStop(function()
+			connection:Disconnect()
+		end)
+	end
+	function api.spawn(callback: () -> ())
+		local thread = task.spawn(callback)
+		api.onStop(function()
+			if coroutine.status(thread) ~= "dead" then
+				task.cancel(thread)
+			end
+		end)
+	end
+	function api.command(command: any)
+		Registry.add(command)
+		api.onStop(function()
+			if Registry.find(command.Name) == command then
+				Registry.remove(command.Name)
+			end
+		end)
+	end
+	-- Для всех, кто в игре, и для каждого, кто зайдёт позже.
+	function api.eachPlayer(callback: (Player) -> ())
+		api.connect(Players.PlayerAdded, callback)
+		for _, player in Players:GetPlayers() do
+			task.spawn(callback, player)
+		end
+	end
+	-- Действия игрока: callback(player, kind, value, position)
+	-- kind: "key" (value — имя клавиши), "tap" (клик или касание мира), "button" (value — имя кнопки)
+	function api.onInput(callback: (Player, string, string, Vector3?) -> ())
+		api.connect(Remotes.Input.OnServerEvent, function(player, kind, value, position)
+			if type(kind) ~= "string" or type(value) ~= "string" or #value > 100 then
+				return
+			end
+			if position ~= nil and (typeof(position) ~= "Vector3" or position ~= position) then
+				return
+			end
+			callback(player, kind, value, position)
+		end)
+	end
+	-- Камера игрока: { FieldOfView = 100 }, { MaxZoom = 10 }, { Shake = 2 }
+	function api.camera(player: Player, settings: { [string]: any })
+		Remotes.Camera:FireClient(player, settings)
+	end
+	return api
+end
+
+function Live.run(name: string, code: string): (boolean, string)
+	local chunk, problem = loadstring(code, name)
 	if not chunk then
+		-- Прошлая версия продолжает работать, если новая написана с ошибкой.
 		return false, "Код не разобран: " .. tostring(problem)
 	end
-	local ok, result = pcall(chunk :: any, api)
-	return ok, if result == nil then "Выполнено" else tostring(result)
+	Live.stop(name)
+	local cleanup = {}
+	active[name] = cleanup
+	local ok, result = pcall(chunk :: any, makeApi(name, cleanup))
+	if not ok then
+		Live.stop(name) -- не оставляем половину изменения
+		return false, tostring(result)
+	end
+	return true, if result == nil then "Выполнено" else tostring(result)
+end
+
+local function setKept(name: string, code: string?)
+	store():UpdateAsync("kept", function(old)
+		local kept = if type(old) == "table" then old else {}
+		kept[name] = if code then { code = code, at = os.time() } else nil
+		return kept
+	end)
+end
+
+local function runKept()
+	local ok, kept = pcall(function()
+		return store():GetAsync("kept")
+	end)
+	if not ok or type(kept) ~= "table" then
+		return
+	end
+	local names = {}
+	for name in kept do
+		table.insert(names, name)
+	end
+	table.sort(names, function(a, b)
+		return kept[a].at < kept[b].at
+	end)
+	for _, name in names do
+		if not active[name] then
+			local done, text = Live.run(name, kept[name].code)
+			if not done then
+				warn(`[Живое] сохранённое «{name}» не запустилось:`, text)
+			end
+		end
+	end
+end
+
+local function finish(id: string, name: string, code: string, keep: boolean)
+	print("[Живое] изменение", name)
+	local ok, text = Live.run(name, code)
+	if ok and keep then
+		local saved, err = pcall(setKept, name, code)
+		text ..= if saved then " (сохранено)" else ` (НЕ сохранено: {err})`
+	end
+	reply(id, ok, text)
 end
 
 -- Сообщение ограничено 1 КБ, поэтому код приходит частями в любом порядке.
@@ -66,7 +220,22 @@ local function receive(data: any)
 		print("[Живое]", data.command)
 		local ok, text = Registry.execute(nil, data.command)
 		reply(id, ok, text or "Выполнено")
-	elseif type(data.code) == "string" and type(data.part) == "number" and type(data.total) == "number" then
+	elseif data.list then
+		local names = {}
+		for name in active do
+			table.insert(names, name)
+		end
+		table.sort(names)
+		reply(id, true, if #names > 0 then "Изменения: " .. table.concat(names, ", ") else "Изменений нет")
+	elseif type(data.stop) == "string" then
+		local stopped = Live.stop(data.stop)
+		local ok, err = pcall(setKept, data.stop, nil)
+		if not ok then
+			reply(id, false, `Остановлено, но осталось в сохранённых: {err}`)
+		else
+			reply(id, true, if stopped then "Отменено" else "Здесь не работало")
+		end
+	elseif type(data.code) == "string" and type(data.part) == "number" and type(data.total) == "number" and type(data.name) == "string" then
 		local entry = pending[id]
 		if not entry then
 			entry = { count = 0, parts = {} }
@@ -81,14 +250,14 @@ local function receive(data: any)
 		entry.parts[data.part] = data.code
 		entry.count += 1
 		if entry.count == data.total then
-			print("[Живое] код", id)
-			local ok, text = runCode(table.concat(entry.parts))
-			reply(id, ok, text)
+			finish(id, data.name, table.concat(entry.parts), data.keep == true)
 		end
 	end
 end
 
 function Live.start()
+	-- Без слушателя Roblox копит события в очереди и ругается.
+	Remotes.Input.OnServerEvent:Connect(function() end)
 	task.spawn(function()
 		for attempt = 1, 5 do
 			local ok, err = pcall(function()
@@ -102,12 +271,14 @@ function Live.start()
 				end)
 			end)
 			if ok then
-				return
+				break
 			end
 			warn("[Живое] канал недоступен (в Studio это нормально):", err)
 			task.wait(attempt * 10)
 		end
 	end)
+	-- После подписки: изменение, пришедшее во время запуска, новее сохранённого.
+	task.spawn(runKept)
 end
 
 return Live

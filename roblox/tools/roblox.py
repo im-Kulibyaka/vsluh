@@ -2,7 +2,11 @@
 """Живое управление опубликованной игрой через Open Cloud. Серверы не перезапускаются.
 
   python3 tools/roblox.py cmd "fly Vasya on"   команда на всех серверах
-  python3 tools/roblox.py code live/new.luau   выполнить код: новые команды и функции
+  python3 tools/roblox.py run "return 1"       разовый код, печатает ответ
+  python3 tools/roblox.py code live/new.luau   внести изменение (имя = имя файла)
+  python3 tools/roblox.py keep live/new.luau   то же, и сохранить для новых серверов
+  python3 tools/roblox.py stop new             отменить изменение и убрать из сохранённых
+  python3 tools/roblox.py list                 какие изменения работают
   python3 tools/roblox.py players              кто сейчас в игре
   python3 tools/roblox.py publish              собрать и опубликовать (для новых серверов)
 
@@ -57,10 +61,10 @@ def send(message):
     call("POST", universe() + ":publishMessage", body)
 
 
-def split(code, ident):
+def split(code, base):
     parts, current = [], ""
     for char in code:
-        probe = encode({"id": ident, "part": 999, "total": 999, "code": current + char})
+        probe = encode({**base, "part": 999, "total": 999, "code": current + char})
         if len(probe.encode()) > LIMIT:
             parts.append(current)
             current = ""
@@ -102,17 +106,33 @@ def main():
     args, ident = sys.argv[1:], uuid.uuid4().hex[:10]
     if args == ["publish"]:
         publish()
-    elif len(args) == 2 and args[0] == "cmd" or args == ["players"]:
-        message = {"id": ident, "command": args[1] if len(args) == 2 else "cmds"}
+    elif len(args) == 2 and args[0] == "cmd":
+        message = {"id": ident, "command": args[1]}
         if len(encode(message).encode()) > LIMIT:
             sys.exit("Команда слишком длинная")
         send(message)
         wait_result(ident)
-    elif len(args) == 2 and args[0] == "code":
-        with open(args[1], encoding="utf-8") as file:
-            parts = split(file.read(), ident)
+    elif len(args) == 2 and args[0] in ("run", "code", "keep"):
+        if args[0] == "run":
+            name, code = "run", args[1]
+        else:
+            name = os.path.splitext(os.path.basename(args[1]))[0]
+            with open(args[1], encoding="utf-8") as file:
+                code = file.read()
+        base = {"id": ident, "name": name[:50]}
+        if args[0] == "keep":
+            base["keep"] = True
+        parts = split(code, base)
+        if len(parts) > 100:
+            sys.exit("Код слишком большой для одного изменения, разделите его на несколько файлов")
         for index, part in enumerate(parts, 1):
-            send({"id": ident, "part": index, "total": len(parts), "code": part})
+            send({**base, "part": index, "total": len(parts), "code": part})
+        wait_result(ident)
+    elif len(args) == 2 and args[0] == "stop":
+        send({"id": ident, "stop": args[1]})
+        wait_result(ident)
+    elif args in (["list"], ["players"]):
+        send({"id": ident, "list": True})
         wait_result(ident)
     else:
         sys.exit(__doc__)

@@ -10,7 +10,7 @@
 - «пусть X сам включает полёт» — `cmd "grant X fly"`: у него появится панель с одной этой командой;
 - «дай Y gear 99119240» — `cmd "give Y 99119240"`, забрать: `cmd "take Y"`;
 - «сделай меня владельцем» — `cmd "rank X owner"`;
-- новая функция — `code файл.luau`, пример в `live/example.luau`.
+- всё остальное Claude пишет кодом во время игры: `code файл.luau`. Заготовок для этого не нужно, пример изменения — `live/example.luau`.
 
 Ранги и выданные команды сохраняются, включённые вживую способности и предметы действуют до выхода игрока. Вернуть создателю права сразу: `CreatorIsOwner = true` в `src/shared/Config.luau`.
 
@@ -57,14 +57,23 @@
 Нужен ключ Open Cloud, ограниченный этой игрой, с правами `universe-messaging-service:publish`, `universe-datastores.objects:read` и `universe-places:write`. Не храните ключ в репозитории: его владелец может выполнить в игре любой код.
 
 ```
-python3 tools/roblox.py cmd "fly Vasya on"
-python3 tools/roblox.py code live/example.luau
-python3 tools/roblox.py players
-python3 tools/roblox.py publish
+python3 tools/roblox.py cmd "fly Vasya on"      команда
+python3 tools/roblox.py run "return #workspace:GetChildren()"   разовый код с ответом
+python3 tools/roblox.py code live/new.luau      внести изменение
+python3 tools/roblox.py keep live/new.luau      внести и сохранить для новых серверов
+python3 tools/roblox.py stop new                отменить
+python3 tools/roblox.py list                    что работает и кто в игре
+python3 tools/roblox.py publish                 новая версия самой игры
 ```
 
 - Каждый сервер отвечает, получилось ли, и присылает список игроков.
-- Живой код действует на серверах, которые уже работают. Чтобы функция была и на новых, добавьте её в `src/` и выполните `publish`: идущие серверы при этом не закрываются.
-- Живой код выполняется на сервере. Код для устройства игрока (новое управление, эффекты камеры) вживую добавить нельзя, только через `publish`.
+- Изменение с тем же именем заменяет прошлое. Если в новом коде ошибка записи, прошлая версия продолжает работать; если он упал при запуске, изменение снимается целиком.
+- Живому коду доступен весь серверный API Roblox и `local api = ...`:
+  `api.add(объект, куда)`, `api.connect(событие, функция)`, `api.spawn(функция)`, `api.onStop(функция)` — исчезают при отмене;
+  `api.eachPlayer(функция)`, `api.command(команда)`, `api.onInput(функция)`, `api.camera(игрок, данные)`;
+  модули игры: `api.Abilities`, `api.Map`, `api.ModeService`, `api.Data` и другие.
+- То, что код поменял напрямую (например, `workspace.Gravity`), при `stop` само не вернётся: верните это в `api.onStop`.
+- Код исполняется на сервере. На устройстве игрока работает постоянный мост `src/client/Bridge.client.luau`: клавиши, касания, кнопки с атрибутом `Live` и камера (угол обзора, отдаление, тряска). Другой клиентский код добавляется через `publish` и появляется на новых серверах.
+- Действиям игрока из `api.onInput` верить нельзя: проверяйте расстояния и права в самом изменении.
 - Gear загружаются, только если их создал Roblox или создатель игры.
 - `publish` заменяет место целиком: правки, сделанные прямо в Studio, пропадут, если их нет в `src/`.

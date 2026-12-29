@@ -13,6 +13,8 @@ end
 
 local Remotes = {
 	Run = make("RemoteEvent", "Run") :: RemoteEvent,
+	Input = make("RemoteEvent", "Input") :: RemoteEvent,
+	Camera = make("RemoteEvent", "Camera") :: RemoteEvent,
 	Notify = make("RemoteEvent", "Notify") :: RemoteEvent,
 	GetPanel = make("RemoteFunction", "GetPanel") :: RemoteFunction,
 }
