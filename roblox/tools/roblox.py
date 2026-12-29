@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 """Живое управление опубликованной игрой через Open Cloud. Серверы не перезапускаются.
 
-  python3 tools/roblox.py cmd "fly Vasya on"   команда на всех серверах
   python3 tools/roblox.py run "return 1"       разовый код, печатает ответ
   python3 tools/roblox.py code live/new.luau   внести изменение (имя = имя файла)
   python3 tools/roblox.py keep live/new.luau   то же, и сохранить для новых серверов
   python3 tools/roblox.py stop new             отменить изменение и убрать из сохранённых
-  python3 tools/roblox.py list                 какие изменения работают
-  python3 tools/roblox.py players              кто сейчас в игре
+  python3 tools/roblox.py list                 какие изменения работают и кто в игре
   python3 tools/roblox.py publish              собрать и опубликовать (для новых серверов)
 
 Переменные: ROBLOX_UNIVERSE_ID, ROBLOX_PLACE_ID (для publish), ROBLOX_API_KEY.
@@ -94,7 +92,7 @@ def wait_result(ident):
 
 def publish():
     place = env("ROBLOX_PLACE_ID")
-    output = os.path.join(ROOT, "AdminWorld.rbxl")
+    output = os.path.join(ROOT, "mr.kulibyaka-baspate.rbxl")
     subprocess.run(["rojo", "build", os.path.join(ROOT, "default.project.json"), "-o", output], check=True)
     with open(output, "rb") as file:
         data = file.read()
@@ -106,12 +104,6 @@ def main():
     args, ident = sys.argv[1:], uuid.uuid4().hex[:10]
     if args == ["publish"]:
         publish()
-    elif len(args) == 2 and args[0] == "cmd":
-        message = {"id": ident, "command": args[1]}
-        if len(encode(message).encode()) > LIMIT:
-            sys.exit("Команда слишком длинная")
-        send(message)
-        wait_result(ident)
     elif len(args) == 2 and args[0] in ("run", "code", "keep"):
         if args[0] == "run":
             name, code = "run", args[1]
@@ -131,7 +123,7 @@ def main():
     elif len(args) == 2 and args[0] == "stop":
         send({"id": ident, "stop": args[1]})
         wait_result(ident)
-    elif args in (["list"], ["players"]):
+    elif args == ["list"]:
         send({"id": ident, "list": True})
         wait_result(ident)
     else:

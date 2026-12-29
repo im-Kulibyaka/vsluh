@@ -1,4 +1,4 @@
--- Запуск: rojo build -o AdminWorld.rbxl && lune run tests/run.luau
+-- Запуск: rojo build -o mr.kulibyaka-baspate.rbxl && lune run tests/run.luau
 -- Серверный код выполняется на настоящих классах Roblox (Lune), а сервисы движка заменены заглушками.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
@@ -7,7 +7,7 @@ local task = require("@lune/task")
 local serde = require("@lune/serde")
 
 local Instance = roblox.Instance
-local place = roblox.deserializePlace(fs.readFile("AdminWorld.rbxl"))
+local place = roblox.deserializePlace(fs.readFile("mr.kulibyaka-baspate.rbxl"))
 
 -- Сигналы ------------------------------------------------------------------
 local signals = {}
@@ -205,7 +205,7 @@ local function check(name, condition)
 		passed += 1
 	else
 		failed += 1
-		print("ОШИБКА:", name, "| последнее:", sent[#sent] and sent[#sent].text)
+		print("ОШИБКА:", name, "| ответ:", stored.result and stored.result.servers.testserv.text)
 	end
 end
 
@@ -220,142 +220,63 @@ source.Parent = channel
 channel.Parent = place:GetService("TextChatService")
 
 stored.kept = { boot = { at = 1, code = 'workspace:SetAttribute("Boot", true)' }, broken = { at = 0, code = "error(1" } }
-local gameFolder = place:GetService("ServerScriptService"):FindFirstChild("Game")
+local gameFolder = place:GetService("ServerScriptService"):FindFirstChild("Live")
 run(gameFolder:FindFirstChild("Main"))
 task.wait(0.1)
 
-local function module(name) return modules[gameFolder:FindFirstChild(name):GetFullName()] end
-local Registry, Map, ModeService, Runner = module("Registry"), module("Map"), module("ModeService"), module("RequireRunner")
-local function exec(player, line) return (Registry.execute(player, line)) end
-local function humanoid(player) return player.Character:FindFirstChildOfClass("Humanoid") end
-
-local function visible(player) return #place:GetService("ReplicatedStorage").Remotes.GetPanel.OnServerInvoke(player) end
-for _, player in players do
-	check("на старте ничего нет: " .. player.Name, player:GetAttribute("Rank") == 0 and player:GetAttribute("Tag") == nil and visible(player) == 0)
-end
-local before = #sent
-check("команды молчат", not exec(owner, "/fly") and not exec(vasya, "/cmds") and #sent == before)
-live({ Data = '{"id":"a1","command":"fly vasya on"}' })
-check("живое: полёт без меню", vasya:GetAttribute("Fly") == true and visible(vasya) == 0)
-check("живое: ответ", stored.result.id == "a1" and stored.result.servers.testserv.ok and #stored.result.servers.testserv.players == 3)
-live({ Data = '{"id":"a2","command":"give petya 99119240"}' })
-check("живое: gear", petya.Backpack:FindFirstChildOfClass("Tool") ~= nil and petya.StarterGear:FindFirstChildOfClass("Tool") ~= nil and vasya.Backpack:FindFirstChildOfClass("Tool") == nil)
-live({ Data = '{"id":"a3","command":"give petya 5"}' })
-check("живое: чужой ID", stored.result.id == "a3" and not stored.result.servers.testserv.ok)
-live({ Data = '{"id":"a4","command":"take petya"}' })
-check("живое: забрать", petya.Backpack:FindFirstChildOfClass("Tool") == nil)
-live({ Data = '{"id":"b1","name":"hello","keep":true,"part":2,"total":2,"code":"Args=\\"\\", Help=\\"\\", Run=function() return \\"привет\\" end}) return \\"добавлено\\""}' })
-live({ Data = '{"id":"b1","name":"hello","keep":true,"part":1,"total":2,"code":"local api = ... api.command({Name=\\"hello\\", Category=\\"Новое\\", Rank=2, "}' })
-check("живое: новая команда частями", stored.result.id == "b1" and stored.result.servers.testserv.text == "добавлено (сохранено)")
-live({ Data = '{"id":"b2","command":"grant vasya hello"}' })
-check("живое: выдана новая команда", exec(vasya, "/hello") and visible(vasya) == 1)
-live({ Data = '{"id":"b3","name":"hello","part":1,"total":1,"code":"error(1"}' })
-check("живое: ошибка не ломает прошлую версию", exec(vasya, "/hello") and stored.result.id == "b3" and not stored.result.servers.testserv.ok)
-check("живое: сохранено для новых серверов", stored.kept.hello ~= nil)
-live({ Data = '{"id":"b6","stop":"hello"}' })
-check("живое: отмена", visible(vasya) == 0 and stored.kept.hello == nil and stored.result.servers.testserv.text == "Отменено")
 local Live = modules[gameFolder:FindFirstChild("Live"):GetFullName()]
-check("пример запускается", Live.run("example", fs.readFile("live/example.luau")) and vasya.PlayerGui:FindFirstChild("LaunchGui") ~= nil)
-local y = vasya.Character.HumanoidRootPart.Position.Y
+local world = place:GetService("Workspace")
 local Input = place:GetService("ReplicatedStorage").Remotes.Input
+local example = fs.readFile("tests/example.luau")
+local function answer() return stored.result.servers.testserv end
+local count = 0
+local function send(name, code, extra)
+	count += 1
+	live({ Data = serde.encode("json", { id = "t" .. count, name = name, part = 1, total = 1, code = code, keep = extra }) })
+	return stored.result.id == "t" .. count and answer().ok
+end
+
+check("чистая карта", world:FindFirstChild("Baseplate") ~= nil and world:FindFirstChild("SpawnLocation") ~= nil and world:FindFirstChild("Map") == nil)
+check("новый сервер получил сохранённое", world:GetAttribute("Boot") == true)
+for _, player in players do
+	check("ничего нет у " .. player.Name, #player.PlayerGui:GetChildren() == 0 and #player.Backpack:GetChildren() == 0 and player:FindFirstChild("leaderstats") == nil and player:GetAttribute("Rank") == nil)
+end
+check("команд нет", place:GetService("TextChatService"):FindFirstChildOfClass("TextChatCommand") == nil)
+
+check("полёт", send("fly", 'local a = ... a.player("vas"):SetAttribute("Fly", true)') and vasya:GetAttribute("Fly") == true and petya:GetAttribute("Fly") == nil)
+check("список игроков в ответе", #answer().players == 3)
+check("нет такого игрока", not send("x", 'local a = ... a.player("zzz")') and answer().text:find("не найден") ~= nil)
+check("gear", send("gear", 'local a = ... a.gear(a.player("Петя"), 99119240)') and petya.Backpack:FindFirstChildOfClass("Tool") ~= nil and petya.StarterGear:FindFirstChildOfClass("Tool") ~= nil and #vasya.Backpack:GetChildren() == 0)
+live({ Data = '{"id":"s1","stop":"gear"}' })
+check("забрать gear", #petya.Backpack:GetChildren() == 0 and #petya.StarterGear:GetChildren() == 0)
+check("чужой gear", not send("gear", 'local a = ... a.gear(a.player("petya"), 5)'))
+
+live({ Data = '{"id":"b1","name":"two","keep":true,"part":2,"total":2,"code":"return \\"готово\\""}' })
+live({ Data = '{"id":"b1","name":"two","keep":true,"part":1,"total":2,"code":"workspace:SetAttribute(\\"Two\\", 1) "}' })
+check("код частями и сохранение", world:GetAttribute("Two") == 1 and answer().text == "готово (сохранено)" and stored.kept.two ~= nil)
+live({ Data = '{"id":"l1","list":true}' })
+check("список изменений", answer().text:find("two") ~= nil and answer().text:find("fly") ~= nil)
+live({ Data = '{"id":"s2","stop":"two"}' })
+check("отмена сохранённого", answer().text == "Отменено" and stored.kept.two == nil)
+
+check("пример", send("example", example) and vasya.PlayerGui:FindFirstChild("LaunchGui") ~= nil)
+local y = vasya.Character.HumanoidRootPart.Position.Y
+local function height() return vasya.Character.HumanoidRootPart.Position.Y end
 Input.OnServerEvent:Fire(vasya, "button", "Launch")
-check("ввод игрока доходит до живого кода", vasya.Character.HumanoidRootPart.Position.Y == y + 60)
+check("ввод игрока", height() == y + 60)
 Input.OnServerEvent:Fire(vasya, {}, 5)
-check("повтор заменяет, а не дублирует", Live.run("example", fs.readFile("live/example.luau")) and #vasya.PlayerGui:GetChildren() == 1)
+check("повтор заменяет", send("example", example) and #vasya.PlayerGui:GetChildren() == 1)
+check("опечатка не ломает прошлую версию", not send("example", "error(1") and #vasya.PlayerGui:GetChildren() == 1)
 Live.stop("example")
 Input.OnServerEvent:Fire(vasya, "key", "T")
-check("отмена убирает всё", #vasya.PlayerGui:GetChildren() == 0 and vasya.Character.HumanoidRootPart.Position.Y == y + 60)
-check("сбой посередине откатывается", not Live.run("half", 'local a = ... a.add(Instance.new("Folder"), workspace).Name = "Half" error("x")')
-	and place:GetService("Workspace"):FindFirstChild("Half") == nil)
-live({ Data = '{"id":"b4","command":"normal vasya"}' })
-live({ Data = '{"id":"b5","command":"rank creator owner"}' })
-
-check("новый сервер получил сохранённое", place:GetService("Workspace"):GetAttribute("Boot") == true)
-check("стартовая карта baseplate", Map.Current == "baseplate" and Map.Folder:FindFirstChild("Baseplate") ~= nil)
-check("ранг владельца", owner:GetAttribute("Rank") == 4 and owner:GetAttribute("Tag") == "ВЛАДЕЛЕЦ")
-check("обычный игрок без прав", not exec(vasya, "/fly"))
-check("выдача полёта", exec(owner, "/grant Вася fly") and exec(vasya, "/fly") and vasya:GetAttribute("Fly") == true)
-check("fly off без имени", exec(vasya, "/fly off") and vasya:GetAttribute("Fly") == nil)
-check("русское имя команды и регистр", exec(owner, "/полёт вася вкл") and vasya:GetAttribute("Fly") == true)
-check("игрок не выдаёт сам", not exec(vasya, "/grant Vasya require"))
-check("выдача kick игроку", exec(owner, "/grant petya kick") and exec(petya, "/kick vasya плохо играл") and kicked.Vasya == "##### играл")
-check("kick владельца запрещён", not exec(petya, "/kick creator") and not kicked.Creator)
-check("права сохранены", stored.u2 and stored.u2.grants.fly == true)
-check("забрать", exec(owner, "/revoke vasya fly") and not exec(vasya, "/fly"))
-
-check("тег", exec(owner, "/tag вася красный Главный босс") and vasya:GetAttribute("Tag") == "Главный босс" and vasya:GetAttribute("TagColor") == "#FF5D5D")
-check("тег над головой", vasya.Character.Head:FindFirstChild("TagGui") ~= nil)
-check("сброс тега", exec(owner, "/tag вася") and vasya:GetAttribute("Tag") == nil)
-
-check("админ", exec(owner, "/rank vasya admin") and vasya:GetAttribute("Rank") == 3)
-check("админ не повышает до админа", not exec(vasya, "/rank petya admin"))
-check("админ даёт модератора", exec(vasya, "/rank petya mod") and petya:GetAttribute("Rank") == 2)
-check("админ не трогает владельца", not exec(vasya, "/rank creator player") and not exec(vasya, "/ban creator 0"))
-check("rank нельзя выдать", not exec(owner, "/grant petya rank"))
-check("бан", exec(vasya, "/ban petya 24 плохо") and bans[1].Duration == 86400 and bans[1].DisplayReason == "#####")
-
-check("speed себе", exec(owner, "/speed 80") and humanoid(owner).WalkSpeed == 80)
-check("размер", exec(owner, "/size vasya 3") and vasya.Character:GetScale() == 3)
-check("невидимость", exec(owner, "/invisible vasya") and vasya.Character.Head.Transparency == 1)
-check("сброс", exec(owner, "/normal all") and vasya.Character.Head.Transparency == 0 and humanoid(owner).WalkSpeed == 16)
-check("бессмертие", exec(owner, "/god") and humanoid(owner).Health == math.huge)
-for _, item in { "sword", "speedcoil", "jumpcoil" } do
-	check("предмет " .. item, exec(owner, "/give me " .. item))
-end
-check("эффект", exec(owner, "/effect огонь") and owner.Character.HumanoidRootPart:FindFirstChild("AbilityEffect") ~= nil)
-check("заморозка", exec(owner, "/freeze vasya on") and vasya.Character.HumanoidRootPart.Anchored)
-
-check("мут", exec(owner, "/silence vasya") and source.CanSend == false)
-check("размут", exec(owner, "/unsilence vasya") and source.CanSend == true)
-exec(owner, "/rank vasya player")
-check("чат закрыт", exec(owner, "/lockchat on") and source.CanSend == false)
-check("чат открыт", exec(owner, "/lockchat off") and source.CanSend == true)
-exec(owner, "/slowmode 10")
-local deliver = channel.ShouldDeliverCallback
-check("медленный режим", deliver({ TextSource = source, MessageId = "a" }) and deliver({ TextSource = source, MessageId = "a" })
-	and not deliver({ TextSource = source, MessageId = "b" }))
-check("объявление с фильтром", exec(owner, "/announce это плохо") and sent[#sent].text == "это #####")
-
-for name in Map.List do
-	check("карта " .. name, exec(owner, "/map " .. name) and Map.Folder:FindFirstChildOfClass("SpawnLocation") ~= nil)
-end
-exec(owner, "/map plaza")
-check("постройка", exec(owner, "/build шар 10х2x10 синий неон") and Map.Builds:GetChildren()[1].Size.X == 10)
-check("отмена", exec(owner, "/undo") and #Map.Builds:GetChildren() == 0)
-for _, line in { "/time 0", "/gravity 50", "/fog 200 красный", "/light #FF8800", "/light off", "/music 1837849285", "/music off", "/info vasya", "/cmds", "/heal all", "/bring vasya", "/goto petya", "/respawn vasya", "/automode off" } do
-	check(line, exec(owner, line))
-end
-
-check("require владельца", exec(owner, 'require(777).load("Оля", 5, true)') and remoteModule_args[1] == "Оля" and remoteModule_args[2] == 5)
-check("require без прав", not exec(vasya, "/require 777"))
-exec(owner, "/grant vasya require")
-check("require неразрешённый ID", not exec(vasya, "/require 777"))
-check("require разрешённый ID", exec(owner, "/allowid 777") and exec(vasya, "/require require(777).load(me)") and remoteModule_args[1] == vasya)
-check("ошибка модуля не роняет сервер", not exec(owner, "/require 5"))
-for _, bad in { "abc", "require(1", "require(1).", "require(1):x", 'require(1)("a)', "require(1) os.exit()", "require(1)(a.b)" } do
-	check("разбор отклоняет " .. bad, Runner.parse(bad) == nil)
-end
-
-for _, name in { "lava", "king", "tag", "swords" } do
-	check("режим " .. name, exec(owner, "/mode " .. name) and ModeService.isRunning())
-	signal(key(place:GetService("RunService")), "Heartbeat"):Fire()
-	task.wait(1.2)
-	check("режим идёт " .. name, ModeService.isRunning())
-	check("стоп " .. name, exec(owner, "/mode stop") and not ModeService.isRunning() and Map.Current == "plaza")
-end
-exec(owner, "/normal vasya")
-exec(owner, "/mode lava")
-vasya.Character.HumanoidRootPart.Position = roblox.Vector3.new(0, 190, 0)
-signal(key(place:GetService("RunService")), "Heartbeat"):Fire()
-task.wait(0.1)
-check("победа в лаве", vasya.leaderstats["Победы"].Value == 1 and stored.u2.wins == 1)
-
-live({ Data = '{"id":"z","command":"gravity 100"}' })
-task.wait()
-check("команда извне", place:GetService("Workspace").Gravity == 100)
-
-local remotes = place:GetService("ReplicatedStorage"):FindFirstChild("Remotes")
-check("панель по правам", #remotes.GetPanel.OnServerInvoke(owner) > #remotes.GetPanel.OnServerInvoke(vasya))
+check("отмена убирает всё", #vasya.PlayerGui:GetChildren() == 0 and height() == y + 60)
+check("сбой откатывается", not send("half", 'local a = ... a.add(Instance.new("Folder"), workspace).Name = "Half" error("x")') and world:FindFirstChild("Half") == nil)
+send("loop", 'local a = ... a.spawn(function() while true do workspace:SetAttribute("N", (workspace:GetAttribute("N") or 0) + 1) task.wait(0.05) end end)')
+task.wait(0.2)
+Live.stop("loop")
+local n = world:GetAttribute("N")
+task.wait(0.2)
+check("цикл останавливается", n > 1 and world:GetAttribute("N") == n)
 
 print(`Пройдено: {passed}, ошибок: {failed}`)
 require("@lune/process").exit(if failed > 0 then 1 else 0)

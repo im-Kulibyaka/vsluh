@@ -1,4 +1,4 @@
--- Цветной тег перед именем в чате.
+-- Тег перед именем в чате, если живое изменение поставило игроку атрибуты Tag и TagColor ("#FF5D5D").
 local Players = game:GetService("Players")
 local TextChatService = game:GetService("TextChatService")
 
@@ -14,6 +14,6 @@ TextChatService.OnIncomingMessage = function(message: TextChatMessage)
 		return nil
 	end
 	local properties = Instance.new("TextChatMessageProperties")
-	properties.PrefixText = `<font color="{player:GetAttribute("TagColor")}"><b>[{escape(tag)}]</b></font> {message.PrefixText}`
+	properties.PrefixText = `<font color="{player:GetAttribute("TagColor") or "#FFFFFF"}"><b>[{escape(tag)}]</b></font> {message.PrefixText}`
 	return properties
 end

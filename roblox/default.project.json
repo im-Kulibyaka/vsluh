@@ -1,19 +1,45 @@
 {
-  "name": "AdminWorld",
+  "name": "mr.kulibyaka baspate",
   "tree": {
     "$className": "DataModel",
-    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
-    "ServerScriptService": { "$properties": { "LoadStringEnabled": true }, "Game": { "$path": "src/server" } },
+    "ServerScriptService": {
+      "$properties": { "LoadStringEnabled": true },
+      "Live": { "$path": "src/server" }
+    },
     "StarterPlayer": {
-      "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
+      "StarterPlayerScripts": { "Bridge": { "$path": "src/client" } }
     },
     "TextChatService": { "$properties": { "ChatVersion": "TextChatService" } },
-    "Players": { "$properties": { "RespawnTime": 3 } },
     "Workspace": {
-      "$properties": { "StreamingEnabled": false, "FallenPartsDestroyHeight": -200 }
+      "$properties": { "StreamingEnabled": false },
+      "Baseplate": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true, "Locked": true,
+          "Size": [2048, 16, 2048], "Position": [0, -8, 0],
+          "Color": [0.357, 0.357, 0.357], "Material": "Plastic",
+          "TopSurface": "Smooth", "BottomSurface": "Smooth"
+        },
+        "Texture": {
+          "$className": "Texture",
+          "$properties": {
+            "Face": "Top", "Texture": "rbxassetid://6372755229", "Color3": [0, 0, 0],
+            "Transparency": 0.8, "StudsPerTileU": 8, "StudsPerTileV": 8
+          }
+        }
+      },
+      "SpawnLocation": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true, "Neutral": true, "Duration": 0,
+          "Size": [12, 1, 12], "Position": [0, 0.5, 0],
+          "Color": [0.639, 0.635, 0.647], "Material": "Plastic",
+          "TopSurface": "Smooth", "BottomSurface": "Smooth"
+        }
+      }
     },
     "Lighting": {
-      "$properties": { "ClockTime": 14, "Brightness": 2.5, "GlobalShadows": true, "Ambient": [0.35, 0.35, 0.4], "OutdoorAmbient": [0.5, 0.5, 0.55] }
+      "$properties": { "ClockTime": 14, "Brightness": 2.5, "GlobalShadows": true, "OutdoorAmbient": [0.5, 0.5, 0.5] }
     }
   }
 }

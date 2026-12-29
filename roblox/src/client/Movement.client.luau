@@ -1,5 +1,5 @@
--- Полёт и проход сквозь стены: персонажем управляет устройство игрока, поэтому это клиентский код.
--- Направление берётся из обычного управления, так что работает и на телефоне.
+-- Полёт и проход сквозь стены. Ничего не делают, пока живое изменение не поставит
+-- игроку атрибут: player:SetAttribute("Fly", true) или "Noclip". Скорость полёта — "FlySpeed".
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -74,7 +74,7 @@ RunService.RenderStepped:Connect(function()
 			direction -= Vector3.yAxis
 		end
 	end
-	local speed = math.max(50, (player:GetAttribute("Speed") or 16) * 1.5)
+	local speed = player:GetAttribute("FlySpeed") or 50
 	mover.VectorVelocity = direction * speed
 	turner.CFrame = CFrame.lookAt(Vector3.zero, flat)
 end)

@@ -4,28 +4,27 @@
 -- Отправить сюда что-либо может только владелец ключа Open Cloud и сам серверный код игры.
 local DataStoreService = game:GetService("DataStoreService")
 local HttpService = game:GetService("HttpService")
+local InsertService = game:GetService("InsertService")
 local MessagingService = game:GetService("MessagingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Server = script.Parent
-local Config = require(ReplicatedStorage.Shared.Config)
-local Registry = require(Server.Registry)
-local Remotes = require(Server.Remotes)
+local TOPIC = "ClaudeLive"
+
+-- Невидимая связь с мостом на устройстве игрока (src/client).
+local folder = Instance.new("Folder")
+folder.Name = "Remotes"
+local function remote(name: string): RemoteEvent
+	local item = Instance.new("RemoteEvent")
+	item.Name = name
+	item.Parent = folder
+	return item
+end
+local inputRemote = remote("Input")
+local cameraRemote = remote("Camera")
+folder.Parent = ReplicatedStorage
 
 local Live = {}
-
-local modules = {
-	Abilities = require(Server.Abilities),
-	Chat = require(Server.Chat),
-	Data = require(Server.Data),
-	Map = require(Server.Map),
-	ModeService = require(Server.ModeService),
-	Perms = require(Server.Perms),
-	Registry = Registry,
-	Remotes = Remotes,
-	Text = require(Server.Text),
-}
 
 local serverName = if game.JobId ~= "" then game.JobId:sub(1, 8) else "studio"
 local active: { [string]: { () -> () } } = {} -- имя изменения -> что сделать при отмене
@@ -81,8 +80,7 @@ end
 -- Инструменты живого кода: local api = ...
 -- Всё созданное через них исчезает при отмене изменения.
 local function makeApi(name: string, cleanup: { () -> () }): any
-	local api = table.clone(modules) :: any
-	api.Name = name
+	local api = { Name = name } :: any
 
 	function api.onStop(callback: () -> ())
 		if active[name] == cleanup then
@@ -114,13 +112,38 @@ local function makeApi(name: string, cleanup: { () -> () }): any
 			end
 		end)
 	end
-	function api.command(command: any)
-		Registry.add(command)
-		api.onStop(function()
-			if Registry.find(command.Name) == command then
-				Registry.remove(command.Name)
+	-- Игрок по началу имени или ника.
+	function api.player(text: string): Player
+		local query, found = text:lower(), {}
+		for _, player in Players:GetPlayers() do
+			if player.Name:lower() == query then
+				return player
 			end
-		end)
+			if player.Name:lower():sub(1, #query) == query or player.DisplayName:lower():sub(1, #query) == query then
+				table.insert(found, player)
+			end
+		end
+		if #found ~= 1 then
+			error(if #found == 0 then `Игрок «{text}» не найден` else `«{text}» подходит нескольким игрокам`, 0)
+		end
+		return found[1]
+	end
+	-- Предмет из каталога по ID. Roblox отдаёт только созданные Roblox или владельцем игры.
+	function api.gear(player: Player, id: number)
+		local model = InsertService:LoadAsset(id)
+		local found = false
+		for _, item in model:GetDescendants() do
+			if item:IsA("Tool") then
+				found = true
+				local starter = player:FindFirstChildOfClass("StarterGear")
+				if starter then
+					api.add(item:Clone(), starter) -- вернётся после возрождения
+				end
+				api.add(item:Clone(), player:FindFirstChildOfClass("Backpack"))
+			end
+		end
+		model:Destroy()
+		assert(found, "Это не предмет, который можно взять в руки")
 	end
 	-- Для всех, кто в игре, и для каждого, кто зайдёт позже.
 	function api.eachPlayer(callback: (Player) -> ())
@@ -132,7 +155,7 @@ local function makeApi(name: string, cleanup: { () -> () }): any
 	-- Действия игрока: callback(player, kind, value, position)
 	-- kind: "key" (value — имя клавиши), "tap" (клик или касание мира), "button" (value — имя кнопки)
 	function api.onInput(callback: (Player, string, string, Vector3?) -> ())
-		api.connect(Remotes.Input.OnServerEvent, function(player, kind, value, position)
+		api.connect(inputRemote.OnServerEvent, function(player, kind, value, position)
 			if type(kind) ~= "string" or type(value) ~= "string" or #value > 100 then
 				return
 			end
@@ -144,7 +167,7 @@ local function makeApi(name: string, cleanup: { () -> () }): any
 	end
 	-- Камера игрока: { FieldOfView = 100 }, { MaxZoom = 10 }, { Shake = 2 }
 	function api.camera(player: Player, settings: { [string]: any })
-		Remotes.Camera:FireClient(player, settings)
+		cameraRemote:FireClient(player, settings)
 	end
 	return api
 end
@@ -216,11 +239,7 @@ local function receive(data: any)
 		return
 	end
 	local id: string = data.id
-	if type(data.command) == "string" then
-		print("[Живое]", data.command)
-		local ok, text = Registry.execute(nil, data.command)
-		reply(id, ok, text or "Выполнено")
-	elseif data.list then
+	if data.list then
 		local names = {}
 		for name in active do
 			table.insert(names, name)
@@ -257,11 +276,11 @@ end
 
 function Live.start()
 	-- Без слушателя Roblox копит события в очереди и ругается.
-	Remotes.Input.OnServerEvent:Connect(function() end)
+	inputRemote.OnServerEvent:Connect(function() end)
 	task.spawn(function()
 		for attempt = 1, 5 do
 			local ok, err = pcall(function()
-				MessagingService:SubscribeAsync(Config.LiveTopic, function(message)
+				MessagingService:SubscribeAsync(TOPIC, function(message)
 					local decoded, data = pcall(function()
 						return HttpService:JSONDecode(message.Data)
 					end)
