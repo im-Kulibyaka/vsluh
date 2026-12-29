@@ -1,0 +1,19 @@
+{
+  "name": "AdminWorld",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
+    "ServerScriptService": { "Game": { "$path": "src/server" } },
+    "StarterPlayer": {
+      "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
+    },
+    "TextChatService": { "$properties": { "ChatVersion": "TextChatService" } },
+    "Players": { "$properties": { "RespawnTime": 3 } },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false, "FallenPartsDestroyHeight": -200 }
+    },
+    "Lighting": {
+      "$properties": { "ClockTime": 14, "Brightness": 2.5, "GlobalShadows": true, "Ambient": [0.35, 0.35, 0.4], "OutdoorAmbient": [0.5, 0.5, 0.55] }
+    }
+  }
+}
