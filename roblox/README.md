@@ -32,7 +32,7 @@
 | Способности | `/fly /noclip /god /invisible /speed /jump /size /effect /normal`, предметы: `/give Вася 99119240`, `/take Вася` |
 | Игроки | `/kick /ban /unban /freeze /kill /heal /respawn /bring /goto /info` |
 | Чат | `/silence /unsilence /lockchat /slowmode /announce` |
-| Карта | `/map plaza`, `arena`, `tower`, `islands`; `/build шар 10 синий неон`, `/undo`, `/clearbuilds`, `/time /gravity /fog /light /music` |
+| Карта | `/map baseplate` (стартовая), `plaza`, `arena`, `tower`, `islands`; `/build шар 10 синий неон`, `/undo`, `/clearbuilds`, `/time /gravity /fog /light /music` |
 | Режимы | `/mode lava`, `tag`, `king`, `swords`, `stop`; `/automode on` |
 
 Ранг выше открывает больше команд: модератор — 2, админ — 3, владелец — 4 (число `Rank` у команды в `src/server/Commands`).

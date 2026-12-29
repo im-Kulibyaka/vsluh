@@ -252,6 +252,7 @@ check("живое: ошибка кода", stored.result.id == "b3" and not stor
 live({ Data = '{"id":"b4","command":"normal vasya"}' })
 live({ Data = '{"id":"b5","command":"rank creator owner"}' })
 
+check("стартовая карта baseplate", Map.Current == "baseplate" and Map.Folder:FindFirstChild("Baseplate") ~= nil)
 check("ранг владельца", owner:GetAttribute("Rank") == 4 and owner:GetAttribute("Tag") == "ВЛАДЕЛЕЦ")
 check("обычный игрок без прав", not exec(vasya, "/fly"))
 check("выдача полёта", exec(owner, "/grant Вася fly") and exec(vasya, "/fly") and vasya:GetAttribute("Fly") == true)

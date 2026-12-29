@@ -38,7 +38,7 @@ return {
 		black = "#22222A", ["чёрный"] = "#22222A", ["черный"] = "#22222A",
 	} :: { [string]: string },
 
-	StartMap = "plaza",
+	StartMap = "baseplate",
 	MaxBuiltParts = 500,
 
 	-- Игроки, которым выдали /require, могут запускать только ID из списка /allowid.

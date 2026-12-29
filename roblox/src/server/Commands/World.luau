@@ -92,7 +92,7 @@ return {
 	},
 	{
 		Name = "map", Alias = "карта", Category = SPACE, Rank = 3,
-		Args = "plaza|arena|tower|islands", Help = "Сменить карту и перенести всех",
+		Args = "baseplate|plaza|arena|tower|islands", Help = "Сменить карту и перенести всех",
 		Run = function(ctx, args)
 			if not args[1] or not Map.List[args[1]] then
 				ctx.fail("Карты: " .. listOf(Map.List))

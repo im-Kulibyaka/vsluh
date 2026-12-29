@@ -80,6 +80,22 @@ local function house(position: Vector3, color: string, turn: number)
 end
 
 Map.List = {
+	baseplate = {
+		Title = "Baseplate",
+		Build = function()
+			-- Как стандартный шаблон Baseplate в Studio
+			local base = part(Vector3.new(2048, 16, 2048), Vector3.new(0, -8, 0), "#5B5B5B", M.Plastic, { Name = "Baseplate" })
+			local grid = Instance.new("Texture")
+			grid.Face = Enum.NormalId.Top
+			grid.Texture = "rbxassetid://6372755229"
+			grid.Color3 = Color3.new(0, 0, 0)
+			grid.Transparency = 0.8
+			grid.StudsPerTileU = 8
+			grid.StudsPerTileV = 8
+			grid.Parent = base
+			spawnAt(Vector3.new(0, 0.5, 0))
+		end,
+	},
 	plaza = {
 		Title = "Площадь",
 		Build = function()
