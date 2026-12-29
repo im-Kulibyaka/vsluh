@@ -32,6 +32,8 @@ export type Command = {
 local Registry = {}
 local commands: { Command } = {}
 local lookup: { [string]: Command } = {}
+local chatCommands: { [string]: TextChatCommand } = {}
+local started = false
 
 function Registry.find(name: string): Command?
 	return lookup[Text.lower((name:gsub("^/", "")))]
@@ -175,9 +177,13 @@ function Registry.execute(player: Player?, line: string): (boolean, string?)
 		return false, nil
 	end
 	local command = Registry.find(name)
+	-- Игрок, которому ничего не выдано, не должен узнать, что команды вообще есть.
+	if player and #Registry.available(player) == 0 then
+		return false, "denied"
+	end
 	if not command then
 		Remotes.toast(player, `Нет команды /{name}. Список: /cmds`, true)
-		return false, "unknown"
+		return false, `Нет команды /{name}`
 	end
 	if not Perms.can(player, command) then
 		Remotes.toast(player, `Команда /{command.Name} вам не выдана`, true)
@@ -201,19 +207,37 @@ function Registry.execute(player: Player?, line: string): (boolean, string?)
 	return false, message
 end
 
-function Registry.start(folder: Instance)
-	for _, module in folder:GetChildren() do
-		if module:IsA("ModuleScript") then
-			for _, command: Command in (require :: any)(module) do
-				assert(not lookup[command.Name], "Повтор команды " .. command.Name)
-				table.insert(commands, command)
-				lookup[command.Name] = command
-				if command.Alias then
-					assert(not lookup[command.Alias], "Повтор команды " .. command.Alias)
-					lookup[command.Alias] = command
-				end
-			end
+-- Убирает команду. Можно вызывать на работающем сервере.
+function Registry.remove(name: string)
+	local command = lookup[name]
+	if not command then
+		return
+	end
+	table.remove(commands, table.find(commands, command))
+	for key, value in lookup do
+		if value == command then
+			lookup[key] = nil
 		end
+	end
+	local chatCommand = chatCommands[command.Name]
+	if chatCommand then
+		chatCommand:Destroy()
+		chatCommands[command.Name] = nil
+	end
+end
+
+-- Добавляет команду или заменяет команду с тем же именем. Работает и на идущем сервере.
+function Registry.add(command: Command)
+	local old = lookup[command.Name]
+	assert(not old or old.Name == command.Name, "Имя занято: " .. command.Name)
+	local sameAlias = if command.Alias then lookup[command.Alias] else nil
+	assert(not sameAlias or sameAlias.Name == command.Name, "Имя занято: " .. (command.Alias or ""))
+	Registry.remove(command.Name)
+
+	table.insert(commands, command)
+	lookup[command.Name] = command
+	if command.Alias then
+		lookup[command.Alias] = command
 	end
 	table.sort(commands, function(a, b)
 		if a.Category ~= b.Category then
@@ -222,22 +246,39 @@ function Registry.start(folder: Instance)
 		return a.Name < b.Name
 	end)
 
-	for _, command in commands do
-		local chatCommand = Instance.new("TextChatCommand")
-		chatCommand.Name = "Cmd_" .. command.Name
-		chatCommand.PrimaryAlias = "/" .. command.Name
-		if command.Alias then
-			chatCommand.SecondaryAlias = "/" .. command.Alias
-		end
-		chatCommand.AutocompleteVisible = command.Rank == 0
-		chatCommand.Triggered:Connect(function(source: TextSource, text: string)
-			local player = Players:GetPlayerByUserId(source.UserId)
-			if player then
-				Registry.execute(player, text)
-			end
-		end)
-		chatCommand.Parent = TextChatService
+	local chatCommand = Instance.new("TextChatCommand")
+	chatCommand.Name = "Cmd_" .. command.Name
+	chatCommand.PrimaryAlias = "/" .. command.Name
+	if command.Alias then
+		chatCommand.SecondaryAlias = "/" .. command.Alias
 	end
+	chatCommand.AutocompleteVisible = false
+	chatCommand.Triggered:Connect(function(source: TextSource, text: string)
+		local player = Players:GetPlayerByUserId(source.UserId)
+		if player then
+			Registry.execute(player, text)
+		end
+	end)
+	chatCommand.Parent = TextChatService
+	chatCommands[command.Name] = chatCommand
+
+	if started then
+		for _, player in Players:GetPlayers() do
+			Perms.publish(player) -- панели перечитают список команд
+		end
+	end
+end
+
+function Registry.start(folder: Instance)
+	for _, module in folder:GetChildren() do
+		if module:IsA("ModuleScript") then
+			for _, command: Command in (require :: any)(module) do
+				assert(not lookup[command.Name], "Повтор команды " .. command.Name)
+				Registry.add(command)
+			end
+		end
+	end
+	started = true
 end
 
 return Registry

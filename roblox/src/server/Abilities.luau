@@ -1,5 +1,6 @@
 -- Способности хранятся атрибутами игрока и накладываются заново после возрождения.
 -- Полёт и проход сквозь стены исполняет клиент (src/client/Abilities.client.luau).
+local InsertService = game:GetService("InsertService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -224,6 +225,45 @@ function Abilities.give(player: Player, itemName: string): Tool?
 	local item = create()
 	item.Parent = backpack
 	return item
+end
+
+-- Gear из каталога. Roblox загружает только предметы, созданные Roblox или создателем игры.
+function Abilities.giveGear(targets: { Player }, id: number): (boolean, string?)
+	local ok, result = pcall(function()
+		return InsertService:LoadAsset(id)
+	end)
+	if not ok then
+		return false, tostring(result)
+	end
+	local model = result :: Model
+	local found = false
+	for _, gear in model:GetDescendants() do
+		if gear:IsA("Tool") then
+			found = true
+			for _, target in targets do
+				local backpack = target:FindFirstChildOfClass("Backpack")
+				local starter = target:FindFirstChildOfClass("StarterGear")
+				if backpack then
+					gear:Clone().Parent = backpack
+				end
+				if starter then
+					gear:Clone().Parent = starter -- вернётся после возрождения
+				end
+			end
+		end
+	end
+	model:Destroy()
+	return found, if found then nil else "это не предмет, который можно взять в руки"
+end
+
+function Abilities.takeItems(player: Player)
+	for _, place in { player:FindFirstChildOfClass("Backpack"), player:FindFirstChildOfClass("StarterGear"), player.Character } :: { any } do
+		for _, item in place:GetChildren() do
+			if item:IsA("Tool") then
+				item:Destroy()
+			end
+		end
+	end
 end
 
 function Abilities.start(player: Player)

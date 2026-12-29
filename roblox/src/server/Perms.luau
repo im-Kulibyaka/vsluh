@@ -13,7 +13,7 @@ local groupOwners: { [number]: boolean } = {}
 
 -- Вызывается один раз при входе: GetRankInGroup ходит в сеть.
 function Perms.prepare(player: Player)
-	if game.CreatorType == Enum.CreatorType.Group then
+	if Config.CreatorIsOwner and game.CreatorType == Enum.CreatorType.Group then
 		local ok, rank = pcall(function()
 			return player:GetRankInGroup(game.CreatorId)
 		end)
@@ -25,7 +25,7 @@ function Perms.isRootOwner(player: Player): boolean
 	if RunService:IsStudio() then
 		return true -- при проверке в Studio вы всегда владелец
 	end
-	if game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId then
+	if Config.CreatorIsOwner and game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId then
 		return true
 	end
 	return groupOwners[player.UserId] == true or table.find(Config.Owners, player.UserId) ~= nil

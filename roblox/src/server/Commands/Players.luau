@@ -110,17 +110,35 @@ return {
 	},
 	{
 		Name = "give", Alias = "предмет", Category = POWER, Rank = 2,
-		Args = "игрок sword|speedcoil|jumpcoil", Help = "Дать предмет до следующего возрождения",
+		Args = "игрок ID|sword|speedcoil|jumpcoil", Help = "Дать предмет. ID — номер gear из каталога Roblox, остаётся после возрождения",
 		Run = function(ctx, args)
-			local item = args[2] and ITEMS[args[2]]
-			if not item then
-				ctx.fail("Предметы: sword, speedcoil, jumpcoil")
-			end
+			local word = args[2]
+			local item = word and ITEMS[word]
 			local targets = ctx.targets(args[1])
-			for _, target in targets do
-				Abilities.give(target, item)
+			if item then
+				for _, target in targets do
+					Abilities.give(target, item)
+				end
+			elseif word and word:match("^%d+$") then
+				local ok, err = Abilities.giveGear(targets, tonumber(word) :: number)
+				if not ok then
+					ctx.fail(`Предмет {word} не загрузился: {err}`)
+				end
+			else
+				ctx.fail("Нужен ID gear или sword, speedcoil, jumpcoil")
 			end
 			return `Предмет выдан: {names(targets)}`
+		end,
+	},
+	{
+		Name = "take", Alias = "отнять", Category = POWER, Rank = 2,
+		Args = "[игрок]", Help = "Забрать все предметы",
+		Run = function(ctx, args)
+			local targets = ctx.targets(args[1])
+			for _, target in targets do
+				Abilities.takeItems(target)
+			end
+			return `Предметы забраны: {names(targets)}`
 		end,
 	},
 	{

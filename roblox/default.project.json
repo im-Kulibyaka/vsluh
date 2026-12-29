@@ -3,7 +3,7 @@
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
-    "ServerScriptService": { "Game": { "$path": "src/server" } },
+    "ServerScriptService": { "$properties": { "LoadStringEnabled": true }, "Game": { "$path": "src/server" } },
     "StarterPlayer": {
       "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
     },

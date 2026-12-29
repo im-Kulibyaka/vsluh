@@ -1,21 +1,27 @@
 #!/usr/bin/env python3
-"""Связь с опубликованной игрой через Open Cloud.
+"""Живое управление опубликованной игрой через Open Cloud. Серверы не перезапускаются.
 
-  python3 tools/roblox.py publish            собрать и опубликовать игру
-  python3 tools/roblox.py cmd "map arena"    выполнить команду на всех серверах
+  python3 tools/roblox.py cmd "fly Vasya on"   команда на всех серверах
+  python3 tools/roblox.py code live/new.luau   выполнить код: новые команды и функции
+  python3 tools/roblox.py players              кто сейчас в игре
+  python3 tools/roblox.py publish              собрать и опубликовать (для новых серверов)
 
 Переменные: ROBLOX_UNIVERSE_ID, ROBLOX_PLACE_ID (для publish), ROBLOX_API_KEY.
-Права ключа: universe-places:write и universe-messaging-service:publish.
+Права ключа: universe-messaging-service:publish, universe-datastores.objects:read,
+universe-places:write.
 """
 import json
 import os
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
+import uuid
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-API = "https://apis.roblox.com"
+API = os.environ.get("ROBLOX_API_URL", "https://apis.roblox.com")
+LIMIT = 900  # Roblox принимает сообщение до 1 КБ
 
 
 def env(name, default=None):
@@ -25,33 +31,92 @@ def env(name, default=None):
     return value
 
 
-def post(path, body, content_type):
+def call(method, path, body=None, content_type="application/json", missing_ok=False):
     # Если ключ добавляет сетевой прокси среды, подойдёт заглушка.
     headers = {"x-api-key": env("ROBLOX_API_KEY", "set-by-proxy"), "Content-Type": content_type}
-    request = urllib.request.Request(API + path, data=body, headers=headers, method="POST")
+    request = urllib.request.Request(API + path, data=body, headers=headers, method=method)
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
             return response.read().decode()
     except urllib.error.HTTPError as error:
+        if missing_ok and error.code == 404:
+            return None
         sys.exit(f"Roblox ответил {error.code}: {error.read().decode()[:500]}")
 
 
+def universe():
+    return f"/cloud/v2/universes/{env('ROBLOX_UNIVERSE_ID')}"
+
+
+def encode(message):
+    return json.dumps(message, ensure_ascii=False, separators=(",", ":"))
+
+
+def send(message):
+    body = json.dumps({"topic": "ClaudeLive", "message": encode(message)}).encode()
+    call("POST", universe() + ":publishMessage", body)
+
+
+def split(code, ident):
+    parts, current = [], ""
+    for char in code:
+        probe = encode({"id": ident, "part": 999, "total": 999, "code": current + char})
+        if len(probe.encode()) > LIMIT:
+            parts.append(current)
+            current = ""
+        current += char
+    return parts + [current]
+
+
+def wait_result(ident):
+    """Ждём ответы серверов: каждый дописывает свой в одну запись."""
+    path = universe() + "/data-stores/Live_v1/entries/result"
+    servers, deadline, quiet = {}, time.time() + 25, 0
+    while time.time() < deadline and quiet < 3:
+        time.sleep(2)
+        raw = call("GET", path, missing_ok=True)
+        value = json.loads(raw).get("value") if raw else None
+        fresh = value["servers"] if value and value.get("id") == ident else {}
+        quiet = quiet + 1 if fresh and len(fresh) == len(servers) else 0
+        servers = fresh
+    if not servers:
+        sys.exit("Ни один сервер не ответил: в игре никого нет или версия без живого управления")
+    for name, answer in servers.items():
+        print(f"[{name}] {'OK' if answer['ok'] else 'ОШИБКА'}: {answer['text']}")
+        print("   игроки:", ", ".join(answer["players"]) or "нет")
+    # Игрок находится на одном сервере, остальные законно отвечают «не найден».
+    sys.exit(0 if any(answer["ok"] for answer in servers.values()) else 1)
+
+
+def publish():
+    place = env("ROBLOX_PLACE_ID")
+    output = os.path.join(ROOT, "AdminWorld.rbxl")
+    subprocess.run(["rojo", "build", os.path.join(ROOT, "default.project.json"), "-o", output], check=True)
+    with open(output, "rb") as file:
+        data = file.read()
+    path = f"/universes/v1/{env('ROBLOX_UNIVERSE_ID')}/places/{place}/versions?versionType=Published"
+    print("Опубликовано:", call("POST", path, data, "application/octet-stream"))
+
+
 def main():
-    if sys.argv[1:] == ["publish"]:
-        universe, place = env("ROBLOX_UNIVERSE_ID"), env("ROBLOX_PLACE_ID")
-        output = os.path.join(ROOT, "AdminWorld.rbxl")
-        subprocess.run(["rojo", "build", os.path.join(ROOT, "default.project.json"), "-o", output], check=True)
-        with open(output, "rb") as file:
-            data = file.read()
-        path = f"/universes/v1/{universe}/places/{place}/versions?versionType=Published"
-        print("Опубликовано:", post(path, data, "application/octet-stream"))
-    elif len(sys.argv) == 3 and sys.argv[1] == "cmd":
-        message = json.dumps({"command": sys.argv[2]}, ensure_ascii=False)
-        body = json.dumps({"topic": "ClaudeLive", "message": message}).encode()
-        post(f"/cloud/v2/universes/{env('ROBLOX_UNIVERSE_ID')}:publishMessage", body, "application/json")
-        print("Отправлено на все серверы")
+    args, ident = sys.argv[1:], uuid.uuid4().hex[:10]
+    if args == ["publish"]:
+        publish()
+    elif len(args) == 2 and args[0] == "cmd" or args == ["players"]:
+        message = {"id": ident, "command": args[1] if len(args) == 2 else "cmds"}
+        if len(encode(message).encode()) > LIMIT:
+            sys.exit("Команда слишком длинная")
+        send(message)
+        wait_result(ident)
+    elif len(args) == 2 and args[0] == "code":
+        with open(args[1], encoding="utf-8") as file:
+            parts = split(file.read(), ident)
+        for index, part in enumerate(parts, 1):
+            send({"id": ident, "part": index, "total": len(parts), "code": part})
+        wait_result(ident)
     else:
         sys.exit(__doc__)
 
 
-main()
+if __name__ == "__main__":
+    main()

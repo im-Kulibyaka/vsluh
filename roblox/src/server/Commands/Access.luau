@@ -155,7 +155,7 @@ return {
 		end,
 	},
 	{
-		Name = "cmds", Alias = "команды", Category = "Общее", Rank = 0,
+		Name = "cmds", Alias = "команды", Category = "Общее", Rank = 1,
 		Args = "", Help = "Показать доступные команды",
 		Run = function(ctx)
 			local names = {}

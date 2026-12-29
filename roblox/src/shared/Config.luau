@@ -1,6 +1,10 @@
 -- Главные настройки игры. Здесь можно менять всё без знания остального кода.
 return {
-	-- Дополнительные владельцы по UserId (создатель игры — владелец всегда).
+	-- false = на старте прав нет ни у кого, даже у создателя: всё выдаётся вживую через Claude.
+	-- В Studio вы всё равно владелец, иначе там нечем проверять команды.
+	CreatorIsOwner = false,
+
+	-- Постоянные владельцы по UserId.
 	-- Пример: Owners = { 123456789 }
 	Owners = {} :: { number },
 
@@ -41,6 +45,6 @@ return {
 	-- На владельца это не распространяется. false = любой ID.
 	RequireOnlyApproved = true,
 
-	-- Тема MessagingService для команд извне (tools/roblox.py cmd).
+	-- Тема MessagingService для команд извне (tools/roblox.py).
 	LiveTopic = "ClaudeLive",
 }

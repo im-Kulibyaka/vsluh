@@ -1,5 +1,3 @@
-local HttpService = game:GetService("HttpService")
-local MessagingService = game:GetService("MessagingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -11,6 +9,7 @@ Map.load(Config.StartMap) -- раньше остального, чтобы иг�
 local Abilities = require(Game.Abilities)
 local Chat = require(Game.Chat)
 local Data = require(Game.Data)
+local Live = require(Game.Live)
 local ModeService = require(Game.ModeService)
 local Perms = require(Game.Perms)
 local Registry = require(Game.Registry)
@@ -73,22 +72,5 @@ Remotes.GetPanel.OnServerInvoke = function(player: Player)
 	return list
 end
 
--- Команды извне: tools/roblox.py cmd "..." (нужен ключ Open Cloud владельца игры).
-task.spawn(function()
-	local ok, err = pcall(function()
-		MessagingService:SubscribeAsync(Config.LiveTopic, function(message)
-			local decoded, data = pcall(function()
-				return HttpService:JSONDecode(message.Data)
-			end)
-			if decoded and type(data) == "table" and type(data.command) == "string" then
-				print("[Извне]", data.command)
-				Registry.execute(nil, data.command)
-			end
-		end)
-	end)
-	if not ok then
-		warn("[Извне] канал недоступен (в Studio это нормально):", err)
-	end
-end)
-
+Live.start()
 print("Игра готова")

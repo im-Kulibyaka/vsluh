@@ -125,6 +125,12 @@ method("DataStoreService", "GetDataStore", function() return store end)
 method("TextService", "FilterStringAsync", function(_, text)
 	return { GetNonChatStringForBroadcastAsync = function() return (text:gsub("плохо", "#####")) end }
 end)
+method("InsertService", "LoadAsset", function(_, id)
+	assert(id == 99119240, "нет доступа")
+	local model = Instance.new("Model")
+	Instance.new("Tool").Parent = model
+	return model
+end)
 local live
 method("MessagingService", "SubscribeAsync", function(_, _, callback) live = callback end)
 
@@ -132,6 +138,7 @@ method("MessagingService", "SubscribeAsync", function(_, _, callback) live = cal
 local gameProxy = {
 	CreatorType = roblox.Enum.CreatorType.User,
 	CreatorId = 1,
+	JobId = "testserver",
 	GetService = function(_, name) return place:GetService(name) end,
 	BindToClose = function() end,
 }
@@ -149,6 +156,10 @@ local function run(module)
 		CFrame = roblox.CFrame, Vector3 = roblox.Vector3, Vector2 = roblox.Vector2, Color3 = roblox.Color3, UDim2 = roblox.UDim2, UDim = roblox.UDim,
 		typeof = roblox.typeof or typeof,
 	}, { __index = getfenv and getfenv(0) or _G })
+	environment.loadstring = function(code)
+		local ok, chunk = pcall(luau.load, code, { environment = environment })
+		return if ok then chunk else nil, chunk
+	end
 	environment.require = function(target)
 		if type(target) == "number" then
 			assert(target == 777, "нет модуля " .. target)
@@ -179,6 +190,7 @@ local function newPlayer(name, id, display)
 	end
 	Instance.new("Humanoid").Parent = character
 	Instance.new("Backpack").Parent = player
+	Instance.new("StarterGear").Parent = player
 	character.Parent = place:GetService("Workspace")
 	player.Character = character
 	player.Parent = place:GetService("Players")
@@ -214,6 +226,31 @@ local function module(name) return modules[gameFolder:FindFirstChild(name):GetFu
 local Registry, Map, ModeService, Runner = module("Registry"), module("Map"), module("ModeService"), module("RequireRunner")
 local function exec(player, line) return (Registry.execute(player, line)) end
 local function humanoid(player) return player.Character:FindFirstChildOfClass("Humanoid") end
+
+local function visible(player) return #place:GetService("ReplicatedStorage").Remotes.GetPanel.OnServerInvoke(player) end
+for _, player in players do
+	check("на старте ничего нет: " .. player.Name, player:GetAttribute("Rank") == 0 and player:GetAttribute("Tag") == nil and visible(player) == 0)
+end
+local before = #sent
+check("команды молчат", not exec(owner, "/fly") and not exec(vasya, "/cmds") and #sent == before)
+live({ Data = '{"id":"a1","command":"fly vasya on"}' })
+check("живое: полёт без меню", vasya:GetAttribute("Fly") == true and visible(vasya) == 0)
+check("живое: ответ", stored.result.id == "a1" and stored.result.servers.testserv.ok and #stored.result.servers.testserv.players == 3)
+live({ Data = '{"id":"a2","command":"give petya 99119240"}' })
+check("живое: gear", petya.Backpack:FindFirstChildOfClass("Tool") ~= nil and petya.StarterGear:FindFirstChildOfClass("Tool") ~= nil and vasya.Backpack:FindFirstChildOfClass("Tool") == nil)
+live({ Data = '{"id":"a3","command":"give petya 5"}' })
+check("живое: чужой ID", stored.result.id == "a3" and not stored.result.servers.testserv.ok)
+live({ Data = '{"id":"a4","command":"take petya"}' })
+check("живое: забрать", petya.Backpack:FindFirstChildOfClass("Tool") == nil)
+live({ Data = '{"id":"b1","part":2,"total":2,"code":"Args=\\"\\", Help=\\"\\", Run=function() return \\"привет\\" end}) return \\"добавлено\\""}' })
+live({ Data = '{"id":"b1","part":1,"total":2,"code":"local api = ... api.Registry.add({Name=\\"hello\\", Category=\\"Новое\\", Rank=2, "}' })
+check("живое: новая команда частями", stored.result.id == "b1" and stored.result.servers.testserv.text == "добавлено")
+live({ Data = '{"id":"b2","command":"grant vasya hello"}' })
+check("живое: выдана новая команда", exec(vasya, "/hello") and visible(vasya) == 1)
+live({ Data = '{"id":"b3","part":1,"total":1,"code":"error(1"}' })
+check("живое: ошибка кода", stored.result.id == "b3" and not stored.result.servers.testserv.ok)
+live({ Data = '{"id":"b4","command":"normal vasya"}' })
+live({ Data = '{"id":"b5","command":"rank creator owner"}' })
 
 check("ранг владельца", owner:GetAttribute("Rank") == 4 and owner:GetAttribute("Tag") == "ВЛАДЕЛЕЦ")
 check("обычный игрок без прав", not exec(vasya, "/fly"))
@@ -293,7 +330,7 @@ signal(key(place:GetService("RunService")), "Heartbeat"):Fire()
 task.wait(0.1)
 check("победа в лаве", vasya.leaderstats["Победы"].Value == 1 and stored.u2.wins == 1)
 
-live({ Data = '{"command":"gravity 100"}' })
+live({ Data = '{"id":"z","command":"gravity 100"}' })
 task.wait()
 check("команда извне", place:GetService("Workspace").Gravity == 100)
 
