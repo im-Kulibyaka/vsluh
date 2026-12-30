@@ -6,6 +6,7 @@
 --   Act: JSON { clip, from, to, rate, loop, fade, upper } — сыграть анимацию поверх ходьбы (loop — повторять
 --     отрезок from..to, upper — на ходу ноги шагают сами);
 --   Pose: JSON { angles = { Кость = {x, y, z, отставание 0..0.9} }, seconds, style, way } — поза, way: In или Out;
+--   Long, AimR, AimL, AimTarget: длинные острые конечности и наведение иглы, см. Reach;
 --   WalkPace, RunPace: с какой скоростью анимация идёт сама; StepSounds: номера звуков через запятую.
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
@@ -16,6 +17,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Gait = require(script.Parent:WaitForChild("Gait")) :: any
 local Leap = require(script.Parent:WaitForChild("Leap")) :: any
+local Reach = require(script.Parent:WaitForChild("Reach")) :: any
 
 -- Кость -> роль в Gait для прыжка
 local ROLES = {
@@ -99,22 +101,34 @@ local function build(model)
 		base = weld.C0, scale = model:GetAttribute("Scale") or 1, bones = {}, names = {}, joints = {}, leap = Leap.new(), walk = 0, run = 0, crawl = 0, low = 0, tight = false, lookUp = 0, ground = weld:GetAttribute("Ground"), moving = 0, fast = 0, legs = 0, lift = 0,
 		act = nil, actText = nil, actTime = 0, actWeight = 0, poseText = nil, started = 0, seconds = 1, style = Enum.EasingStyle.Sine, up = {},
 	}
-	local function walk(parent, index, world)
+	rig.long = Reach.read(model:GetAttribute("Long"))
+	local shift = Vector3.zero -- на сколько ниже стала кость из-за растянутых костей выше
+	local function walk(parent, index, world, shift)
 		for _, bone in parent:GetChildren() do
 			if bone:IsA("Bone") then
-				local rest = world * bone.CFrame
+				local name = bone:GetAttribute("As") or bone.Name
+				local place = bone.CFrame.Rotation + bone.CFrame.Position * Reach.stretch(rig.long, name)
+				local rest = world * place
+				local lower = shift + (rest.Position - (world * bone.CFrame).Position)
 				local straight = (bone:GetAttribute("Straight") or ZERO) * rest.Rotation
 				local entry = {
-					bone = bone, name = bone:GetAttribute("As") or bone.Name, parent = index, rest = bone.CFrame,
+					bone = bone, name = name, parent = index, rest = place, fix = bone.CFrame:Inverse() * place, reach = place.Position.Magnitude,
 					world = rest, straight = straight, turn = ZERO, now = rest,
 				}
 				table.insert(rig.bones, entry)
 				rig.names[entry.name] = entry
-				walk(bone, #rig.bones, rest)
+				if name:find("^LowerLeg") then -- длина от колена до острия
+					entry.tip = rest.Position.Y - lower.Y - weld:GetAttribute("Ground") + (rig.long and rig.long.foot or 0)
+				end
+				walk(bone, #rig.bones, rest, lower)
 			end
 		end
 	end
-	walk(base, nil, weld.C0)
+	walk(base, nil, weld.C0, shift)
+	local shin = rig.names["LowerLeg.R"]
+	-- Ноги длиннее - тело выше
+	rig.raise = if shin then rig.ground - (shin.world.Position.Y - shin.tip) else 0
+	rig.lift = rig.raise
 	return if #rig.bones > 0 then rig else nil
 end
 
@@ -235,7 +249,7 @@ local function advance(model, rig, delta)
 		local params = RaycastParams.new()
 		params.FilterDescendantsInstances = { character }
 		params.RespectCanCollide = true
-		local need = 23.5 * scale + ground -- от центра тела до макушки
+		local need = 23.5 * scale + ground + rig.raise -- от центра тела до макушки
 		rig.tight = workspace:Raycast(root.Position, Vector3.new(0, need + (if rig.tight then 1 else 0), 0), params) ~= nil
 	end
 	rig.low += ((if rig.tight then 1 else 0) - rig.low) * (1 - math.exp(-delta * 6))
@@ -293,7 +307,8 @@ local function advance(model, rig, delta)
 		local shin = rig.names["LowerLeg." .. side]
 		if shin then
 			local rest = shin.world
-			local tip = (shin.now * rest:PointToObjectSpace(Vector3.new(rest.X, ground, rest.Z))).Y - ground
+			local down = rest.Rotation:Inverse() * Vector3.new(0, -shin.tip, 0)
+			local tip = (shin.now * down).Y - ground + rig.raise
 			lowest = math.min(lowest, tip)
 			if tip > 0.45 * scale then
 				rig.up[side] = true
@@ -305,12 +320,20 @@ local function advance(model, rig, delta)
 			end
 		end
 	end
-	local lift = if lowest < math.huge then math.clamp(-lowest, -12, 6) * legs else 0
+	local lift = rig.raise + (if lowest < math.huge then math.clamp(-lowest, -14, 6) * legs else 0)
 	rig.lift += (lift - rig.lift) * (1 - math.exp(-delta * 30))
+	rig.aimInfo = nil
+	if rig.long then
+		Reach.aim(rig, model, root, rig.lift)
+		if not rig.extra then
+			Reach.dress(rig, model, root)
+		end
+		Reach.follow(rig, rig.lift)
+	end
 	local first = rig.bones[1]
 	first.turn = (rig.base * first.rest):Inverse() * CFrame.new(0, rig.lift, 0) * first.now
 	for _, entry in rig.bones do
-		entry.bone.Transform = entry.turn
+		entry.bone.Transform = entry.fix * entry.turn
 	end
 
 	if character == Players.LocalPlayer.Character then
@@ -319,7 +342,7 @@ local function advance(model, rig, delta)
 			local at = if entry then entry.now.Position else Vector3.zero
 			return `{at.X // 0.1 / 10},{at.Y // 0.1 / 10},{at.Z // 0.1 / 10}`
 		end
-		Gait.info = `кости {#rig.bones} ход {rig.moving // 0.01 / 100} бег {rig.fast // 0.01 / 100} сцена {rig.actWeight // 0.01 / 100}@{rig.actTime // 0.01 / 100} воздух {rig.leap.air // 0.01 / 100} касание {rig.leap.land // 0.01 / 100} присед {rig.low // 0.01 / 100} ступня {lowest // 0.01 / 100} голова {spot("Head")} игла {spot("Needle.R")} добыча {spot("eat")}`
+		Gait.info = `кости {#rig.bones} ход {rig.moving // 0.01 / 100} бег {rig.fast // 0.01 / 100} сцена {rig.actWeight // 0.01 / 100}@{rig.actTime // 0.01 / 100} воздух {rig.leap.air // 0.01 / 100} касание {rig.leap.land // 0.01 / 100} присед {rig.low // 0.01 / 100} ступня {lowest // 0.01 / 100} голова {spot("Head")} игла {spot("Needle.R")} плечо {spot("UpperArm.R")} подъём {rig.lift // 0.1 / 10} {rig.aimInfo or ""}`
 	end
 end
 

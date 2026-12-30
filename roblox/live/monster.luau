@@ -237,6 +237,22 @@ local SWING = { Waist = { 10, -34, 0 }, RightShoulder = { 128, 0, 34 }, RightElb
 local TOSS = { Waist = { -30, 26, 0 }, RightShoulder = { 74, 0, -8 }, RightElbow = { 4, 0, 0 }, RightWrist = { -20, 0, 0 } }
 local HOLD_TIME, THROW_DAMAGE = 12, 20
 local GRIP = Vector3.new(3.4, 1.4, -11)
+-- Конечности Locust: руки и ноги длиннее, острия вытянуты (src/client/Reach); RAISE - насколько выше стало тело
+local LONG, RAISE = { arm = 1.22, leg = 1.15, needle = 2.4, foot = 2.5, tip = 8.6 }, 3.4
+-- Прокол: отвёл иглу, согнулся к цели, поднял над землёй. Правую руку на цель наводит Reach
+local SKEWER_BACK = body({ 6, -12, 0 }, { 44, -66, 6 }, { -12, -40, 6 }, {
+	Waist = { -14, -30, 0 }, Neck = { 14, 30, 0 }, LeftShoulder = { 50, 0, -24 }, LeftElbow = { 50, 0, 0 }, LeftWrist = { 10, 0, 0 },
+})
+local SKEWER_HIT = body({ -24, 8, 0 }, { 96, -124, 10 }, { 52, -116, 10 }, {
+	Waist = { -62, 16, 0 }, Neck = { 64, -14, 0 }, LeftShoulder = { -46, 0, -40, 0.1 }, LeftElbow = { 66, 0, 0, 0.15 }, LeftWrist = { 16, 0, 0, 0.2 },
+})
+local SKEWER_HOLD = {
+	Waist = { 6, 8, 0 }, Neck = { 2, -8, 0 }, LeftShoulder = { 16, 0, -26 }, LeftElbow = { 58, 0, 0 }, LeftWrist = { 12, 0, 0 },
+}
+local SKEWER_POKE = { Waist = { -10, -22, 0 }, Neck = { 12, 20, 0 } }
+local SKEWER_GRIP = { side = 1.6, high = 20.5, far = -14 } -- где висит наколотый: вправо, над землёй, вперёд
+local SQUELCH = pick({ 18512264302, 18512270266, 18512265986, 18512268597 })
+local SPLAT = pick({ 88105098975797, 82260638071101 })
 -- Organator: добыча на лапе, поднятой над собой. MODULE_GRIP и PIERCE_GRIP посчитаны по скелету для этих поз
 local PIERCE_HOLD = {
 	Waist = { 8, 14, 0 }, Neck = { 22, -14, 0 }, RightShoulder = { 112, 0, 4 }, RightElbow = { 12, 0, 0 }, RightWrist = { 0, 0, 0 },
@@ -328,6 +344,9 @@ local function dress(info, template, character, root, humanoid)
 	hum:SetAttribute("MonsterPart", true)
 	hum.Parent = root
 	hum:Play()
+	skin:SetAttribute("Long", HttpService:JSONEncode(LONG))
+	local aim = Instance.new("ObjectValue")
+	aim.Name, aim.Parent = "AimTarget", skin
 end
 
 local function undress(info)
@@ -364,6 +383,7 @@ local function refresh(player)
 		local pierced = info.held and info.held.pierced
 		gui.MonsterGrab.Visible = info.active and not pierced
 		gui.MonsterGrab.Text = if info.held then "БРОСИТЬ" else "СХВАТИТЬ"
+		gui.MonsterHead.Visible = info.active and info.held ~= nil and info.held.impaled == true
 		gui.MonsterPierce.Visible = foreign and (pierced or not info.held)
 		gui.MonsterPierce.Text = if pierced then "СБРОСИТЬ" else "ПРОТКНУТЬ"
 		for _, name in { "MonsterHeavy", "MonsterDash", "MonsterRoar" } do
@@ -537,6 +557,15 @@ local function hide(player, on)
 	refresh(player)
 end
 
+-- Навести иглу: сила 0..1, over - насколько остриё за целью (меньше нуля - отведено)
+local function aimAt(info, side, on, over, seconds, part, fast)
+	if info.skin then
+		info.skin:SetAttribute("Aim" .. side, HttpService:JSONEncode({
+			on = on or 0, over = over, seconds = seconds or 0.25, part = part or "body", fast = fast, id = os.clock(),
+		}))
+	end
+end
+
 -- Отпустить добычу. push - скорость броска; без неё жертва просто падает.
 local function release(player, push)
 	local info = state[player]
@@ -546,6 +575,10 @@ local function release(player, push)
 	end
 	info.held = nil
 	held.weld:Destroy()
+	if held.impaled then
+		aimAt(info, "R", nil)
+		aimAt(info, "L", nil)
+	end
 	for part in held.light do
 		part.Massless = false
 	end
@@ -923,12 +956,19 @@ local function locustAttack(player, info, character, root)
 	refresh(player)
 end
 
+local prey, skewer, poke, seize -- ниже
 local function attack(player)
 	local info = state[player]
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not info.active or not root or not humanoid or humanoid.Health <= 0 or info.acting or info.held then
+	if not info.active or not root or not humanoid or humanoid.Health <= 0 or info.acting then
+		return
+	end
+	if info.held then
+		if info.held.impaled then
+			poke(player, false)
+		end
 		return
 	end
 	if KINDS[info.kind].module then
@@ -937,7 +977,12 @@ local function attack(player)
 	end
 	hide(player, false)
 	if info.skin then
-		locustAttack(player, info, character, root)
+		local model = prey(character, root)
+		if model then
+			skewer(player, info, character, humanoid, root, model)
+		else
+			locustAttack(player, info, character, root)
+		end
 		return
 	end
 	-- Правая лапа, левая лапа, обе в землю; после паузы серия начинается сначала
@@ -1097,7 +1142,7 @@ local function special(player, name)
 end
 
 -- Ближайший живой перед монстром. Поднятый навстречу щит (live/shield.luau) не даёт схватить.
-local function prey(character, root, humanoid)
+function prey(character, root, humanoid)
 	local params = OverlapParams.new()
 	params.FilterDescendantsInstances = { character }
 	local best, distance = nil, math.huge
@@ -1123,7 +1168,13 @@ local function throw(player, character, root)
 	local info = state[player]
 	info.acting = true
 	refresh(player)
-	if info.skin then
+	if info.held and info.held.impaled then
+		pose(player, SWING, 0.26, "Quad")
+		aimAt(info, "R", 0.35, 5, 0.24)
+		task.wait(0.28)
+		aimAt(info, "R", 0, 5, 0.12)
+		pose(player, TOSS, 0.14, "Quad")
+	elseif info.skin then
 		act(player, { clip = "jumpscare", from = 2.75, to = 4, rate = 1.6, fade = 0.12, upper = true })
 		task.wait(0.32)
 	else
@@ -1204,7 +1255,7 @@ local function grab(player, pierce)
 		-- У Locust место добычи задаёт кость eat в анимации jumpscare: 11.2 над землёй и 5.8 впереди
 		local size = if info.skin then info.skin:GetAttribute("Scale") else 1
 		local grip = if info.skin
-			then Vector3.new(0, 11.2 * size - humanoid.HipHeight - root.Size.Y / 2, -5.8 * size)
+			then Vector3.new(0, RAISE + 11.2 * size - humanoid.HipHeight - root.Size.Y / 2, -5.8 * size)
 			else GRIP
 		weld.C0 = CFrame.new(grip) * CFrame.Angles(0, math.pi, 0)
 		if foreign then -- с земли добыча поднимается вслед за лапой
@@ -1270,6 +1321,162 @@ local function grab(player, pierce)
 	refresh(player)
 end
 
+-- Взять живого: обмяк, держится за корень монстра там, где сейчас находится. Дальше его двигает сварка held.weld
+function seize(player, root, humanoid, model, more)
+	local info = state[player]
+	local body, target = model.HumanoidRootPart, model:FindFirstChildOfClass("Humanoid")
+	local held = { model = model, root = body, humanoid = target, light = {} }
+	for name, value in more do
+		held[name] = value
+	end
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") and not part.Massless then
+			part.Massless = true
+			held.light[part] = true
+		end
+	end
+	target.Sit, target.PlatformStand = false, true
+	root.RootPriority = 100
+	held.weld = Instance.new("Weld")
+	held.weld.Name = "MonsterGrip"
+	held.weld.Part0, held.weld.Part1 = root, body
+	held.weld.C0 = root.CFrame:ToObjectSpace(body.CFrame)
+	held.weld.Parent = root
+	if not root.Anchored then
+		root:SetNetworkOwner(player)
+	end
+	info.held = held
+	local limit = os.clock() + 20
+	task.spawn(function() -- погиб, вышел из игры или монстр устал держать
+		while info.held == held do
+			if target.Health <= 0 or not body:IsDescendantOf(workspace) or os.clock() > limit then
+				release(player)
+				if info.active then
+					pose(player, {}, 0.5)
+				end
+			end
+			task.wait(0.1)
+		end
+	end)
+	return held
+end
+
+-- Наколотого можно колоть левой иглой: в тело (20) или в голову (сразу насмерть)
+local function bleed(part, count)
+	local spray = Instance.new("ParticleEmitter")
+	spray.Texture, spray.LightInfluence = "rbxasset://textures/particles/smoke_main.dds", 0.4
+	spray.Color = ColorSequence.new(Color3.fromRGB(120, 6, 10))
+	spray.Size, spray.Transparency = NumberSequence.new(1, 0.2), NumberSequence.new(0.05, 1)
+	spray.Lifetime, spray.Speed = NumberRange.new(0.4, 1), NumberRange.new(8, 24)
+	spray.SpreadAngle, spray.Acceleration, spray.Rate = Vector2.new(180, 180), Vector3.new(0, -50, 0), 0
+	spray.Parent = part
+	task.delay(0.05, function()
+		spray:Emit(count)
+	end)
+	Debris:AddItem(spray, 2)
+end
+
+function poke(player, head)
+	local info, character = state[player], player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local held, skin = info.held, info.skin
+	if not info.active or not held or not held.impaled or not skin or not root or info.acting then
+		return
+	end
+	info.acting = true
+	refresh(player)
+	local part = if head then "head" else "body"
+	local back = if head then 0.38 else 0.18
+	aimAt(info, "L", 1, if head then -7 else -5, back, part)
+	pose(player, SKEWER_HOLD, back)
+	if head then
+		sound(root, KINDS[info.kind].growl(), 1.6)
+	end
+	task.wait(back + 0.03)
+	aimAt(info, "L", 1, 3.5, 0.09, part, true)
+	pose(player, SKEWER_POKE, 0.09, "Quad")
+	task.wait(0.1)
+	if info.held == held and info.skin == skin and held.root.Parent then
+		local spot = head and held.model:FindFirstChild("Head") or held.root
+		sound(held.root, SQUELCH(), 2)
+		bleed(spot, if head then 70 else 30)
+		api.camera(player, { Shake = if head then 1.8 else 0.8 })
+		if head then
+			sound(held.root, SPLAT(), 2)
+			task.wait(0.12)
+			held.humanoid.Health = 0
+		else
+			held.humanoid:TakeDamage(20)
+		end
+	end
+	task.wait(if head then 0.25 else 0.06)
+	aimAt(info, "L", if info.held then 1 else 0, -4, 0.14, part)
+	task.wait(0.14)
+	aimAt(info, "L", 0, -4, 0.25, part)
+	if info.skin == skin then
+		pose(player, if info.held then SKEWER_HOLD else {}, 0.3)
+	end
+	info.acting = false
+	refresh(player)
+end
+
+-- Удар Locust по цели: игла входит в тело под прямым углом, затем поднимает его
+function skewer(player, info, character, humanoid, root, model)
+	local skin, victim = info.skin, model:FindFirstChild("HumanoidRootPart")
+	info.acting = true
+	refresh(player)
+	local toward = (victim.Position - root.Position) * Vector3.new(1, 0, 1)
+	if toward.Magnitude > 1 then
+		character:PivotTo(CFrame.lookAlong(root.Position, toward.Unit) * root.CFrame:ToObjectSpace(character:GetPivot()))
+	end
+	skin.AimTarget.Value = model
+	sound(root, KINDS[info.kind].growl(), 1.5)
+	pose(player, SKEWER_BACK, 0.3, "Quad", "Out")
+	aimAt(info, "R", 0.85, -7, 0.3)
+	task.wait(0.32)
+	if info.skin ~= skin or not root.Parent then
+		return
+	end
+	local gap = ((victim.Position - root.Position) * Vector3.new(1, 0, 1)).Magnitude
+	if gap > 15 then
+		lunge(root, math.min((gap - 13) / 0.16, 90))
+	end
+	pose(player, SKEWER_HIT, 0.17, "Quad", "In")
+	aimAt(info, "R", 1, 4.5, 0.17, "body", true)
+	task.wait(0.19)
+	local target = model:FindFirstChildOfClass("Humanoid")
+	local near = victim.Parent and (victim.Position - root.Position).Magnitude < 32
+	info.lastHit = os.clock()
+	if info.skin == skin and near and target and target.Health > 0 and not model:FindFirstChildOfClass("ForceField") then
+		sound(victim, SQUELCH(), 2.5)
+		sound(victim, "rbxassetid://9125652443", 1.5) -- Male Scream Short, ProSoundEffects
+		bleed(victim, 45)
+		api.camera(player, { Shake = 1.4 })
+		target:TakeDamage(35)
+		if target.Health > 0 then
+			local stand = humanoid.HipHeight + root.Size.Y / 2
+			seize(player, root, humanoid, model, { impaled = true })
+			task.wait(0.14)
+			local held = info.held
+			if held and held.model == model then
+				local goal = CFrame.new(SKEWER_GRIP.side, SKEWER_GRIP.high - stand, SKEWER_GRIP.far) * CFrame.Angles(0, math.pi, 0)
+				game:GetService("TweenService"):Create(held.weld, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { C0 = goal }):Play()
+				pose(player, SKEWER_HOLD, 0.5, "Quad")
+				task.wait(0.45)
+			end
+		end
+	else
+		api.camera(player, { Shake = 0.5 })
+	end
+	if info.skin == skin and not info.held then
+		aimAt(info, "R", 0, 4, 0.35)
+		pose(player, {}, 0.4)
+		task.wait(0.2)
+	end
+	info.acting = false
+	refresh(player)
+end
+
 api.eachPlayer(function(player)
 	if player.UserId ~= game.CreatorId then
 		return
@@ -1313,6 +1520,7 @@ api.eachPlayer(function(player)
 	veil.Parent = gui
 	-- Способности organator: ряд слева и дуга над прыжком
 	for _, info in {
+		{ "MonsterHead", "В ГОЛОВУ", UDim2.new(1, -256, 1, -62), 62, 9 },
 		{ "MonsterPierce", "ПРОТКНУТЬ", UDim2.new(1, -256, 1, -62), 62, 9 }, { "MonsterRoar", "РЫК", UDim2.new(1, -252, 1, -132), 54, 11 },
 		{ "MonsterDash", "РЫВОК", UDim2.new(1, -118, 1, -146), 54, 10 }, { "MonsterHeavy", "О ЗЕМЛЮ", UDim2.new(1, -44, 1, -142), 54, 9 },
 	} do
@@ -1397,6 +1605,8 @@ api.onInput(function(player, kind, value)
 			attack(player)
 		elseif value == "MonsterGrab" then
 			grab(player)
+		elseif value == "MonsterHead" then
+			poke(player, true)
 		elseif value == "MonsterPierce" then
 			grab(player, true)
 		elseif value == "MonsterDash" then
