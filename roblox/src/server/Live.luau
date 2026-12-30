@@ -23,6 +23,7 @@ end
 local inputRemote = remote("Input")
 local cameraRemote = remote("Camera")
 local viewRemote = remote("View")
+local reportRemote = remote("Report")
 folder.Parent = ReplicatedStorage
 
 local Live = {}
@@ -173,6 +174,29 @@ local function makeApi(name: string, cleanup: { () -> () }): any
 	-- Туман и свет для одного игрока: { FogEnd = 150, HideParticles = { "Mist" } }; {} возвращает общие.
 	function api.view(player: Player, settings: { [string]: any })
 		viewRemote:FireClient(player, settings)
+	end
+	-- Плавная поза поверх анимаций: api.pose(персонаж, { Waist = {-20, 0, 0} }, 0.4, "Sine"); nil убирает.
+	-- Атрибут персонажа BodyMotion (0..2) добавляет живость: наклон, махи рук, дыхание.
+	function api.pose(character: Model, angles: { [string]: { number } }?, seconds: number?, style: string?)
+		character:SetAttribute("Pose", if angles
+			then HttpService:JSONEncode({ angles = angles, seconds = seconds or 0.3, style = style or "Sine", at = os.clock() })
+			else nil)
+	end
+	-- Что видит игрок: экран, кнопки, туман, положение тела. Ждёт ответа до 5 секунд.
+	function api.report(player: Player): string
+		local answer: string? = nil
+		local connection = reportRemote.OnServerEvent:Connect(function(from, text)
+			if from == player and type(text) == "string" then
+				answer = text:sub(1, 3000)
+			end
+		end)
+		reportRemote:FireClient(player)
+		local deadline = os.clock() + 5
+		while not answer and os.clock() < deadline do
+			task.wait(0.05)
+		end
+		connection:Disconnect()
+		return answer or "игрок не ответил"
 	end
 	return api
 end

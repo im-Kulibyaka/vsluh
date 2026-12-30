@@ -124,7 +124,6 @@ api.onStop(turnOff)
 
 local function refresh(button)
 	button.Text = if enabled then "Туман: ВКЛ" else "Туман: ВЫКЛ"
-	button.BackgroundColor3 = Color3.fromHex(if enabled then "#2FA866" else "#3A3D4D")
 end
 
 local button
@@ -140,6 +139,8 @@ api.eachPlayer(function(player)
 	button.Name = "FogToggle"
 	button.Font = Enum.Font.GothamBold
 	button.TextSize = 12
+	button.BackgroundColor3 = Color3.fromHex("#6B6E75")
+	button.BackgroundTransparency = 0.5
 	button.TextColor3 = Color3.new(1, 1, 1)
 	button.AnchorPoint = Vector2.new(0, 0.5)
 	button.Position = UDim2.new(0, 12, 0.4, 0)

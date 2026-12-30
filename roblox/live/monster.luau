@@ -2,7 +2,6 @@
 local api = ...
 local Players = game:GetService("Players")
 local Debris = game:GetService("Debris")
-local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 
 local OUTFIT = 5082350605412153 -- "Wendigo", bundle 75010352959579
@@ -61,13 +60,12 @@ local function burst(root)
 	Debris:AddItem(smoke, 3)
 end
 
--- Поза накладывается поверх шагов: поворачиваем крепления суставов, и это видят все игроки.
+-- Позы идут поверх шагов и плавно играются у каждого игрока (src/client/Poses).
 -- Углы в градусах: x > 0 поднимает руку вперёд и голову вверх, x < 0 наклоняет корпус вперёд.
 local STAND = {
 	Waist = { -20, 0, 0 }, Neck = { 14, 0, 0 },
 	LeftShoulder = { 8, 0, -10 }, RightShoulder = { 8, 0, 10 }, LeftElbow = { 25, 0, 0 }, RightElbow = { 25, 0, 0 },
 }
-local INHALE = { Waist = { -14, 0, 0 }, LeftShoulder = { 4, 0, -16 }, RightShoulder = { 4, 0, 16 } }
 local ROAR = {
 	Waist = { 18, 0, 0 }, Neck = { 30, 0, 0 },
 	LeftShoulder = { 20, 0, -70 }, RightShoulder = { 20, 0, 70 }, LeftElbow = { 45, 0, 0 }, RightElbow = { 45, 0, 0 },
@@ -81,8 +79,31 @@ local SLAM = {
 	LeftShoulder = { 70, 0, 0 }, RightShoulder = { 70, 0, 0 }, LeftElbow = { 5, 0, 0 }, RightElbow = { 5, 0, 0 },
 }
 
--- AnimationConstraint подхватывает сдвиг креплений через раз, поэтому на время превращения
--- каждый сустав заменяется на Motor6D: шаги он играет так же, а поза C0 меняется надёжно.
+-- Взмах правой лапой; для левой поза отражается.
+local CLAW_BACK = {
+	Waist = { 6, -38, 0 }, Neck = { 6, 30, 0 },
+	LeftShoulder = { 25, 0, -15 }, RightShoulder = { 115, 0, 75 }, LeftElbow = { 40, 0, 0 }, RightElbow = { 55, 0, 0 },
+	RightWrist = { 25, 0, 0 },
+}
+local CLAW_HIT = {
+	Waist = { -34, 42, 0 }, Neck = { 20, -28, 0 },
+	LeftShoulder = { -25, 0, -25 }, RightShoulder = { 75, 0, -40 }, LeftElbow = { 30, 0, 0 }, RightElbow = { 10, 0, 0 },
+	RightWrist = { -30, 0, 0 },
+}
+local function mirror(source)
+	local result = {}
+	for name, angle in source do
+		local other = if name:find("^Left") then name:gsub("^Left", "Right") else name:gsub("^Right", "Left")
+		result[other] = { angle[1], -angle[2], -angle[3] }
+	end
+	return result
+end
+local STRIKES = {
+	{ back = CLAW_BACK, hit = CLAW_HIT }, { back = mirror(CLAW_BACK), hit = mirror(CLAW_HIT) },
+	{ back = WINDUP, hit = SLAM, slam = true },
+}
+
+-- На время превращения суставы заменяются на Motor6D: поза поверх шагов на них работает надёжно.
 local function findJoints(character)
 	local joints = {}
 	for _, item in character:GetDescendants() do
@@ -91,9 +112,9 @@ local function findJoints(character)
 			motor.Name = item.Name
 			motor.Part0, motor.Part1 = item.Attachment0.Parent, item.Attachment1.Parent
 			motor.C0, motor.C1 = item.Attachment0.CFrame, item.Attachment1.CFrame
-			joints[item.Name] = { motor = motor, base = motor.C0, constraint = item, parent = item.Parent }
+			joints[item.Name] = { motor = motor, constraint = item, parent = item.Parent }
 		elseif item:IsA("Motor6D") then
-			joints[item.Name] = { motor = item, base = item.C0 }
+			joints[item.Name] = { motor = item }
 		end
 	end
 	for _, joint in joints do
@@ -105,18 +126,9 @@ local function findJoints(character)
 	return joints
 end
 
-local function pose(info, angles, seconds, style)
-	for name, stand in STAND do
-		local joint, angle = info.joints[name], angles[name] or stand
-		if not joint then
-			continue
-		end
-		local goal = joint.base * CFrame.Angles(math.rad(angle[1]), math.rad(angle[2]), math.rad(angle[3]))
-		TweenService:Create(
-			joint.motor,
-			TweenInfo.new(seconds, style or Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
-			{ C0 = goal }
-		):Play()
+local function pose(player, angles, seconds, style)
+	if player.Character then
+		api.pose(player.Character, angles, seconds, style)
 	end
 end
 
@@ -126,31 +138,9 @@ local function straighten(info)
 		if joint.constraint and joint.parent.Parent then
 			joint.constraint.Parent = joint.parent
 			joint.motor:Destroy()
-		else
-			TweenService:Create(joint.motor, TweenInfo.new(0), { C0 = joint.base }):Play()
 		end
 	end
 	info.joints = {}
-end
-
--- Дыхание и подёргивания головы, пока монстр не занят ударом
-local function breathe(info, character)
-	local inhale = false
-	while info.active and character.Parent do
-		if not info.acting then
-			inhale = not inhale
-			pose(info, if inhale then INHALE else STAND, 2)
-			if math.random() < 0.4 then
-				task.wait(0.6)
-				local neck = info.joints.Neck
-				if neck and info.active and not info.acting then
-					local twist = CFrame.Angles(math.rad(14), math.rad(math.random(-35, 35)), math.rad(math.random(-30, 30)))
-					TweenService:Create(neck.motor, TweenInfo.new(0.13), { C0 = neck.base * twist }):Play()
-				end
-			end
-		end
-		task.wait(2.1)
-	end
 end
 
 local function refresh(player)
@@ -158,9 +148,8 @@ local function refresh(player)
 	if gui then
 		local active = state[player].active
 		gui.MonsterToggle.Text = if active then "Человек" else "Монстр"
-		gui.MonsterToggle.BackgroundColor3 = Color3.fromHex(if active then "#3A3D4D" else "#A3262F")
 		gui.MonsterAttack.Visible = active
-		gui.MonsterAttack.BackgroundTransparency = if state[player].acting then 0.6 else 0.15
+		gui.MonsterAttack.BackgroundTransparency = if state[player].acting then 0.8 else 0.5
 	end
 end
 
@@ -265,6 +254,8 @@ local function change(player, active)
 		info.original = humanoid:GetAppliedDescription()
 	end
 	info.active = false
+	api.pose(character, nil)
+	character:SetAttribute("BodyMotion", nil)
 	straighten(info)
 	-- Обычный масштаб до смены тела: иначе он применится дважды и человек станет меньше.
 	character:ScaleTo(1)
@@ -298,13 +289,17 @@ local function change(player, active)
 		sound(root, HOWL, 2)
 		info.joints = findJoints(character)
 		info.acting = true
-		pose(info, ROAR, 0.7, Enum.EasingStyle.Back)
+		character:SetAttribute("BodyMotion", 1)
+		pose(player, ROAR, 0.7, "Back")
 		api.camera(player, { FieldOfView = 90, Shake = 1.5 })
-		task.delay(2.3, function()
+		task.delay(1.8, function()
+			if info.active then
+				pose(player, STAND, 0.7)
+			end
+			task.wait(0.5)
 			info.acting = false
 			refresh(player)
 		end)
-		task.spawn(breathe, info, character)
 		task.spawn(footsteps, info, character)
 		local head = character:FindFirstChild("Head")
 		if head then
@@ -323,6 +318,30 @@ local function change(player, active)
 	return true
 end
 
+-- Земля и пыль из-под лап
+local function dust(root)
+	local spot = Instance.new("Part")
+	spot.Anchored, spot.Transparency, spot.Size = true, 1, Vector3.new(12, 1, 8)
+	spot.CanCollide, spot.CanQuery, spot.CanTouch = false, false, false
+	spot.CFrame = CFrame.new((root.CFrame * CFrame.new(0, 0, -9)).Position * Vector3.new(1, 0, 1) + Vector3.new(0, 0.5, 0))
+	spot.Parent = workspace
+	local puff = Instance.new("ParticleEmitter")
+	puff.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	puff.Color = ColorSequence.new(Color3.fromRGB(84, 74, 58))
+	puff.Size = NumberSequence.new(3, 8)
+	puff.Transparency = NumberSequence.new(0.25, 1)
+	puff.Lifetime = NumberRange.new(0.7, 1.3)
+	puff.Speed = NumberRange.new(8, 18)
+	puff.SpreadAngle = Vector2.new(75, 75)
+	puff.Acceleration = Vector3.new(0, -14, 0)
+	puff.Rate = 150
+	puff.Parent = spot
+	task.delay(0.2, function()
+		puff.Enabled = false
+	end)
+	Debris:AddItem(spot, 2)
+end
+
 local function attack(player)
 	local info = state[player]
 	local character = player.Character
@@ -331,15 +350,21 @@ local function attack(player)
 	if not info.active or not root or not humanoid or humanoid.Health <= 0 or info.acting then
 		return
 	end
+	-- Правая лапа, левая лапа, обе в землю; после паузы серия начинается сначала
+	info.combo = if os.clock() - info.lastHit > 3 then 1 else info.combo % #STRIKES + 1
+	local strike = STRIKES[info.combo]
 	info.acting = true
 	refresh(player)
-	pose(info, WINDUP, 0.5)
+	pose(player, strike.back, 0.5, "Quad")
 	sound(root, GROWL, 1.5)
 	task.wait(0.55)
-	pose(info, SLAM, 0.2, Enum.EasingStyle.Quad)
+	pose(player, strike.hit, 0.2, "Quad")
 	task.wait(0.22)
+	info.lastHit = os.clock()
 	task.delay(0.35, function()
-		pose(info, STAND, 0.55)
+		if info.active then
+			pose(player, STAND, 0.55)
+		end
 		task.wait(0.5)
 		info.acting = false
 		refresh(player)
@@ -347,7 +372,10 @@ local function attack(player)
 	if not info.active or not root.Parent then
 		return
 	end
-	api.camera(player, { Shake = 2 })
+	api.camera(player, { Shake = if strike.slam then 2.5 else 0.8 })
+	if strike.slam then
+		dust(root)
+	end
 	-- Удар по всем живым перед монстром
 	local params = OverlapParams.new()
 	params.FilterDescendantsInstances = { character }
@@ -362,14 +390,15 @@ local function attack(player)
 	end
 end
 
-local function button(parent, name, text, offset, color)
+local function button(parent, name, text, offset)
 	local item = Instance.new("TextButton")
 	item.Name = name
 	item.Text = text
 	item.Font = Enum.Font.GothamBold
 	item.TextSize = 12
 	item.TextColor3 = Color3.new(1, 1, 1)
-	item.BackgroundColor3 = Color3.fromHex(color)
+	item.BackgroundColor3 = Color3.fromHex("#6B6E75")
+	item.BackgroundTransparency = 0.5
 	item.AnchorPoint = Vector2.new(0, 0.5)
 	item.Position = UDim2.new(0, 12, 0.4, offset) -- под кнопкой тумана
 	item.Size = UDim2.fromOffset(92, 28)
@@ -383,13 +412,13 @@ api.eachPlayer(function(player)
 	if player.UserId ~= game.CreatorId then
 		return
 	end
-	state[player] = { active = false, busy = false, acting = false, joints = {} }
+	state[player] = { active = false, busy = false, acting = false, joints = {}, combo = 0, lastHit = 0 }
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "MonsterPanel"
 	gui.ResetOnSpawn = false
-	button(gui, "MonsterToggle", "Монстр", 34, "#A3262F")
+	button(gui, "MonsterToggle", "Монстр", 34)
 	-- Большая круглая кнопка под правый палец, рядом с прыжком
-	local hit = button(gui, "MonsterAttack", "УДАР", 0, "#D9622B")
+	local hit = button(gui, "MonsterAttack", "УДАР", 0)
 	hit.AnchorPoint = Vector2.new(1, 1)
 	hit.Position = UDim2.new(1, -108, 1, -62)
 	hit.Size = UDim2.fromOffset(96, 96)
@@ -397,8 +426,8 @@ api.eachPlayer(function(player)
 	hit.UICorner.CornerRadius = UDim.new(1, 0)
 	local ring = Instance.new("UIStroke")
 	ring.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	ring.Color = Color3.new(1, 1, 1)
-	ring.Thickness, ring.Transparency = 3, 0.35
+	ring.Color = Color3.fromHex("#C9CBD1")
+	ring.Thickness, ring.Transparency = 2, 0.6
 	ring.Parent = hit
 	hit.Visible = false
 	api.add(gui, player:WaitForChild("PlayerGui"))

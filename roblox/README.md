@@ -30,6 +30,8 @@ python3 tools/roblox.py publish            новая версия самой и
 | `api.onInput(функция)` | клавиши, касания и кнопки с атрибутом `Live` |
 | `api.camera(игрок, {FieldOfView=, MaxZoom=, Shake=})` | камера игрока |
 | `api.view(игрок, {FogEnd=, Ambient=, HideParticles=})` | свой туман и свет для одного игрока, `{}` возвращает общие |
+| `api.pose(персонаж, {Waist={x,y,z}}, секунды, стиль)` | плавная поза поверх анимаций; атрибут `BodyMotion` добавляет живость тела |
+| `api.report(игрок)` | экран, кнопки и положение тела глазами игрока |
 | `api.add`, `api.connect`, `api.spawn`, `api.onStop` | объекты, события и циклы, которые исчезнут при отмене |
 
 Атрибуты игрока, которые понимает мост: `Fly`, `FlySpeed`, `Noclip`, `Tag`, `TagColor`.

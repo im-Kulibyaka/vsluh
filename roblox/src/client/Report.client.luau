@@ -1,0 +1,42 @@
+-- По запросу сервера сообщает, что видит сам игрок: экран, наши кнопки, туман и положение тела.
+-- Состав отчёта постоянный, ничего другого отсюда не уходит.
+local HttpService = game:GetService("HttpService")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Report") :: RemoteEvent
+
+local frame = 1 / 60
+RunService.RenderStepped:Connect(function(delta)
+	frame += (delta - frame) * 0.05
+end)
+
+remote.OnClientEvent:Connect(function()
+	local gui = player:WaitForChild("PlayerGui")
+	local camera = workspace.CurrentCamera
+	local buttons, body = {}, {}
+	for _, item in gui:GetDescendants() do
+		if item:IsA("GuiButton") and (item:GetAttribute("Live") or item.Name == "JumpButton") then
+			local at, size = item.AbsolutePosition, item.AbsoluteSize
+			buttons[item.Name] = `{at.X // 1},{at.Y // 1} {size.X // 1}x{size.Y // 1} {if item.Visible then "виден" else "скрыт"}`
+		end
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if character and root then
+		for _, name in { "Head", "LeftHand", "RightHand", "LeftFoot", "RightFoot" } do
+			local part = character:FindFirstChild(name)
+			if part then
+				local at = root.CFrame:PointToObjectSpace(part.Position)
+				body[name] = `вперёд {math.round(-at.Z * 10) / 10} вверх {math.round(at.Y * 10) / 10} вправо {math.round(at.X * 10) / 10}`
+			end
+		end
+	end
+	remote:FireServer(HttpService:JSONEncode({
+		screen = if camera then `{camera.ViewportSize.X // 1}x{camera.ViewportSize.Y // 1}` else "",
+		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, body = body,
+	}))
+end)
