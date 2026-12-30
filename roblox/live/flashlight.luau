@@ -1,15 +1,5 @@
--- Фонарик вместо всех предметов. Нажатие включает и выключает свет, после возрождения выдаётся снова.
+-- Фонарик владельцу игры. Нажатие включает и выключает свет, после возрождения выдаётся снова.
 local api = ...
-local player = api.player("Bogdan1910201102")
-
-for _, place in { player:FindFirstChildOfClass("StarterGear"), player:FindFirstChildOfClass("Backpack"), player.Character } do
-	for _, item in place:GetChildren() do
-		if item:IsA("Tool") or item:IsA("HopperBin") then
-			item:Destroy()
-		end
-	end
-end
-
 local function part(name, size, color, material)
 	local item = Instance.new("Part")
 	item.Name = name
@@ -21,7 +11,11 @@ local function part(name, size, color, material)
 	return item
 end
 
-local function give()
+local function give(player)
+	local backpack = player:WaitForChild("Backpack", 10)
+	if not backpack or backpack:FindFirstChild("Фонарик") then
+		return
+	end
 	local tool = Instance.new("Tool")
 	tool.Name = "Фонарик"
 	tool.ToolTip = "Нажмите, чтобы включить или выключить"
@@ -49,17 +43,19 @@ local function give()
 		glow.Enabled = beam.Enabled
 		lens.Material = if beam.Enabled then Enum.Material.Neon else Enum.Material.SmoothPlastic
 	end)
-	api.add(tool, player:WaitForChild("Backpack"))
-	return tool
+	api.add(tool, backpack)
 end
 
-api.connect(player.CharacterAdded, function()
-	task.wait(0.5)
-	give()
+api.eachPlayer(function(player)
+	if player.UserId ~= game.CreatorId then
+		return
+	end
+	api.connect(player.CharacterAdded, function()
+		task.wait(0.5)
+		give(player)
+	end)
+	if player.Character then
+		give(player)
+	end
 end)
-local tool = give()
-local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-if humanoid then
-	humanoid:EquipTool(tool) -- сразу в руку
-end
 return "Фонарик выдан"

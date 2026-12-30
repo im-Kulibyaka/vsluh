@@ -139,11 +139,11 @@ api.eachPlayer(function(player)
 	button = Instance.new("TextButton")
 	button.Name = "FogToggle"
 	button.Font = Enum.Font.GothamBold
-	button.TextSize = 16
+	button.TextSize = 12
 	button.TextColor3 = Color3.new(1, 1, 1)
 	button.AnchorPoint = Vector2.new(0, 0.5)
 	button.Position = UDim2.new(0, 12, 0.4, 0)
-	button.Size = UDim2.fromOffset(140, 44)
+	button.Size = UDim2.fromOffset(92, 28)
 	button:SetAttribute("Live", true)
 	Instance.new("UICorner").Parent = button
 	refresh(button)
