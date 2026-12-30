@@ -37,7 +37,7 @@ for index = 1, COLUMNS * ROWS do
 	-- Своя клетка у каждой, но место внутри неё случайное, чтобы не стояли рядами
 	local x = -EDGE + (column + 0.5 + random:NextNumber(-0.3, 0.3)) * width
 	local z = -EDGE + (row + 0.5 + random:NextNumber(-0.3, 0.3)) * depth
-	local hit = workspace:Raycast(Vector3.new(x, 100, z), Vector3.new(0, -200, 0), params)
+	local hit = workspace:Raycast(Vector3.new(x, 300, z), Vector3.new(0, -400, 0), params)
 	local y = (if hit then hit.Position.Y else 10) + stand
 	place(index, CFrame.new(x, y, z) * CFrame.Angles(0, random:NextNumber(0, 2 * math.pi), 0))
 	if index % 5 == 0 then

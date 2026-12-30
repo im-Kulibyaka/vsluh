@@ -4,7 +4,7 @@ local api = ...
 local terrain = workspace.Terrain
 local base, spawn = workspace.Baseplate, workspace.SpawnLocation
 local before = { base = base.Position, color = terrain:GetMaterialColor(Enum.Material.Grass), wind = workspace.GlobalWind, look = spawn.Transparency, place = spawn.Position }
-local SEED, HEIGHT = 41.7, 44
+local SEED, HEIGHT = 41.7, 92
 local GROUND = before.base.Y + base.Size.Y / 2 -- верх плиты
 
 api.onStop(function()
@@ -20,7 +20,7 @@ local function smooth(value)
 	return value * value * (3 - 2 * value)
 end
 local function heightAt(x, z)
-	local hills = smooth((math.noise(x / 290, z / 290, SEED) + 0.12) / 0.7) * HEIGHT
+	local hills = smooth((math.noise(x / 400, z / 400, SEED) + 0.12) / 0.7) * HEIGHT
 	local bumps = (math.noise(x / 75, z / 75, SEED + 9) + 0.5) * 4
 	-- Вокруг точки появления ровно
 	return GROUND + (hills + bumps) * smooth((math.sqrt(x * x + z * z) - 50) / 160)
