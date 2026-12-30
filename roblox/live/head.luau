@@ -165,6 +165,9 @@ local function panel(player)
 	stick("StickL", "ЛЕВАЯ РУКА", Vector2.new(0, 202), 104)
 	stick("StickR", "ПРАВАЯ РУКА", Vector2.new(1, -202), 104)
 	stick("StickLook", "КАМЕРА", Vector2.new(1, -76), 116)
+	-- Место и угол руки одним движением: взмах режет, короткое касание бьёт вперёд
+	stick("StickSwingL", "УДАР ЛЕВОЙ", Vector2.new(0, 76), 96, -154)
+	stick("StickSwingR", "УДАР ПРАВОЙ", Vector2.new(1, -76), 96, -154)
 	stick("StickTurnL", "УГОЛ ЛЕВОЙ", Vector2.new(0, 202), 84, -146)
 	stick("StickTurnR", "УГОЛ ПРАВОЙ", Vector2.new(1, -202), 84, -146)
 	-- Ползунки: рука выдвигается туда, куда направлена игла
@@ -185,19 +188,34 @@ local function panel(player)
 		})
 		slide.Parent = gui
 	end
+	local speed = make("TextButton", nil, {
+		Name = "SlideFly", Text = "", AutoButtonColor = false, BackgroundColor3 = GREY, BackgroundTransparency = 0.7,
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -22), Size = UDim2.fromOffset(180, 30),
+	})
+	make("UICorner", speed, { CornerRadius = UDim.new(0, 15) })
+	make("UIStroke", speed, { Color = LINE, Transparency = 0.6, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+	local grip = make("Frame", speed, {
+		Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.29, 0.5), Size = UDim2.fromOffset(24, 24), BackgroundColor3 = LINE, BackgroundTransparency = 0.45,
+	})
+	make("UICorner", grip, { CornerRadius = UDim.new(1, 0) })
+	make("TextLabel", speed, {
+		Name = "Title", Text = "СКОРОСТЬ ПОЛЁТА", Font = Enum.Font.GothamBold, TextSize = 8, TextColor3 = TEXT, BackgroundTransparency = 1, TextTransparency = 0.2,
+		Position = UDim2.new(0, 0, 1, 4), Size = UDim2.new(1, 0, 0, 12),
+	})
+	speed.Parent = gui
 	-- Эти кнопки нажимает само устройство (src/client/VrHead), чтобы удар шёл без задержки
 	round(gui, "StabL", "ВЫПАД", UDim2.new(0, 308, 1, -146), 56, 10):SetAttribute("Live", nil)
 	round(gui, "StabR", "ВЫПАД", UDim2.new(1, -252, 1, -146), 56, 10):SetAttribute("Live", nil)
-	round(gui, "HeadAim", "НАВОДКА\nВКЛ", UDim2.new(1, -16, 1, -270), 54, 8):SetAttribute("Live", nil)
-	local again = round(gui, "HeadFinish", "ДОБИТЬ", UDim2.new(1, -16, 1, -210), 54, 9)
+	round(gui, "HeadAim", "НАВОДКА\nВКЛ", UDim2.new(1, -256, 1, -292), 54, 8):SetAttribute("Live", nil)
+	local again = round(gui, "HeadFinish", "ДОБИТЬ", UDim2.new(1, -136, 1, -292), 54, 9)
 	again:SetAttribute("Live", nil)
 	again.Visible = false
-	round(gui, "HeadBite", "УКУС", UDim2.new(1, -16, 1, -150), 54, 11)
-	round(gui, "HeadFar", "ДАЛЬНЯЯ", UDim2.new(1, -76, 1, -150), 54, 8)
-	round(gui, "HeadDrop", "СБРОСИТЬ", UDim2.new(1, -76, 1, -210), 54, 8).Visible = false
+	round(gui, "HeadBite", "УКУС", UDim2.new(1, -16, 1, -292), 54, 11)
+	round(gui, "HeadFar", "ДАЛЬНЯЯ", UDim2.new(1, -76, 1, -292), 54, 8)
+	round(gui, "HeadDrop", "СБРОСИТЬ", UDim2.new(1, -196, 1, -292), 54, 8).Visible = false
 	-- Список для дальней атаки
 	local card = make("Frame", gui, {
-		Name = "Targets", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -330, 0, 12), Size = UDim2.fromOffset(170, 0), AutomaticSize = Enum.AutomaticSize.Y,
+		Name = "Targets", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -262, 0, 70), Size = UDim2.fromOffset(170, 0), AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = Color3.fromHex("#5E6169"), BackgroundTransparency = 0.45, Visible = false,
 	})
 	make("UIScale", card, { Scale = 0.78 })
@@ -321,6 +339,47 @@ local function zone(name)
 	end
 	return if name:find("Torso") or name == "HumanoidRootPart" then "body" else "limb"
 end
+-- Порез взмахом: ранит, но не накалывает
+local CUT = { head = 45, body = 20, limb = 10 }
+local function cut(side, model, name)
+	local humanoid, root = model:FindFirstChildOfClass("Humanoid"), model:FindFirstChild("HumanoidRootPart")
+	local part, mine = model:FindFirstChild(name), now.character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or humanoid.Health <= 0 or not root or not mine or not part or not part:IsA("BasePart") or model == now.character then
+		return
+	end
+	if model.Parent ~= workspace or model:FindFirstChildOfClass("ForceField") or model:GetAttribute("Pinned") or (root.Position - mine.Position).Magnitude > FAR then
+		return
+	end
+	local where = zone(name)
+	now.needles[side]:SetAttribute("Last", `cut {name}`)
+	if fx() then
+		fx().bleed(part, 35)
+		say(part, fx().splat(), 1.6)
+	end
+	api.camera(now.player, { Shake = 0.6 })
+	humanoid:TakeDamage(CUT[where])
+end
+-- Наколотого с размаху ударили о землю: гибель. at - место удара
+local function smash(side, model, at)
+	local held = now.held[model]
+	if not held or held.needle ~= now.needles[side] or held.humanoid.Health <= 0 or now.biting or at ~= at or (at - held.root.Position).Magnitude > 45 then
+		return
+	end
+	held.needle:SetAttribute("Last", "smash")
+	local root, humanoid = held.root, held.humanoid
+	drop(model)
+	humanoid.BreakJointsOnDeath, humanoid.PlatformStand = false, true
+	local _, turn = root.CFrame:ToOrientation()
+	root.Anchored = true -- остаётся лежать на месте удара
+	root.CFrame = CFrame.new(at + Vector3.new(0, 0.9, 0)) * CFrame.Angles(0, turn, 0) * CFrame.Angles(math.pi / 2, 0, 0)
+	if fx() then
+		fx().bleed(root, 150)
+		say(root, fx().splat(), 2.5)
+	end
+	say(root, "rbxasset://sounds/impact_explosion_03.mp3", 1)
+	api.camera(now.player, { Shake = 3 })
+	humanoid.Health = 0
+end
 local function pierce(side, model, name, place)
 	local needle = now.needles[side]
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -371,6 +430,10 @@ api.connect(remote.OnServerEvent, function(player, kind, side, model, name, plac
 		say(now.needles[side], "rbxasset://sounds/swordslash.wav", 0.7)
 	elseif kind == "hit" and typeof(model) == "Instance" and model:IsA("Model") and type(name) == "string" and typeof(place) == "CFrame" then
 		pierce(side, model, name, place)
+	elseif kind == "cut" and typeof(model) == "Instance" and model:IsA("Model") and type(name) == "string" then
+		cut(side, model, name)
+	elseif kind == "smash" and typeof(model) == "Instance" and typeof(name) == "Vector3" then
+		smash(side, model, name)
 	end
 end)
 local function dropAll(push)

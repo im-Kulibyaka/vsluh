@@ -278,5 +278,10 @@ local n = world:GetAttribute("N")
 task.wait(0.2)
 check("цикл останавливается", n > 1 and world:GetAttribute("N") == n)
 
+local One = luau.load(fs.readFile("src/client/OneStick.luau"))()
+check("один джойстик на сторону", One.take("L") and not One.take("Fly") and not One.take("SwingL") and One.take("Look") and not One.take("TurnR"))
+One.free("Fly") -- чужой джойстик место не освобождает
+check("свободно после отпускания", not One.take("Fly") and (One.free("L") or One.take("Fly")))
+
 print(`Пройдено: {passed}, ошибок: {failed}`)
 require("@lune/process").exit(if failed > 0 then 1 else 0)

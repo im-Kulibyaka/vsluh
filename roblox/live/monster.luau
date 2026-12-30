@@ -399,7 +399,7 @@ local function refresh(player)
 		end
 		gui.MonsterGrab.BackgroundTransparency = if info.acting then 0.8 else 0.5
 		gui.MonsterHide.Visible = info.active
-		gui.MonsterHide.Position = if hands then UDim2.new(1, -190, 1, -132) else UDim2.new(1, -76, 1, -270) -- у головы там джойстик
+		gui.MonsterHide.Position = if hands then UDim2.new(1, -190, 1, -132) else UDim2.new(1, -316, 1, -292) -- у головы там джойстик
 		gui.MonsterHide.Text = if info.hidden then "ПОЯВИТЬСЯ" else "СКРЫТЬСЯ"
 		gui.MonsterAttack.Visible = hands
 		gui.MonsterAttack.BackgroundTransparency = if info.acting then 0.8 else 0.5
@@ -676,7 +676,7 @@ local function morph(player, kind, humanoid, root)
 	local function pace()
 		local speed = form.WalkSpeed
 		if speed > 0 and speed ~= settings.speed and speed ~= settings.slow then
-			form.WalkSpeed = if speed < 10 and not info.free then settings.slow else settings.speed
+			form.WalkSpeed = if speed < 10 and os.clock() > (info.free or 0) then settings.slow else settings.speed
 		end
 	end
 	pace()
@@ -1089,7 +1089,11 @@ function moduleStrike(player, heavy)
 		return
 	end
 	hide(player, false)
-	info.acting, info.free = true, false
+	info.acting = true
+	if heavy then -- модуль долго держит замедление каждый кадр: удар о землю монстра не останавливает
+		info.free = os.clock() + 6
+		humanoid.WalkSpeed = KINDS[info.kind].speed
+	end
 	info.combo = if os.clock() - info.lastHit > 3 then 1 else info.combo % 2 + 1
 	local strike = if heavy then STRIKES[3] else STRIKES[info.combo]
 	local wait = if heavy then 0.75 else 0.38
@@ -1105,8 +1109,6 @@ function moduleStrike(player, heavy)
 		api.camera(player, { Shake = if heavy then 3 else 0.8 })
 		if heavy then
 			dust(root)
-			info.free = true -- модуль ещё долго держит замедление каждый кадр: после удара его не слушаем
-			humanoid.WalkSpeed = KINDS[info.kind].speed
 		end
 		local params = OverlapParams.new()
 		params.FilterDescendantsInstances = { character }
@@ -1121,11 +1123,21 @@ function moduleStrike(player, heavy)
 			end
 		end
 	end
-	task.wait(if heavy then 0.15 else 0.2)
-	if info.active then
-		pose(player, {}, if heavy then 0.3 else 0.4)
+	if heavy then -- после удара о землю сразу можно действовать; поза вернётся сама, если не начат новый удар
+		info.acting = false
+		refresh(player)
+		local mark = info.lastHit
+		task.wait(0.15)
+		if info.active and not info.acting and not info.held and info.lastHit == mark then
+			pose(player, {}, 0.3)
+		end
+		return
 	end
-	task.wait(if heavy then 0.05 else 0.2)
+	task.wait(0.2)
+	if info.active then
+		pose(player, {}, 0.4)
+	end
+	task.wait(0.2)
 	info.acting = false
 	refresh(player)
 end
