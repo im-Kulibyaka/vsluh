@@ -92,7 +92,7 @@ def wait_result(ident):
 
 def publish():
     place = env("ROBLOX_PLACE_ID")
-    output = os.path.join(ROOT, "mr.kulibyaka-baspate.rbxl")
+    output = os.path.join(ROOT, "kulibyaka-basplate.rbxl")
     subprocess.run(["rojo", "build", os.path.join(ROOT, "default.project.json"), "-o", output], check=True)
     with open(output, "rb") as file:
         data = file.read()

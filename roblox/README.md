@@ -1,8 +1,8 @@
-# mr.kulibyaka baspate
+# kulibyaka basplate
 
 Чистый baseplate для Roblox: ни меню, ни команд, ни готовых режимов. Всё остальное Claude пишет кодом во время игры, и изменения сразу срабатывают на работающих серверах.
 
-Файл игры: `mr.kulibyaka-baspate.rbxl`. Откройте его в Roblox Studio и опубликуйте: **File → Publish to Roblox**.
+Файл игры: `kulibyaka-basplate.rbxl`. Откройте его в Roblox Studio и опубликуйте: **File → Publish to Roblox**.
 
 ## Живые изменения (`tools/roblox.py`)
 
@@ -41,4 +41,4 @@ python3 tools/roblox.py publish            новая версия самой и
 - Код исполняется на сервере. На устройстве игрока работает только постоянный мост `src/client`; новый клиентский код добавляется через `publish` и появляется на новых серверах.
 - `publish` заменяет место целиком: правки, сделанные прямо в Studio, пропадут, если их нет в этой папке.
 
-Сборка: `rojo build -o mr.kulibyaka-baspate.rbxl`. Проверка: `lune run tests/run.luau`.
+Сборка: `rojo build -o kulibyaka-basplate.rbxl`. Проверка: `lune run tests/run.luau`.

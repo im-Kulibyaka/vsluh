@@ -1,4 +1,4 @@
--- Запуск: rojo build -o mr.kulibyaka-baspate.rbxl && lune run tests/run.luau
+-- Запуск: rojo build -o kulibyaka-basplate.rbxl && lune run tests/run.luau
 -- Серверный код выполняется на настоящих классах Roblox (Lune), а сервисы движка заменены заглушками.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
@@ -7,7 +7,7 @@ local task = require("@lune/task")
 local serde = require("@lune/serde")
 
 local Instance = roblox.Instance
-local place = roblox.deserializePlace(fs.readFile("mr.kulibyaka-baspate.rbxl"))
+local place = roblox.deserializePlace(fs.readFile("kulibyaka-basplate.rbxl"))
 
 -- Сигналы ------------------------------------------------------------------
 local signals = {}
