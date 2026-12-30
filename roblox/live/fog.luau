@@ -10,7 +10,13 @@ end
 local COLOR = pick() -- днём туман светлый, ночью тёмный
 local before = { FogStart = Lighting.FogStart, FogEnd = Lighting.FogEnd, FogColor = Lighting.FogColor }
 
-local NEAR, FAR = 32, 1500 -- дальность полного тумана и начала перехода
+local FAR = 1500 -- с какой дальности начинается переход
+-- Сила тумана 0..100 (ползунок FogPower в меню): дальность видимости от WEAK до THICK
+local WEAK, THICK, USUAL = 320, 14, 74
+local wanted, power = USUAL, USUAL -- выбрано и сейчас (доезжает плавно)
+local function near()
+	return WEAK * (THICK / WEAK) ^ (power / 100)
+end
 local FADE, RECOLOR = 5, 10 -- секунды: появление и смена цвета (как у смены дня и ночи)
 local EDGE = 2070 -- чуть дальше края карты
 
@@ -80,7 +86,7 @@ local function mist(character)
 			local covered = workspace:Raycast(root.Position, Vector3.new(0, 70, 0), roof) ~= nil
 			for item, share in { [near] = if covered then 0 else 1, [high] = if covered then 0 else 1 } do
 				if clouds[item] then
-					item.ParticleEmitter.Rate = if enabled then clouds[item] * share else 0
+					item.ParticleEmitter.Rate = if enabled then clouds[item] * share * math.min(power / USUAL, 1.3) else 0
 				end
 			end
 			task.wait(0.2)
@@ -152,13 +158,14 @@ local function show(amount)
 		Lighting.FogStart = 0
 		Lighting.FogColor = COLOR
 		-- Равномерно на глаз: каждую секунду туман подходит во столько же раз ближе
-		Lighting.FogEnd = FAR * (NEAR / FAR) ^ amount
+		Lighting.FogEnd = FAR * (near() / FAR) ^ amount
 		for _, item in scene.parts do
 			item.Color = COLOR
 			item.Transparency = 1 - math.min(amount * 1.4, 1)
 		end
 	end
 	workspace:SetAttribute("FogAmount", math.round(amount * 25) / 25)
+	workspace:SetAttribute("FogNear", math.round(near()))
 end
 
 local function set(on)
@@ -196,6 +203,10 @@ api.spawn(function()
 		if moved then
 			amount += math.clamp(target - amount, -delta / FADE, delta / FADE)
 		end
+		if power ~= wanted then
+			moved = true
+			power += math.clamp(wanted - power, -delta * 120, delta * 120)
+		end
 		if pick() ~= goal then
 			from, goal, progress = COLOR, pick(), 0
 		end
@@ -220,16 +231,44 @@ api.onStop(function()
 	clear()
 	workspace:SetAttribute("FogOn", nil)
 	workspace:SetAttribute("FogAmount", nil)
+	workspace:SetAttribute("FogNear", nil)
+	workspace:SetAttribute("FogPower", nil)
 end)
 
 api.eachPlayer(function(player)
 	api.connect(player.CharacterAdded, mist)
+end)
+-- Выбранная сила помнится между серверами
+local store = game:GetService("DataStoreService"):GetDataStore("Live_v1")
+workspace:SetAttribute("FogPower", wanted)
+local touched, saved = false, true
+api.spawn(function()
+	local ok, value = pcall(store.GetAsync, store, "fogPower")
+	if ok and type(value) == "number" and not touched then
+		wanted = math.clamp(value, 0, 100)
+		workspace:SetAttribute("FogPower", wanted)
+	end
+	while true do
+		task.wait(7)
+		if not saved then
+			saved = true
+			if not pcall(store.SetAsync, store, "fogPower", wanted) then
+				saved = false
+			end
+		end
+	end
 end)
 local lastPress = 0
 api.onInput(function(player, kind, value)
 	if player.UserId == game.CreatorId and kind == "button" and value == "FogToggle" and os.clock() - lastPress > 0.4 then
 		lastPress = os.clock()
 		set(not enabled)
+	end
+	local chosen = player.UserId == game.CreatorId and kind == "button" and value:match("^FogPower=(%d+)$")
+	if chosen then
+		wanted = math.clamp(tonumber(chosen) or USUAL, 0, 100)
+		touched, saved = true, false
+		workspace:SetAttribute("FogPower", wanted)
 	end
 end)
 return "Туман стоит"

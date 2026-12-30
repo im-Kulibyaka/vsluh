@@ -21,7 +21,7 @@ remote.OnClientEvent:Connect(function()
 	local camera = workspace.CurrentCamera
 	local buttons, body = {}, {}
 	for _, item in gui:GetDescendants() do
-		if item:IsA("GuiButton") and (item:GetAttribute("Live") or item.Name == "JumpButton") then
+		if item:IsA("GuiButton") and (item:GetAttribute("Live") or item:GetAttribute("Slider") or item.Name == "JumpButton") then
 			local at, size = item.AbsolutePosition, item.AbsoluteSize
 			buttons[item.Name] = `{at.X // 1},{at.Y // 1} {size.X // 1}x{size.Y // 1} {if item.Visible then "виден" else "скрыт"}`
 		end
@@ -52,8 +52,18 @@ remote.OnClientEvent:Connect(function()
 		build.reset = if button then `{button.AbsolutePosition.X // 1},{button.AbsolutePosition.Y // 1} {button.AbsoluteSize.X // 1}x{button.AbsoluteSize.Y // 1}` else "нет"
 		build.dragging, build.result = held:GetAttribute("Dragging"), held:GetAttribute("ResetResult")
 	end
+	-- Насколько прозрачны персонажи на этом экране и что показывает ползунок
+	local seen = {}
+	for _, other in Players:GetPlayers() do
+		local head = other.Character and other.Character:FindFirstChild("Head") :: BasePart?
+		if head then
+			seen[other.Name] = math.round(head.LocalTransparencyModifier * 100) / 100
+		end
+	end
+	local amount = gui:FindFirstChild("FogPower", true)
+	local slider = amount and amount:FindFirstChild("Amount") :: any
 	remote:FireServer(HttpService:JSONEncode({
 		screen = if camera then `{camera.ViewportSize.X // 1}x{camera.ViewportSize.Y // 1}` else "",
-		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, build = build, list = game:GetService("StarterGui"):GetCoreGuiEnabled(Enum.CoreGuiType.PlayerList), body = body, motion = Gait.info,
+		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, build = build, seen = seen, slider = slider and slider.Text, list = game:GetService("StarterGui"):GetCoreGuiEnabled(Enum.CoreGuiType.PlayerList), body = body, motion = Gait.info,
 	}))
 end)

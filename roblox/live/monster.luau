@@ -187,6 +187,8 @@ local function refresh(player)
 		gui.MonsterGrab.Visible = info.active
 		gui.MonsterGrab.Text = if info.held then "БРОСИТЬ" else "СХВАТИТЬ"
 		gui.MonsterGrab.BackgroundTransparency = if info.acting then 0.8 else 0.5
+		gui.MonsterHide.Visible = info.active
+		gui.MonsterHide.Text = if info.hidden then "ПОЯВИТЬСЯ" else "СКРЫТЬСЯ"
 		gui.MonsterAttack.Visible = info.active
 		gui.MonsterAttack.BackgroundTransparency = if info.acting then 0.8 else 0.5
 	end
@@ -236,7 +238,9 @@ local function view(player, active)
 		settings.HideParticles = { "Mist", "HighMist" }
 		local amount = workspace:GetAttribute("FogAmount") or 0
 		if amount > 0 then -- проявляется вместе с общим туманом, но встаёт намного дальше
-			settings.FogEnd = 1500 * (260 / 1500) ^ amount
+			-- Ползунок силы тумана меняет и зрение монстра, но слабее, чем у людей
+			local far = 260 * ((workspace:GetAttribute("FogNear") or 32) / 32) ^ 0.6
+			settings.FogEnd = 1500 * (far / 1500) ^ amount
 			settings.FogStart = 90 * (player:GetAttribute("CaveLevel") or 0) -- в пещере чисто
 		end
 		if not workspace:GetAttribute("IsDay") then -- ночью монстру чуть светлее
@@ -325,6 +329,26 @@ local function clearExtras(character)
 	end
 end
 
+-- Невидимость рисует src/client/Hidden: остальные не видят монстра совсем, он себя - полупрозрачным.
+-- Шаги слышно; удар или захват выдаёт.
+local function hide(player, on)
+	local info = state[player]
+	local character = player.Character
+	if on and (not info.active or info.busy or info.held) then
+		return
+	end
+	info.hidden = on
+	if character then
+		character:SetAttribute("Invisible", if on then true else nil)
+		for _, item in character:GetDescendants() do
+			if item:IsA("PointLight") and item:GetAttribute("MonsterPart") then
+				item.Enabled = not on
+			end
+		end
+	end
+	refresh(player)
+end
+
 -- Отпустить добычу. push - скорость броска; без неё жертва просто падает.
 local function release(player, push)
 	local info = state[player]
@@ -370,6 +394,7 @@ local function change(player, active)
 	if info.busy or not humanoid or humanoid.Health <= 0 or not root then
 		return false, "нет живого персонажа"
 	end
+	hide(player, false)
 	info.busy = true
 	release(player)
 	burst(root)
@@ -488,6 +513,7 @@ local function attack(player)
 	if not info.active or not root or not humanoid or humanoid.Health <= 0 or info.acting or info.held then
 		return
 	end
+	hide(player, false)
 	-- Правая лапа, левая лапа, обе в землю; после паузы серия начинается сначала
 	info.combo = if os.clock() - info.lastHit > 3 then 1 else info.combo % #STRIKES + 1
 	local strike = STRIKES[info.combo]
@@ -584,6 +610,7 @@ local function grab(player)
 		throw(player, character, root)
 		return
 	end
+	hide(player, false)
 	info.acting = true
 	refresh(player)
 	pose(player, REACH, 0.22, "Quad")
@@ -679,6 +706,10 @@ api.eachPlayer(function(player)
 	take.Name, take.Text, take.TextSize = "MonsterGrab", "СХВАТИТЬ", 13
 	take.Position, take.Size = UDim2.new(1, -214, 1, -62), UDim2.fromOffset(84, 84)
 	take.Parent = gui
+	local veil = hit:Clone()
+	veil.Name, veil.Text, veil.TextSize = "MonsterHide", "СКРЫТЬСЯ", 10
+	veil.Position, veil.Size = UDim2.new(1, -220, 1, -156), UDim2.fromOffset(72, 72)
+	veil.Parent = gui
 	api.add(gui, player:WaitForChild("PlayerGui"))
 	refresh(player)
 	api.connect(player:GetAttributeChangedSignal("CaveLevel"), function()
@@ -689,14 +720,14 @@ api.eachPlayer(function(player)
 	api.connect(player.CharacterAdded, function()
 		release(player)
 		local info = state[player] -- после возрождения снова человек
-		info.active, info.acting, info.joints = false, false, {}
+		info.active, info.acting, info.hidden, info.joints = false, false, false, {}
 		api.camera(player, { FieldOfView = 70 })
 		senses(player, false)
 		refresh(player)
 	end)
 end)
 
-for _, name in { "IsDay", "FogAmount" } do
+for _, name in { "IsDay", "FogAmount", "FogNear" } do
 	api.connect(workspace:GetAttributeChangedSignal(name), function()
 		for player, info in state do
 			if info.active and player.Parent then
@@ -727,11 +758,15 @@ api.onInput(function(player, kind, value)
 			attack(player)
 		elseif value == "MonsterGrab" then
 			grab(player)
+		elseif value == "MonsterHide" then
+			hide(player, not state[player].hidden)
 		end
 	elseif state[player] and kind == "key" and value == "F" then
 		attack(player)
 	elseif state[player] and kind == "key" and value == "G" then
 		grab(player)
+	elseif state[player] and kind == "key" and value == "H" then
+		hide(player, not state[player].hidden)
 	end
 end)
 

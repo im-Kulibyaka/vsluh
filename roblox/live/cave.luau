@@ -281,13 +281,15 @@ end)
 api.connect(Players.PlayerRemoving, function(player)
 	levels[player] = nil
 end)
-api.connect(workspace:GetAttributeChangedSignal("FogAmount"), function()
-	for player, level in levels do
-		if level > 0 then
-			look(player)
+for _, name in { "FogAmount", "FogNear" } do
+	api.connect(workspace:GetAttributeChangedSignal(name), function()
+		for player, level in levels do
+			if level > 0 then
+				look(player)
+			end
 		end
-	end
-end)
+	end)
+end
 api.eachPlayer(function(player)
 	-- Монстр снова стал человеком: возвращаем зрение пещеры
 	api.connect(player:GetAttributeChangedSignal("ViewAsk"), function()

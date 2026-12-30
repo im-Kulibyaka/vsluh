@@ -86,9 +86,32 @@ api.eachPlayer(function(player)
 	})
 	round(hide, 9)
 	local _, fog = row(card, 1, "FogToggle", "Туман")
-	local _, day = row(card, 2, "DayToggle", "День")
-	local _, monster = row(card, 3, "MonsterToggle", "Монстр")
-	local espRow, esp = row(card, 4, "EspToggle", "ESP")
+	-- Ползунок силы тумана: тянет его src/client/Sliders, действие в fog.luau
+	local power = make("TextButton", card, {
+		Name = "FogPower", LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Text = "", AutoButtonColor = false,
+	})
+	round(power, 9)
+	local function caption(name, side)
+		return make("TextLabel", power, {
+			Name = name, Text = "Сила тумана", Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = TEXT, BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(10, 5), Size = UDim2.new(1, -20, 0, 16), TextXAlignment = side,
+		})
+	end
+	caption("Title", Enum.TextXAlignment.Left)
+	caption("Amount", Enum.TextXAlignment.Right).Text = ""
+	local bar = make("Frame", power, {
+		Name = "Bar", Position = UDim2.new(0, 16, 1, -15), Size = UDim2.new(1, -32, 0, 6), BackgroundColor3 = DARK, BackgroundTransparency = 0.2,
+	})
+	round(bar, 3)
+	round(make("Frame", bar, { Name = "Fill", Size = UDim2.fromScale(0, 1), BackgroundColor3 = LIGHT, BackgroundTransparency = 0.2 }), 3)
+	round(make("Frame", bar, {
+		Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromOffset(16, 16), BackgroundColor3 = LIGHT,
+	}), 8)
+	power:SetAttribute("Value", workspace:GetAttribute("FogPower") or 74)
+	power:SetAttribute("Slider", "FogPower")
+	local _, day = row(card, 3, "DayToggle", "День")
+	local _, monster = row(card, 4, "MonsterToggle", "Монстр")
+	local espRow, esp = row(card, 5, "EspToggle", "ESP")
 
 	-- Свёрнутый вид: одна кнопка с тремя полосками
 	local show = button(gui, "MenuShow", {
@@ -108,6 +131,7 @@ api.eachPlayer(function(player)
 		card.Visible, show.Visible = open[player], not open[player]
 		fog(workspace:GetAttribute("FogOn"))
 		day(workspace:GetAttribute("IsDay"))
+		power:SetAttribute("Value", workspace:GetAttribute("FogPower") or 74)
 		monster(player:GetAttribute("IsMonster"))
 		esp(player:GetAttribute("EspOn"))
 		espRow.Visible = player:GetAttribute("IsMonster") == true
