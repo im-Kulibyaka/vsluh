@@ -632,7 +632,7 @@ local function morph(player, kind, humanoid, root)
 	local function pace()
 		local speed = form.WalkSpeed
 		if speed > 0 and speed ~= settings.speed and speed ~= settings.slow then
-			form.WalkSpeed = if speed < 10 then settings.slow else settings.speed
+			form.WalkSpeed = if speed < 10 and not info.free then settings.slow else settings.speed
 		end
 	end
 	pace()
@@ -984,6 +984,18 @@ local function moduleSound(character, root, name, volume)
 		copy.Parent = root
 		copy:Play()
 		Debris:AddItem(copy, 8)
+		return copy
+	end
+	return nil
+end
+-- Рык при ударе; прежний обрывается, чтобы при удержании кнопки они не накладывались
+local function snarl(info, character, root, names)
+	if info.snarl then
+		info.snarl:Destroy()
+	end
+	info.snarl = moduleSound(character, root, names[math.random(#names)], 2.2)
+	if info.snarl then
+		info.snarl.PlaybackSpeed *= 0.9 + math.random() * 0.2
 	end
 end
 
@@ -996,11 +1008,12 @@ function moduleStrike(player, heavy)
 		return
 	end
 	hide(player, false)
-	info.acting = true
+	info.acting, info.free = true, false
 	info.combo = if os.clock() - info.lastHit > 3 then 1 else info.combo % 2 + 1
 	local strike = if heavy then STRIKES[3] else STRIKES[info.combo]
 	local wait = if heavy then 0.75 else 0.38
 	refresh(player)
+	snarl(info, character, root, if heavy then { "Roar1", "Roar3" } else { "bark1", "bark2" })
 	pose(player, strike.back, wait - 0.04, "Quad")
 	task.wait(wait)
 	pose(player, strike.hit, 0.16, "Quad")
@@ -1011,6 +1024,8 @@ function moduleStrike(player, heavy)
 		api.camera(player, { Shake = if heavy then 3 else 0.8 })
 		if heavy then
 			dust(root)
+			info.free = true -- модуль ещё долго держит замедление каждый кадр: после удара его не слушаем
+			humanoid.WalkSpeed = KINDS[info.kind].speed
 		end
 		local params = OverlapParams.new()
 		params.FilterDescendantsInstances = { character }
@@ -1025,11 +1040,11 @@ function moduleStrike(player, heavy)
 			end
 		end
 	end
-	task.wait(if heavy then 0.45 else 0.2)
+	task.wait(if heavy then 0.15 else 0.2)
 	if info.active then
-		pose(player, {}, 0.4)
+		pose(player, {}, if heavy then 0.3 else 0.4)
 	end
-	task.wait(0.2)
+	task.wait(if heavy then 0.05 else 0.2)
 	info.acting = false
 	refresh(player)
 end
@@ -1160,6 +1175,7 @@ local function grab(player, pierce)
 		sound(root, KINDS[info.kind].growl(), 1.2)
 	end
 	if pierce then
+		snarl(info, character, root, { "Roar1", "Roar2", "Roar3" })
 		pose(player, STAB_BACK, 0.34, "Quad")
 		task.wait(0.36)
 		pose(player, STAB_HIT, 0.13, "Quad")

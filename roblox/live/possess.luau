@@ -7,6 +7,9 @@ local Debris = game:GetService("Debris")
 local TEXT, DARK = Color3.fromHex("#F0F1F4"), Color3.fromHex("#282A2F")
 local AWAY = CFrame.new(0, 900, 0)
 local BANG, TEARS = 365001429, { 138367509087203, 122400661694721, 96089362902673, 100897179439880 }
+local SCREAMS = { 9116454870, 9116454942, 9116454961, 9116455473, 9116455235 } -- Male Screams In Pain, ProSoundEffects
+local SPLASH = { 9119229504, 88105098975797 }
+local TweenService = game:GetService("TweenService")
 local owner, gui, card, now
 
 local function make(class, parent, properties)
@@ -174,6 +177,40 @@ local function emit(at, color, size, count, speed)
 	end)
 end
 
+-- Вспышка изнутри, красная волна и лужи крови вокруг
+local function gore(center, model)
+	local flash = make("Part", workspace, {
+		Name = "PossessWave", Shape = Enum.PartType.Ball, Material = Enum.Material.Neon, Color = Color3.fromRGB(150, 10, 14), Transparency = 0.35,
+		Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.one * 2, Position = center,
+	})
+	local light = make("PointLight", flash, { Color = Color3.fromRGB(255, 40, 30), Range = 45, Brightness = 9 })
+	local info = TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	TweenService:Create(flash, info, { Size = Vector3.one * 24, Transparency = 1 }):Play()
+	TweenService:Create(light, info, { Brightness = 0 }):Play()
+	Debris:AddItem(flash, 1)
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = { model }
+	params.RespectCanCollide = true
+	for index = 1, 8 do
+		local far = if index == 1 then 0 else math.random(3, 13)
+		local turn = math.random() * 2 * math.pi
+		local hit = workspace:Raycast(center + Vector3.new(math.cos(turn) * far, 3, math.sin(turn) * far), Vector3.new(0, -25, 0), params)
+		if hit then
+			local wide = if index == 1 then 9 else math.random(20, 50) / 10
+			local pool = make("Part", workspace, {
+				Name = "PossessBlood", Shape = Enum.PartType.Cylinder, Material = Enum.Material.Glass, Color = Color3.fromRGB(85, 4, 8), Reflectance = 0.05,
+				Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(0.12, 0.5, 0.5),
+				CFrame = CFrame.lookAlong(hit.Position + hit.Normal * 0.05, hit.Normal) * CFrame.Angles(0, math.pi / 2, 0),
+			})
+			TweenService:Create(pool, TweenInfo.new(0.7 + math.random() * 0.5, Enum.EasingStyle.Quad), { Size = Vector3.new(0.12, wide, wide) }):Play()
+			task.delay(9, function()
+				TweenService:Create(pool, TweenInfo.new(3), { Transparency = 1 }):Play()
+			end)
+			Debris:AddItem(pool, 12.5)
+		end
+	end
+end
+
 local function explode()
 	local session = now
 	local humanoid = session and alive(session.model)
@@ -190,9 +227,15 @@ local function explode()
 		Name = "PossessBurst", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one, Position = center,
 	})
 	Debris:AddItem(spot, 5)
-	emit(spot, Color3.fromRGB(120, 6, 10), 2.2, 90, 45)
-	emit(spot, Color3.fromRGB(60, 2, 6), 5, 40, 22)
-	for _, id in { BANG, TEARS[math.random(#TEARS)], TEARS[math.random(#TEARS)] } do
+	emit(spot, Color3.fromRGB(130, 6, 10), 1.1, 160, 60)
+	emit(spot, Color3.fromRGB(110, 5, 9), 2.4, 90, 42)
+	emit(spot, Color3.fromRGB(60, 2, 6), 6, 45, 20)
+	gore(center, model)
+	make("Sound", spot, {
+		SoundId = `rbxassetid://{SCREAMS[math.random(#SCREAMS)]}`, Volume = 4, RollOffMaxDistance = 350, RollOffMinDistance = 25,
+		PlaybackSpeed = 0.92 + math.random() * 0.16,
+	}):Play()
+	for _, id in { BANG, SPLASH[math.random(#SPLASH)], TEARS[math.random(#TEARS)], TEARS[math.random(#TEARS)] } do
 		make("Sound", spot, { SoundId = `rbxassetid://{id}`, Volume = 2.5, RollOffMaxDistance = 250 }):Play()
 	end
 	humanoid.Health = 0
@@ -207,6 +250,16 @@ local function explode()
 				part:SetNetworkOwner(nil)
 			end
 			local way = Vector3.new(math.random() - 0.5, math.random() * 0.8 + 0.3, math.random() - 0.5).Unit
+			if part.Transparency < 1 then -- за кусками тянется кровь
+				local trail = make("ParticleEmitter", part, {
+					Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(115, 5, 9)), LightInfluence = 0.4,
+					Size = NumberSequence.new(0.9, 0.2), Transparency = NumberSequence.new(0.1, 1), Lifetime = NumberRange.new(0.4, 0.8),
+					Speed = NumberRange.new(1, 4), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, -30, 0), Rate = 35,
+				})
+				task.delay(1.6, function()
+					trail.Enabled = false
+				end)
+			end
 			part.AssemblyLinearVelocity = way * math.random(45, 85)
 			part.AssemblyAngularVelocity = Vector3.new(math.random(-25, 25), math.random(-25, 25), math.random(-25, 25))
 		end
