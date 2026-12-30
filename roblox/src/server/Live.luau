@@ -22,6 +22,7 @@ local function remote(name: string): RemoteEvent
 end
 local inputRemote = remote("Input")
 local cameraRemote = remote("Camera")
+local viewRemote = remote("View")
 folder.Parent = ReplicatedStorage
 
 local Live = {}
@@ -168,6 +169,10 @@ local function makeApi(name: string, cleanup: { () -> () }): any
 	-- Камера игрока: { FieldOfView = 100 }, { MaxZoom = 10 }, { Shake = 2 }
 	function api.camera(player: Player, settings: { [string]: any })
 		cameraRemote:FireClient(player, settings)
+	end
+	-- Туман и свет для одного игрока: { FogEnd = 150, HideParticles = { "Mist" } }; {} возвращает общие.
+	function api.view(player: Player, settings: { [string]: any })
+		viewRemote:FireClient(player, settings)
 	end
 	return api
 end

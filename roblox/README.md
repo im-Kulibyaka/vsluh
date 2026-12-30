@@ -29,6 +29,7 @@ python3 tools/roblox.py publish            новая версия самой и
 | `api.eachPlayer(функция)` | для всех в игре и для тех, кто зайдёт |
 | `api.onInput(функция)` | клавиши, касания и кнопки с атрибутом `Live` |
 | `api.camera(игрок, {FieldOfView=, MaxZoom=, Shake=})` | камера игрока |
+| `api.view(игрок, {FogEnd=, Ambient=, HideParticles=})` | свой туман и свет для одного игрока, `{}` возвращает общие |
 | `api.add`, `api.connect`, `api.spawn`, `api.onStop` | объекты, события и циклы, которые исчезнут при отмене |
 
 Атрибуты игрока, которые понимает мост: `Fly`, `FlySpeed`, `Noclip`, `Tag`, `TagColor`.

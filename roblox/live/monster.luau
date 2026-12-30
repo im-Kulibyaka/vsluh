@@ -3,6 +3,7 @@ local api = ...
 local Players = game:GetService("Players")
 local Debris = game:GetService("Debris")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 
 local OUTFIT = 5082350605412153 -- "Wendigo", bundle 75010352959579
 -- Шаги: тяжёлая походка Zombie, прыжок Vampire (наборы Roblox). Позы, дыхание и удар ниже свои.
@@ -11,6 +12,7 @@ local ANIMATIONS = {
 	FallAnimation = 1113742092, ClimbAnimation = 619535091, SwimAnimation = 619537096,
 }
 local SCALE = 3.2
+local STEP = "rbxassetid://9125404769" -- Giant Thumpy Dinosaur Footsteps, ProSoundEffects
 local HOWL, GROWL = "rbxassetid://9113985604", "rbxassetid://9113980480"
 local monster = Players:GetHumanoidDescriptionFromOutfitId(OUTFIT)
 for name, id in ANIMATIONS do
@@ -35,7 +37,10 @@ local function sound(root, id, volume)
 	item.RollOffMaxDistance = 200
 	item.Parent = root
 	item:Play()
-	Debris:AddItem(item, 10)
+	if id ~= STEP then
+		Debris:AddItem(item, 10)
+	end
+	return item
 end
 
 local function burst(root)
@@ -134,17 +139,17 @@ local function breathe(info, character)
 	while info.active and character.Parent do
 		if not info.acting then
 			inhale = not inhale
-			pose(info, if inhale then INHALE else STAND, 1.5)
+			pose(info, if inhale then INHALE else STAND, 2)
 			if math.random() < 0.4 then
 				task.wait(0.6)
 				local neck = info.joints.Neck
 				if neck and info.active and not info.acting then
 					local twist = CFrame.Angles(math.rad(14), math.rad(math.random(-35, 35)), math.rad(math.random(-30, 30)))
-					TweenService:Create(neck.motor, TweenInfo.new(0.09), { C0 = neck.base * twist }):Play()
+					TweenService:Create(neck.motor, TweenInfo.new(0.13), { C0 = neck.base * twist }):Play()
 				end
 			end
 		end
-		task.wait(1.6)
+		task.wait(2.1)
 	end
 end
 
@@ -155,6 +160,86 @@ local function refresh(player)
 		gui.MonsterToggle.Text = if active then "Человек" else "Монстр"
 		gui.MonsterToggle.BackgroundColor3 = Color3.fromHex(if active then "#3A3D4D" else "#A3262F")
 		gui.MonsterAttack.Visible = active
+		gui.MonsterAttack.BackgroundTransparency = if state[player].acting then 0.6 else 0.15
+	end
+end
+
+-- Зрение монстра: у него туман далёкий, а живые видны сквозь него красным. Остальные видят как раньше.
+local function senses(player, active)
+	player:SetAttribute("MuteSteps", if active then true else nil)
+	player:SetAttribute("AnimSpeed", if active then 0.75 else nil)
+	api.view(player, if active
+		then {
+			FogEnd = 260, Ambient = Color3.fromRGB(95, 88, 100), OutdoorAmbient = Color3.fromRGB(95, 88, 100),
+			HideParticles = { "Mist", "HighMist" },
+		}
+		else {})
+	local old = player.PlayerGui:FindFirstChild("MonsterSight")
+	if old then
+		old:Destroy()
+	end
+	if not active then
+		return
+	end
+	local sight = Instance.new("Folder") -- подсветку в PlayerGui видит только сам игрок
+	sight.Name = "MonsterSight"
+	sight.Parent = player.PlayerGui
+	task.spawn(function()
+		while sight.Parent do
+			for _, other in Players:GetPlayers() do
+				local mark = sight:FindFirstChild(other.Name)
+				if other ~= player and other.Character then
+					if not mark then
+						mark = Instance.new("Highlight")
+						mark.Name = other.Name
+						mark.FillColor = Color3.fromRGB(255, 45, 35)
+						mark.FillTransparency = 0.6
+						mark.OutlineColor = Color3.fromRGB(255, 90, 70)
+						mark.Parent = sight
+					end
+					mark.Adornee = other.Character
+				end
+			end
+			for _, mark in sight:GetChildren() do
+				if not Players:FindFirstChild(mark.Name) then
+					mark:Destroy()
+				end
+			end
+			task.wait(1)
+		end
+	end)
+end
+
+-- Тяжёлый шаг в момент, когда вынесенная вперёд ступня начинает идти назад, то есть касается земли.
+local function footsteps(info, character)
+	local root, humanoid = character.HumanoidRootPart, character.Humanoid
+	local feet = {}
+	for _, name in { "LeftFoot", "RightFoot" } do
+		feet[name] = { last = 0, forward = false, at = 0 }
+	end
+	info.steps = 0
+	while info.active and root.Parent do
+		RunService.Heartbeat:Wait()
+		local velocity = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+		local walking = velocity.Magnitude > 3 and humanoid.FloorMaterial ~= Enum.Material.Air
+		for name, foot in feet do
+			local part = character:FindFirstChild(name)
+			if part then
+				local ahead = -root.CFrame:PointToObjectSpace(part.Position).Z
+				local moved = ahead - foot.last
+				if math.abs(moved) > 0.05 then
+					if walking and foot.forward and moved < 0 and foot.last > 0.8 and os.clock() - foot.at > 0.3 then
+						foot.at = os.clock()
+						info.steps += 1
+						local step = sound(root, STEP, 1.6)
+						step.PlaybackSpeed = 0.85 + math.random() * 0.1
+						Debris:AddItem(step, 0.9) -- в записи несколько шагов, нужен один
+					end
+					foot.forward = moved > 0
+					foot.last = ahead
+				end
+			end
+		end
 	end
 end
 
@@ -204,7 +289,7 @@ local function change(player, active)
 			mist.Parent = character
 		end
 	end
-	humanoid.WalkSpeed = if active then 40 else 16
+	humanoid.WalkSpeed = if active then 52 else 16
 	humanoid.UseJumpPower = true
 	humanoid.JumpPower = if active then 100 else 50
 	humanoid.MaxHealth = if active then 300 else 100
@@ -213,12 +298,14 @@ local function change(player, active)
 		sound(root, HOWL, 2)
 		info.joints = findJoints(character)
 		info.acting = true
-		pose(info, ROAR, 0.5, Enum.EasingStyle.Back)
+		pose(info, ROAR, 0.7, Enum.EasingStyle.Back)
 		api.camera(player, { FieldOfView = 90, Shake = 1.5 })
-		task.delay(1.8, function()
+		task.delay(2.3, function()
 			info.acting = false
+			refresh(player)
 		end)
 		task.spawn(breathe, info, character)
+		task.spawn(footsteps, info, character)
 		local head = character:FindFirstChild("Head")
 		if head then
 			local glow = Instance.new("PointLight") -- красный отсвет видно в темноте
@@ -231,6 +318,7 @@ local function change(player, active)
 	if not active then
 		api.camera(player, { FieldOfView = 70 })
 	end
+	senses(player, active)
 	refresh(player)
 	return true
 end
@@ -244,15 +332,17 @@ local function attack(player)
 		return
 	end
 	info.acting = true
-	pose(info, WINDUP, 0.35)
+	refresh(player)
+	pose(info, WINDUP, 0.5)
 	sound(root, GROWL, 1.5)
-	task.wait(0.4)
-	pose(info, SLAM, 0.14, Enum.EasingStyle.Quad)
-	task.wait(0.16)
+	task.wait(0.55)
+	pose(info, SLAM, 0.2, Enum.EasingStyle.Quad)
+	task.wait(0.22)
 	task.delay(0.35, function()
-		pose(info, STAND, 0.4)
-		task.wait(0.4)
+		pose(info, STAND, 0.55)
+		task.wait(0.5)
 		info.acting = false
+		refresh(player)
 	end)
 	if not info.active or not root.Parent then
 		return
@@ -298,12 +388,25 @@ api.eachPlayer(function(player)
 	gui.Name = "MonsterPanel"
 	gui.ResetOnSpawn = false
 	button(gui, "MonsterToggle", "Монстр", 34, "#A3262F")
-	button(gui, "MonsterAttack", "Удар", 68, "#D9622B").Visible = false
+	-- Большая круглая кнопка под правый палец, рядом с прыжком
+	local hit = button(gui, "MonsterAttack", "УДАР", 0, "#D9622B")
+	hit.AnchorPoint = Vector2.new(1, 1)
+	hit.Position = UDim2.new(1, -108, 1, -62)
+	hit.Size = UDim2.fromOffset(96, 96)
+	hit.TextSize = 20
+	hit.UICorner.CornerRadius = UDim.new(1, 0)
+	local ring = Instance.new("UIStroke")
+	ring.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	ring.Color = Color3.new(1, 1, 1)
+	ring.Thickness, ring.Transparency = 3, 0.35
+	ring.Parent = hit
+	hit.Visible = false
 	api.add(gui, player:WaitForChild("PlayerGui"))
 	api.connect(player.CharacterAdded, function()
 		local info = state[player] -- после возрождения снова человек
 		info.active, info.acting, info.joints = false, false, {}
 		api.camera(player, { FieldOfView = 70 })
+		senses(player, false)
 		refresh(player)
 	end)
 end)
@@ -318,6 +421,8 @@ api.onInput(function(player, kind, value)
 		elseif value == "MonsterAttack" then
 			attack(player)
 		end
+	elseif state[player] and kind == "key" and value == "F" then
+		attack(player)
 	end
 end)
 
