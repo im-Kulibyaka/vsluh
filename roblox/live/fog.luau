@@ -1,4 +1,5 @@
 -- Плотный тёмный туман; кнопка FogToggle в меню владельца (действует на всех).
+-- Появляется, исчезает и меняет цвет плавно; ход перехода 0..1 виден в атрибуте workspace.FogAmount.
 -- Atmosphere не подходит: ночью она чернеет, а FogEnd при ней не действует.
 local api = ...
 local Lighting = game:GetService("Lighting")
@@ -9,14 +10,13 @@ end
 local COLOR = pick() -- днём туман светлый, ночью тёмный
 local before = { FogStart = Lighting.FogStart, FogEnd = Lighting.FogEnd, FogColor = Lighting.FogColor }
 
+local NEAR, FAR = 32, 1500 -- дальность полного тумана и начала перехода
+local FADE, RECOLOR = 5, 10 -- секунды: появление и смена цвета (как у смены дня и ночи)
+local EDGE = 2070 -- чуть дальше края карты
+
 local enabled = false
-local undo: { () -> () } = {} -- что снять при выключении
-local function keep(item, parent)
-	item.Parent = parent
-	table.insert(undo, function()
-		item:Destroy()
-	end)
-end
+local clouds = {} -- дымка вокруг игроков: деталь -> частота клубов
+local scene -- небо и коробка, пока туман хоть немного виден
 
 local function cloud(name, size, puff, opacity, rate)
 	local item = Instance.new("Part")
@@ -41,11 +41,21 @@ local function cloud(name, size, puff, opacity, rate)
 	emitter.Rotation = NumberRange.new(0, 360)
 	emitter.RotSpeed = NumberRange.new(-8, 8)
 	emitter.Parent = item
+	clouds[item] = rate
+	item.Destroying:Once(function()
+		clouds[item] = nil
+	end)
 	return item
 end
 
 local function mist(character)
 	local root = character:WaitForChild("HumanoidRootPart", 10)
+	while root and not character:IsDescendantOf(workspace) do
+		if not character.Parent and not Players:GetPlayerFromCharacter(character) then
+			return
+		end
+		task.wait()
+	end
 	if not root or not enabled or character:FindFirstChild("Mist") then
 		return
 	end
@@ -54,107 +64,172 @@ local function mist(character)
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0, weld.Part1 = root, near
 	weld.Parent = near
-	keep(near, character)
+	near.Parent = character
 	-- Густой слой над головой: следует за игроком и на холмах.
 	local high = cloud("HighMist", Vector3.new(90, 30, 90), 26, 0.55, 45)
 	high.Anchored = true
 	high.Position = Vector3.new(root.Position.X, math.max(40, root.Position.Y + 27), root.Position.Z)
-	keep(high, workspace)
+	high.Parent = workspace
+	local roof = RaycastParams.new()
+	roof.FilterType = Enum.RaycastFilterType.Include
+	roof.FilterDescendantsInstances = { workspace.Terrain }
 	task.spawn(function()
 		while high.Parent and root.Parent and character.Parent do
 			high.Position = Vector3.new(root.Position.X, math.max(40, root.Position.Y + 27), root.Position.Z)
+			-- В пещере воздух почти чистый
+			local covered = workspace:Raycast(root.Position, Vector3.new(0, 70, 0), roof) ~= nil
+			for item, share in { [near] = if covered then 0.15 else 1, [high] = if covered then 0 else 1 } do
+				if clouds[item] then
+					item.ParticleEmitter.Rate = if enabled then clouds[item] * share else 0
+				end
+			end
 			task.wait(0.2)
 		end
 		high:Destroy()
 	end)
 end
 
-local function turnOff()
-	enabled = false
-	workspace:SetAttribute("FogOn", false)
-	for index = #undo, 1, -1 do
-		undo[index]()
-	end
-	table.clear(undo)
-	for name, value in before do
-		Lighting[name] = value
-	end
-end
-
-local function turnOn()
-	enabled = true
-	COLOR = pick()
-	workspace:SetAttribute("FogOn", true)
+local function build()
+	scene = { hidden = {}, parts = {} }
 	for _, item in Lighting:GetChildren() do
 		if item:IsA("Atmosphere") or item:IsA("Sky") then
 			item.Parent = nil
-			table.insert(undo, function()
-				item.Parent = Lighting
-			end)
+			table.insert(scene.hidden, item)
 		end
 	end
-	local sky = Instance.new("Sky")
-	sky.StarCount = 0
-	sky.CelestialBodiesShown = false
-	keep(sky, Lighting)
-	Lighting.FogColor = COLOR
-	Lighting.FogStart = 0
-	Lighting.FogEnd = 32
+	scene.sky = Instance.new("Sky")
+	scene.sky.StarCount = 0
+	scene.sky.CelestialBodiesShown = false
 	-- Обычный туман не закрывает небо, зато далёкая деталь полностью становится его цвета:
 	-- коробка вокруг карты выглядит сплошной пеленой.
-	local shell = Instance.new("Model")
-	shell.Name = "FogShell"
+	scene.shell = Instance.new("Model")
+	scene.shell.Name = "FogShell"
 	local function side(size, position)
 		local item = Instance.new("Part")
 		item.Anchored = true
 		item.CanCollide, item.CanQuery, item.CanTouch, item.CastShadow = false, false, false, false
 		item.Size = size
 		item.Position = position
-		item.Color = COLOR
+		item.Transparency = 1
 		item.Material = Enum.Material.SmoothPlastic
-		item.Parent = shell
+		item.Parent = scene.shell
+		table.insert(scene.parts, item)
 	end
-	side(Vector3.new(2048, 4, 2048), Vector3.new(0, 600, 0))
-	for _, sign in { -1, 1 } do
-		side(Vector3.new(4, 640, 2048), Vector3.new(1022 * sign, 290, 0))
-		side(Vector3.new(2048, 640, 4), Vector3.new(0, 290, 1022 * sign))
+	local tile = EDGE * 2 / 3 -- деталь не бывает длиннее 2048
+	for a = -1, 1 do
+		for b = -1, 1 do
+			side(Vector3.new(tile, 4, tile), Vector3.new(a * tile, 600, b * tile))
+		end
+		for _, sign in { -1, 1 } do
+			side(Vector3.new(4, 640, tile), Vector3.new(EDGE * sign, 290, a * tile))
+			side(Vector3.new(tile, 640, 4), Vector3.new(a * tile, 290, EDGE * sign))
+		end
 	end
-	keep(shell, workspace)
+	scene.shell.Parent = workspace
+end
+local function clear()
+	if scene then
+		scene.shell:Destroy()
+		scene.sky:Destroy()
+		for _, item in scene.hidden do
+			item.Parent = Lighting
+		end
+		scene = nil
+	end
+	for name, value in before do
+		Lighting[name] = value
+	end
+end
+
+local function show(amount)
+	if amount <= 0 then
+		clear()
+	else
+		if not scene then
+			build()
+		end
+		scene.sky.Parent = if amount >= 1 then Lighting else nil -- звёзды убираем, когда их уже не видно
+		Lighting.FogStart = 0
+		Lighting.FogColor = COLOR
+		-- Равномерно на глаз: каждую секунду туман подходит во столько же раз ближе
+		Lighting.FogEnd = FAR * (NEAR / FAR) ^ amount
+		for _, item in scene.parts do
+			item.Color = COLOR
+			item.Transparency = 1 - math.min(amount * 1.4, 1)
+		end
+	end
+	workspace:SetAttribute("FogAmount", math.round(amount * 25) / 25)
+end
+
+local function set(on)
+	enabled = on
+	workspace:SetAttribute("FogOn", on)
 	for _, player in Players:GetPlayers() do
-		if player.Character then
+		if on and player.Character then
 			task.spawn(mist, player.Character)
 		end
 	end
+	if not on then -- новые клубы не появляются, старые сами тают
+		local old = table.clone(clouds)
+		for item in old do
+			item.ParticleEmitter.Rate = 0
+		end
+		task.delay(9, function()
+			for item in old do
+				if not enabled then
+					item:Destroy()
+				end
+			end
+		end)
+	end
 end
-api.onStop(turnOff)
+
+set(true)
+local amount = 1 -- на новом сервере туман уже стоит
+show(amount)
+api.spawn(function()
+	local from, goal, progress = COLOR, COLOR, 1
+	while true do
+		local delta = task.wait(0.05)
+		local target = if enabled then 1 else 0
+		local moved = amount ~= target
+		if moved then
+			amount += math.clamp(target - amount, -delta / FADE, delta / FADE)
+		end
+		if pick() ~= goal then
+			from, goal, progress = COLOR, pick(), 0
+		end
+		if progress < 1 then
+			moved = true
+			progress = math.min(progress + delta / RECOLOR, 1)
+			COLOR = from:Lerp(goal, progress)
+			for item in clouds do
+				item.ParticleEmitter.Color = ColorSequence.new(COLOR)
+			end
+		end
+		if moved and (amount > 0 or scene) then
+			show(amount)
+		end
+	end
+end)
+api.onStop(function()
+	enabled = false
+	for item in table.clone(clouds) do
+		item:Destroy()
+	end
+	clear()
+	workspace:SetAttribute("FogOn", nil)
+	workspace:SetAttribute("FogAmount", nil)
+end)
 
 api.eachPlayer(function(player)
 	api.connect(player.CharacterAdded, mist)
 end)
-api.connect(workspace:GetAttributeChangedSignal("IsDay"), function()
-	if enabled and COLOR ~= pick() then
-		turnOff()
-		turnOn()
-	end
-end)
-
 local lastPress = 0
-local function toggle()
-	if enabled then
-		turnOff()
-	else
-		turnOn()
-	end
-end
 api.onInput(function(player, kind, value)
 	if player.UserId == game.CreatorId and kind == "button" and value == "FogToggle" and os.clock() - lastPress > 0.4 then
 		lastPress = os.clock()
-		toggle()
+		set(not enabled)
 	end
 end)
-toggle()
--- Проверка: выключение и повторное включение
-toggle()
-local cleared = Lighting.FogEnd == before.FogEnd and workspace:FindFirstChild("FogShell") == nil
-toggle()
-return `Туман темнее, включён: {enabled}, выключение работает: {cleared}`
+return "Туман стоит"

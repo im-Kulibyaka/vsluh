@@ -221,7 +221,11 @@ end
 local function view(player, active)
 	local settings = {}
 	if active then
-		settings = { FogEnd = 260, HideParticles = { "Mist", "HighMist" } }
+		settings.HideParticles = { "Mist", "HighMist" }
+		local amount = workspace:GetAttribute("FogAmount") or 0
+		if amount > 0 then -- проявляется вместе с общим туманом, но встаёт намного дальше
+			settings.FogEnd = 1500 * (260 / 1500) ^ amount
+		end
 		if not workspace:GetAttribute("IsDay") then -- ночью монстру чуть светлее
 			settings.Ambient, settings.OutdoorAmbient = Color3.fromRGB(95, 88, 100), Color3.fromRGB(95, 88, 100)
 		end
@@ -509,13 +513,15 @@ api.eachPlayer(function(player)
 	end)
 end)
 
-api.connect(workspace:GetAttributeChangedSignal("IsDay"), function()
-	for player, info in state do
-		if info.active and player.Parent then
-			view(player, true)
+for _, name in { "IsDay", "FogAmount" } do
+	api.connect(workspace:GetAttributeChangedSignal(name), function()
+		for player, info in state do
+			if info.active and player.Parent then
+				view(player, true)
+			end
 		end
-	end
-end)
+	end)
+end
 
 api.onInput(function(player, kind, value)
 	if state[player] and kind == "button" then

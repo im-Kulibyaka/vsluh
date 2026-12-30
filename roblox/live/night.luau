@@ -8,12 +8,12 @@ local DAY = { ClockTime = 14, Brightness = 2.5, OutdoorAmbient = Color3.fromRGB(
 local NIGHT = { ClockTime = 24, Brightness = 1, OutdoorAmbient = Color3.fromRGB(70, 75, 110) }
 
 local change
-local function set(day)
+local function set(day) -- за 10 секунд солнце проходит весь путь
 	if change then
 		change:Cancel()
 	end
 	workspace:SetAttribute("IsDay", day)
-	change = TweenService:Create(Lighting, TweenInfo.new(3), if day then DAY else NIGHT)
+	change = TweenService:Create(Lighting, TweenInfo.new(10, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), if day then DAY else NIGHT)
 	change:Play()
 end
 
