@@ -5,7 +5,7 @@ local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local NAME = "Меч"
 local HUMAN = 25 -- урон человеку: 4 удара
-local HITS = 15 -- с какого удара умирает монстр, сколько бы здоровья у него ни было (у Organator 15000)
+local SHARE = 0.05 -- урон монстру: доля его полного здоровья, 20 ударов на любого (у Organator здоровья 15000)
 local REACH, PAUSE, SWING = 8.5, 0.55, 0.13 -- длина удара, пауза между ударами, через сколько меч доходит до цели
 local THICK = 4.5 -- половина толщины монстра
 local SPLAT = { "rbxassetid://88105098975797", "rbxassetid://82260638071101" } -- те же, что в monster.luau
@@ -71,7 +71,7 @@ local function strike(character)
 			local place, monster = touch(root, model, humanoid, body)
 			if place then
 				count += 1
-				humanoid:TakeDamage(if monster then math.ceil(humanoid.MaxHealth / HITS) else HUMAN)
+				humanoid:TakeDamage(if monster then humanoid.MaxHealth * SHARE else HUMAN)
 				blood(place)
 				sound(body, SPLAT[math.random(#SPLAT)], 0.8)
 			end
