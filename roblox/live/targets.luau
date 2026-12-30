@@ -37,11 +37,11 @@ local function keep(x, z, walks)
 			if not root then
 				break
 			end
-			if walks and not humanoid.PlatformStand and math.random() < 0.4 then
+			if walks and not model:GetAttribute("Possessed") and not humanoid.PlatformStand and math.random() < 0.4 then
 				humanoid:MoveTo(home + Vector3.new(math.random(-18, 18), 0, math.random(-18, 18)))
 			end
 			-- Отбросили далеко: через несколько секунд на место
-			away = if (root.Position - home).Magnitude > 40 and not humanoid.PlatformStand then away + 1 else 0
+			away = if (root.Position - home).Magnitude > 40 and not humanoid.PlatformStand and not model:GetAttribute("Possessed") then away + 1 else 0
 			if away > 5 then
 				model:PivotTo(CFrame.new(home + Vector3.new(0, 4, 0)))
 				humanoid.Health = humanoid.MaxHealth

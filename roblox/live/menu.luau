@@ -72,6 +72,7 @@ api.eachPlayer(function(player)
 	make("UIGradient", card, { Rotation = 90, Color = ColorSequence.new(Color3.fromHex("#787B83"), Color3.fromHex("#4A4D54")) })
 	round(card, 14)
 	outline(card)
+	make("UIScale", card, { Scale = 0.78 })
 	local gap = UDim.new(0, 8)
 	make("UIPadding", card, { PaddingLeft = gap, PaddingRight = gap, PaddingTop = gap, PaddingBottom = gap })
 	make("UIListLayout", card, { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder })
@@ -113,18 +114,19 @@ api.eachPlayer(function(player)
 	local _, monster = row(card, 4, "MonsterToggle", "Вендиго")
 	local _, locust = row(card, 5, "LocustToggle", "Locust")
 	local _, organator = row(card, 6, "OrganatorToggle", "Organator")
-	local espRow, esp = row(card, 7, "EspToggle", "ESP")
+	local _, possess = row(card, 7, "PossessToggle", "Вселиться")
+	local espRow, esp = row(card, 8, "EspToggle", "ESP")
 
 	-- Свёрнутый вид: одна кнопка с тремя полосками
 	local show = button(gui, "MenuShow", {
-		Text = "", Position = UDim2.fromOffset(12, 12), Size = UDim2.fromOffset(44, 44),
+		Text = "", Position = UDim2.fromOffset(12, 12), Size = UDim2.fromOffset(36, 36),
 		BackgroundColor3 = Color3.fromHex("#6B6E75"), BackgroundTransparency = 0.5,
 	})
 	round(show, 14)
 	outline(show)
 	for line = 0, 2 do
 		make("Frame", show, {
-			Position = UDim2.fromOffset(13, 14 + line * 7), Size = UDim2.fromOffset(18, 2), BackgroundColor3 = TEXT, BorderSizePixel = 0,
+			Position = UDim2.fromOffset(10, 11 + line * 6), Size = UDim2.fromOffset(16, 2), BackgroundColor3 = TEXT, BorderSizePixel = 0,
 		})
 	end
 
@@ -137,6 +139,7 @@ api.eachPlayer(function(player)
 		monster(player:GetAttribute("MonsterKind") == "wendigo")
 		locust(player:GetAttribute("MonsterKind") == "locust")
 		organator(player:GetAttribute("MonsterKind") == "organator")
+		possess(player:GetAttribute("PossessMenu") or player:FindFirstChild("PossessTarget") ~= nil)
 		esp(player:GetAttribute("EspOn"))
 		espRow.Visible = player:GetAttribute("IsMonster") == true
 	end

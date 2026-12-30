@@ -1267,12 +1267,12 @@ api.eachPlayer(function(player)
 	hit.Name = "MonsterAttack"
 	hit.Text = "УДАР"
 	hit.Font = Enum.Font.GothamBold
-	hit.TextSize = 20
+	hit.TextSize = 16
 	hit.TextColor3 = Color3.new(1, 1, 1)
 	hit.BackgroundColor3 = Color3.fromHex("#6B6E75")
 	hit.AnchorPoint = Vector2.new(1, 1)
-	hit.Position = UDim2.new(1, -108, 1, -62)
-	hit.Size = UDim2.fromOffset(96, 96)
+	hit.Position = UDim2.new(1, -104, 1, -62)
+	hit.Size = UDim2.fromOffset(74, 74)
 	hit:SetAttribute("Live", true)
 	local round = Instance.new("UICorner")
 	round.CornerRadius = UDim.new(1, 0)
@@ -1288,17 +1288,17 @@ api.eachPlayer(function(player)
 	relay.Name = "Relay"
 	-- Кнопка захвата слева от удара; пока добыча в лапе, она же бросает
 	local take = hit:Clone()
-	take.Name, take.Text, take.TextSize = "MonsterGrab", "СХВАТИТЬ", 13
-	take.Position, take.Size = UDim2.new(1, -214, 1, -62), UDim2.fromOffset(84, 84)
+	take.Name, take.Text, take.TextSize = "MonsterGrab", "СХВАТИТЬ", 10
+	take.Position, take.Size = UDim2.new(1, -186, 1, -62), UDim2.fromOffset(62, 62)
 	take.Parent = gui
 	local veil = hit:Clone()
-	veil.Name, veil.Text, veil.TextSize = "MonsterHide", "СКРЫТЬСЯ", 10
-	veil.Position, veil.Size = UDim2.new(1, -220, 1, -156), UDim2.fromOffset(72, 72)
+	veil.Name, veil.Text, veil.TextSize = "MonsterHide", "СКРЫТЬСЯ", 8
+	veil.Position, veil.Size = UDim2.new(1, -190, 1, -132), UDim2.fromOffset(54, 54)
 	veil.Parent = gui
 	-- Способности organator: ряд слева и дуга над прыжком
 	for _, info in {
-		{ "MonsterPierce", "ПРОТКНУТЬ", UDim2.new(1, -308, 1, -62), 84, 12 }, { "MonsterRoar", "РЫК", UDim2.new(1, -302, 1, -156), 72, 13 },
-		{ "MonsterDash", "РЫВОК", UDim2.new(1, -122, 1, -168), 72, 12 }, { "MonsterHeavy", "О ЗЕМЛЮ", UDim2.new(1, -36, 1, -138), 72, 11 },
+		{ "MonsterPierce", "ПРОТКНУТЬ", UDim2.new(1, -256, 1, -62), 62, 9 }, { "MonsterRoar", "РЫК", UDim2.new(1, -252, 1, -132), 54, 11 },
+		{ "MonsterDash", "РЫВОК", UDim2.new(1, -118, 1, -146), 54, 10 }, { "MonsterHeavy", "О ЗЕМЛЮ", UDim2.new(1, -44, 1, -142), 54, 9 },
 	} do
 		local item = hit:Clone()
 		item.Name, item.Text, item.Position, item.Size, item.TextSize = info[1], info[2], info[3], UDim2.fromOffset(info[4], info[4]), info[5]
@@ -1307,6 +1307,17 @@ api.eachPlayer(function(player)
 	relay:Clone().Parent, relay.Parent = gui.MonsterHeavy, hit
 	api.add(gui, player:WaitForChild("PlayerGui"))
 	refresh(player)
+	-- Просьба о превращении из другого изменения (live/possess.luau): имя монстра или "human"
+	api.connect(player:GetAttributeChangedSignal("Become"), function()
+		local kind = player:GetAttribute("Become")
+		if kind then
+			player:SetAttribute("Become", nil)
+			local ok, err = change(player, KINDS[kind] ~= nil, if KINDS[kind] then kind else nil)
+			if not ok then
+				warn("[Монстр]", err)
+			end
+		end
+	end)
 	api.connect(player:GetAttributeChangedSignal("CaveLevel"), function()
 		if state[player].active then
 			view(player, true)
