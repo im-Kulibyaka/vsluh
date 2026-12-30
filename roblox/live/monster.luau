@@ -1,19 +1,25 @@
--- Превращение владельца игры в оборотня: тело, голова и анимации от Roblox, рост, сила и удар когтями.
+-- Превращение владельца игры в вендиго: тело и голова с рогами, анимации, рост, сила и удар когтями.
 local api = ...
 local Players = game:GetService("Players")
 local Debris = game:GetService("Debris")
 
-local OUTFIT = 131929556 -- Werewolf, Roblox
+local OUTFIT = 5082350605412153 -- "Wendigo", bundle 75010352959579
+-- Набор Werewolf от Roblox: сутулая звериная походка
 local ANIMATIONS = {
 	IdleAnimation = 1113752682, WalkAnimation = 1113751657, RunAnimation = 1113750642, JumpAnimation = 1113752285,
 	FallAnimation = 1113751889, ClimbAnimation = 1113754738, SwimAnimation = 1113752975,
 }
-local HOWL, GROWL = "rbxassetid://9120790529", "rbxassetid://9113980480"
+local HOWL, GROWL = "rbxassetid://9113985604", "rbxassetid://9113980480"
 local SLASH = "rbxassetid://522635514" -- стандартный взмах Roblox для R15
 
 local monster = Players:GetHumanoidDescriptionFromOutfitId(OUTFIT)
 for name, id in ANIMATIONS do
 	monster[name] = id
+end
+-- В наряде рога не записаны, а цвет тела зелёный: задаём сами.
+monster.HairAccessory = "97483287253992"
+for _, name in { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" } do
+	monster[name] = Color3.fromRGB(45, 42, 42)
 end
 monster.HeightScale, monster.WidthScale, monster.DepthScale, monster.HeadScale = 1.05, 1, 1, 1
 
