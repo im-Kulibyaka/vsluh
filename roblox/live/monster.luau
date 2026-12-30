@@ -399,6 +399,7 @@ local function refresh(player)
 		end
 		gui.MonsterGrab.BackgroundTransparency = if info.acting then 0.8 else 0.5
 		gui.MonsterHide.Visible = info.active
+		gui.MonsterHide.Position = if hands then UDim2.new(1, -190, 1, -132) else UDim2.new(1, -76, 1, -270) -- у головы там джойстик
 		gui.MonsterHide.Text = if info.hidden then "ПОЯВИТЬСЯ" else "СКРЫТЬСЯ"
 		gui.MonsterAttack.Visible = hands
 		gui.MonsterAttack.BackgroundTransparency = if info.acting then 0.8 else 0.5

@@ -11,9 +11,9 @@ local TweenService = game:GetService("TweenService")
 local SIZE = 4.6 -- радиус головы
 local HINGE = Vector3.new(0, -0.18, 0.3) -- ось челюсти, при радиусе 1
 local UP, LOW = -0.08, -0.5 -- высота верхней и нижней губы спереди, при радиусе 1
-local LENGTH = 15 -- длина иглы, как в src/client/VrHead
+local LENGTH = 26 -- длина иглы, как в src/client/VrHead
 local DAMAGE = { head = 1000, body = 35, limb = 15 }
-local FULL, HOLD, FAR = 3, 20, 110 -- жертв на одной игле, сколько секунд держит, дальше этого укол не засчитываем
+local FULL, HOLD, FAR = 3, 20, 150 -- жертв на одной игле, сколько секунд держит, дальше этого укол не засчитываем
 local TEXT, GREY, LINE = Color3.fromHex("#F0F1F4"), Color3.fromHex("#6B6E75"), Color3.fromHex("#C9CBD1")
 local now -- { player, character, model, needles = { R, L }, held = { [жертва] = данные } }
 
@@ -125,10 +125,11 @@ end
 local function refresh()
 	if now then
 		now.gui.HeadDrop.Visible = next(now.held) ~= nil
+		now.gui.HeadFinish.Visible = next(now.held) ~= nil
 	end
 end
 
--- Четыре джойстика (ведёт их src/client/VrHead) и кнопки атак
+-- Джойстики, ползунки рук, выпады и самонаводка (ведёт их src/client/VrHead) и кнопки атак
 local function round(gui, name, text, position, size, textSize)
 	local item = make("TextButton", nil, {
 		Name = name, Text = text, Font = Enum.Font.GothamBold, TextSize = textSize, TextColor3 = TEXT, AutoButtonColor = false,
@@ -142,15 +143,15 @@ local function round(gui, name, text, position, size, textSize)
 end
 local function panel(player)
 	local gui = make("ScreenGui", nil, { Name = "HeadPanel", ResetOnSpawn = false })
-	local function stick(name, text, x, size)
+	local function stick(name, text, x, size, y)
 		local item = make("TextButton", nil, {
 			Name = name, Text = "", AutoButtonColor = false, BackgroundColor3 = GREY, BackgroundTransparency = 0.7,
-			AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(x.X, x.Y, 1, -22), Size = UDim2.fromOffset(size, size),
+			AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(x.X, x.Y, 1, y or -22), Size = UDim2.fromOffset(size, size),
 		})
 		make("UICorner", item, { CornerRadius = UDim.new(1, 0) })
 		make("UIStroke", item, { Color = LINE, Transparency = 0.6, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
 		local knob = make("Frame", item, {
-			Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(42, 42),
+			Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.38, 0.38),
 			BackgroundColor3 = LINE, BackgroundTransparency = 0.45,
 		})
 		make("UICorner", knob, { CornerRadius = UDim.new(1, 0) })
@@ -164,12 +165,39 @@ local function panel(player)
 	stick("StickL", "ЛЕВАЯ РУКА", Vector2.new(0, 202), 104)
 	stick("StickR", "ПРАВАЯ РУКА", Vector2.new(1, -202), 104)
 	stick("StickLook", "КАМЕРА", Vector2.new(1, -76), 116)
+	stick("StickTurnL", "УГОЛ ЛЕВОЙ", Vector2.new(0, 202), 84, -146)
+	stick("StickTurnR", "УГОЛ ПРАВОЙ", Vector2.new(1, -202), 84, -146)
+	-- Ползунки: рука выдвигается туда, куда направлена игла
+	for side, x in { L = Vector2.new(0, 280), R = Vector2.new(1, -280) } do
+		local slide = make("TextButton", nil, {
+			Name = "Slide" .. side, Text = "", AutoButtonColor = false, BackgroundColor3 = GREY, BackgroundTransparency = 0.7,
+			AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(x.X, x.Y, 1, -22), Size = UDim2.fromOffset(34, 104),
+		})
+		make("UICorner", slide, { CornerRadius = UDim.new(0, 17) })
+		make("UIStroke", slide, { Color = LINE, Transparency = 0.6, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+		local knob = make("Frame", slide, {
+			Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.85), Size = UDim2.fromOffset(28, 28), BackgroundColor3 = LINE, BackgroundTransparency = 0.45,
+		})
+		make("UICorner", knob, { CornerRadius = UDim.new(1, 0) })
+		make("TextLabel", slide, {
+			Name = "Title", Text = "ДЛИНА", Font = Enum.Font.GothamBold, TextSize = 8, TextColor3 = TEXT, BackgroundTransparency = 1, TextTransparency = 0.2,
+			Position = UDim2.new(0, -8, 1, 4), Size = UDim2.new(1, 16, 0, 12),
+		})
+		slide.Parent = gui
+	end
+	-- Эти кнопки нажимает само устройство (src/client/VrHead), чтобы удар шёл без задержки
+	round(gui, "StabL", "ВЫПАД", UDim2.new(0, 308, 1, -146), 56, 10):SetAttribute("Live", nil)
+	round(gui, "StabR", "ВЫПАД", UDim2.new(1, -252, 1, -146), 56, 10):SetAttribute("Live", nil)
+	round(gui, "HeadAim", "НАВОДКА\nВКЛ", UDim2.new(1, -16, 1, -270), 54, 8):SetAttribute("Live", nil)
+	local again = round(gui, "HeadFinish", "ДОБИТЬ", UDim2.new(1, -16, 1, -210), 54, 9)
+	again:SetAttribute("Live", nil)
+	again.Visible = false
 	round(gui, "HeadBite", "УКУС", UDim2.new(1, -16, 1, -150), 54, 11)
 	round(gui, "HeadFar", "ДАЛЬНЯЯ", UDim2.new(1, -76, 1, -150), 54, 8)
-	round(gui, "HeadDrop", "СБРОСИТЬ", UDim2.new(1, -136, 1, -150), 54, 8).Visible = false
+	round(gui, "HeadDrop", "СБРОСИТЬ", UDim2.new(1, -76, 1, -210), 54, 8).Visible = false
 	-- Список для дальней атаки
 	local card = make("Frame", gui, {
-		Name = "Targets", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 12), Size = UDim2.fromOffset(170, 0), AutomaticSize = Enum.AutomaticSize.Y,
+		Name = "Targets", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -330, 0, 12), Size = UDim2.fromOffset(170, 0), AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = Color3.fromHex("#5E6169"), BackgroundTransparency = 0.45, Visible = false,
 	})
 	make("UIScale", card, { Scale = 0.78 })
@@ -428,12 +456,12 @@ local function far(id)
 	task.delay(5, function()
 		session.casting = false
 	end)
-	local long = 34
+	local long = 46
 	local needle = make("Part", nil, {
 		Name = "SkyNeedle", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Size = Vector3.new(0.5, long, 0.5),
 		Color = Color3.fromRGB(96, 92, 98), Material = Enum.Material.Metal,
 	})
-	make("SpecialMesh", needle, { MeshType = Enum.MeshType.FileMesh, MeshId = "rbxassetid://1033714", Scale = Vector3.new(0.5, long / 0.75, 0.5) })
+	make("SpecialMesh", needle, { MeshType = Enum.MeshType.FileMesh, MeshId = "rbxassetid://1033714", Scale = Vector3.new(0.65, long / 0.75, 0.65) })
 	-- остриё в точке tip, игла смотрит вдоль way
 	local function point(tip, way)
 		local right = way:Cross(Vector3.zAxis)
@@ -591,9 +619,9 @@ local function start(player)
 	local needles = {}
 	for side, x in { R = 7, L = -7 } do
 		local needle = Instance.new("Part")
-		needle.Size, needle.Color, needle.Material = Vector3.new(0.3, LENGTH, 0.3), Color3.fromRGB(96, 92, 98), Enum.Material.Metal
+		needle.Size, needle.Color, needle.Material = Vector3.new(0.4, LENGTH, 0.4), Color3.fromRGB(96, 92, 98), Enum.Material.Metal
 		local mesh = Instance.new("SpecialMesh")
-		mesh.MeshType, mesh.MeshId, mesh.Scale = Enum.MeshType.FileMesh, "rbxassetid://1033714", Vector3.new(0.26, LENGTH / 0.75, 0.26)
+		mesh.MeshType, mesh.MeshId, mesh.Scale = Enum.MeshType.FileMesh, "rbxassetid://1033714", Vector3.new(0.42, LENGTH / 0.75, 0.42)
 		mesh.Parent = needle
 		needles[side] = piece(needle, "Needle" .. side, root.CFrame * CFrame.new(x, 0, -8) * CFrame.Angles(-math.pi / 2, 0, 0))
 	end

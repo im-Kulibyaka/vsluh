@@ -1,5 +1,6 @@
--- Монстр «Голова VR» на устройстве того, кто в неё превратился. Четыре джойстика: полёт (куда смотрит камера и вбок),
--- камера и две руки-иглы. Рука остаётся там, где её оставили, как в VR; за краем круга она вытягивается вперёд; касание - укол.
+-- Монстр «Голова VR» на устройстве того, кто в неё превратился. Джойстики: полёт (куда смотрит камера и вбок), камера,
+-- место каждой руки и угол каждой руки; ползунки выдвигают руку туда, куда направлена игла. Всё остаётся там, где оставили, как в VR.
+-- Выпад колет вперёд; самонаводка держит иглы на теле ближайшего перед головой; «ДОБИТЬ» колет наколотого второй иглой.
 -- Кнопки, урон и детали: live/head.luau. Сервер отдал этому устройству владение деталями, поэтому движение видят все.
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -10,28 +11,26 @@ local Gait = require(script.Parent:WaitForChild("Gait")) :: any -- показа�
 
 local player = Players.LocalPlayer
 local gui = player:WaitForChild("PlayerGui")
-local LENGTH = 15 -- длина иглы
-local SIDE, HIGH, NEAR, DEEP = 17, 16, 7, 26 -- докуда достаёт рука: вбок, вверх и вниз, обычная и полная длина вперёд
-local STRETCH = 60 -- сколько пикселей за краем джойстика вытягивают руку полностью
+local LENGTH = 26 -- длина иглы, как в live/head.luau
+local SIDE, HIGH, NEAR, OUT = 17, 16, 5, 28 -- докуда достаёт рука: вбок, вверх и вниз, обычная длина вперёд, насколько выдвигает ползунок
+local BEND = 1.35 -- угол руки у края джойстика, радиан
 local SPEED, TURN_SPEED, BODY = 44, 2.4, 4.7 -- полёт, поворот камеры (радиан в секунду), радиус головы для столкновений
 local FAST = 26 -- с какой скоростью остриё (студов в секунду) протыкает; медленнее только касается
-local ASSIST = math.cos(math.rad(13)) -- укол по касанию доводится до части тела не дальше этого от линии иглы
+local SEEK, CONE = 95, 0.55 -- самонаводка: на сколько студов и насколько в стороне от взгляда
 
-type Hand = { side: string, sign: number, goal: Vector3, now: Vector3, stab: any, tip: Vector3?, last: { [Instance]: number }, raw: Vector2, way: Vector3? }
+type Hand = { side: string, sign: number, goal: Vector3, now: Vector3, stab: any, tip: Vector3?, last: { [Instance]: number }, raw: Vector2, way: Vector3?, turn: Vector2, out: number, long: number, face: Vector3? }
 local function newHand(side: string, sign: number): Hand
-	return { side = side, sign = sign, goal = Vector3.new(8 * sign, -2, NEAR), now = Vector3.new(5 * sign, -4, 2), stab = nil, tip = nil, last = {}, raw = Vector2.new(8 * sign / SIDE, 2 / HIGH) }
+	return { side = side, sign = sign, goal = Vector3.new(8 * sign, -2, NEAR), now = Vector3.new(5 * sign, -4, 2), stab = nil, tip = nil, last = {}, raw = Vector2.new(8 * sign / SIDE, 2 / HIGH), turn = Vector2.zero, out = 0, long = 0 }
 end
 local hands: { [string]: Hand } = {}
 local current: Model? = nil
 local seen = ""
 
--- raw: отклонение ручки, 1 - край круга; дальше края рука вытягивается вперёд
-local function aim(hand: Hand, raw: Vector2, radius: number)
+local function aim(hand: Hand, raw: Vector2) -- raw: отклонение ручки, 1 - край круга
 	hand.raw = raw
-	local far = raw.Magnitude
-	local flat = if far > 1 then raw / far else raw
-	hand.goal = Vector3.new(flat.X * SIDE, -flat.Y * HIGH, NEAR + math.clamp((far - 1) * radius / STRETCH, 0, 1) * (DEEP - NEAR))
+	hand.goal = Vector3.new(raw.X * SIDE, -raw.Y * HIGH, NEAR)
 end
+local assist = true -- самонаводка
 local sticks = { Fly = Vector2.zero, Look = Vector2.zero } -- отклонения полёта и камеры, до 1
 local ordered: any = nil -- приказ с сервера вместо пальца, для проверок
 
@@ -59,60 +58,131 @@ local function stuckOn(model: Model, needle: BasePart): boolean
 	return root ~= nil and root.AssemblyRootPart == needle
 end
 
--- Укол по касанию: рука быстро идёт вперёд и возвращается. Если рядом с линией иглы чьё-то тело, игла доводится до него
-local function stab(hand: Hand)
-	if hand.stab then
+local function trunk(body: Model): BasePart?
+	return (body:FindFirstChild("UpperTorso") or body:FindFirstChild("Torso") or body:FindFirstChild("HumanoidRootPart")) :: any
+end
+-- Кого держат на прицеле: ближайший перед головой; ищем несколько раз в секунду
+local target: Model?, sought = nil, 0
+local function seek(center: CFrame, needles: { BasePart })
+	if os.clock() - sought < 0.15 then
 		return
 	end
-	local model = current
-	local needle = model and model:FindFirstChild("Needle" .. hand.side) :: BasePart?
-	if not needle then
-		return
-	end
-	local base, forward = needle.CFrame * Vector3.new(0, -LENGTH / 2, 0), needle.CFrame.UpVector
-	local best, score = nil, ASSIST
+	sought = os.clock()
+	local best, near = nil, SEEK
 	for _, body in bodies() do
-		if not stuckOn(body, needle) then
-			for _, part in body:GetChildren() do
-				if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" and part.Transparency < 1 then
-					local way = part.Position - base
-					local match = forward:Dot(way.Unit)
-					if way.Magnitude < LENGTH + 40 and match > score then
-						best, score = part, match
-					end
-				end
+		local held = false
+		for _, needle in needles do
+			held = held or stuckOn(body, needle)
+		end
+		local part = trunk(body)
+		if part and not held then
+			local way = part.Position - center.Position
+			if way.Magnitude < near and way.Unit:Dot(center.LookVector) > CONE then
+				best, near = body, way.Magnitude
 			end
 		end
 	end
-	hand.stab = { start = os.clock(), part = best }
-	send("swing", hand.side)
+	target = best
 end
 
-local function watch(item: Instance)
-	local kind = item.Name:match("^Stick(%a+)$")
-	if not item:IsA("GuiButton") or not kind or not item:FindFirstAncestor("HeadPanel") then
+-- Быстрый выпад: короткий замах назад, рука летит вперёд и возвращается. part - куда довести остриё
+local function stab(hand: Hand, part: BasePart?)
+	if hand.stab or not current then
 		return
 	end
-	local stick = item :: GuiButton
+	if not part and assist and target and target.Parent then
+		part = trunk(target)
+	end
+	hand.stab = { start = os.clock(), part = part }
+	send("swing", hand.side)
+end
+-- Уколоть того, кто уже висит на другой игле
+local function finish()
+	local model = current
+	if not model then
+		return
+	end
+	for side, hand in hands do
+		local needle = model:FindFirstChild("Needle" .. side) :: BasePart?
+		for _, body in (if needle then bodies() else {}) :: { Model } do
+			if stuckOn(body, needle :: BasePart) then
+				stab(hands[if side == "R" then "L" else "R"], trunk(body))
+				return
+			end
+		end
+	end
+end
+
+local function press(item: GuiButton, action: () -> ())
+	item.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			action()
+			item.BackgroundTransparency = 0.2
+			task.delay(0.15, function()
+				item.BackgroundTransparency = 0.5
+			end)
+		end
+	end)
+end
+local function label(item: Instance)
+	(item :: TextButton).Text = `НАВОДКА\n{if assist then "ВКЛ" else "ВЫКЛ"}`
+end
+local function watch(item: Instance)
+	if not item:IsA("GuiButton") or not item:FindFirstAncestor("HeadPanel") then
+		return
+	end
+	local control = item :: GuiButton
+	local side = control.Name:match("^Stab([LR])$")
+	if side then
+		press(control, function()
+			if hands[side] then
+				stab(hands[side])
+			end
+		end)
+	elseif control.Name == "HeadFinish" then
+		press(control, finish)
+	elseif control.Name == "HeadAim" then
+		label(control)
+		press(control, function()
+			assist = not assist
+			label(control)
+		end)
+	end
+	local kind = control.Name:match("^Stick(%a+)$")
+	local slide = control.Name:match("^Slide([LR])$")
+	if not kind and not slide then
+		return
+	end
+	local turned = kind and kind:match("^Turn([LR])$")
 	local finger: InputObject? = nil
 	local from, moved, began = Vector2.zero, 0, 0
 	local function put(place: Vector2)
-		local hand = hands[kind :: string]
-		local radius = stick.AbsoluteSize.X / 2
-		if hand then
-			hand.raw += (place - from) / radius -- ручку ведёт движение пальца, поэтому рука не прыгает к месту касания
-			if hand.raw.Magnitude > 1 + STRETCH / radius then
-				hand.raw = hand.raw.Unit * (1 + STRETCH / radius)
-			end
-			aim(hand, hand.raw, radius)
-		else
-			local way = (place - (stick.AbsolutePosition + stick.AbsoluteSize / 2)) / radius
-			sticks[kind :: string] = if way.Magnitude > 1 then way.Unit else way
-		end
+		local step = (place - from) / (control.AbsoluteSize / 2)
 		moved += (place - from).Magnitude
 		from = place
+		-- Ручку рук ведёт движение пальца, поэтому рука не прыгает к месту касания
+		local function shift(raw: Vector2): Vector2
+			raw += step
+			return if raw.Magnitude > 1 then raw.Unit else raw
+		end
+		if slide then
+			local hand = hands[slide]
+			if hand then
+				hand.out = math.clamp(hand.out - step.Y / 1.4, 0, 1)
+			end
+		elseif turned then
+			local hand = hands[turned]
+			if hand then
+				hand.turn = shift(hand.turn)
+			end
+		elseif hands[kind :: string] then
+			aim(hands[kind :: string], shift(hands[kind :: string].raw))
+		else
+			local way = (place - (control.AbsolutePosition + control.AbsoluteSize / 2)) / (control.AbsoluteSize / 2)
+			sticks[kind :: string] = if way.Magnitude > 1 then way.Unit else way
+		end
 	end
-	stick.InputBegan:Connect(function(input)
+	control.InputBegan:Connect(function(input)
 		if not finger and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
 			finger, from, moved, began = input, Vector2.new(input.Position.X, input.Position.Y), 0, os.clock()
 			put(from)
@@ -129,26 +199,23 @@ local function watch(item: Instance)
 			return
 		end
 		finger = nil
-		local hand = hands[kind :: string]
-		if hand then
-			if hand.raw.Magnitude > 1 then
-				aim(hand, hand.raw.Unit, 1) -- отпустили за краем: рука втягивается обратно
-			end
-			if moved < 9 and os.clock() - began < 0.3 then
-				stab(hand)
-			end
-		else
-			sticks[kind :: string] = Vector2.zero
+		if turned and hands[turned] and moved < 9 and os.clock() - began < 0.3 then
+			hands[turned].turn = Vector2.zero -- короткое касание: игла снова прямо
+		elseif kind and sticks[kind] then
+			sticks[kind] = Vector2.zero
 		end
 	end)
-	local knob = stick:WaitForChild("Knob") :: Frame
+	local knob = control:WaitForChild("Knob") :: Frame
 	local drawn = RunService.RenderStepped:Connect(function()
-		local hand = hands[kind :: string]
-		local raw = if hand then hand.raw else sticks[kind :: string]
-		raw = if raw.Magnitude > 1 then raw.Unit else raw
-		knob.Position = UDim2.fromScale(0.5 + raw.X * 0.5, 0.5 + raw.Y * 0.5)
+		if slide then
+			knob.Position = UDim2.fromScale(0.5, 0.85 - 0.7 * (if hands[slide] then hands[slide].out else 0))
+			return
+		end
+		local hand = hands[turned or kind :: string]
+		local raw = if not hand then sticks[kind :: string] or Vector2.zero elseif turned then hand.turn else hand.raw
+		knob.Position = UDim2.fromScale(0.5 + raw.X * 0.4, 0.5 + raw.Y * 0.4)
 	end)
-	stick.Destroying:Once(function()
+	control.Destroying:Once(function()
 		changed:Disconnect()
 		ended:Disconnect()
 		drawn:Disconnect()
@@ -201,6 +268,11 @@ local function touch(hand: Hand, needle: BasePart, tip: Vector3, speed: number)
 	if part.Parent ~= body then -- шляпа или волосы - это голова
 		part = if part:FindFirstAncestorOfClass("Accessory") then body:FindFirstChild("Head") or part else body:FindFirstChild("HumanoidRootPart") or part
 	end
+	-- Наведённый выпад идёт в тело: рука, оказавшаяся на пути, урон не снижает
+	local aimed = hand.stab and hand.stab.part
+	if aimed and aimed.Parent == body then
+		part = aimed
+	end
 	hand.last[body] = os.clock()
 	local root = body:FindFirstChild("HumanoidRootPart") :: BasePart
 	seen = `{hand.side} {part.Name} скорость {speed // 1}`
@@ -237,7 +309,7 @@ local munch: any = nil -- укус: { start, side }
 local function start(model: Model)
 	current = model
 	hands = { R = newHand("R", 1), L = newHand("L", -1) }
-	seen, munch, ordered = "", nil, nil
+	seen, munch, ordered, target = "", nil, nil, nil
 	sticks.Fly, sticks.Look = Vector2.zero, Vector2.zero
 	task.spawn(walking, false)
 	task.spawn(zoom, 27)
@@ -247,7 +319,7 @@ local function start(model: Model)
 			munch = { start = os.clock(), side = data.side }
 		end
 	end)
-	-- Приказ с сервера (проверки): { side, x, y, stab } или { fly = {x, y}, look = {x, y}, seconds }
+	-- Приказ с сервера (проверки): { side, x, y, turn = {x, y}, out, stab }, { aim }, { finish } или { fly = {x, y}, look = {x, y}, seconds }
 	model:GetAttributeChangedSignal("Order"):Connect(function()
 		local ok, order = pcall(HttpService.JSONDecode, HttpService, model:GetAttribute("Order") :: string)
 		if not ok then
@@ -256,11 +328,23 @@ local function start(model: Model)
 		local hand = hands[order.side]
 		if hand then
 			if order.x then
-				aim(hand, Vector2.new(order.x, order.y), 52)
+				aim(hand, Vector2.new(order.x, order.y))
 			end
+			if order.turn then
+				hand.turn = Vector2.new(order.turn[1], order.turn[2])
+			end
+			hand.out = order.out or hand.out
 			if order.stab then
 				stab(hand)
 			end
+		elseif order.aim ~= nil then
+			assist = order.aim
+			local item = gui:FindFirstChild("HeadAim", true)
+			if item then
+				label(item)
+			end
+		elseif order.finish then
+			finish()
 		elseif order.seconds then
 			order.ends = os.clock() + order.seconds
 			ordered = order
@@ -344,7 +428,7 @@ RunService:BindToRenderStep("VrHead", Enum.RenderPriority.Camera.Value + 3, func
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not model or not root or not camera then
 		if current then
-			current, hands, Gait.vr, ordered, pace = nil, {}, nil, nil, Vector3.zero
+			current, hands, Gait.vr, Gait.eye, ordered, pace = nil, {}, nil, nil, nil, Vector3.zero
 			task.spawn(walking, true)
 			task.spawn(zoom, 12.5)
 			local humanoid = humanoidOf()
@@ -388,40 +472,69 @@ RunService:BindToRenderStep("VrHead", Enum.RenderPriority.Camera.Value + 3, func
 	elseif munch then
 		munch = nil
 	end
-	local head = center * sway * CFrame.new(0, 0, -lunge)
+	-- Из глаз: шар кивает слабее взгляда, поэтому, опустив глаза, видишь свои зубы и челюсть
+	local facing = center
+	if eye then
+		local pitch, yaw = look:ToOrientation()
+		facing = CFrame.new(center.Position) * CFrame.fromOrientation(pitch * 0.35, yaw, 0)
+	end
+	local head = facing * sway * CFrame.new(0, 0, -lunge)
 	local hinge, size = model:GetAttribute("Hinge"), model:GetAttribute("Size")
 	local upperAt, jawAt = skull:GetAttribute("At"), jaw:GetAttribute("At")
 	if not hinge or not size or not upperAt or not jawAt then
 		return
 	end
 	skull.CFrame = head * upperAt
+	Gait.eye = facing * (Vector3.new(0, 0.62, -0.86) * size) -- глаза: камеру туда ставит FirstBody
 	jaw.CFrame = head * CFrame.new(hinge) * CFrame.Angles(-math.rad(open), 0, 0) * CFrame.new(-hinge) * jawAt
 	for _, part in { skull, jaw } do
 		part.AssemblyLinearVelocity, part.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
 	end
 	local report = ""
+	local needles = { model:FindFirstChild("NeedleR") :: BasePart, model:FindFirstChild("NeedleL") :: BasePart }
+	seek(center, needles)
 	for side, hand in hands do
 		local needle = model:FindFirstChild("Needle" .. side) :: BasePart
 		hand.now = hand.now:Lerp(hand.goal, math.min(delta * 18, 1))
+		hand.long += (hand.out - hand.long) * math.min(delta * 18, 1)
 		local spot = hand.now + Vector3.new(0, math.sin(clock * 1.9 + hand.sign) * 0.15, 0)
 		local base = center * Vector3.new(spot.X, spot.Y, -spot.Z)
-		-- Иглы чуть сходятся впереди, как руки
-		local forward = (center * Vector3.new(spot.X * 0.6, spot.Y * 0.9, -70) - base).Unit
-		local thrust = hand.stab
+		-- Прямо: иглы чуть сходятся впереди, как руки. Джойстик угла отклоняет их от этого направления
+		local straight = Vector3.new(spot.X * 0.6 - spot.X, spot.Y * 0.9 - spot.Y, -70 + spot.Z).Unit
+		local goal = center.Rotation * CFrame.Angles(-hand.turn.Y * BEND, 0, 0) * CFrame.Angles(0, -hand.turn.X * BEND, 0) * straight
+		local busy = false
+		for _, body in (if assist and target then bodies() else {}) :: { Model } do
+			busy = busy or stuckOn(body, needle)
+		end
+		local mark = if assist and not busy and target and target.Parent then trunk(target) else nil
+		if mark and (mark.Position - base).Magnitude > 3 then
+			goal = (mark.Position - base).Unit
+		end
+		-- Направление храним относительно головы, чтобы при повороте камеры игла не отставала
+		hand.face = (hand.face or straight):Lerp(center:VectorToObjectSpace(goal), math.min(delta * 14, 1)).Unit
+		local forward = center:VectorToWorldSpace(hand.face)
+		base += forward * hand.long * OUT
+		local thrust, back = hand.stab, false
 		if thrust then
 			local passed = clock - thrust.start
-			local share = if passed < 0.1 then passed / 0.1 elseif passed < 0.17 then 1 else 1 - smooth((passed - 0.17) / 0.26)
-			local far = 16
 			local part = thrust.part
-			if passed < 0.17 and part and part.Parent then
+			if passed < 0.2 and part and part.Parent then
 				thrust.way = part.Position - base
 			end
+			local distance = if thrust.way then thrust.way.Magnitude else LENGTH + 20
+			local far = math.clamp(distance + 4 - LENGTH, -LENGTH, 50) -- остриё выходит с другой стороны тела
+			local pull = math.min(distance - LENGTH - 4, -2) -- замах: остриё не дальше тела
+			local turned = math.clamp(passed / 0.08, 0, 1) * (1 - smooth((passed - 0.28) / 0.26))
 			if thrust.way then
-				forward = forward:Lerp(thrust.way.Unit, math.min(share * 3, 1)).Unit
-				far = math.clamp(thrust.way.Magnitude + 4 - LENGTH, 4, 42)
+				forward = forward:Lerp(thrust.way.Unit, turned).Unit
 			end
-			base += forward * far * share
-			if passed > 0.43 then
+			back = passed < 0.1
+			local shift = if back then pull * passed / 0.1
+				elseif passed < 0.2 then pull + (far - pull) * (passed - 0.1) / 0.1
+				elseif passed < 0.28 then far
+				else far * (1 - smooth((passed - 0.28) / 0.26))
+			base += forward * shift
+			if passed > 0.54 then
 				hand.stab = nil
 			end
 		end
@@ -445,23 +558,15 @@ RunService:BindToRenderStep("VrHead", Enum.RenderPriority.Camera.Value + 3, func
 		needle.AssemblyLinearVelocity, needle.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
 		local tip = place * Vector3.new(0, LENGTH / 2, 0)
 		local speed = if hand.tip then (tip - hand.tip).Magnitude / math.max(delta, 1 / 240) else 0
-		if not munch then
+		if not munch and not back then
 			touch(hand, needle, tip, speed)
 		end
 		hand.tip, hand.way = tip, place.UpVector
-		report ..= ` {side} {hand.now.X // 0.1 / 10},{hand.now.Y // 0.1 / 10},{hand.now.Z // 0.1 / 10}`
+		local miss = "-"
+		if mark then
+			miss = tostring((mark.Position - base):Cross(forward).Magnitude // 0.1 / 10)
+		end
+		report ..= ` {side} {hand.now.X // 0.1 / 10},{hand.now.Y // 0.1 / 10} выдвинута {hand.long * OUT // 1} отклон {math.round(math.deg(math.acos(math.clamp(hand.face:Dot(straight), -1, 1))))} мимо {miss}`
 	end
 	Gait.vr = `рука{report} укол {seen}{if eye then " из глаз" else ""} камера {(camera.CFrame.Position - camera.Focus.Position).Magnitude // 1} скорость {root.AssemblyLinearVelocity.Magnitude // 1} рот {open // 1}`
-end)
--- Из глаз свою голову не видно, а иглы видно
-RunService:BindToRenderStep("VrHands", Enum.RenderPriority.Last.Value, function()
-	local character = player.Character
-	if current and character and not character:GetAttribute("Invisible") then
-		for _, name in { "NeedleR", "NeedleL" } do
-			local needle = current:FindFirstChild(name)
-			if needle then
-				(needle :: BasePart).LocalTransparencyModifier = 0
-			end
-		end
-	end
 end)
