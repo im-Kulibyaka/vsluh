@@ -253,7 +253,7 @@ local SKEWER_POKE = { Waist = { -10, -22, 0 }, Neck = { 12, 20, 0 } }
 -- side, high, far - где висит наколотый (вправо, над землёй, вперёд); stop - с какого расстояния колет
 local SKEWER = {
 	locust = { side = 1.6, high = 18, far = -14, stop = 13 },
-	organator = { side = 3.2, high = 29, far = -21, stop = 18 },
+	organator = { side = 3.2, high = 29, far = -24, stop = 21 },
 }
 local SQUELCH = pick({ 18512264302, 18512270266, 18512265986, 18512268597 })
 local SPLAT = pick({ 88105098975797, 82260638071101 })

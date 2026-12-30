@@ -16,7 +16,7 @@ local Reach = require(script.Parent:WaitForChild("Reach")) :: any
 
 -- Рука, которой колет: плечо, локоть, кисть. У автора Arm.L стоит справа
 local ARMS = { R = { "Arm.L.002", "Arm.L.003", "Arm.L.004" }, L = { "Arm.R.002", "Arm.R.003", "Arm.R.004" } }
-local CLAW, SPIKE = 14, 11 -- от кисти до острия и длина самого шипа
+local CLAW, SPIKE = 17, 15 -- от кисти до острия и длина самого шипа
 
 local FAST = 46 -- скорость полного бега
 local rigs = {}
@@ -131,9 +131,10 @@ local function animate(rig, model, root, humanoid, delta)
 			end
 			report ..= Reach.report(side, aim.on, world[names[3]], CLAW, goal)
 		end
+		report ..= ` кончик {side} {(world[names[3]] * CFrame.new(0, CLAW, 0)).Position.Y // 0.1 / 10}`
 		-- Шипы на кистях, видны только на устройствах
 		rig.spikes = rig.spikes or {}
-		rig.spikes[side] = rig.spikes[side] or Reach.part(rig, model, root, "Spike", Reach.DARK, Reach.cone(0.55, SPIKE))
+		rig.spikes[side] = rig.spikes[side] or Reach.part(rig, model, root, "Spike", Reach.DARK, Reach.cone(0.24, SPIKE))
 		rig.spikes[side].Transform = CFrame.new(up - stand) * world[names[3]] * CFrame.new(0, CLAW - SPIKE / 2, 0)
 	end
 	for name, bone in rig.bones do
