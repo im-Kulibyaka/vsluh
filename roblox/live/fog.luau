@@ -17,6 +17,16 @@ local wanted, power = USUAL, USUAL -- выбрано и сейчас (доезж
 local function near()
 	return WEAK * (THICK / WEAK) ^ (power / 100)
 end
+-- Высота тумана 0..100 (ползунок FogHeight): до какой отметки над землёй он доходит. Как он сходит в чистый воздух,
+-- считает src/client/Senses по высоте камеры
+local wantedHeight, height = 60, 60
+local function top()
+	return 18 * (400 / 18) ^ (height / 100)
+end
+local function thick(y) -- 1 в гуще .. 0 над туманом
+	local share = math.clamp((y / top() - 0.25) / 0.85, 0, 1)
+	return 1 - share * share * (3 - 2 * share)
+end
 local FADE, RECOLOR = 5, 10 -- секунды: появление и смена цвета (как у смены дня и ночи)
 local EDGE = 2070 -- чуть дальше края карты
 
@@ -84,7 +94,7 @@ local function mist(character)
 			high.Position = Vector3.new(root.Position.X, math.max(40, root.Position.Y + 27), root.Position.Z)
 			-- В пещере воздух чистый
 			local covered = workspace:Raycast(root.Position, Vector3.new(0, 70, 0), roof) ~= nil
-			for item, share in { [near] = if covered then 0 else 1, [high] = if covered then 0 else 1 } do
+			for item, share in { [near] = if covered then 0 else thick(near.Position.Y), [high] = if covered then 0 else thick(high.Position.Y) } do
 				if clouds[item] then
 					item.ParticleEmitter.Rate = if enabled then clouds[item] * share * math.min(power / USUAL, 1.3) else 0
 				end
@@ -166,6 +176,7 @@ local function show(amount)
 	end
 	workspace:SetAttribute("FogAmount", math.round(amount * 25) / 25)
 	workspace:SetAttribute("FogNear", math.round(near()))
+	workspace:SetAttribute("FogTop", math.round(top() * 10) / 10)
 end
 
 local function set(on)
@@ -210,6 +221,10 @@ api.spawn(function()
 			moved = true
 			power += math.clamp(wanted - power, -delta * 120, delta * 120)
 		end
+		if height ~= wantedHeight then
+			moved = true
+			height += math.clamp(wantedHeight - height, -delta * 60, delta * 60)
+		end
 		if pick() ~= goal then
 			from, goal, progress = COLOR, pick(), 0
 		end
@@ -236,6 +251,8 @@ api.onStop(function()
 	workspace:SetAttribute("FogAmount", nil)
 	workspace:SetAttribute("FogNear", nil)
 	workspace:SetAttribute("FogPower", nil)
+	workspace:SetAttribute("FogTop", nil)
+	workspace:SetAttribute("FogHeight", nil)
 end)
 
 api.eachPlayer(function(player)
@@ -243,6 +260,7 @@ api.eachPlayer(function(player)
 end)
 -- Выбор владельца помнится между серверами
 workspace:SetAttribute("FogPower", wanted)
+workspace:SetAttribute("FogHeight", wantedHeight)
 local touched, saved = false, true
 api.spawn(function()
 	local ok, value = pcall(store.GetAsync, store, "fogPower")
@@ -250,12 +268,18 @@ api.spawn(function()
 		wanted = math.clamp(value, 0, 100)
 		workspace:SetAttribute("FogPower", wanted)
 	end
+	ok, value = pcall(store.GetAsync, store, "fogHeight")
+	if ok and type(value) == "number" and not touched then
+		wantedHeight = math.clamp(value, 0, 100)
+		workspace:SetAttribute("FogHeight", wantedHeight)
+	end
 	while true do
 		task.wait(7)
 		if not saved then
 			saved = true
 			local power, on = pcall(store.SetAsync, store, "fogPower", wanted), pcall(store.SetAsync, store, "fogOn", enabled)
-			if not (power and on) then
+			local tall = pcall(store.SetAsync, store, "fogHeight", wantedHeight)
+			if not (power and on and tall) then
 				saved = false
 			end
 		end
@@ -273,6 +297,12 @@ api.onInput(function(player, kind, value)
 		wanted = math.clamp(tonumber(chosen) or USUAL, 0, 100)
 		touched, saved = true, false
 		workspace:SetAttribute("FogPower", wanted)
+	end
+	local tall = player.UserId == game.CreatorId and kind == "button" and value:match("^FogHeight=(%d+)$")
+	if tall then
+		wantedHeight = math.clamp(tonumber(tall) or 60, 0, 100)
+		touched, saved = true, false
+		workspace:SetAttribute("FogHeight", wantedHeight)
 	end
 end)
 return if enabled then "Туман стоит" else "Туман выключен"

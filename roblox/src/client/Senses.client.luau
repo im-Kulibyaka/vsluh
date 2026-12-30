@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
+local Report = require(script.Parent:WaitForChild("Gait")) :: any -- сюда же пишет показания тело, читает Report
 local viewRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("View") :: RemoteEvent
 
 local ALLOWED = {
@@ -15,21 +16,32 @@ local ALLOWED = {
 }
 local lighting = Lighting :: any
 local wanted: { [string]: any } = {}
-local shared: { [string]: any } = {} -- общее значение, чтобы вернуть его потом
+local shared: { [string]: any } = {} -- общее значение с сервера
+local placed: { [string]: any } = {} -- что последним поставили сами
 local hidden: { [string]: boolean } = {}
 local applying = false
+local clear = 0 -- 0 в гуще тумана .. 1 над ним, см. ниже
 
+local CLEAR_VIEW = 9000
 local function apply(name: string)
-	applying = true
-	lighting[name] = wanted[name]
+	local value = if wanted[name] ~= nil then wanted[name] else shared[name]
+	if name == "FogEnd" and clear > 0 and value < CLEAR_VIEW then
+		value *= (CLEAR_VIEW / value) ^ clear
+	end
+	applying = true -- сигнал об изменении может прийти прямо во время записи
+	lighting[name] = value
+	placed[name] = lighting[name]
 	applying = false
 end
 for name in ALLOWED do
 	-- Сервер поменял общий туман: запоминаем новое значение, но у игрока остаётся своё.
+	shared[name] = lighting[name]
 	Lighting:GetPropertyChangedSignal(name):Connect(function()
-		if not applying and wanted[name] ~= nil and lighting[name] ~= wanted[name] then
+		if not applying and lighting[name] ~= placed[name] then
 			shared[name] = lighting[name]
-			apply(name)
+			if wanted[name] ~= nil or name == "FogEnd" and clear > 0 then
+				apply(name)
+			end
 		end
 	end)
 end
@@ -53,18 +65,13 @@ workspace.DescendantAdded:Connect(function(item)
 end)
 
 viewRemote.OnClientEvent:Connect(function(settings: { [string]: any })
-	for name, value in shared do
-		wanted[name] = nil
-		lighting[name] = value
-	end
-	table.clear(shared)
+	table.clear(wanted)
 	table.clear(hidden)
 	for name, kind in ALLOWED do
 		if typeof(settings[name]) == kind then
-			shared[name] = lighting[name]
 			wanted[name] = settings[name]
-			apply(name)
 		end
+		apply(name)
 	end
 	if type(settings.HideParticles) == "table" then
 		for _, name in settings.HideParticles do
@@ -74,6 +81,65 @@ viewRemote.OnClientEvent:Connect(function(settings: { [string]: any })
 	for _, item in workspace:GetDescendants() do
 		particles(item)
 	end
+end)
+
+-- Высота тумана: внизу густой, к отметке FogTop плавно сходит в чистый воздух. Сверху видно лежащую пелену:
+-- это несколько полупрозрачных слоёв, каждый проявляется, когда камера поднимается над ним.
+local LAYERS = { { 0.12, 0.5 }, { 0.3, 0.42 }, { 0.5, 0.32 }, { 0.7, 0.22 }, { 0.9, 0.12 } } -- { доля высоты, плотность }
+local sheets: { { parts: { BasePart }, high: number, thick: number } } = {}
+local function sheet()
+	local folder = Instance.new("Folder")
+	folder.Name = "FogSheets"
+	for _, info in LAYERS do
+		local parts = {}
+		for _, x in { -1024, 1024 } do
+			for _, z in { -1024, 1024 } do
+				local part = Instance.new("Part")
+				part.Anchored, part.CastShadow = true, false
+				part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
+				part.Material, part.Transparency = Enum.Material.Neon, 1
+				part.Size, part.Position = Vector3.new(2048, 0.2, 2048), Vector3.new(x, 0, z)
+				part.Parent = folder
+				table.insert(parts, part)
+			end
+		end
+		table.insert(sheets, { parts = parts, high = info[1], thick = info[2] })
+	end
+	folder.Parent = workspace
+end
+local function smooth(value: number): number
+	value = math.clamp(value, 0, 1)
+	return value * value * (3 - 2 * value)
+end
+RunService:BindToRenderStep("FogHeight", Enum.RenderPriority.Camera.Value + 5, function()
+	local top, amount = workspace:GetAttribute("FogTop"), workspace:GetAttribute("FogAmount") or 0
+	local high = (workspace.CurrentCamera :: Camera).CFrame.Position.Y
+	local now = if type(top) == "number" and amount > 0 then smooth((high / top - 0.25) / 0.85) else 0
+	if now == 0 and clear == 0 then
+		return
+	end
+	if #sheets == 0 then
+		sheet()
+	end
+	if math.abs(now - clear) > 0.002 or (now == 0 or now == 1) and now ~= clear then
+		clear = now
+		apply("FogEnd")
+	end
+	local color, force = Lighting.FogColor, amount * math.clamp((workspace:GetAttribute("FogPower") or 74) / 74, 0.25, 1.2)
+	for _, item in sheets do
+		local level = (top or 0) * item.high
+		local shown = 1 - math.min(item.thick * force, 0.9) * smooth((high - level) / math.max((top or 0) * 0.35, 6))
+		for _, part in item.parts do
+			part.Transparency, part.Color = shown, color
+			part.Position = Vector3.new(part.Position.X, level, part.Position.Z)
+		end
+	end
+	-- Коробка-пелена вокруг карты сверху не нужна: открывает небо
+	local shell = workspace:FindFirstChild("FogShell")
+	for _, part in if shell then shell:GetChildren() else {} do
+		(part :: BasePart).LocalTransparencyModifier = clear
+	end
+	Report.fog = `верх {math.round(top or 0)} камера {math.round(high)} чисто {math.round(clear * 100)}% вид {math.round(Lighting.FogEnd)}`
 end)
 
 local volumes: { [any]: number } = {}

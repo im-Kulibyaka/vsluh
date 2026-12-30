@@ -12,7 +12,7 @@
     "TextChatService": { "$properties": { "ChatVersion": "TextChatService" } },
     "Workspace": {
       "$properties": { "StreamingEnabled": false },
-      "Terrain": { "$className": "Terrain", "$properties": { "Decoration": true } },
+      "Terrain": { "$className": "Terrain", "$properties": { "Decoration": true, "GrassLength": 1 } },
       "Baseplate": {
         "$className": "Part",
         "$properties": {

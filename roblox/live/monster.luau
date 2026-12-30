@@ -499,6 +499,11 @@ local function senses(player, active)
 				local shown = state[player].esp and humanoid.Health > 0
 				-- Общий туман, а не ослабленный туман монстра. Если он выключен, видно отовсюду и зоны нет.
 				local fog = Lighting.FogEnd
+				local top = workspace:GetAttribute("FogTop")
+				if top and fog < 1000 then -- кто стоит выше тумана, видит дальше (тот же расчёт, что в Senses)
+					local rise = math.clamp((head.Position.Y / top - 0.25) / 0.85, 0, 1)
+					fog *= (9000 / fog) ^ (rise * rise * (3 - 2 * rise))
+				end
 				local owner = Players:GetPlayerFromCharacter(character)
 				local cave = owner and owner:GetAttribute("CaveLevel") or 0
 				-- Из пещеры туман начинается дальше (LIMIT в cave.luau), поэтому и заметят оттуда дальше
@@ -1365,6 +1370,61 @@ local function bleed(part, count)
 	Debris:AddItem(spray, 2)
 end
 
+-- Голова лопается: брызги, красная волна, ошмётки, лужи под телом
+local function headBurst(model, head)
+	local center = head.Position
+	local spot = Instance.new("Part")
+	spot.Name, spot.Shape, spot.Material, spot.Color = "HeadBurst", Enum.PartType.Ball, Enum.Material.Neon, Color3.fromRGB(150, 10, 14)
+	spot.Anchored, spot.CanCollide, spot.CanQuery, spot.CanTouch, spot.CastShadow = true, false, false, false, false
+	spot.Size, spot.Transparency, spot.Position = Vector3.one, 0.3, center
+	local light = Instance.new("PointLight")
+	light.Color, light.Range, light.Brightness, light.Parent = Color3.fromRGB(255, 40, 30), 30, 7, spot
+	spot.Parent = workspace
+	local TweenService = game:GetService("TweenService")
+	TweenService:Create(spot, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.one * 11, Transparency = 1 }):Play()
+	TweenService:Create(light, TweenInfo.new(0.4), { Brightness = 0 }):Play()
+	Debris:AddItem(spot, 6)
+	bleed(spot, 150)
+	bleed(spot, 90)
+	sound(spot, SPLAT(), 3)
+	sound(spot, "rbxassetid://75432133026860", 2)
+	head.Transparency = 1
+	for _, item in model:GetDescendants() do
+		if item:IsA("Decal") and item:IsDescendantOf(head) then
+			item.Transparency = 1
+		elseif item:IsA("Accessory") then
+			local handle = item:FindFirstChild("Handle")
+			if handle and (handle.Position - center).Magnitude < 2.5 then
+				handle.Transparency = 1
+			end
+		end
+	end
+	for index = 1, 10 do
+		local bit = Instance.new("Part")
+		bit.Name, bit.Color, bit.Material = "HeadBit", Color3.fromRGB(math.random(80, 130), 6, 10), Enum.Material.SmoothPlastic
+		bit.Size, bit.CanTouch, bit.CanQuery = Vector3.one * (math.random(15, 45) / 100), false, false
+		bit.CFrame = CFrame.new(center) * CFrame.Angles(index, index * 2, 0)
+		bit.Parent = workspace
+		bit.AssemblyLinearVelocity = Vector3.new(math.random(-28, 28), math.random(12, 42), math.random(-28, 28))
+		Debris:AddItem(bit, 6)
+	end
+	local params = RaycastParams.new()
+	params.FilterType, params.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain, workspace.Baseplate }
+	for _ = 1, 5 do
+		local hit = workspace:Raycast(center + Vector3.new(math.random(-6, 6), 0, math.random(-6, 6)), Vector3.new(0, -60, 0), params)
+		if hit then
+			local wide = math.random(20, 55) / 10
+			local pool = Instance.new("Part")
+			pool.Name, pool.Shape, pool.Material, pool.Color = "HeadBlood", Enum.PartType.Cylinder, Enum.Material.Glass, Color3.fromRGB(85, 4, 8)
+			pool.Anchored, pool.CanCollide, pool.CanQuery, pool.CanTouch, pool.CastShadow = true, false, false, false, false
+			pool.Size, pool.CFrame = Vector3.new(0.12, 0.4, 0.4), CFrame.lookAlong(hit.Position + hit.Normal * 0.05, hit.Normal) * CFrame.Angles(0, math.pi / 2, 0)
+			pool.Parent = workspace
+			TweenService:Create(pool, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 0.4), { Size = Vector3.new(0.12, wide, wide) }):Play()
+			Debris:AddItem(pool, 11)
+		end
+	end
+end
+
 function poke(player, head)
 	local info, character = state[player], player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -1375,30 +1435,33 @@ function poke(player, head)
 	info.acting = true
 	refresh(player)
 	local part = if head then "head" else "body"
-	local back = if head then 0.38 else 0.18
-	aimAt(info, "L", 1, if head then -7 else -5, back, part)
+	local back, thrust = if head then 0.85 else 0.18, if head then 0.24 else 0.09 -- в голову бьёт медленно, с замахом
+	aimAt(info, "L", 1, if head then -8 else -5, back, part)
 	pose(player, SKEWER_HOLD, back)
 	if head then
 		voice(info, character, root, 1.6)
 	end
 	task.wait(back + 0.03)
-	aimAt(info, "L", 1, 3.5, 0.09, part, true)
-	pose(player, SKEWER_POKE, 0.09, "Quad")
-	task.wait(0.1)
+	aimAt(info, "L", 1, 3.5, thrust, part, true)
+	pose(player, SKEWER_POKE, thrust, "Quad")
+	task.wait(thrust + 0.01)
 	if info.held == held and info.figure == figure and held.root.Parent then
 		local spot = head and held.model:FindFirstChild("Head") or held.root
 		sound(held.root, SQUELCH(), 2)
 		bleed(spot, if head then 70 else 30)
 		api.camera(player, { Shake = if head then 1.8 else 0.8 })
 		if head then
-			sound(held.root, SPLAT(), 2)
-			task.wait(0.12)
+			task.wait(0.15) -- игла миг стоит в голове, потом взрыв
+			if spot.Parent then
+				headBurst(held.model, spot)
+				api.camera(player, { Shake = 2.5 })
+			end
 			held.humanoid.Health = 0
 		else
 			held.humanoid:TakeDamage(20)
 		end
 	end
-	task.wait(if head then 0.25 else 0.06)
+	task.wait(if head then 0.4 else 0.06)
 	aimAt(info, "L", if info.held then 1 else 0, -4, 0.14, part)
 	task.wait(0.14)
 	aimAt(info, "L", 0, -4, 0.25, part)
