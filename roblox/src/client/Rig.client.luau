@@ -15,6 +15,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Gait = require(script.Parent:WaitForChild("Gait")) :: any
+local Leap = require(script.Parent:WaitForChild("Leap")) :: any
+
+-- Кость -> роль в Gait для прыжка
+local ROLES = {
+	LowerTorso = "Root", MiddleTorso = "Waist", NeckHead = "Neck",
+	["UpperArm.L"] = "LeftShoulder", ["LowerArm.L"] = "LeftElbow", ["Needle.L"] = "LeftWrist",
+	["UpperArm.R"] = "RightShoulder", ["LowerArm.R"] = "RightElbow", ["Needle.R"] = "RightWrist",
+	["UpperLeg.L"] = "LeftHip", ["LowerLeg.L"] = "LeftKnee", ["UpperLeg.R"] = "RightHip", ["LowerLeg.R"] = "RightKnee",
+}
 
 local LEGS = {
 	Root = true, SMILE = true, LowerTorso = true, Waist = true,
@@ -87,7 +96,7 @@ local function build(model)
 		return nil
 	end
 	local rig = {
-		base = weld.C0, scale = model:GetAttribute("Scale") or 1, bones = {}, names = {}, joints = {}, walk = 0, run = 0, crawl = 0, low = 0, tight = false, lookUp = 0, ground = weld:GetAttribute("Ground"), moving = 0, fast = 0, legs = 0, lift = 0,
+		base = weld.C0, scale = model:GetAttribute("Scale") or 1, bones = {}, names = {}, joints = {}, leap = Leap.new(), walk = 0, run = 0, crawl = 0, low = 0, tight = false, lookUp = 0, ground = weld:GetAttribute("Ground"), moving = 0, fast = 0, legs = 0, lift = 0,
 		act = nil, actText = nil, actTime = 0, actWeight = 0, poseText = nil, started = 0, seconds = 1, style = Enum.EasingStyle.Sine, up = {},
 	}
 	local function walk(parent, index, world)
@@ -161,9 +170,15 @@ local function advance(model, rig, delta)
 	local flat = Vector3.new(velocity.X, 0, velocity.Z)
 	local speed = flat.Magnitude
 	local way = if flat:Dot(root.CFrame.LookVector) < -0.3 * speed then -1 else 1
-	local flying = math.abs(velocity.Y) > 18
+	local stand = -(rig.ground or -9)
+	local leaping = Leap.update(rig.leap, root, stand, character, delta)
+	local turns, landing = nil, 0
+	if leaping then
+		turns, landing = Leap.turns(rig.leap)
+	end
+	local flying = rig.leap.air > 0.5
 	local soft = 1 - math.exp(-delta * 9)
-	rig.moving += (math.clamp(speed / 3, 0, 1) - rig.moving) * soft
+	rig.moving += (math.clamp(speed / 3, 0, 1) * (1 - rig.leap.air) - rig.moving) * soft
 	rig.fast += (math.clamp((speed - 7) / 8, 0, 1) - rig.fast) * soft
 
 	local set, scale = model:GetAttribute("Clips"), rig.scale
@@ -235,7 +250,7 @@ local function advance(model, rig, delta)
 	local fromCrawl = crawl and sampler(crawl, rig.crawl)
 
 	-- Ноги ставим на землю в позах, в приседе и всегда у тел с другой длиной ног (Plant)
-	local legs = math.max(if fromCrawl then rig.low else 0, if model:GetAttribute("Plant") and not flying then 1 else 0) * (1 - rig.actWeight)
+	local legs = math.max(if fromCrawl then rig.low else 0, landing, if model:GetAttribute("Plant") and not flying then 1 else 0) * (1 - rig.actWeight)
 	for _, entry in rig.bones do
 		local name = entry.name
 		local above = if entry.parent then rig.bones[entry.parent] else nil
@@ -247,6 +262,14 @@ local function advance(model, rig, delta)
 		if fromAct and rig.actWeight > 0 then
 			local weight = rig.actWeight * (if act.upper and LEGS[name] then 1 - rig.moving else 1)
 			turn = turn:Lerp(fromAct(name), weight * weight * (3 - 2 * weight))
+		end
+		-- Прыжок добавляется к движению: каждая роль поворачивает кость вслед за родителем в осях тела
+		local before = if above then above.delta else ZERO
+		local jump = turns and turns[ROLES[name]]
+		entry.delta = if jump then before * jump else before
+		if jump then
+			local now = (at * turn).Rotation
+			turn = at.Rotation:Inverse() * (entry.delta * before:Inverse() * now) + turn.Position
 		end
 		local joint = rig.joints[name]
 		if joint and joint.amount > 0 then
@@ -296,7 +319,7 @@ local function advance(model, rig, delta)
 			local at = if entry then entry.now.Position else Vector3.zero
 			return `{at.X // 0.1 / 10},{at.Y // 0.1 / 10},{at.Z // 0.1 / 10}`
 		end
-		Gait.info = `кости {#rig.bones} ход {rig.moving // 0.01 / 100} бег {rig.fast // 0.01 / 100} сцена {rig.actWeight // 0.01 / 100}@{rig.actTime // 0.01 / 100} присед {rig.low // 0.01 / 100} ступня {lowest // 0.01 / 100} голова {spot("Head")} игла {spot("Needle.R")} добыча {spot("eat")}`
+		Gait.info = `кости {#rig.bones} ход {rig.moving // 0.01 / 100} бег {rig.fast // 0.01 / 100} сцена {rig.actWeight // 0.01 / 100}@{rig.actTime // 0.01 / 100} воздух {rig.leap.air // 0.01 / 100} касание {rig.leap.land // 0.01 / 100} присед {rig.low // 0.01 / 100} ступня {lowest // 0.01 / 100} голова {spot("Head")} игла {spot("Needle.R")} добыча {spot("eat")}`
 	end
 end
 

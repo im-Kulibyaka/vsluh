@@ -37,9 +37,29 @@ end
 local KINDS = {
 	wendigo = { speed = 52, jump = 100, health = 300, howl = pick({ 9113985604 }), growl = pick({ 9113980480 }) },
 	locust = locustKind("locust"),
+	-- Готовые монстры из чужого модуля: тело, движения и удар его, остальное наше
+	locust2 = { module = "locust", jump = 95 }, organator = { module = "organator", jump = 100 },
 }
+-- MainModule, 2sweett4me: require(MODULE).MorphMonster(имя, монстр) заменяет персонажа целиком
+local MODULE = 119819780800418
+local MODULE_BODIES = {
+	locust = {
+		LowerTorso = "Root", MiddleTorso = "Waist", NeckHead = "Neck",
+		["UpperArm.L"] = "LeftShoulder", ["LowerArm.L"] = "LeftElbow", ["Needle.L"] = "LeftWrist",
+		["UpperArm.R"] = "RightShoulder", ["LowerArm.R"] = "RightElbow", ["Needle.R"] = "RightWrist",
+		["UpperLeg.L"] = "LeftHip", ["LowerLeg.L"] = "LeftKnee", ["UpperLeg.R"] = "RightHip", ["LowerLeg.R"] = "RightKnee",
+	},
+	organator = { -- у автора Arm.R стоит слева, поэтому стороны по месту, а не по имени
+		Bone = "Root", ["Bone.002"] = "Waist", ["Bone.003"] = "Neck",
+		["Arm.R.002"] = "LeftShoulder", ["Arm.R.003"] = "LeftElbow", ["Arm.R.004"] = "LeftWrist",
+		["Arm.L.002"] = "RightShoulder", ["Arm.L.003"] = "RightElbow", ["Arm.L.004"] = "RightWrist",
+		["Leg.L.001"] = "LeftHip", ["Leg.L.002"] = "LeftKnee", ["Leg.R.001"] = "RightHip", ["Leg.R.002"] = "RightKnee",
+	},
+}
+local MODULE_PROPS = { heart = true, liver = true, lungs = true, brain = true } -- реквизит, виден только в сценах модуля
+local HAIR = "locust_body3" -- карточки волос: рисунок прозрачен, только если сама деталь чуть прозрачна
 -- Кнопка меню -> вид монстра
-local TOGGLES = { MonsterToggle = "wendigo", LocustToggle = "locust" }
+local TOGGLES = { MonsterToggle = "wendigo", LocustToggle = "locust", Locust2Toggle = "locust2", OrganatorToggle = "organator" }
 local whisper = pick({ 70525327802740, 126345131543916, 118418749738550, 108563959125577, 90703536163927, 103337369532698, 80809195155515 })
 local THUMP = "rbxassetid://365001429"
 local AMBIENCE = "rbxassetid://109550779401749"
@@ -344,7 +364,8 @@ local function refresh(player)
 	player:SetAttribute("EspOn", info.esp)
 	local gui = player.PlayerGui:FindFirstChild("MonsterPanel")
 	if gui then
-		gui.MonsterGrab.Visible = info.active
+		local foreign = info.active and KINDS[info.kind].module ~= nil
+		gui.MonsterGrab.Visible = info.active and not foreign -- захвата у модуля нет
 		gui.MonsterGrab.Text = if info.held then "БРОСИТЬ" else "СХВАТИТЬ"
 		gui.MonsterGrab.BackgroundTransparency = if info.acting then 0.8 else 0.5
 		gui.MonsterHide.Visible = info.active
@@ -548,6 +569,86 @@ local function release(player, push)
 	end
 end
 
+local function setRelay(player, remote)
+	local button = player.PlayerGui.MonsterPanel.MonsterAttack
+	local relay = button:FindFirstChild("Relay") or Instance.new("ObjectValue")
+	relay.Name, relay.Value = "Relay", remote
+	relay.Parent = button
+	button:SetAttribute("Send", if remote then '{"g":"attack"}' else nil)
+end
+
+-- Поставить персонажа на землю там, где игрок стоял
+local function putBack(character, ground, facing)
+	local humanoid, root = character:FindFirstChildOfClass("Humanoid"), character:FindFirstChild("HumanoidRootPart")
+	if humanoid and root then
+		local at = ground + Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2 + 0.5, 0)
+		root.AssemblyLinearVelocity = Vector3.zero
+		character:PivotTo(CFrame.lookAlong(at, facing) * root.CFrame:ToObjectSpace(character:GetPivot()))
+	end
+end
+local function placeOf(humanoid, root)
+	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+	return root.Position - Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2, 0), if look.Magnitude > 0.1 then look.Unit else -Vector3.zAxis
+end
+
+local function dropModule(player)
+	local info = state[player]
+	if info.remote then
+		info.remote:Destroy()
+		info.remote = nil
+	end
+	setRelay(player, nil)
+end
+
+-- Превращение через модуль: он сам создаёт нового персонажа
+local function morph(player, kind, humanoid, root)
+	local info, name = state[player], KINDS[kind].module
+	local ground, facing = placeOf(humanoid, root)
+	info.busy, info.swapping = true, true
+	local ok, err = pcall(function()
+		(require :: any)(MODULE).MorphMonster(player.Name, name)
+	end)
+	task.wait(0.4)
+	info.busy, info.swapping = false, false
+	local character = player.Character
+	local remote = character and character:FindFirstChild("RemoteEvent")
+	if not ok or not character or not remote or not character:FindFirstChildOfClass("Humanoid") then
+		return false, `модуль не сработал: {err}`
+	end
+	putBack(character, ground, facing) -- cave.luau переносит нового персонажа на место появления
+	-- Модуль появляется невидимым
+	local veil = character:FindFirstChild("invis")
+	if veil then
+		veil.Value = false
+	end
+	for _, item in character:GetChildren() do
+		if item:IsA("MeshPart") and not MODULE_PROPS[item.Name] then
+			item.Transparency = if item.Name == HAIR then 0.01 else 0
+		end
+	end
+	character:SetAttribute("LeapMap", HttpService:JSONEncode(MODULE_BODIES[name]))
+	character:AddTag("LeapRig")
+	local body = character:FindFirstChildOfClass("Humanoid")
+	body.UseJumpPower, body.JumpPower = true, KINDS[kind].jump
+	-- Скрипт модуля бьёт от любого касания экрана. Убираем RemoteEvent с устройства и возвращаем в другом месте:
+	-- у его скрипта ссылка пропадает, а наша кнопка получает новую (src/client/Module).
+	local stub = Instance.new("RemoteEvent")
+	stub.Name = "RemoteEvent"
+	remote.Name = "MonsterRemote"
+	remote.Parent = game:GetService("ServerStorage")
+	stub.Parent = character
+	stub.OnServerEvent:Connect(function() end) -- касания экрана не копятся в очереди
+	task.wait(0.5)
+	remote.Parent = game:GetService("ReplicatedStorage")
+	info.remote, info.kind, info.active, info.acting = remote, kind, true, false
+	setRelay(player, remote)
+	api.camera(player, { FieldOfView = 90 })
+	player:SetAttribute("IsMonster", true)
+	senses(player, true)
+	refresh(player)
+	return true
+end
+
 local function change(player, active, kind)
 	local info = state[player]
 	local character = player.Character
@@ -566,6 +667,18 @@ local function change(player, active, kind)
 		end
 	end
 	hide(player, false)
+	if active and KINDS[kind].module then
+		return morph(player, kind, humanoid, root)
+	end
+	if not active and info.active and KINDS[info.kind].module then
+		local ground, facing = placeOf(humanoid, root)
+		player:LoadCharacter() -- прежнего тела нет: модуль заменил персонажа целиком
+		task.wait(0.4)
+		if player.Character then
+			putBack(player.Character, ground, facing)
+		end
+		return true
+	end
 	info.busy = true
 	release(player)
 	burst(root)
@@ -791,6 +904,10 @@ local function attack(player)
 	if not info.active or not root or not humanoid or humanoid.Health <= 0 or info.acting or info.held then
 		return
 	end
+	if KINDS[info.kind].module then
+		hide(player, false) -- бьёт сам модуль, команду ему шлёт кнопка
+		return
+	end
 	hide(player, false)
 	if info.skin then
 		locustAttack(player, info, character, root)
@@ -880,7 +997,7 @@ local function grab(player)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not info.active or info.busy or info.acting or not (root and humanoid) or humanoid.Health <= 0 then
+	if not info.active or KINDS[info.kind].module or info.busy or info.acting or not (root and humanoid) or humanoid.Health <= 0 then
 		return
 	end
 	if info.held then
@@ -1009,6 +1126,10 @@ api.eachPlayer(function(player)
 	api.connect(player.CharacterAdded, function()
 		release(player)
 		local info = state[player] -- после возрождения снова человек
+		dropModule(player)
+		if info.swapping then
+			return -- нового персонажа создал модуль, дальше всё настроит morph
+		end
 		info.active, info.acting, info.hidden, info.joints, info.skin, info.veiled = false, false, false, {}, nil, nil
 		api.camera(player, { FieldOfView = 70 })
 		senses(player, false)
@@ -1029,6 +1150,9 @@ end
 api.connect(Players.PlayerRemoving, function(player)
 	if state[player] then
 		release(player)
+		if state[player].remote then
+			state[player].remote:Destroy()
+		end
 		state[player] = nil
 	end
 end)
