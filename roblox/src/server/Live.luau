@@ -24,6 +24,7 @@ local inputRemote = remote("Input")
 local cameraRemote = remote("Camera")
 local viewRemote = remote("View")
 local reportRemote = remote("Report")
+reportRemote.OnServerEvent:Connect(function() end) -- опоздавшие ответы не копятся в очереди
 folder.Parent = ReplicatedStorage
 
 local Live = {}

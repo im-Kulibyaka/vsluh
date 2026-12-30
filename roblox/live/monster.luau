@@ -392,6 +392,7 @@ local function change(player, active)
 	if not active then
 		api.camera(player, { FieldOfView = 70 })
 	end
+	player:SetAttribute("IsMonster", active) -- раньше зрения, чтобы cave.luau уже не вмешивался
 	senses(player, active)
 	refresh(player)
 	return true
