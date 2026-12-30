@@ -1,22 +1,62 @@
--- Скрываемое меню владельца игры. Здесь только кнопки: нажатия обрабатывают fog, night и monster,
--- а надписи берутся из атрибутов, которые они выставляют (FogOn, IsDay, IsMonster, EspOn).
+-- Скрываемое меню владельца игры: серая полупрозрачная карточка с переключателями.
+-- Здесь только вид: нажатия обрабатывают fog, night и monster, а состояние берётся из атрибутов,
+-- которые они выставляют (FogOn, IsDay, IsMonster, EspOn).
 local api = ...
-local GREY = Color3.fromHex("#6B6E75")
+local TweenService = game:GetService("TweenService")
+local TEXT, DARK, LIGHT = Color3.fromHex("#F0F1F4"), Color3.fromHex("#282A2F"), Color3.fromHex("#DEE0E5")
 
-local function button(parent, name, x, y, width, height)
-	local item = Instance.new("TextButton")
-	item.Name = name
-	item.Font = Enum.Font.GothamBold
-	item.TextSize = 12
-	item.TextColor3 = Color3.new(1, 1, 1)
-	item.BackgroundColor3 = GREY
-	item.BackgroundTransparency = 0.5
-	item.Position = UDim2.fromOffset(x, y)
-	item.Size = UDim2.fromOffset(width, height)
-	item:SetAttribute("Live", true)
-	Instance.new("UICorner").Parent = item
+local function make(class, parent, properties)
+	local item = Instance.new(class)
+	for name, value in properties do
+		item[name] = value
+	end
 	item.Parent = parent
 	return item
+end
+local function round(parent, radius)
+	make("UICorner", parent, { CornerRadius = UDim.new(0, radius) })
+end
+local function outline(parent)
+	make("UIStroke", parent, {
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = Color3.fromHex("#D6D8DE"), Transparency = 0.65, Thickness = 1,
+	})
+end
+local function button(parent, name, properties)
+	properties.Name, properties.Font, properties.TextColor3 = name, Enum.Font.GothamBold, TEXT
+	local item = make("TextButton", parent, properties)
+	item:SetAttribute("Live", true)
+	return item
+end
+
+local function row(parent, order, name, label)
+	local item = button(parent, name, {
+		LayoutOrder = order, Size = UDim2.new(1, 0, 0, 34), BackgroundColor3 = DARK, BackgroundTransparency = 0.5,
+		Text = label, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	round(item, 9)
+	make("UIPadding", item, { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 8) })
+	local track = make("Frame", item, {
+		Name = "Track", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromScale(1, 0.5), Size = UDim2.fromOffset(34, 18),
+		BackgroundColor3 = DARK, BackgroundTransparency = 0.3,
+	})
+	round(track, 9)
+	local knob = make("Frame", track, {
+		Name = "Knob", Position = UDim2.fromOffset(2, 2), Size = UDim2.fromOffset(14, 14), BackgroundColor3 = Color3.fromHex("#8B8E96"),
+	})
+	round(knob, 7)
+	local shown
+	return item, function(on)
+		on = on == true
+		if on == shown then
+			return
+		end
+		shown = on
+		local info = TweenInfo.new(0.18)
+		TweenService:Create(track, info, { BackgroundColor3 = if on then LIGHT else DARK, BackgroundTransparency = if on then 0.15 else 0.3 }):Play()
+		TweenService:Create(knob, info, {
+			Position = UDim2.fromOffset(if on then 18 else 2, 2), BackgroundColor3 = Color3.fromHex(if on then "#3C3E45" else "#8B8E96"),
+		}):Play()
+	end
 end
 
 local open = {}
@@ -24,45 +64,60 @@ api.eachPlayer(function(player)
 	if player.UserId ~= game.CreatorId then
 		return
 	end
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "MainMenu"
-	gui.ResetOnSpawn = false
-	local frame = Instance.new("Frame")
-	frame.Name = "Frame"
-	frame.AnchorPoint = Vector2.new(0, 0.5)
-	frame.Position = UDim2.new(0, 12, 0.4, 0)
-	frame.Size = UDim2.fromOffset(250, 62)
-	frame.BackgroundTransparency = 1
-	frame.Parent = gui
-	local toggle = button(frame, "MenuToggle", 0, 0, 40, 62)
-	toggle.TextSize = 22
-	local list = Instance.new("Frame")
-	list.Name = "List"
-	list.Position = UDim2.fromOffset(46, 0)
-	list.Size = UDim2.fromOffset(204, 62)
-	list.BackgroundTransparency = 1
-	list.Parent = frame
-	local fog = button(list, "FogToggle", 0, 0, 98, 28)
-	local day = button(list, "DayToggle", 104, 0, 98, 28)
-	local monster = button(list, "MonsterToggle", 0, 34, 98, 28)
-	local esp = button(list, "EspToggle", 104, 34, 98, 28)
+	local gui = make("ScreenGui", nil, { Name = "MainMenu", ResetOnSpawn = false })
+	local card = make("Frame", gui, {
+		Name = "Card", Position = UDim2.fromOffset(12, 12), Size = UDim2.fromOffset(176, 0), AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.45,
+	})
+	make("UIGradient", card, { Rotation = 90, Color = ColorSequence.new(Color3.fromHex("#787B83"), Color3.fromHex("#4A4D54")) })
+	round(card, 14)
+	outline(card)
+	local gap = UDim.new(0, 8)
+	make("UIPadding", card, { PaddingLeft = gap, PaddingRight = gap, PaddingTop = gap, PaddingBottom = gap })
+	make("UIListLayout", card, { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder })
+	local head = make("Frame", card, { Name = "Head", Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1 })
+	make("TextLabel", head, {
+		Text = "МЕНЮ", Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = Color3.fromHex("#D3D5DB"), BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -50, 1, 0), TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	local hide = button(head, "MenuHide", {
+		Text = "‹", TextSize = 20, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(40, 28),
+		BackgroundColor3 = DARK, BackgroundTransparency = 0.5,
+	})
+	round(hide, 9)
+	local _, fog = row(card, 1, "FogToggle", "Туман")
+	local _, day = row(card, 2, "DayToggle", "День")
+	local _, monster = row(card, 3, "MonsterToggle", "Монстр")
+	local espRow, esp = row(card, 4, "EspToggle", "ESP")
+
+	-- Свёрнутый вид: одна кнопка с тремя полосками
+	local show = button(gui, "MenuShow", {
+		Text = "", Position = UDim2.fromOffset(12, 12), Size = UDim2.fromOffset(44, 44),
+		BackgroundColor3 = Color3.fromHex("#6B6E75"), BackgroundTransparency = 0.5,
+	})
+	round(show, 14)
+	outline(show)
+	for line = 0, 2 do
+		make("Frame", show, {
+			Position = UDim2.fromOffset(13, 14 + line * 7), Size = UDim2.fromOffset(18, 2), BackgroundColor3 = TEXT, BorderSizePixel = 0,
+		})
+	end
 
 	open[player] = true
 	local function refresh()
-		list.Visible = open[player]
-		toggle.Text = if open[player] then "‹" else "›"
-		fog.Text = if workspace:GetAttribute("FogOn") then "Туман: ВКЛ" else "Туман: ВЫКЛ"
-		day.Text = if workspace:GetAttribute("IsDay") then "Сейчас: день" else "Сейчас: ночь"
-		monster.Text = if player:GetAttribute("IsMonster") then "Человек" else "Монстр"
-		esp.Visible = player:GetAttribute("IsMonster") == true
-		esp.Text = if player:GetAttribute("EspOn") then "ESP: ВКЛ" else "ESP: ВЫКЛ"
+		card.Visible, show.Visible = open[player], not open[player]
+		fog(workspace:GetAttribute("FogOn"))
+		day(workspace:GetAttribute("IsDay"))
+		monster(player:GetAttribute("IsMonster"))
+		esp(player:GetAttribute("EspOn"))
+		espRow.Visible = player:GetAttribute("IsMonster") == true
 	end
 	refresh()
 	api.connect(workspace.AttributeChanged, refresh)
 	api.connect(player.AttributeChanged, refresh)
 	api.onInput(function(from, kind, value)
-		if from == player and kind == "button" and value == "MenuToggle" then
-			open[player] = not open[player]
+		if from == player and kind == "button" and (value == "MenuHide" or value == "MenuShow") then
+			open[player] = value == "MenuShow"
 			refresh()
 		end
 	end)

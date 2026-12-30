@@ -55,14 +55,14 @@ local function mist(character)
 	weld.Part0, weld.Part1 = root, near
 	weld.Parent = near
 	keep(near, character)
-	-- Густой слой на высоте 25-55; если игрок выше, облако поднимается вместе с ним.
+	-- Густой слой над головой: следует за игроком и на холмах.
 	local high = cloud("HighMist", Vector3.new(90, 30, 90), 26, 0.55, 45)
 	high.Anchored = true
-	high.Position = Vector3.new(root.Position.X, 40, root.Position.Z)
+	high.Position = Vector3.new(root.Position.X, math.max(40, root.Position.Y + 27), root.Position.Z)
 	keep(high, workspace)
 	task.spawn(function()
 		while high.Parent and root.Parent and character.Parent do
-			high.Position = Vector3.new(root.Position.X, math.max(40, root.Position.Y), root.Position.Z)
+			high.Position = Vector3.new(root.Position.X, math.max(40, root.Position.Y + 27), root.Position.Z)
 			task.wait(0.2)
 		end
 		high:Destroy()
