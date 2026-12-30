@@ -39,8 +39,8 @@ local KINDS = {
 	locust = locustKind("locust"),
 	-- Готовый монстр из чужого модуля: тело, звуки и удар его, движения (src/client/Module), захваты и рывок наши
 	organator = { module = "organator", jump = 125, speed = 46, slow = 18, size = 1.25 },
-	-- Парящая голова: тело невидимо, голову и иглы ставит live/head.luau, их водит src/client/VrHead. float - высота глаз
-	head = { float = 12, speed = 38, jump = 95, health = 300, howl = pick({ 132283738952435 }), growl = LOCUST_GROWLS },
+	-- Парящая голова: тело невидимо, голову и иглы ставит live/head.luau, их водит src/client/VrHead
+	head = { float = true, speed = 38, jump = 95, health = 300, howl = pick({ 132283738952435 }), growl = LOCUST_GROWLS },
 }
 -- MainModule, 2sweett4me: require(MODULE).MorphMonster(имя, монстр) заменяет персонажа целиком
 local MODULE = 119819780800418
@@ -760,9 +760,6 @@ local function change(player, active, kind)
 	end
 	local locustNow = KINDS[info.kind].body ~= nil or KINDS[info.kind].float ~= nil
 	info.active = false
-	if info.hip then
-		humanoid.HipHeight, info.hip = info.hip, nil
-	end
 	undress(info)
 	info.figure = nil
 	api.pose(character, nil)
@@ -789,7 +786,7 @@ local function change(player, active, kind)
 		if mist then
 			mist.Parent = nil
 		end
-		character:ScaleTo(SCALE)
+		character:ScaleTo(if KINDS[info.kind].float then 1 else SCALE) -- у головы тело обычное, спрятано внутри
 		if mist then
 			mist.CFrame = root.CFrame * CFrame.new(0, 3, 0)
 			mist.Parent = character
@@ -803,8 +800,6 @@ local function change(player, active, kind)
 	humanoid.Health = humanoid.MaxHealth
 	if active and traits.float then
 		conceal(info, character)
-		info.hip = humanoid.HipHeight
-		humanoid.HipHeight = traits.float - root.Size.Y / 2
 		sound(root, traits.howl(), 2)
 		api.camera(player, { FieldOfView = 90, Shake = 1.5 })
 		task.spawn(function() -- бормочет, пока не прячется
@@ -1658,7 +1653,7 @@ api.eachPlayer(function(player)
 		if info.swapping then
 			return -- нового персонажа создал модуль, дальше всё настроит morph
 		end
-		info.active, info.acting, info.hidden, info.joints, info.skin, info.veiled, info.figure, info.hip = false, false, false, {}, nil, nil, nil, nil
+		info.active, info.acting, info.hidden, info.joints, info.skin, info.veiled, info.figure = false, false, false, {}, nil, nil, nil
 		api.camera(player, { FieldOfView = 70 })
 		senses(player, false)
 		refresh(player)

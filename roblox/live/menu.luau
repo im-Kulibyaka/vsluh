@@ -151,6 +151,12 @@ api.eachPlayer(function(player)
 		espRow.Visible = player:GetAttribute("IsMonster") == true
 	end
 	refresh()
+	api.connect(player:GetAttributeChangedSignal("MonsterKind"), function()
+		if player:GetAttribute("MonsterKind") == "head" then
+			open[player] = false -- у головы на месте меню джойстики
+			refresh()
+		end
+	end)
 	api.connect(workspace.AttributeChanged, refresh)
 	api.connect(player.AttributeChanged, refresh)
 	api.onInput(function(from, kind, value)
