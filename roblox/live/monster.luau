@@ -153,6 +153,34 @@ local function refresh(player)
 	end
 end
 
+-- ESP: силуэт и подпись с именем, расстоянием и здоровьем, видны сквозь туман и стены
+local function target(sight, character, head)
+	local light = Instance.new("Highlight")
+	light.FillColor = Color3.fromRGB(255, 45, 35)
+	light.FillTransparency = 0.6
+	light.OutlineColor = Color3.fromRGB(255, 90, 70)
+	light.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	light.Adornee = character
+	light.Parent = sight
+	local card = Instance.new("BillboardGui")
+	card.Adornee = head
+	card.AlwaysOnTop = true
+	card.LightInfluence = 0
+	card.Size = UDim2.fromOffset(130, 34)
+	card.StudsOffsetWorldSpace = Vector3.new(0, 3, 0)
+	card.ResetOnSpawn = false
+	local text = Instance.new("TextLabel")
+	text.Size = UDim2.fromScale(1, 1)
+	text.BackgroundTransparency = 1
+	text.Font = Enum.Font.GothamBold
+	text.TextSize = 13
+	text.TextColor3 = Color3.fromRGB(255, 120, 105)
+	text.TextStrokeTransparency = 0.4
+	text.Parent = card
+	card.Parent = sight
+	return { light = light, card = card, text = text }
+end
+
 -- Зрение монстра: у него туман далёкий, а живые видны сквозь него красным. Остальные видят как раньше.
 local function senses(player, active)
 	player:SetAttribute("MuteSteps", if active then true else nil)
@@ -174,27 +202,35 @@ local function senses(player, active)
 	sight.Name = "MonsterSight"
 	sight.Parent = player.PlayerGui
 	task.spawn(function()
-		while sight.Parent do
-			for _, other in Players:GetPlayers() do
-				local mark = sight:FindFirstChild(other.Name)
-				if other ~= player and other.Character then
-					if not mark then
-						mark = Instance.new("Highlight")
-						mark.Name = other.Name
-						mark.FillColor = Color3.fromRGB(255, 45, 35)
-						mark.FillTransparency = 0.6
-						mark.OutlineColor = Color3.fromRGB(255, 90, 70)
-						mark.Parent = sight
-					end
-					mark.Adornee = other.Character
+		local marks = {} -- персонаж -> { light, card, text }
+		while sight.Parent and player.Character do
+			local eye = player.Character:FindFirstChild("HumanoidRootPart")
+			for character, mark in marks do
+				if not character:IsDescendantOf(workspace) then
+					mark.light:Destroy()
+					mark.card:Destroy()
+					marks[character] = nil
 				end
 			end
-			for _, mark in sight:GetChildren() do
-				if not Players:FindFirstChild(mark.Name) then
-					mark:Destroy()
+			for _, character in workspace:GetChildren() do
+				local humanoid = character:IsA("Model") and character:FindFirstChildOfClass("Humanoid")
+				local head = humanoid and character:FindFirstChild("Head")
+				if not head or character == player.Character then
+					continue
 				end
+				local mark = marks[character]
+				if not mark then
+					mark = target(sight, character, head)
+					marks[character] = mark
+				end
+				local distance = if eye then (head.Position - eye.Position).Magnitude else 0
+				local owner = Players:GetPlayerFromCharacter(character)
+				local name = if owner then owner.DisplayName else character.Name
+				mark.text.Text = `{name}\n{math.round(distance)} м · {math.ceil(humanoid.Health)} HP`
+				mark.light.Enabled = humanoid.Health > 0
+				mark.card.Enabled = humanoid.Health > 0
 			end
-			task.wait(1)
+			task.wait(0.2)
 		end
 	end)
 end
