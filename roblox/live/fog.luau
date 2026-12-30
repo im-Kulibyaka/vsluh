@@ -191,8 +191,11 @@ local function set(on)
 	end
 end
 
-set(true)
-local amount = 1 -- на новом сервере туман уже стоит
+-- Включён ли туман и какой силы - как оставили в прошлый раз
+local store = game:GetService("DataStoreService"):GetDataStore("Live_v1")
+local found, last = pcall(store.GetAsync, store, "fogOn")
+set(not (found and last == false))
+local amount = if enabled then 1 else 0
 show(amount)
 api.spawn(function()
 	local from, goal, progress = COLOR, COLOR, 1
@@ -238,8 +241,7 @@ end)
 api.eachPlayer(function(player)
 	api.connect(player.CharacterAdded, mist)
 end)
--- Выбранная сила помнится между серверами
-local store = game:GetService("DataStoreService"):GetDataStore("Live_v1")
+-- Выбор владельца помнится между серверами
 workspace:SetAttribute("FogPower", wanted)
 local touched, saved = false, true
 api.spawn(function()
@@ -252,7 +254,8 @@ api.spawn(function()
 		task.wait(7)
 		if not saved then
 			saved = true
-			if not pcall(store.SetAsync, store, "fogPower", wanted) then
+			local power, on = pcall(store.SetAsync, store, "fogPower", wanted), pcall(store.SetAsync, store, "fogOn", enabled)
+			if not (power and on) then
 				saved = false
 			end
 		end
@@ -263,6 +266,7 @@ api.onInput(function(player, kind, value)
 	if player.UserId == game.CreatorId and kind == "button" and value == "FogToggle" and os.clock() - lastPress > 0.4 then
 		lastPress = os.clock()
 		set(not enabled)
+		saved = false
 	end
 	local chosen = player.UserId == game.CreatorId and kind == "button" and value:match("^FogPower=(%d+)$")
 	if chosen then
@@ -271,4 +275,4 @@ api.onInput(function(player, kind, value)
 		workspace:SetAttribute("FogPower", wanted)
 	end
 end)
-return "Туман стоит"
+return if enabled then "Туман стоит" else "Туман выключен"

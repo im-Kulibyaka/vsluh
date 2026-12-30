@@ -1,4 +1,4 @@
--- Время суток: сначала ночь, владелец переключает кнопкой DayToggle из меню (действует на всех).
+-- Время суток: как оставили в прошлый раз (сначала ночь), владелец переключает кнопкой DayToggle из меню (действует на всех).
 -- Состояние видно другим изменениям в атрибуте workspace.IsDay.
 local api = ...
 local Lighting = game:GetService("Lighting")
@@ -17,11 +17,15 @@ local function set(day) -- за 10 секунд солнце проходит в
 	change:Play()
 end
 
+-- Выбор помнится между серверами
+local store = game:GetService("DataStoreService"):GetDataStore("Live_v1")
+local saved = true
 local lastPress = 0
 api.onInput(function(player, kind, value)
 	if player.UserId == game.CreatorId and kind == "button" and value == "DayToggle" and os.clock() - lastPress > 0.4 then
 		lastPress = os.clock()
 		set(not workspace:GetAttribute("IsDay"))
+		saved = false
 	end
 end)
 api.onStop(function()
@@ -31,5 +35,14 @@ api.onStop(function()
 		Lighting[name] = value
 	end
 end)
-set(false)
-return "Наступает ночь"
+local ok, day = pcall(store.GetAsync, store, "isDay")
+set(ok and day == true)
+api.spawn(function()
+	while true do
+		task.wait(7)
+		if not saved then
+			saved = pcall(store.SetAsync, store, "isDay", workspace:GetAttribute("IsDay") == true)
+		end
+	end
+end)
+return if workspace:GetAttribute("IsDay") then "День" else "Наступает ночь"

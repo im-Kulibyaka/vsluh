@@ -6,7 +6,9 @@ local COLORS = {
 	{ "Белый", "#FFFFFF" }, { "Тёплый", "#FFD9A0" }, { "Красный", "#FF3B30" }, { "Оранжевый", "#FF8A1F" }, { "Жёлтый", "#FFE03A" },
 	{ "Зелёный", "#3DFF6E" }, { "Голубой", "#3AE0FF" }, { "Синий", "#3A66FF" }, { "Фиолетовый", "#A24DFF" }, { "Розовый", "#FF5FC4" },
 }
-local lamps = {} -- игрок -> { color, power, tool, on, menu }: выбор сохраняется после возрождения
+local lamps = {} -- игрок -> { color, power, tool, on, menu }: выбор помнится и на других серверах
+local store = game:GetService("DataStoreService"):GetDataStore("Live_v1")
+local unsaved = {}
 
 local function shine(player)
 	local lamp = lamps[player]
@@ -151,7 +153,9 @@ end
 
 api.eachPlayer(function(player)
 	if LAMPS[player.Name] then
-		lamps[player] = { color = 1, power = 80, on = true }
+		local ok, last = pcall(store.GetAsync, store, "lamp" .. player.UserId)
+		last = if ok and type(last) == "table" then last else {}
+		lamps[player] = { color = if COLORS[last.color] then last.color else 1, power = math.clamp(tonumber(last.power) or 80, 0, 100), on = true }
 		lamps[player].menu = menu(player)
 	end
 	api.connect(player.CharacterAdded, function()
@@ -178,6 +182,18 @@ api.onInput(function(player, kind, value)
 	else
 		return
 	end
+	unsaved[player] = lamp
 	shine(player)
+end)
+api.spawn(function()
+	while true do
+		task.wait(7)
+		for player, lamp in unsaved do
+			unsaved[player] = nil
+			if not pcall(store.SetAsync, store, "lamp" .. player.UserId, { color = lamp.color, power = lamp.power }) then
+				unsaved[player] = lamp
+			end
+		end
+	end
 end)
 return "Фонарик выдан"
