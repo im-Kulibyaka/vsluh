@@ -1,6 +1,6 @@
 -- Готовые тела Locust из магазина Roblox. Складывает заготовки в ServerStorage.MonsterBodies, надевает их monster.luau.
 -- Движения у всех из набора Locust Ai Kit: здесь они сжимаются в числа и раздаются игрокам (src/client/Rig).
--- Скрипты моделей не запускаются. Имена тел: locust - ржавое, flesh - на пробу.
+-- Скрипты моделей не запускаются. Тело locust - ржавое.
 local api = ...
 local HttpService = game:GetService("HttpService")
 local InsertService = game:GetService("InsertService")
@@ -11,16 +11,6 @@ local STEPS = "126556827742991,99382135018729,87859961098263,73060285710092"
 local HIP = 13.41 -- высота таза над землёй в наборе
 local BODIES = {
 	{ name = "locust", asset = 100181559149807, base = "Locust", scale = 1.15 }, -- Locust_MorphTemplate, sekyrra1
-	{
-		name = "flesh", asset = 139430823082724, base = "HumanoidRootPart", scale = 1.15, plant = true, -- Locust_ModelV2, Redcowfive
-		names = {
-			spine = "LowerTorso", ["spine.001"] = "MiddleTorso", ["spine.003"] = "UpperTorso",
-			["spine.004"] = "NeckHead", ["spine.005"] = "NeckTail", ["spine.006"] = "Head",
-			["upper_arm.L"] = "UpperArm.L", ["forearm.L"] = "LowerArm.L", ["hand.L"] = "Needle.L",
-			["upper_arm.R"] = "UpperArm.R", ["forearm.R"] = "LowerArm.R", ["hand.R"] = "Needle.R",
-			["thigh.L"] = "UpperLeg.L", ["shin.L"] = "LowerLeg.L", ["thigh.R"] = "UpperLeg.R", ["shin.R"] = "LowerLeg.R",
-		},
-	},
 }
 
 -- Кости по порядку от корня: своё имя, имя в наборе, место в прямой стойке (в осях монстра, вперёд -Z)

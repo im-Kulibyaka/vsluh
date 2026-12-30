@@ -112,8 +112,7 @@ api.eachPlayer(function(player)
 	local _, day = row(card, 3, "DayToggle", "День")
 	local _, monster = row(card, 4, "MonsterToggle", "Вендиго")
 	local _, locust = row(card, 5, "LocustToggle", "Locust")
-	local trialRow, trial = row(card, 6, "LocustTrialToggle", "Проба") -- видна, пока задан атрибут workspace.TrialMonster
-	local espRow, esp = row(card, 7, "EspToggle", "ESP")
+	local espRow, esp = row(card, 6, "EspToggle", "ESP")
 
 	-- Свёрнутый вид: одна кнопка с тремя полосками
 	local show = button(gui, "MenuShow", {
@@ -136,9 +135,6 @@ api.eachPlayer(function(player)
 		power:SetAttribute("Value", workspace:GetAttribute("FogPower") or 74)
 		monster(player:GetAttribute("MonsterKind") == "wendigo")
 		locust(player:GetAttribute("MonsterKind") == "locust")
-		trial(player:GetAttribute("MonsterKind") == "flesh")
-		trialRow.Visible = workspace:GetAttribute("TrialMonster") ~= nil
-		trialRow.Text = workspace:GetAttribute("TrialMonster") or ""
 		esp(player:GetAttribute("EspOn"))
 		espRow.Visible = player:GetAttribute("IsMonster") == true
 	end
