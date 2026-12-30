@@ -1,4 +1,4 @@
--- Фонарик владельцу игры. Нажатие включает и выключает свет, после возрождения выдаётся снова.
+-- Фонарик каждому игроку. Нажатие включает и выключает свет, после возрождения выдаётся снова.
 local api = ...
 local function part(name, size, color, material)
 	local item = Instance.new("Part")
@@ -47,9 +47,6 @@ local function give(player)
 end
 
 api.eachPlayer(function(player)
-	if player.UserId ~= game.CreatorId then
-		return
-	end
 	api.connect(player.CharacterAdded, function()
 		task.wait(0.5)
 		give(player)
