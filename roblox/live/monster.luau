@@ -672,7 +672,9 @@ local function change(player, active, kind)
 	end
 	if not active and info.active and KINDS[info.kind].module then
 		local ground, facing = placeOf(humanoid, root)
+		player:SetAttribute("StayPut", true) -- cave.luau не переносит на место появления
 		player:LoadCharacter() -- прежнего тела нет: модуль заменил персонажа целиком
+		player:SetAttribute("StayPut", nil)
 		task.wait(0.4)
 		if player.Character then
 			putBack(player.Character, ground, facing)
