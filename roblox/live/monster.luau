@@ -24,24 +24,24 @@ for _, name in { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "Le
 end
 monster.HeightScale, monster.WidthScale, monster.DepthScale, monster.HeadScale = 1.05, 1, 1, 1
 
--- The Locust: набор Locust Ai Kit (hackbaunhaker). Берём тело с костями, анимации и номера звуков, скрипты набора
--- не запускаем. Анимации сжимаем в числа и раздаём игрокам, проигрывает их src/client/Rig.
-local KIT, LOCUST_SCALE = 136437715028793, 0.85
-local CLIPS = { idle = 5, walk = 3, run = 1, jumpscare = 2, spawn = 3 } -- какой по счёту кадр оставлять
+-- The Locust: готовые тела и анимации готовит live/rigs.luau, здесь превращение и способности
 local function pick(ids)
 	return function()
 		return `rbxassetid://{ids[math.random(#ids)]}`
 	end
 end
+local LOCUST_GROWLS = pick({ 108872816009067, 137335371713082, 127815902385012, 85587225799207, 98148118548485 })
+local function locustKind(body)
+	return { body = body, speed = 48, jump = 95, health = 300, howl = pick({ 132283738952435 }), growl = LOCUST_GROWLS }
+end
 local KINDS = {
 	wendigo = { speed = 52, jump = 100, health = 300, howl = pick({ 9113985604 }), growl = pick({ 9113980480 }) },
-	locust = {
-		speed = 48, jump = 95, health = 300, howl = pick({ 132283738952435 }),
-		growl = pick({ 108872816009067, 137335371713082, 127815902385012, 85587225799207, 98148118548485 }),
-	},
+	locust = locustKind("locust"), white = locustKind("white"), flesh = locustKind("flesh"),
 }
+-- Кнопка меню -> вид монстра
+local TOGGLES = { MonsterToggle = "wendigo", LocustToggle = "locust", LocustWhiteToggle = "white", LocustTrialToggle = "flesh" }
 local whisper = pick({ 70525327802740, 126345131543916, 118418749738550, 108563959125577, 90703536163927, 103337369532698, 80809195155515 })
-local LOCUST_STEPS = "126556827742991,99382135018729,87859961098263,73060285710092"
+local THUMP = "rbxassetid://365001429"
 local AMBIENCE = "rbxassetid://109550779401749"
 -- Суставы человека -> кости Locust: удары у обоих монстров одни
 local BONES = {
@@ -144,7 +144,7 @@ local function mirror(source)
 	local result = {}
 	for name, angle in source do
 		local other = if name:find("^Left") then name:gsub("^Left", "Right") else name:gsub("^Right", "Left")
-		result[other] = { angle[1], -angle[2], -angle[3] }
+		result[other] = { angle[1], -angle[2], -angle[3], angle[4] }
 	end
 	return result
 end
@@ -152,6 +152,75 @@ local STRIKES = {
 	{ back = CLAW_BACK, hit = CLAW_HIT, after = CLAW_AFTER },
 	{ back = mirror(CLAW_BACK), hit = mirror(CLAW_HIT), after = mirror(CLAW_AFTER) },
 	{ back = WINDUP, hit = SLAM, after = SLAM_AFTER, slam = true },
+}
+-- Удары Locust. Четвёртое число у сустава - доля времени, на которую он отстаёт: корпус ведёт, игла хлещет последней.
+local STAB_BACK = body({ 4, -22, 0 }, { 34, -48, 6 }, { -16, -34, 6 }, {
+	Waist = { 10, -44, -8 }, Neck = { 6, 58, 14 },
+	RightShoulder = { -48, 0, 34, 0.1 }, RightElbow = { 128, 0, 0, 0.15 }, RightWrist = { 18, 0, 0, 0.25 },
+	LeftShoulder = { 64, 0, -16, 0.1 }, LeftElbow = { 46, 0, 0, 0.2 }, LeftWrist = { 6, 0, 0, 0.3 },
+})
+local STAB_HIT = body({ -18, 26, 0 }, { 72, -66, 6 }, { -30, -14, 6 }, {
+	Waist = { -34, 50, 6 }, Neck = { 38, -66, -10 },
+	RightShoulder = { 104, 0, -12, 0.1 }, RightElbow = { 2, 0, 0, 0.2 }, RightWrist = { 0, 0, 0, 0.25 },
+	LeftShoulder = { -58, 0, -38, 0.1 }, LeftElbow = { 70, 0, 0, 0.15 }, LeftWrist = { 20, 0, 0, 0.2 },
+})
+local STAB_AFTER = body({ -14, 18, 0 }, { 60, -60, 6 }, { -20, -22, 6 }, {
+	Waist = { -26, 34, 2 }, Neck = { 32, -46, 16 },
+	RightShoulder = { 86, 0, -4 }, RightElbow = { 34, 0, 0, 0.2 }, RightWrist = { -14, 0, 0, 0.3 },
+	LeftShoulder = { -30, 0, -30 }, LeftElbow = { 54, 0, 0 }, LeftWrist = { 8, 0, 0 },
+})
+-- Коса: левая рука далеко в сторону, широкий взмах поперёк с разворотом всего корпуса
+local SCYTHE_BACK = body({ 2, 26, 0 }, { -10, -34, 10 }, { 30, -46, 10 }, {
+	Waist = { 4, 54, 10 }, Neck = { 8, -66, -16 },
+	LeftShoulder = { 34, 0, -104, 0.1 }, LeftElbow = { 30, 0, 0, 0.2 }, LeftWrist = { 24, 0, 0, 0.3 },
+	RightShoulder = { 40, 0, 10, 0.1 }, RightElbow = { 62, 0, 0, 0.2 }, RightWrist = { 0, 0, 0 },
+})
+local SCYTHE_HIT = body({ -16, -28, 0 }, { 58, -62, 10 }, { -14, -26, 10 }, {
+	Waist = { -36, -52, -8 }, Neck = { 38, 66, 8 },
+	LeftShoulder = { 88, 0, 26, 0.12 }, LeftElbow = { 4, 0, 0, 0.2 }, LeftWrist = { -10, 0, 0, 0.3 },
+	RightShoulder = { -44, 0, 44, 0.1 }, RightElbow = { 50, 0, 0 }, RightWrist = { 0, 0, 0 },
+})
+local SCYTHE_AFTER = body({ -18, -36, 0 }, { 62, -66, 10 }, { -10, -32, 10 }, {
+	Waist = { -40, -68, -12 }, Neck = { 40, 78, 18 },
+	LeftShoulder = { 62, 0, 62 }, LeftElbow = { 26, 0, 0, 0.1 }, LeftWrist = { -30, 0, 0, 0.2 },
+	RightShoulder = { -50, 0, 50 }, RightElbow = { 56, 0, 0 }, RightWrist = { 0, 0, 0 },
+})
+-- Обе иглы сверху в землю: вытянулся на цыпочки, рухнул, выдёргивает
+local IMPALE_BACK = body({ 12, 0, 0 }, { 14, -10, 6 }, { -8, -12, 6 }, {
+	Waist = { 34, 0, 0 }, Neck = { -22, 0, 12 },
+	LeftShoulder = { 178, 0, -12, 0.1 }, RightShoulder = { 178, 0, 12, 0.1 }, LeftElbow = { 72, 0, 0, 0.2 }, RightElbow = { 72, 0, 0, 0.2 },
+	LeftWrist = { 40, 0, 0, 0.3 }, RightWrist = { 40, 0, 0, 0.3 },
+})
+local IMPALE_HIT = body({ -26, 0, 0 }, { 88, -104, 10 }, { 44, -92, 10 }, {
+	Waist = { -58, 0, 0 }, Neck = { 66, 0, 0, 0.1 },
+	LeftShoulder = { 92, 0, -4, 0.08 }, RightShoulder = { 92, 0, 4, 0.08 }, LeftElbow = { 2, 0, 0, 0.15 }, RightElbow = { 2, 0, 0, 0.15 },
+	LeftWrist = { -8, 0, 0, 0.2 }, RightWrist = { -8, 0, 0, 0.2 },
+})
+local IMPALE_STUCK = body({ -22, 6, 0 }, { 80, -96, 10 }, { 38, -84, 10 }, {
+	Waist = { -46, -10, 6 }, Neck = { 60, 14, 24 },
+	LeftShoulder = { 78, 0, -10 }, RightShoulder = { 70, 0, 14 }, LeftElbow = { 26, 0, 0 }, RightElbow = { 40, 0, 0 },
+	LeftWrist = { -20, 0, 0 }, RightWrist = { -26, 0, 0 },
+})
+-- Шаг удара: поза, за сколько перейти, как, сколько ждать; hit - урон, push - рывок вперёд, slam - в землю
+local LOCUST_STRIKES = {
+	{
+		{ STAB_BACK, 0.36, "Quad", "Out", 0.42 }, { STAB_HIT, 0.13, "Quad", "In", 0.13, hit = 35, push = 46 },
+		{ STAB_HIT, 0.1, "Sine", "Out", 0.12 }, { STAB_AFTER, 0.22, "Back", "Out", 0.2 },
+	},
+	{
+		{ SCYTHE_BACK, 0.38, "Quad", "Out", 0.42 }, { SCYTHE_HIT, 0.17, "Quad", "In", 0.15, hit = 35, push = 26 },
+		{ SCYTHE_AFTER, 0.24, "Quad", "Out", 0.32 },
+	},
+	{ -- три быстрых укола подряд
+		{ STAB_BACK, 0.26, "Quad", "Out", 0.28 }, { STAB_HIT, 0.1, "Quad", "In", 0.1, hit = 14, push = 30 },
+		{ mirror(STAB_BACK), 0.13, "Sine", "InOut", 0.13 }, { mirror(STAB_HIT), 0.1, "Quad", "In", 0.1, hit = 14, push = 30 },
+		{ STAB_BACK, 0.13, "Sine", "InOut", 0.13 }, { STAB_HIT, 0.1, "Quad", "In", 0.1, hit = 14, push = 30 },
+		{ STAB_AFTER, 0.22, "Back", "Out", 0.24 },
+	},
+	{
+		{ IMPALE_BACK, 0.46, "Quad", "Out", 0.56 }, { IMPALE_HIT, 0.16, "Quad", "In", 0.16, hit = 45, push = 34, slam = true },
+		{ IMPALE_HIT, 0.1, "Sine", "Out", 0.22 }, { IMPALE_STUCK, 0.3, "Back", "Out", 0.34 },
+	},
 }
 -- Захват: вытянул правую лапу, держит добычу перед собой (ноги бегут сами), замах и бросок
 local REACH = {
@@ -187,7 +256,7 @@ local function findJoints(character)
 end
 
 local HttpService = game:GetService("HttpService")
-local function pose(player, angles, seconds, style)
+local function pose(player, angles, seconds, style, way)
 	local info = state[player]
 	if info.skin then
 		local turned = {}
@@ -196,7 +265,7 @@ local function pose(player, angles, seconds, style)
 				turned[BONES[name]] = angle
 			end
 		end
-		info.skin:SetAttribute("Pose", HttpService:JSONEncode({ angles = turned, seconds = seconds, style = style }))
+		info.skin:SetAttribute("Pose", HttpService:JSONEncode({ angles = turned, seconds = seconds, style = style, way = way }))
 	elseif player.Character then
 		api.pose(player.Character, angles, seconds, style)
 	end
@@ -213,112 +282,13 @@ local function act(player, settings)
 	end
 end
 
--- Анимация набора -> короткая запись: время кадров, повороты костей (ось * угол, тысячные) и сдвиги (сотые)
-local function shorten(sequence, every, bones)
-	local frames = sequence:GetKeyframes()
-	table.sort(frames, function(a, b)
-		return a.Time < b.Time
-	end)
-	local data, moved = { times = {}, turns = {}, moves = {} }, {}
-	for index, frame in frames do
-		if index % every ~= 1 % every and index ~= #frames then
-			continue
-		end
-		table.insert(data.times, math.round((frame.Time - frames[1].Time) * 1000) / 1000)
-		local found = {}
-		for _, item in frame:GetDescendants() do
-			if item:IsA("Pose") and item.Weight > 0 then
-				found[item.Name] = item.CFrame
-			end
-		end
-		for name in bones do
-			local at = found[name] or CFrame.identity
-			local axis, angle = at:ToAxisAngle()
-			local turns, moves = data.turns[name] or {}, data.moves[name] or {}
-			data.turns[name], data.moves[name] = turns, moves
-			for _, value in { axis.X, axis.Y, axis.Z } do
-				table.insert(turns, math.round(value * angle * 1000))
-			end
-			for _, value in { at.X, at.Y, at.Z } do
-				table.insert(moves, math.round(value * 100))
-				moved[name] = moved[name] or math.abs(value) > 0.01
-			end
-		end
-	end
-	for name in data.moves do
-		if not moved[name] then
-			data.moves[name] = nil
-		end
-	end
-	if next(data.moves) == nil then
-		data.moves = { none = {} } -- пустая таблица в JSON стала бы списком
-	end
-	return HttpService:JSONEncode(data)
-end
-
-local locust -- заготовка тела
-local function prepare()
-	if locust then
-		return true
-	end
-	local ok, loaded = pcall(function()
-		return game:GetService("InsertService"):LoadAsset(KIT)
-	end)
-	if not ok then
-		return false, `набор Locust не загрузился: {loaded}`
-	end
-	local source = loaded:FindFirstChild("RootPart", true).Parent
-	local bones = {}
-	for _, item in source.RootPart:GetDescendants() do
-		if item:IsA("Bone") then
-			bones[item.Name] = true
-		end
-	end
-	local clips = Instance.new("Folder")
-	clips.Name = "Locust"
-	for name, every in CLIPS do
-		local value = Instance.new("StringValue")
-		value.Name, value.Value = name, shorten(source.AnimSaves[name], every, bones)
-		value.Parent = clips
-		task.wait()
-	end
-	local storage = Instance.new("Folder")
-	storage.Name = "RigClips"
-	clips.Parent = storage
-	local model = Instance.new("Model")
-	model.Name = "LocustBody"
-	for _, item in source:GetChildren() do
-		if item:IsA("MeshPart") or item.Name == "RootPart" then
-			item.Anchored, item.CanCollide, item.CanTouch, item.CanQuery, item.Massless = false, false, false, false, true
-			item.Parent = model
-			for _, extra in item:GetDescendants() do
-				if extra:IsA("LuaSourceContainer") or extra:IsA("Sound") or extra:IsA("WeldConstraint") then
-					extra:Destroy()
-				end
-			end
-		end
-	end
-	for _, item in model:GetDescendants() do -- крепления к выброшенным деталям набора
-		if item:IsA("JointInstance") and not (item.Part0 and item.Part1 and item.Part0:IsDescendantOf(model) and item.Part1:IsDescendantOf(model)) then
-			item:Destroy()
-		end
-	end
-	model.PrimaryPart = model.RootPart
-	loaded:Destroy()
-	model:ScaleTo(LOCUST_SCALE)
-	model:SetAttribute("Scale", LOCUST_SCALE)
-	model:SetAttribute("Clips", "Locust")
-	model:SetAttribute("StepSounds", LOCUST_STEPS)
-	model:SetAttribute("WalkPace", 4.9 * LOCUST_SCALE) -- измерено по ногам в анимациях
-	model:SetAttribute("RunPace", 15 * LOCUST_SCALE)
-	model:AddTag("Rig")
-	api.add(storage, game:GetService("ReplicatedStorage"))
-	locust = model
-	return true
+local function bodyFor(kind)
+	local bodies = game:GetService("ServerStorage"):WaitForChild("MonsterBodies", 5)
+	return bodies and bodies:WaitForChild(KINDS[kind].body, 25)
 end
 
 -- Надеть тело Locust: своё тело остаётся внутри невидимым, поэтому ходьба, камера и урон работают как обычно
-local function dress(info, character, root, humanoid)
+local function dress(info, template, character, root, humanoid)
 	info.veiled = {}
 	for _, item in character:GetDescendants() do
 		if (item:IsA("BasePart") or item:IsA("Decal")) and item.Name ~= "Mist" and not item:FindFirstAncestorOfClass("Tool") then
@@ -326,11 +296,13 @@ local function dress(info, character, root, humanoid)
 			item.Transparency = 1
 		end
 	end
-	local skin = locust:Clone()
+	local skin, stand = template:Clone(), humanoid.HipHeight + root.Size.Y / 2
+	skin.Name = "LocustBody"
 	local weld = Instance.new("Weld")
 	weld.Name = "RigWeld"
 	weld.Part0, weld.Part1 = root, skin.RootPart
-	weld.C0 = CFrame.new(0, -(humanoid.HipHeight + root.Size.Y / 2), 0) * CFrame.Angles(0, math.pi, 0)
+	weld.C0 = CFrame.new(0, -stand, 0) * skin:GetAttribute("Foot")
+	weld:SetAttribute("Ground", -stand)
 	skin:PivotTo(root.CFrame * weld.C0)
 	weld.Parent = skin.RootPart
 	skin.Parent = character
@@ -584,12 +556,13 @@ local function change(player, active, kind)
 	if info.busy or not humanoid or humanoid.Health <= 0 or not root then
 		return false, "нет живого персонажа"
 	end
-	if active and kind == "locust" then
+	local template
+	if active and KINDS[kind].body then
 		info.busy = true
-		local ready, reason = prepare()
+		template = bodyFor(kind) -- сразу после запуска сервера тело может ещё готовиться
 		info.busy = false
-		if not ready then
-			return false, reason
+		if not template or not root.Parent then
+			return false, "тело ещё не готово"
 		end
 	end
 	hide(player, false)
@@ -599,7 +572,7 @@ local function change(player, active, kind)
 	if active then
 		info.original, info.kind = humanoid:GetAppliedDescription(), kind
 	end
-	local locustNow = info.kind == "locust"
+	local locustNow = KINDS[info.kind].body ~= nil
 	info.active = false
 	undress(info)
 	api.pose(character, nil)
@@ -640,11 +613,11 @@ local function change(player, active, kind)
 	humanoid.Health = humanoid.MaxHealth
 	if active and locustNow then
 		-- Выбирается из-под земли (готовая анимация spawn), затем рёв
-		dress(info, character, root, humanoid)
+		dress(info, template, character, root, humanoid)
 		info.acting = true
 		humanoid.WalkSpeed, humanoid.JumpPower = 0, 0
 		act(player, { clip = "spawn", from = 6.2, rate = 1.5, fade = 0.01 })
-		sound(root, KINDS.locust.growl(), 1.5)
+		sound(root, traits.growl(), 1.5)
 		api.camera(player, { FieldOfView = 90, Shake = 1 })
 		task.delay(2.5, function()
 			local skin = info.skin
@@ -653,7 +626,7 @@ local function change(player, active, kind)
 			end
 			act(player, nil)
 			pose(player, ROAR, 0.3, "Back")
-			sound(root, KINDS.locust.howl(), 2)
+			sound(root, traits.howl(), 2)
 			api.camera(player, { Shake = 1.5 })
 			task.wait(1.4)
 			if info.skin ~= skin then
@@ -745,6 +718,71 @@ local function dust(root)
 	Debris:AddItem(spot, 2)
 end
 
+-- Урон всем живым перед монстром; size 1 - вендиго
+local function strikeAhead(character, root, amount, size)
+	local params = OverlapParams.new()
+	params.FilterDescendantsInstances = { character }
+	local hit, count = {}, 0
+	for _, part in workspace:GetPartBoundsInBox(root.CFrame * CFrame.new(0, 0, -11 * size), Vector3.new(20, 24, 22) * size, params) do
+		local model = part:FindFirstAncestorOfClass("Model")
+		local target = model and model:FindFirstChildOfClass("Humanoid")
+		if target and not hit[target] then
+			hit[target] = true
+			count += 1
+			target:TakeDamage(amount)
+		end
+	end
+	return count
+end
+
+-- Короткий рывок вперёд вместе с ударом
+local function lunge(root, speed)
+	local spot, force = Instance.new("Attachment"), Instance.new("LinearVelocity")
+	spot.Parent = root
+	force.Attachment0, force.MaxForce = spot, 1e6
+	force.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
+	force.PrimaryTangentAxis, force.SecondaryTangentAxis = Vector3.xAxis, Vector3.zAxis
+	force.RelativeTo = Enum.ActuatorRelativeTo.World
+	force.PlaneVelocity = Vector2.new(root.CFrame.LookVector.X, root.CFrame.LookVector.Z) * speed
+	force.Parent = spot
+	Debris:AddItem(spot, 0.16)
+end
+
+local function locustAttack(player, info, character, root)
+	local skin = info.skin
+	info.combo = if os.clock() - info.lastHit > 3 then 1 else info.combo % #LOCUST_STRIKES + 1
+	info.acting = true
+	refresh(player)
+	sound(root, KINDS[info.kind].growl(), 1.5)
+	local size = math.max(1, skin:GetAttribute("Scale") / 0.9)
+	for _, step in LOCUST_STRIKES[info.combo] do
+		if info.skin ~= skin or not root.Parent then
+			break
+		end
+		pose(player, step[1], step[2], step[3], step[4])
+		if step.push then
+			lunge(root, step.push)
+		end
+		task.wait(step[5])
+		if step.hit and info.skin == skin and root.Parent then
+			info.lastHit = os.clock()
+			local count = strikeAhead(character, root, step.hit, size)
+			api.camera(player, { Shake = if step.slam then 2.5 elseif count > 0 then 1.2 else 0.5 })
+			if step.slam then
+				dust(root)
+				sound(root, THUMP, 1.5)
+			end
+		end
+	end
+	if info.skin == skin then
+		pose(player, {}, 0.4, "Sine", "InOut")
+	end
+	task.wait(0.25)
+	info.lastHit = os.clock()
+	info.acting = false
+	refresh(player)
+end
+
 local function attack(player)
 	local info = state[player]
 	local character = player.Character
@@ -754,6 +792,10 @@ local function attack(player)
 		return
 	end
 	hide(player, false)
+	if info.skin then
+		locustAttack(player, info, character, root)
+		return
+	end
 	-- Правая лапа, левая лапа, обе в землю; после паузы серия начинается сначала
 	info.combo = if os.clock() - info.lastHit > 3 then 1 else info.combo % #STRIKES + 1
 	local strike = STRIKES[info.combo]
@@ -781,18 +823,7 @@ local function attack(player)
 	if strike.slam then
 		dust(root)
 	end
-	-- Удар по всем живым перед монстром
-	local params = OverlapParams.new()
-	params.FilterDescendantsInstances = { character }
-	local hit = {}
-	for _, part in workspace:GetPartBoundsInBox(root.CFrame * CFrame.new(0, 0, -11), Vector3.new(20, 24, 22), params) do
-		local model = part:FindFirstAncestorOfClass("Model")
-		local target = model and model:FindFirstChildOfClass("Humanoid")
-		if target and not hit[target] then
-			hit[target] = true
-			target:TakeDamage(35)
-		end
-	end
+	strikeAhead(character, root, 35, 1)
 end
 
 -- Ближайший живой перед монстром. Поднятый навстречу щит (live/shield.luau) не даёт схватить.
@@ -880,8 +911,9 @@ local function grab(player)
 		weld.Name = "MonsterGrip"
 		weld.Part0, weld.Part1 = root, body
 		-- У Locust место добычи задаёт кость eat в анимации jumpscare: 11.2 над землёй и 5.8 впереди
+		local size = if info.skin then info.skin:GetAttribute("Scale") else 1
 		local grip = if info.skin
-			then Vector3.new(0, 11.2, 0) * LOCUST_SCALE - Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2, 5.8 * LOCUST_SCALE)
+			then Vector3.new(0, 11.2 * size - humanoid.HipHeight - root.Size.Y / 2, -5.8 * size)
 			else GRIP
 		weld.C0 = CFrame.new(grip) * CFrame.Angles(0, math.pi, 0)
 		weld.Parent = root
@@ -1003,8 +1035,8 @@ end)
 
 api.onInput(function(player, kind, value)
 	if state[player] and kind == "button" then
-		if value == "MonsterToggle" or value == "LocustToggle" then
-			local info, kind = state[player], if value == "LocustToggle" then "locust" else "wendigo"
+		if TOGGLES[value] then
+			local info, kind = state[player], TOGGLES[value]
 			local same = info.kind == kind
 			local ok, err = true, nil
 			if info.active then
@@ -1042,12 +1074,6 @@ api.onStop(function()
 		if info.active and player.Parent then
 			change(player, false)
 		end
-	end
-end)
-api.spawn(function() -- готовим заранее, чтобы первое превращение не ждало загрузки
-	local ok, err = prepare()
-	if not ok then
-		warn("[Монстр]", err)
 	end
 end)
 return "Кнопка превращения готова"

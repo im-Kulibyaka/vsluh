@@ -5,7 +5,7 @@
 --   Clips: имя папки в ReplicatedStorage.RigClips; в ней по StringValue на анимацию (idle, walk, run, ...);
 --   Act: JSON { clip, from, to, rate, loop, fade, upper } — сыграть анимацию поверх ходьбы (loop — повторять
 --     отрезок from..to, upper — на ходу ноги шагают сами);
---   Pose: JSON { angles = { Кость = {x, y, z} }, seconds, style } — поза, как в Poses.client;
+--   Pose: JSON { angles = { Кость = {x, y, z, отставание 0..0.9} }, seconds, style, way } — поза, way: In или Out;
 --   WalkPace, RunPace: с какой скоростью анимация идёт сама; StepSounds: номера звуков через запятую.
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
@@ -87,16 +87,20 @@ local function build(model)
 		return nil
 	end
 	local rig = {
-		base = weld.C0, scale = model:GetAttribute("Scale") or 1, bones = {}, names = {}, joints = {}, walk = 0, run = 0, moving = 0, fast = 0, legs = 0, lift = 0,
+		base = weld.C0, scale = model:GetAttribute("Scale") or 1, bones = {}, names = {}, joints = {}, walk = 0, run = 0, crawl = 0, low = 0, tight = false, lookUp = 0, ground = weld:GetAttribute("Ground"), moving = 0, fast = 0, legs = 0, lift = 0,
 		act = nil, actText = nil, actTime = 0, actWeight = 0, poseText = nil, started = 0, seconds = 1, style = Enum.EasingStyle.Sine, up = {},
 	}
 	local function walk(parent, index, world)
 		for _, bone in parent:GetChildren() do
 			if bone:IsA("Bone") then
 				local rest = world * bone.CFrame
-				local entry = { bone = bone, parent = index, rest = bone.CFrame, world = rest, turn = ZERO, now = rest }
+				local straight = (bone:GetAttribute("Straight") or ZERO) * rest.Rotation
+				local entry = {
+					bone = bone, name = bone:GetAttribute("As") or bone.Name, parent = index, rest = bone.CFrame,
+					world = rest, straight = straight, turn = ZERO, now = rest,
+				}
 				table.insert(rig.bones, entry)
-				rig.names[bone.Name] = entry
+				rig.names[entry.name] = entry
 				walk(bone, #rig.bones, rest)
 			end
 		end
@@ -114,6 +118,7 @@ local function readPose(rig, text)
 		return Enum.EasingStyle[data.style or "Sine"]
 	end)
 	rig.style = if found then style else Enum.EasingStyle.Sine
+	rig.way = if data and data.way == "In" then Enum.EasingDirection.In elseif data and data.way == "Out" then Enum.EasingDirection.Out else Enum.EasingDirection.InOut
 	for name in rig.names do
 		local angle = angles[name]
 		local joint = rig.joints[name] or { now = ZERO, amount = 0 }
@@ -121,12 +126,12 @@ local function readPose(rig, text)
 		joint.from, joint.fromAmount = joint.now, joint.amount
 		if type(angle) == "table" then
 			joint.to = CFrame.Angles(math.rad(angle[1]), math.rad(angle[2]), math.rad(angle[3]))
-			joint.toAmount = 1
+			joint.toAmount, joint.delay = 1, math.clamp(angle[4] or 0, 0, 0.9)
 			if joint.amount < 0.05 then
 				joint.from = joint.to
 			end
 		else
-			joint.to, joint.toAmount = joint.now, 0
+			joint.to, joint.toAmount, joint.delay = joint.now, 0, 0
 		end
 	end
 end
@@ -200,18 +205,45 @@ local function advance(model, rig, delta)
 	if poseText ~= rig.poseText then
 		readPose(rig, poseText)
 	end
-	local alpha = TweenService:GetValue(math.clamp((os.clock() - rig.started) / rig.seconds, 0, 1), rig.style, Enum.EasingDirection.InOut)
+	local progress = (os.clock() - rig.started) / rig.seconds
 	for _, joint in rig.joints do
+		-- Отстающие суставы начинают позже, но приходят вместе со всеми
+		local alpha = TweenService:GetValue(math.clamp((progress - joint.delay) / (1 - joint.delay), 0, 1), rig.style, rig.way)
 		joint.now = joint.from:Lerp(joint.to, alpha)
 		joint.amount = math.clamp(joint.fromAmount + (joint.toAmount - joint.fromAmount) * alpha, 0, 1)
 	end
 
-	local legs = 0
+	-- Под низким потолком пригибается: анимации crouchidle и crouchwalk
+	local ground = rig.ground or rig.bones[1].world.Y
+	if os.clock() > rig.lookUp then
+		rig.lookUp = os.clock() + 0.1
+		local params = RaycastParams.new()
+		params.FilterDescendantsInstances = { character }
+		params.RespectCanCollide = true
+		local need = 23.5 * scale + ground -- от центра тела до макушки
+		rig.tight = workspace:Raycast(root.Position, Vector3.new(0, need + (if rig.tight then 1 else 0), 0), params) ~= nil
+	end
+	rig.low += ((if rig.tight then 1 else 0) - rig.low) * (1 - math.exp(-delta * 6))
+	local crouch, crawl = nil, nil
+	if rig.low > 0.01 then
+		crouch, crawl = clip(set, "crouchidle", scale), clip(set, "crouchwalk", scale)
+	end
+	if crawl then
+		rig.crawl = (rig.crawl + delta * way * math.min(speed / (model:GetAttribute("WalkPace") or 5), 3.5)) % crawl.length
+	end
+	local fromCrouch = crouch and sampler(crouch, os.clock() % crouch.length)
+	local fromCrawl = crawl and sampler(crawl, rig.crawl)
+
+	-- Ноги ставим на землю в позах, в приседе и всегда у тел с другой длиной ног (Plant)
+	local legs = math.max(if fromCrawl then rig.low else 0, if model:GetAttribute("Plant") and not flying then 1 else 0) * (1 - rig.actWeight)
 	for _, entry in rig.bones do
-		local name = entry.bone.Name
+		local name = entry.name
 		local above = if entry.parent then rig.bones[entry.parent] else nil
 		local at = (if above then above.now else rig.base) * entry.rest
 		local turn = fromIdle(name):Lerp(fromWalk(name):Lerp(fromRun(name), rig.fast), rig.moving)
+		if fromCrouch and fromCrawl then
+			turn = turn:Lerp(fromCrouch(name):Lerp(fromCrawl(name), rig.moving), rig.low)
+		end
 		if fromAct and rig.actWeight > 0 then
 			local weight = rig.actWeight * (if act.upper and LEGS[name] then 1 - rig.moving else 1)
 			turn = turn:Lerp(fromAct(name), weight * weight * (3 - 2 * weight))
@@ -224,8 +256,8 @@ local function advance(model, rig, delta)
 			end
 			-- Углы считаются в осях тела от прямой стойки, вслед за костью-родителем
 			local parentNow = (if above then above.now else rig.base).Rotation
-			local parentRest = (if above then above.world else rig.base).Rotation
-			local goal = parentNow * parentRest:Inverse() * joint.now * entry.world.Rotation
+			local parentRest = (if above then above.straight else rig.base.Rotation)
+			local goal = parentNow * parentRest:Inverse() * joint.now * entry.straight
 			local now = (at * turn).Rotation:Lerp(goal, amount)
 			turn = at.Rotation:Inverse() * now + turn.Position
 		end
@@ -233,7 +265,7 @@ local function advance(model, rig, delta)
 	end
 
 	-- Концы ног: звук шага, а в позах ещё и постановка нижней ноги на землю
-	local ground, lowest = rig.bones[1].world.Y, math.huge
+	local lowest = math.huge
 	for _, side in { "L", "R" } do
 		local shin = rig.names["LowerLeg." .. side]
 		if shin then
@@ -250,7 +282,7 @@ local function advance(model, rig, delta)
 			end
 		end
 	end
-	local lift = if lowest < math.huge then math.clamp(-lowest, -10, 4) * legs else 0
+	local lift = if lowest < math.huge then math.clamp(-lowest, -12, 6) * legs else 0
 	rig.lift += (lift - rig.lift) * (1 - math.exp(-delta * 30))
 	local first = rig.bones[1]
 	first.turn = (rig.base * first.rest):Inverse() * CFrame.new(0, rig.lift, 0) * first.now
@@ -264,7 +296,7 @@ local function advance(model, rig, delta)
 			local at = if entry then entry.now.Position else Vector3.zero
 			return `{at.X // 0.1 / 10},{at.Y // 0.1 / 10},{at.Z // 0.1 / 10}`
 		end
-		Gait.info = `кости {#rig.bones} ход {rig.moving // 0.01 / 100} бег {rig.fast // 0.01 / 100} сцена {rig.actWeight // 0.01 / 100}@{rig.actTime // 0.01 / 100} ступня {lowest // 0.01 / 100} голова {spot("Head")} игла {spot("Needle.R")} добыча {spot("eat")}`
+		Gait.info = `кости {#rig.bones} ход {rig.moving // 0.01 / 100} бег {rig.fast // 0.01 / 100} сцена {rig.actWeight // 0.01 / 100}@{rig.actTime // 0.01 / 100} присед {rig.low // 0.01 / 100} ступня {lowest // 0.01 / 100} голова {spot("Head")} игла {spot("Needle.R")} добыча {spot("eat")}`
 	end
 end
 
