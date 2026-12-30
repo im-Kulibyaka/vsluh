@@ -64,6 +64,6 @@ remote.OnClientEvent:Connect(function()
 	local slider = amount and amount:FindFirstChild("Amount") :: any
 	remote:FireServer(HttpService:JSONEncode({
 		screen = if camera then `{camera.ViewportSize.X // 1}x{camera.ViewportSize.Y // 1}` else "",
-		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, build = build, seen = seen, slider = slider and slider.Text, list = game:GetService("StarterGui"):GetCoreGuiEnabled(Enum.CoreGuiType.PlayerList), body = body, motion = Gait.info, haze = Gait.fog, grass = Gait.grass,
+		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, build = build, seen = seen, slider = slider and slider.Text, list = game:GetService("StarterGui"):GetCoreGuiEnabled(Enum.CoreGuiType.PlayerList), body = body, motion = Gait.info, haze = Gait.fog,
 	}))
 end)

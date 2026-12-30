@@ -56,7 +56,7 @@ local BONES = {
 	RightShoulder = "UpperArm.R", RightElbow = "LowerArm.R", RightWrist = "Needle.R", RightHip = "UpperLeg.R", RightKnee = "LowerLeg.R",
 }
 
-local CAMERA = 12.5 -- камера игрока обычно стоит на столько позади него, поэтому видит дальше на это расстояние
+local CAMERA = 0.5 -- люди смотрят от первого лица (camera.luau), камера у них в голове
 local BODY = 4 -- половина толщины монстра: его заметят по ближайшему краю
 local state = {} -- игрок -> { original, active, busy, acting, joints }
 
