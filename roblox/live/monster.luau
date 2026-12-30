@@ -24,6 +24,7 @@ for _, name in { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "Le
 end
 monster.HeightScale, monster.WidthScale, monster.DepthScale, monster.HeadScale = 1.05, 1, 1, 1
 
+local RADII = { 50, 100, 250, 500, 1000, math.huge } -- радиус ESP
 local state = {} -- игрок -> { original, active, busy, acting, joints }
 
 local function sound(root, id, volume)
@@ -149,6 +150,12 @@ local function refresh(player)
 		local active = state[player].active
 		gui.MonsterToggle.Text = if active then "Человек" else "Монстр"
 		gui.MonsterAttack.Visible = active
+		local info = state[player]
+		local radius = RADII[info.radius]
+		gui.EspToggle.Visible = active
+		gui.EspToggle.Text = if info.esp then "ESP: ВКЛ" else "ESP: ВЫКЛ"
+		gui.EspRadius.Visible = active and info.esp
+		gui.EspRadius.Text = if radius == math.huge then "Радиус: ∞" else `Радиус: {radius} м`
 		gui.MonsterAttack.BackgroundTransparency = if state[player].acting then 0.8 else 0.5
 	end
 end
@@ -224,11 +231,13 @@ local function senses(player, active)
 					marks[character] = mark
 				end
 				local distance = if eye then (head.Position - eye.Position).Magnitude else 0
+				local info = state[player]
+				local shown = info.esp and humanoid.Health > 0 and distance <= RADII[info.radius]
 				local owner = Players:GetPlayerFromCharacter(character)
 				local name = if owner then owner.DisplayName else character.Name
 				mark.text.Text = `{name}\n{math.round(distance)} м · {math.ceil(humanoid.Health)} HP`
-				mark.light.Enabled = humanoid.Health > 0
-				mark.card.Enabled = humanoid.Health > 0
+				mark.light.Enabled = shown
+				mark.card.Enabled = shown
 			end
 			task.wait(0.2)
 		end
@@ -456,7 +465,7 @@ api.eachPlayer(function(player)
 	if player.UserId ~= game.CreatorId then
 		return
 	end
-	state[player] = { active = false, busy = false, acting = false, joints = {}, combo = 0, lastHit = 0 }
+	state[player] = { active = false, busy = false, acting = false, joints = {}, combo = 0, lastHit = 0, esp = true, radius = #RADII }
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "MonsterPanel"
 	gui.ResetOnSpawn = false
@@ -474,6 +483,13 @@ api.eachPlayer(function(player)
 	ring.Thickness, ring.Transparency = 2, 0.6
 	ring.Parent = hit
 	hit.Visible = false
+	-- Справа от кнопок тумана и монстра, чтобы не мешать джойстику
+	for index, name in { "EspToggle", "EspRadius" } do
+		local item = button(gui, name, "", (index - 1) * 34)
+		item.Position = UDim2.new(0, 110, 0.4, (index - 1) * 34)
+		item.Size = UDim2.fromOffset(104, 28)
+		item.Visible = false
+	end
 	api.add(gui, player:WaitForChild("PlayerGui"))
 	api.connect(player.CharacterAdded, function()
 		local info = state[player] -- после возрождения снова человек
@@ -491,6 +507,12 @@ api.onInput(function(player, kind, value)
 			if not ok then
 				warn("[Монстр]", err)
 			end
+		elseif value == "EspToggle" then
+			state[player].esp = not state[player].esp
+			refresh(player)
+		elseif value == "EspRadius" then
+			state[player].radius = state[player].radius % #RADII + 1
+			refresh(player)
 		elseif value == "MonsterAttack" then
 			attack(player)
 		end
