@@ -112,9 +112,8 @@ api.eachPlayer(function(player)
 	local _, day = row(card, 3, "DayToggle", "День")
 	local _, monster = row(card, 4, "MonsterToggle", "Вендиго")
 	local _, locust = row(card, 5, "LocustToggle", "Locust")
-	local _, locust2 = row(card, 6, "Locust2Toggle", "Locust 2")
-	local _, organator = row(card, 7, "OrganatorToggle", "Organator")
-	local espRow, esp = row(card, 8, "EspToggle", "ESP")
+	local _, organator = row(card, 6, "OrganatorToggle", "Organator")
+	local espRow, esp = row(card, 7, "EspToggle", "ESP")
 
 	-- Свёрнутый вид: одна кнопка с тремя полосками
 	local show = button(gui, "MenuShow", {
@@ -137,7 +136,6 @@ api.eachPlayer(function(player)
 		power:SetAttribute("Value", workspace:GetAttribute("FogPower") or 74)
 		monster(player:GetAttribute("MonsterKind") == "wendigo")
 		locust(player:GetAttribute("MonsterKind") == "locust")
-		locust2(player:GetAttribute("MonsterKind") == "locust2")
 		organator(player:GetAttribute("MonsterKind") == "organator")
 		esp(player:GetAttribute("EspOn"))
 		espRow.Visible = player:GetAttribute("IsMonster") == true
