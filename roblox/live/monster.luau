@@ -2,16 +2,16 @@
 local api = ...
 local Players = game:GetService("Players")
 local Debris = game:GetService("Debris")
+local TweenService = game:GetService("TweenService")
 
 local OUTFIT = 5082350605412153 -- "Wendigo", bundle 75010352959579
--- Набор Werewolf от Roblox: сутулая звериная походка
+-- Шаги: тяжёлая походка Zombie, прыжок Vampire (наборы Roblox). Позы, дыхание и удар ниже свои.
 local ANIMATIONS = {
-	IdleAnimation = 1113752682, WalkAnimation = 1113751657, RunAnimation = 1113750642, JumpAnimation = 1113752285,
-	FallAnimation = 1113751889, ClimbAnimation = 1113754738, SwimAnimation = 1113752975,
+	IdleAnimation = 619535834, WalkAnimation = 619537468, RunAnimation = 619536621, JumpAnimation = 1113742359,
+	FallAnimation = 1113742092, ClimbAnimation = 619535091, SwimAnimation = 619537096,
 }
+local SCALE = 3.2
 local HOWL, GROWL = "rbxassetid://9113985604", "rbxassetid://9113980480"
-local SLASH = "rbxassetid://522635514" -- стандартный взмах Roblox для R15
-
 local monster = Players:GetHumanoidDescriptionFromOutfitId(OUTFIT)
 for name, id in ANIMATIONS do
 	monster[name] = id
@@ -23,7 +23,7 @@ for _, name in { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "Le
 end
 monster.HeightScale, monster.WidthScale, monster.DepthScale, monster.HeadScale = 1.05, 1, 1, 1
 
-local state = {} -- игрок -> { original, active, busy, attackAt }
+local state = {} -- игрок -> { original, active, busy, acting, joints }
 
 local function sound(root, id, volume)
 	if id == "" then
@@ -54,6 +54,98 @@ local function burst(root)
 		smoke.Enabled = false
 	end)
 	Debris:AddItem(smoke, 3)
+end
+
+-- Поза накладывается поверх шагов: поворачиваем крепления суставов, и это видят все игроки.
+-- Углы в градусах: x > 0 поднимает руку вперёд и голову вверх, x < 0 наклоняет корпус вперёд.
+local STAND = {
+	Waist = { -20, 0, 0 }, Neck = { 14, 0, 0 },
+	LeftShoulder = { 8, 0, -10 }, RightShoulder = { 8, 0, 10 }, LeftElbow = { 25, 0, 0 }, RightElbow = { 25, 0, 0 },
+}
+local INHALE = { Waist = { -14, 0, 0 }, LeftShoulder = { 4, 0, -16 }, RightShoulder = { 4, 0, 16 } }
+local ROAR = {
+	Waist = { 18, 0, 0 }, Neck = { 30, 0, 0 },
+	LeftShoulder = { 20, 0, -70 }, RightShoulder = { 20, 0, 70 }, LeftElbow = { 45, 0, 0 }, RightElbow = { 45, 0, 0 },
+}
+local WINDUP = {
+	Waist = { 20, 0, 0 }, Neck = { 10, 0, 0 },
+	LeftShoulder = { 165, 0, 0 }, RightShoulder = { 165, 0, 0 }, LeftElbow = { 30, 0, 0 }, RightElbow = { 30, 0, 0 },
+}
+local SLAM = {
+	Waist = { -65, 0, 0 }, Neck = { 40, 0, 0 },
+	LeftShoulder = { 70, 0, 0 }, RightShoulder = { 70, 0, 0 }, LeftElbow = { 5, 0, 0 }, RightElbow = { 5, 0, 0 },
+}
+
+-- AnimationConstraint подхватывает сдвиг креплений через раз, поэтому на время превращения
+-- каждый сустав заменяется на Motor6D: шаги он играет так же, а поза C0 меняется надёжно.
+local function findJoints(character)
+	local joints = {}
+	for _, item in character:GetDescendants() do
+		if item:IsA("AnimationConstraint") and item.Attachment0 and item.Attachment1 then
+			local motor = Instance.new("Motor6D")
+			motor.Name = item.Name
+			motor.Part0, motor.Part1 = item.Attachment0.Parent, item.Attachment1.Parent
+			motor.C0, motor.C1 = item.Attachment0.CFrame, item.Attachment1.CFrame
+			joints[item.Name] = { motor = motor, base = motor.C0, constraint = item, parent = item.Parent }
+		elseif item:IsA("Motor6D") then
+			joints[item.Name] = { motor = item, base = item.C0 }
+		end
+	end
+	for _, joint in joints do
+		if joint.constraint then
+			joint.motor.Parent = joint.parent
+			joint.constraint.Parent = nil
+		end
+	end
+	return joints
+end
+
+local function pose(info, angles, seconds, style)
+	for name, stand in STAND do
+		local joint, angle = info.joints[name], angles[name] or stand
+		if not joint then
+			continue
+		end
+		local goal = joint.base * CFrame.Angles(math.rad(angle[1]), math.rad(angle[2]), math.rad(angle[3]))
+		TweenService:Create(
+			joint.motor,
+			TweenInfo.new(seconds, style or Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+			{ C0 = goal }
+		):Play()
+	end
+end
+
+-- Вернуть суставы на место
+local function straighten(info)
+	for _, joint in info.joints do
+		if joint.constraint and joint.parent.Parent then
+			joint.constraint.Parent = joint.parent
+			joint.motor:Destroy()
+		else
+			TweenService:Create(joint.motor, TweenInfo.new(0), { C0 = joint.base }):Play()
+		end
+	end
+	info.joints = {}
+end
+
+-- Дыхание и подёргивания головы, пока монстр не занят ударом
+local function breathe(info, character)
+	local inhale = false
+	while info.active and character.Parent do
+		if not info.acting then
+			inhale = not inhale
+			pose(info, if inhale then INHALE else STAND, 1.5)
+			if math.random() < 0.4 then
+				task.wait(0.6)
+				local neck = info.joints.Neck
+				if neck and info.active and not info.acting then
+					local twist = CFrame.Angles(math.rad(14), math.rad(math.random(-35, 35)), math.rad(math.random(-30, 30)))
+					TweenService:Create(neck.motor, TweenInfo.new(0.09), { C0 = neck.base * twist }):Play()
+				end
+			end
+		end
+		task.wait(1.6)
+	end
 end
 
 local function refresh(player)
@@ -87,6 +179,8 @@ local function change(player, active)
 	if active then
 		info.original = humanoid:GetAppliedDescription()
 	end
+	info.active = false
+	straighten(info)
 	-- Обычный масштаб до смены тела: иначе он применится дважды и человек станет меньше.
 	character:ScaleTo(1)
 	local ok, err = pcall(function()
@@ -99,23 +193,43 @@ local function change(player, active)
 	info.active = active
 	clearExtras(character)
 	if active then
-		character:ScaleTo(1.6)
+		-- Дымка тумана висит на персонаже: на время убираем, чтобы она не выросла вместе с ним.
+		local mist = character:FindFirstChild("Mist")
+		if mist then
+			mist.Parent = nil
+		end
+		character:ScaleTo(SCALE)
+		if mist then
+			mist.CFrame = root.CFrame * CFrame.new(0, 3, 0)
+			mist.Parent = character
+		end
 	end
-	humanoid.WalkSpeed = if active then 30 else 16
+	humanoid.WalkSpeed = if active then 40 else 16
 	humanoid.UseJumpPower = true
-	humanoid.JumpPower = if active then 75 else 50
+	humanoid.JumpPower = if active then 100 else 50
 	humanoid.MaxHealth = if active then 300 else 100
 	humanoid.Health = humanoid.MaxHealth
 	if active then
 		sound(root, HOWL, 2)
+		info.joints = findJoints(character)
+		info.acting = true
+		pose(info, ROAR, 0.5, Enum.EasingStyle.Back)
+		api.camera(player, { FieldOfView = 90, Shake = 1.5 })
+		task.delay(1.8, function()
+			info.acting = false
+		end)
+		task.spawn(breathe, info, character)
 		local head = character:FindFirstChild("Head")
 		if head then
 			local glow = Instance.new("PointLight") -- красный отсвет видно в темноте
 			glow.Color = Color3.fromRGB(255, 40, 30)
-			glow.Range, glow.Brightness = 12, 2
+			glow.Range, glow.Brightness = 24, 3
 			glow:SetAttribute("MonsterPart", true)
 			glow.Parent = head
 		end
+	end
+	if not active then
+		api.camera(player, { FieldOfView = 70 })
 	end
 	refresh(player)
 	return true
@@ -126,24 +240,29 @@ local function attack(player)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not info.active or not root or not humanoid or humanoid.Health <= 0 or os.clock() - info.attackAt < 0.8 then
+	if not info.active or not root or not humanoid or humanoid.Health <= 0 or info.acting then
 		return
 	end
-	info.attackAt = os.clock()
-	local animator = humanoid:FindFirstChildOfClass("Animator")
-	if animator then
-		local animation = Instance.new("Animation")
-		animation.AnimationId = SLASH
-		local track = animator:LoadAnimation(animation)
-		track.Priority = Enum.AnimationPriority.Action
-		track:Play()
-	end
+	info.acting = true
+	pose(info, WINDUP, 0.35)
 	sound(root, GROWL, 1.5)
+	task.wait(0.4)
+	pose(info, SLAM, 0.14, Enum.EasingStyle.Quad)
+	task.wait(0.16)
+	task.delay(0.35, function()
+		pose(info, STAND, 0.4)
+		task.wait(0.4)
+		info.acting = false
+	end)
+	if not info.active or not root.Parent then
+		return
+	end
+	api.camera(player, { Shake = 2 })
 	-- Удар по всем живым перед монстром
 	local params = OverlapParams.new()
 	params.FilterDescendantsInstances = { character }
 	local hit = {}
-	for _, part in workspace:GetPartBoundsInBox(root.CFrame * CFrame.new(0, 0, -6), Vector3.new(11, 11, 12), params) do
+	for _, part in workspace:GetPartBoundsInBox(root.CFrame * CFrame.new(0, 0, -11), Vector3.new(20, 24, 22), params) do
 		local model = part:FindFirstAncestorOfClass("Model")
 		local target = model and model:FindFirstChildOfClass("Humanoid")
 		if target and not hit[target] then
@@ -174,7 +293,7 @@ api.eachPlayer(function(player)
 	if player.UserId ~= game.CreatorId then
 		return
 	end
-	state[player] = { active = false, busy = false, attackAt = 0 }
+	state[player] = { active = false, busy = false, acting = false, joints = {} }
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "MonsterPanel"
 	gui.ResetOnSpawn = false
@@ -182,7 +301,9 @@ api.eachPlayer(function(player)
 	button(gui, "MonsterAttack", "Удар", 68, "#D9622B").Visible = false
 	api.add(gui, player:WaitForChild("PlayerGui"))
 	api.connect(player.CharacterAdded, function()
-		state[player].active = false -- после возрождения снова человек
+		local info = state[player] -- после возрождения снова человек
+		info.active, info.acting, info.joints = false, false, {}
+		api.camera(player, { FieldOfView = 70 })
 		refresh(player)
 	end)
 end)
