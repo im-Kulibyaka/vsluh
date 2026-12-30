@@ -112,8 +112,8 @@ function Reach.follow(rig, up)
 	end
 end
 
--- Навести руки. Меняет now и turn костей руки; up - насколько поднято всё тело
-function Reach.aim(rig, model, root, up)
+-- Сила и глубина наведения каждой руки сейчас; last - где цель в осях root
+function Reach.update(rig, model, root)
 	local holder = model:FindFirstChild("AimTarget")
 	local target = holder and holder.Value
 	rig.aims = rig.aims or { R = { on = 0, over = 0 }, L = { on = 0, over = 0 } }
@@ -137,6 +137,21 @@ function Reach.aim(rig, model, root, up)
 		if victim then
 			aim.last = root.CFrame:PointToObjectSpace(victim.Position)
 		end
+	end
+	return rig.aims
+end
+
+-- Строка для отчёта: промах мимо оси иглы, наклон к горизонту, насколько остриё за целью
+function Reach.report(side, on, needle, length, goal)
+	local along = needle.YVector
+	local far = (goal - needle.Position):Dot(along)
+	local miss = (goal - needle.Position) - along * far
+	return ` {side} сила {on // 0.01 / 100} мимо {miss.Magnitude // 0.1 / 10} наклон {math.round(math.deg(math.asin(math.clamp(along.Y, -1, 1))))} за целью {(length - far) // 0.1 / 10}`
+end
+
+-- Навести руки тела Rig. Меняет now и turn костей руки; up - насколько поднято всё тело
+function Reach.aim(rig, model, root, up)
+	for side, aim in Reach.update(rig, model, root) do
 		local upper, lower, needle = rig.names["UpperArm." .. side], rig.names["LowerArm." .. side], rig.names["Needle." .. side]
 		if aim.on > 0.001 and aim.last and upper and lower and needle then
 			local shoulder = upper.now.Position
@@ -153,15 +168,10 @@ function Reach.aim(rig, model, root, up)
 				entry.turn = at.Rotation:Inverse() * old.Rotation:Lerp(goal, aim.on) + entry.turn.Position * (1 - aim.on)
 				entry.now = at * entry.turn
 			end
-			do
-				local tip = needle.now * Vector3.new(0, rig.long.tip + rig.long.needle, 0)
-				local goal = aim.last - Vector3.new(0, up, 0)
-				local along = needle.now.YVector
-				local miss = (goal - needle.now.Position) - along * (goal - needle.now.Position):Dot(along)
-				rig.aimInfo = `{rig.aimInfo or ""} {side} сила {aim.on // 0.01 / 100} мимо {miss.Magnitude // 0.1 / 10} наклон {math.round(math.deg(math.asin(math.clamp(along.Y, -1, 1))))} за целью {(tip - goal):Dot(along) // 0.1 / 10}`
-			end
+			rig.aimInfo = (rig.aimInfo or "") .. Reach.report(side, aim.on, needle.now, rig.long.tip + rig.long.needle, aim.last - Vector3.new(0, up, 0))
 		end
 	end
 end
 
+Reach.part, Reach.cone, Reach.DARK = part, cone, DARK
 return Reach

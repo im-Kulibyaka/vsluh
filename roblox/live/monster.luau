@@ -250,15 +250,14 @@ local SKEWER_HOLD = {
 	Waist = { 6, 8, 0 }, Neck = { 2, -8, 0 }, LeftShoulder = { 16, 0, -26 }, LeftElbow = { 58, 0, 0 }, LeftWrist = { 12, 0, 0 },
 }
 local SKEWER_POKE = { Waist = { -10, -22, 0 }, Neck = { 12, 20, 0 } }
-local SKEWER_GRIP = { side = 1.6, high = 20.5, far = -14 } -- где висит наколотый: вправо, над землёй, вперёд
+-- side, high, far - где висит наколотый (вправо, над землёй, вперёд); stop - с какого расстояния колет
+local SKEWER = {
+	locust = { side = 1.6, high = 20.5, far = -14, stop = 13 },
+	organator = { side = 3.2, high = 29, far = -21, stop = 18 },
+}
 local SQUELCH = pick({ 18512264302, 18512270266, 18512265986, 18512268597 })
 local SPLAT = pick({ 88105098975797, 82260638071101 })
--- Organator: добыча на лапе, поднятой над собой. MODULE_GRIP и PIERCE_GRIP посчитаны по скелету для этих поз
-local PIERCE_HOLD = {
-	Waist = { 8, 14, 0 }, Neck = { 22, -14, 0 }, RightShoulder = { 112, 0, 4 }, RightElbow = { 12, 0, 0 }, RightWrist = { 0, 0, 0 },
-	LeftShoulder = { -14, 0, -26 }, LeftElbow = { 40, 0, 0 }, LeftWrist = { 12, 0, 0 },
-}
-local MODULE_GRIP, PIERCE_GRIP = Vector3.new(5.9, 5.7, -17), Vector3.new(3.8, 17.5, -14.5)
+local MODULE_GRIP = Vector3.new(5.9, 5.7, -17) -- лапа Organator в позе HOLD, посчитано по скелету
 
 -- На время превращения суставы заменяются на Motor6D: поза поверх шагов на них работает надёжно.
 local function findJoints(character)
@@ -347,6 +346,7 @@ local function dress(info, template, character, root, humanoid)
 	skin:SetAttribute("Long", HttpService:JSONEncode(LONG))
 	local aim = Instance.new("ObjectValue")
 	aim.Name, aim.Parent = "AimTarget", skin
+	info.figure = skin -- на чём стоят атрибуты наведения
 end
 
 local function undress(info)
@@ -380,12 +380,10 @@ local function refresh(player)
 	local gui = player.PlayerGui:FindFirstChild("MonsterPanel")
 	if gui then
 		local foreign = info.active and KINDS[info.kind].module ~= nil
-		local pierced = info.held and info.held.pierced
-		gui.MonsterGrab.Visible = info.active and not pierced
+		gui.MonsterGrab.Visible = info.active
 		gui.MonsterGrab.Text = if info.held then "БРОСИТЬ" else "СХВАТИТЬ"
 		gui.MonsterHead.Visible = info.active and info.held ~= nil and info.held.impaled == true
-		gui.MonsterPierce.Visible = foreign and (pierced or not info.held)
-		gui.MonsterPierce.Text = if pierced then "СБРОСИТЬ" else "ПРОТКНУТЬ"
+		gui.MonsterPierce.Visible = foreign and not info.held
 		for _, name in { "MonsterHeavy", "MonsterDash", "MonsterRoar" } do
 			gui[name].Visible = foreign
 		end
@@ -559,8 +557,8 @@ end
 
 -- Навести иглу: сила 0..1, over - насколько остриё за целью (меньше нуля - отведено)
 local function aimAt(info, side, on, over, seconds, part, fast)
-	if info.skin then
-		info.skin:SetAttribute("Aim" .. side, HttpService:JSONEncode({
+	if info.figure then
+		info.figure:SetAttribute("Aim" .. side, HttpService:JSONEncode({
 			on = on or 0, over = over, seconds = seconds or 0.25, part = part or "body", fast = fast, id = os.clock(),
 		}))
 	end
@@ -681,6 +679,9 @@ local function morph(player, kind, humanoid, root)
 			item.Transparency = if item.Name == HAIR then 0.01 else 0
 		end
 	end
+	local aim = Instance.new("ObjectValue")
+	aim.Name, aim.Parent = "AimTarget", character
+	info.figure = character
 	character:AddTag("LeapRig")
 	form.UseJumpPower, form.JumpPower = true, settings.jump
 	-- Скрипт модуля бьёт от любого касания экрана. Убираем RemoteEvent с устройства и возвращаем в другом месте:
@@ -748,6 +749,7 @@ local function change(player, active, kind)
 	local locustNow = KINDS[info.kind].body ~= nil
 	info.active = false
 	undress(info)
+	info.figure = nil
 	api.pose(character, nil)
 	character:SetAttribute("BodyMotion", nil)
 	character:SetAttribute("StepSound", nil)
@@ -860,6 +862,15 @@ local function change(player, active, kind)
 end
 
 -- Земля и пыль из-под лап
+local moduleSound, snarl -- ниже
+local function voice(info, character, root, volume)
+	local growl = KINDS[info.kind].growl
+	if growl then
+		sound(root, growl(), volume)
+	else
+		snarl(info, character, root, { "Roar1", "Roar2", "Roar3" })
+	end
+end
 local function dust(root)
 	local spot = Instance.new("Part")
 	spot.Anchored, spot.Transparency, spot.Size = true, 1, Vector3.new(12, 1, 8)
@@ -1020,7 +1031,7 @@ local function bodyBox(root, humanoid, far, wide)
 	local stand = humanoid.HipHeight + root.Size.Y / 2
 	return root.CFrame * CFrame.new(0, 4 - stand / 2, -far / 2 - 1), Vector3.new(wide, stand + 12, far + 6)
 end
-local function moduleSound(character, root, name, volume)
+function moduleSound(character, root, name, volume)
 	local source = character:FindFirstChild("DogServer")
 	source = source and source:FindFirstChild(name, true)
 	if source and source:IsA("Sound") then
@@ -1034,7 +1045,7 @@ local function moduleSound(character, root, name, volume)
 	return nil
 end
 -- Рык при ударе; прежний обрывается, чтобы при удержании кнопки они не накладывались
-local function snarl(info, character, root, names)
+function snarl(info, character, root, names)
 	if info.snarl then
 		info.snarl:Destroy()
 	end
@@ -1134,7 +1145,7 @@ local function special(player, name)
 		task.wait(1.5)
 	end
 	if info.active then
-		pose(player, if info.held then (if info.held.pierced then PIERCE_HOLD else HOLD) else {}, 0.4)
+		pose(player, if info.held then (if info.held.impaled then SKEWER_HOLD else HOLD) else {}, 0.4)
 	end
 	task.wait(0.2)
 	info.acting = false
@@ -1204,7 +1215,7 @@ local function throw(player, character, root)
 	refresh(player)
 end
 
-local function grab(player, pierce)
+local function grab(player)
 	local info = state[player]
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -1225,16 +1236,8 @@ local function grab(player, pierce)
 	else
 		sound(root, KINDS[info.kind].growl(), 1.2)
 	end
-	if pierce then
-		snarl(info, character, root, { "Roar1", "Roar2", "Roar3" })
-		pose(player, STAB_BACK, 0.34, "Quad")
-		task.wait(0.36)
-		pose(player, STAB_HIT, 0.13, "Quad")
-		task.wait(0.14)
-	else
-		pose(player, REACH, 0.22, "Quad")
-		task.wait(0.24)
-	end
+	pose(player, REACH, 0.22, "Quad")
+	task.wait(0.24)
 	local model = info.active and root.Parent and prey(character, root, if foreign then humanoid else nil)
 	if model then
 		local body, target = model.HumanoidRootPart, model:FindFirstChildOfClass("Humanoid")
@@ -1259,7 +1262,7 @@ local function grab(player, pierce)
 			else GRIP
 		weld.C0 = CFrame.new(grip) * CFrame.Angles(0, math.pi, 0)
 		if foreign then -- с земли добыча поднимается вслед за лапой
-			local goal = CFrame.new(if pierce then PIERCE_GRIP else MODULE_GRIP) * CFrame.Angles(if pierce then math.rad(75) else 0, math.pi, 0)
+			local goal = CFrame.new(MODULE_GRIP) * CFrame.Angles(0, math.pi, 0)
 			weld.C0 = root.CFrame:ToObjectSpace(body.CFrame)
 			game:GetService("TweenService"):Create(weld, TweenInfo.new(0.35, Enum.EasingStyle.Quad), { C0 = goal }):Play()
 		end
@@ -1267,27 +1270,13 @@ local function grab(player, pierce)
 		if not root.Anchored then
 			root:SetNetworkOwner(player)
 		end
-		local held = { model = model, root = body, humanoid = target, weld = weld, light = light, pierced = pierce }
+		local held = { model = model, root = body, humanoid = target, weld = weld, light = light }
 		info.held = held
-		if pierce then -- насквозь: сразу рана, дальше добыча слабеет на лапе
-			moduleSound(character, root, "creaturebite" .. math.random(5), 2.5)
-			burst(root)
-			target:TakeDamage(40)
-			task.spawn(function()
-				while info.held == held and target.Health > 0 do
-					task.wait(0.6)
-					if info.held == held then
-						moduleSound(character, root, "tear", 1)
-						target:TakeDamage(12)
-					end
-				end
-			end)
-		end
 		if info.skin then
 			pose(player, {}, 0.2)
 			act(player, { clip = "jumpscare", from = 0.8, to = 2.4, loop = true, fade = 0.2, upper = true })
 		else
-			pose(player, if pierce then PIERCE_HOLD else HOLD, 0.35)
+			pose(player, HOLD, 0.35)
 		end
 		task.delay(HOLD_TIME, function()
 			if info.held == held then -- устал держать
@@ -1379,8 +1368,8 @@ end
 function poke(player, head)
 	local info, character = state[player], player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local held, skin = info.held, info.skin
-	if not info.active or not held or not held.impaled or not skin or not root or info.acting then
+	local held, figure = info.held, info.figure
+	if not info.active or not held or not held.impaled or not figure or not root or info.acting then
 		return
 	end
 	info.acting = true
@@ -1390,13 +1379,13 @@ function poke(player, head)
 	aimAt(info, "L", 1, if head then -7 else -5, back, part)
 	pose(player, SKEWER_HOLD, back)
 	if head then
-		sound(root, KINDS[info.kind].growl(), 1.6)
+		voice(info, character, root, 1.6)
 	end
 	task.wait(back + 0.03)
 	aimAt(info, "L", 1, 3.5, 0.09, part, true)
 	pose(player, SKEWER_POKE, 0.09, "Quad")
 	task.wait(0.1)
-	if info.held == held and info.skin == skin and held.root.Parent then
+	if info.held == held and info.figure == figure and held.root.Parent then
 		local spot = head and held.model:FindFirstChild("Head") or held.root
 		sound(held.root, SQUELCH(), 2)
 		bleed(spot, if head then 70 else 30)
@@ -1413,7 +1402,7 @@ function poke(player, head)
 	aimAt(info, "L", if info.held then 1 else 0, -4, 0.14, part)
 	task.wait(0.14)
 	aimAt(info, "L", 0, -4, 0.25, part)
-	if info.skin == skin then
+	if info.figure == figure then
 		pose(player, if info.held then SKEWER_HOLD else {}, 0.3)
 	end
 	info.acting = false
@@ -1422,32 +1411,32 @@ end
 
 -- Удар Locust по цели: игла входит в тело под прямым углом, затем поднимает его
 function skewer(player, info, character, humanoid, root, model)
-	local skin, victim = info.skin, model:FindFirstChild("HumanoidRootPart")
+	local figure, place, victim = info.figure, SKEWER[info.kind], model:FindFirstChild("HumanoidRootPart")
 	info.acting = true
 	refresh(player)
 	local toward = (victim.Position - root.Position) * Vector3.new(1, 0, 1)
 	if toward.Magnitude > 1 then
 		character:PivotTo(CFrame.lookAlong(root.Position, toward.Unit) * root.CFrame:ToObjectSpace(character:GetPivot()))
 	end
-	skin.AimTarget.Value = model
-	sound(root, KINDS[info.kind].growl(), 1.5)
+	figure.AimTarget.Value = model
+	voice(info, character, root, 1.5)
 	pose(player, SKEWER_BACK, 0.3, "Quad", "Out")
 	aimAt(info, "R", 0.85, -7, 0.3)
 	task.wait(0.32)
-	if info.skin ~= skin or not root.Parent then
+	if info.figure ~= figure or not root.Parent then
 		return
 	end
 	local gap = ((victim.Position - root.Position) * Vector3.new(1, 0, 1)).Magnitude
-	if gap > 15 then
-		lunge(root, math.min((gap - 13) / 0.16, 90))
+	if gap > place.stop + 2 then
+		lunge(root, math.min((gap - place.stop) / 0.16, 90))
 	end
 	pose(player, SKEWER_HIT, 0.17, "Quad", "In")
 	aimAt(info, "R", 1, 4.5, 0.17, "body", true)
 	task.wait(0.19)
 	local target = model:FindFirstChildOfClass("Humanoid")
-	local near = victim.Parent and (victim.Position - root.Position).Magnitude < 32
+	local near = victim.Parent and ((victim.Position - root.Position) * Vector3.new(1, 0, 1)).Magnitude < place.stop + 12
 	info.lastHit = os.clock()
-	if info.skin == skin and near and target and target.Health > 0 and not model:FindFirstChildOfClass("ForceField") then
+	if info.figure == figure and near and target and target.Health > 0 and not model:FindFirstChildOfClass("ForceField") then
 		sound(victim, SQUELCH(), 2.5)
 		sound(victim, "rbxassetid://9125652443", 1.5) -- Male Scream Short, ProSoundEffects
 		bleed(victim, 45)
@@ -1459,7 +1448,7 @@ function skewer(player, info, character, humanoid, root, model)
 			task.wait(0.14)
 			local held = info.held
 			if held and held.model == model then
-				local goal = CFrame.new(SKEWER_GRIP.side, SKEWER_GRIP.high - stand, SKEWER_GRIP.far) * CFrame.Angles(0, math.pi, 0)
+				local goal = CFrame.new(place.side, place.high - stand, place.far) * CFrame.Angles(0, math.pi, 0)
 				game:GetService("TweenService"):Create(held.weld, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { C0 = goal }):Play()
 				pose(player, SKEWER_HOLD, 0.5, "Quad")
 				task.wait(0.45)
@@ -1468,13 +1457,40 @@ function skewer(player, info, character, humanoid, root, model)
 	else
 		api.camera(player, { Shake = 0.5 })
 	end
-	if info.skin == skin and not info.held then
+	if info.figure == figure and not info.held then
 		aimAt(info, "R", 0, 4, 0.35)
 		pose(player, {}, 0.4)
 		task.wait(0.2)
 	end
 	info.acting = false
 	refresh(player)
+end
+
+-- Кнопка «ПРОТКНУТЬ» у Organator: обычный удар у него остаётся от модуля
+local function pierceAhead(player)
+	local info, character = state[player], player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not info.active or not info.figure or not SKEWER[info.kind] or not root or not humanoid or humanoid.Health <= 0 or info.acting or info.held then
+		return
+	end
+	hide(player, false)
+	local model = prey(character, root, humanoid)
+	if model then
+		skewer(player, info, character, humanoid, root, model)
+	else -- рядом никого: колет воздух
+		info.acting = true
+		refresh(player)
+		voice(info, character, root, 1.5)
+		pose(player, STAB_BACK, 0.32, "Quad", "Out")
+		task.wait(0.34)
+		pose(player, STAB_HIT, 0.13, "Quad", "In")
+		task.wait(0.3)
+		pose(player, {}, 0.35)
+		task.wait(0.15)
+		info.acting = false
+		refresh(player)
+	end
 end
 
 api.eachPlayer(function(player)
@@ -1554,7 +1570,7 @@ api.eachPlayer(function(player)
 		if info.swapping then
 			return -- нового персонажа создал модуль, дальше всё настроит morph
 		end
-		info.active, info.acting, info.hidden, info.joints, info.skin, info.veiled = false, false, false, {}, nil, nil
+		info.active, info.acting, info.hidden, info.joints, info.skin, info.veiled, info.figure = false, false, false, {}, nil, nil, nil
 		api.camera(player, { FieldOfView = 70 })
 		senses(player, false)
 		refresh(player)
@@ -1608,7 +1624,7 @@ api.onInput(function(player, kind, value)
 		elseif value == "MonsterHead" then
 			poke(player, true)
 		elseif value == "MonsterPierce" then
-			grab(player, true)
+			pierceAhead(player)
 		elseif value == "MonsterDash" then
 			special(player, "dash")
 		elseif value == "MonsterRoar" then

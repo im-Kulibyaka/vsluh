@@ -12,6 +12,11 @@ local UserInputService = game:GetService("UserInputService")
 local Gait = require(script.Parent:WaitForChild("Gait")) :: any
 local Leap = require(script.Parent:WaitForChild("Leap")) :: any
 local Skeleton = require(script.Parent:WaitForChild("Skeleton")) :: any
+local Reach = require(script.Parent:WaitForChild("Reach")) :: any
+
+-- Рука, которой колет: плечо, локоть, кисть. У автора Arm.L стоит справа
+local ARMS = { R = { "Arm.L.002", "Arm.L.003", "Arm.L.004" }, L = { "Arm.R.002", "Arm.R.003", "Arm.R.004" } }
+local CLAW, SPIKE = 14, 11 -- от кисти до острия и длина самого шипа
 
 local FAST = 46 -- скорость полного бега
 local rigs = {}
@@ -109,13 +114,35 @@ local function animate(rig, model, root, humanoid, delta)
 	-- В воздухе ступни не прижимаем к земле
 	rig.drop += (lift * (1 - rig.leap.air) - rig.drop) * (1 - math.exp(-delta * 25))
 	local up = Vector3.new(0, rig.drop, 0)
+	local stand = Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2, 0)
+	local report = ""
+	for side, aim in Reach.update(rig, model, root) do
+		local names = ARMS[side]
+		if aim.on > 0.001 and aim.last then
+			local shoulder, goal = world[names[1]].Position, aim.last + stand - up
+			local upper, lower = rig.body.offset[names[2]].Magnitude, rig.body.offset[names[3]].Magnitude
+			local elbow, wrist, way = Reach.solve(shoulder, goal, upper, lower, CLAW, aim.over, if side == "R" then 1 else -1)
+			local place = shoulder
+			for index, along in { (elbow - shoulder).Unit, (wrist - elbow).Unit, way } do
+				local old = world[names[index]].Rotation
+				local now = old:Lerp(Reach.between(old.YVector, along) * old, aim.on)
+				world[names[index]] = now + place
+				place += now.YVector * (if index == 1 then upper else lower)
+			end
+			report ..= Reach.report(side, aim.on, world[names[3]], CLAW, goal)
+		end
+		-- Шипы на кистях, видны только на устройствах
+		rig.spikes = rig.spikes or {}
+		rig.spikes[side] = rig.spikes[side] or Reach.part(rig, model, root, "Spike", Reach.DARK, Reach.cone(0.55, SPIKE))
+		rig.spikes[side].Transform = CFrame.new(up - stand) * world[names[3]] * CFrame.new(0, CLAW - SPIKE / 2, 0)
+	end
 	for name, bone in rig.bones do
 		local parent = rig.body.parent[name]
 		local place = if parent then world[parent]:Inverse() * world[name] else world[name] + up
 		bone.Transform = bone.CFrame:Inverse() * place
 	end
 	if model == (Players.LocalPlayer.Character :: any) then
-		Gait.info = `organator скорость {speed // 1} бег {rig.pace // 0.01 / 100} воздух {rig.leap.air // 0.01 / 100} касание {rig.leap.land // 0.01 / 100} взлёт {rig.leap.rise // 0.01 / 100} опора {rig.drop // 0.1 / 10} кадр {math.round(1 / math.max(delta, 0.001))}`
+		Gait.info = `organator скорость {speed // 1} бег {rig.pace // 0.01 / 100} воздух {rig.leap.air // 0.01 / 100} касание {rig.leap.land // 0.01 / 100} взлёт {rig.leap.rise // 0.01 / 100} опора {rig.drop // 0.1 / 10} кадр {math.round(1 / math.max(delta, 0.001))}{report}`
 	end
 end
 
@@ -132,6 +159,9 @@ RunService.Stepped:Connect(function(_, delta)
 		end
 		local rig = rigs[model]
 		if not rig or math.abs(rig.scale - model:GetScale()) > 0.001 then
+			for _, joint in rig and rig.spikes or {} do
+				joint.Parent:Destroy()
+			end
 			rig = build(model)
 			rigs[model] = rig
 		end
