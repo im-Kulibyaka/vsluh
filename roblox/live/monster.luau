@@ -127,6 +127,15 @@ local STRIKES = {
 	{ back = mirror(CLAW_BACK), hit = mirror(CLAW_HIT), after = mirror(CLAW_AFTER) },
 	{ back = WINDUP, hit = SLAM, after = SLAM_AFTER, slam = true },
 }
+-- Захват: вытянул правую лапу, держит добычу перед собой (ноги бегут сами), замах и бросок
+local REACH = {
+	Waist = { -34, 14, 0 }, Neck = { 26, -14, 0 }, RightShoulder = { 92, 0, 4 }, RightElbow = { 6, 0, 0 }, RightWrist = { 0, 0, 0 },
+}
+local HOLD = { Waist = { -8, 8, 0 }, Neck = { 6, -8, 0 }, RightShoulder = { 78, 0, 6 }, RightElbow = { 34, 0, 0 }, RightWrist = { -8, 0, 0 } }
+local SWING = { Waist = { 10, -34, 0 }, RightShoulder = { 128, 0, 34 }, RightElbow = { 62, 0, 0 }, RightWrist = { 0, 0, 0 } }
+local TOSS = { Waist = { -30, 26, 0 }, RightShoulder = { 74, 0, -8 }, RightElbow = { 4, 0, 0 }, RightWrist = { -20, 0, 0 } }
+local HOLD_TIME, THROW_DAMAGE = 12, 20
+local GRIP = Vector3.new(3.4, 1.4, -11)
 
 -- На время превращения суставы заменяются на Motor6D: поза поверх шагов на них работает надёжно.
 local function findJoints(character)
@@ -175,6 +184,9 @@ local function refresh(player)
 	player:SetAttribute("EspOn", info.esp)
 	local gui = player.PlayerGui:FindFirstChild("MonsterPanel")
 	if gui then
+		gui.MonsterGrab.Visible = info.active
+		gui.MonsterGrab.Text = if info.held then "БРОСИТЬ" else "СХВАТИТЬ"
+		gui.MonsterGrab.BackgroundTransparency = if info.acting then 0.8 else 0.5
 		gui.MonsterAttack.Visible = info.active
 		gui.MonsterAttack.BackgroundTransparency = if info.acting then 0.8 else 0.5
 	end
@@ -313,6 +325,43 @@ local function clearExtras(character)
 	end
 end
 
+-- Отпустить добычу. push - скорость броска; без неё жертва просто падает.
+local function release(player, push)
+	local info = state[player]
+	local held = info.held
+	if not held then
+		return
+	end
+	info.held = nil
+	held.weld:Destroy()
+	for part in held.light do
+		part.Massless = false
+	end
+	local root, humanoid = held.root, held.humanoid
+	if root.Parent and humanoid.Parent then
+		local owner = Players:GetPlayerFromCharacter(held.model)
+		if not root.Anchored then
+			root:SetNetworkOwner(nil) -- на время полёта движение считает сервер
+		end
+		root.AssemblyLinearVelocity = push or Vector3.zero
+		root.AssemblyAngularVelocity = Vector3.zero
+		task.delay(if push then 1.1 else 0.15, function()
+			if humanoid.Parent and root.Parent then
+				humanoid.PlatformStand = false
+				humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+				if owner and owner.Parent then
+					root:SetNetworkOwner(owner)
+				else
+					root:SetNetworkOwnershipAuto()
+				end
+			end
+		end)
+	end
+	if info.active then
+		refresh(player)
+	end
+end
+
 local function change(player, active)
 	local info = state[player]
 	local character = player.Character
@@ -322,6 +371,7 @@ local function change(player, active)
 		return false, "нет живого персонажа"
 	end
 	info.busy = true
+	release(player)
 	burst(root)
 	if active then
 		info.original = humanoid:GetAppliedDescription()
@@ -435,7 +485,7 @@ local function attack(player)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not info.active or not root or not humanoid or humanoid.Health <= 0 or info.acting then
+	if not info.active or not root or not humanoid or humanoid.Health <= 0 or info.acting or info.held then
 		return
 	end
 	-- Правая лапа, левая лапа, обе в землю; после паузы серия начинается сначала
@@ -479,6 +529,121 @@ local function attack(player)
 	end
 end
 
+-- Ближайший живой перед монстром. Поднятый навстречу щит (live/shield.luau) не даёт схватить.
+local function prey(character, root)
+	local params = OverlapParams.new()
+	params.FilterDescendantsInstances = { character }
+	local best, distance = nil, math.huge
+	for _, part in workspace:GetPartBoundsInBox(root.CFrame * CFrame.new(0, 0, -11), Vector3.new(20, 24, 24), params) do
+		local model = part:FindFirstAncestorOfClass("Model")
+		local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+		local body = humanoid and humanoid.Health > 0 and model:FindFirstChild("HumanoidRootPart")
+		if body and not model:FindFirstChildOfClass("ForceField") then
+			local far = (body.Position - root.Position).Magnitude
+			if far < distance then
+				best, distance = model, far
+			end
+		end
+	end
+	return best
+end
+
+local function throw(player, character, root)
+	local info = state[player]
+	info.acting = true
+	refresh(player)
+	pose(player, SWING, 0.3, "Quad")
+	task.wait(0.32)
+	pose(player, TOSS, 0.14, "Quad")
+	sound(root, GROWL, 1.5)
+	task.wait(0.1)
+	local held = info.held
+	if held and root.Parent then
+		release(player, root.CFrame.LookVector * 85 + Vector3.new(0, 42, 0))
+		held.humanoid:TakeDamage(THROW_DAMAGE)
+		api.camera(player, { Shake = 1.2 })
+	end
+	task.wait(0.35)
+	if info.active then
+		pose(player, {}, 0.5)
+	end
+	task.wait(0.3)
+	info.acting = false
+	refresh(player)
+end
+
+local function grab(player)
+	local info = state[player]
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not info.active or info.busy or info.acting or not (root and humanoid) or humanoid.Health <= 0 then
+		return
+	end
+	if info.held then
+		throw(player, character, root)
+		return
+	end
+	info.acting = true
+	refresh(player)
+	pose(player, REACH, 0.22, "Quad")
+	sound(root, GROWL, 1.2)
+	task.wait(0.24)
+	local model = info.active and root.Parent and prey(character, root)
+	if model then
+		local body, target = model.HumanoidRootPart, model:FindFirstChildOfClass("Humanoid")
+		local light = {}
+		for _, part in model:GetDescendants() do
+			if part:IsA("BasePart") and not part.Massless then
+				part.Massless = true
+				light[part] = true
+			end
+		end
+		target.Sit, target.PlatformStand = false, true
+		root.RootPriority = 100
+		-- Крепим к телу, а не к лапе: анимацию лапы сервер не видит, и добыча висела бы у него в другом месте.
+		-- GRIP - куда приходит лапа в позе HOLD (измерено на телефоне); добыча лицом к монстру
+		local weld = Instance.new("Weld")
+		weld.Name = "MonsterGrip"
+		weld.Part0, weld.Part1 = root, body
+		weld.C0 = CFrame.new(GRIP) * CFrame.Angles(0, math.pi, 0)
+		weld.Parent = root
+		if not root.Anchored then
+			root:SetNetworkOwner(player)
+		end
+		local held = { model = model, root = body, humanoid = target, weld = weld, light = light }
+		info.held = held
+		pose(player, HOLD, 0.35)
+		task.delay(HOLD_TIME, function()
+			if info.held == held then -- устал держать
+				release(player)
+				if info.active then
+					pose(player, {}, 0.4)
+				end
+			end
+		end)
+		task.spawn(function() -- добыча погибла или вышла из игры
+			while info.held == held do
+				if target.Health <= 0 or not body:IsDescendantOf(workspace) then
+					release(player)
+					if info.active then
+						pose(player, {}, 0.4)
+					end
+				end
+				task.wait(0.1)
+			end
+		end)
+	else
+		task.wait(0.12)
+		if info.active then
+			pose(player, {}, 0.4)
+		end
+	end
+	task.wait(0.35)
+	info.acting = false
+	refresh(player)
+end
+
 api.eachPlayer(function(player)
 	if player.UserId ~= game.CreatorId then
 		return
@@ -509,6 +674,11 @@ api.eachPlayer(function(player)
 	ring.Parent = hit
 	hit.Visible = false
 	hit.Parent = gui
+	-- Кнопка захвата слева от удара; пока добыча в лапе, она же бросает
+	local take = hit:Clone()
+	take.Name, take.Text, take.TextSize = "MonsterGrab", "СХВАТИТЬ", 13
+	take.Position, take.Size = UDim2.new(1, -214, 1, -62), UDim2.fromOffset(84, 84)
+	take.Parent = gui
 	api.add(gui, player:WaitForChild("PlayerGui"))
 	refresh(player)
 	api.connect(player:GetAttributeChangedSignal("CaveLevel"), function()
@@ -517,6 +687,7 @@ api.eachPlayer(function(player)
 		end
 	end)
 	api.connect(player.CharacterAdded, function()
+		release(player)
 		local info = state[player] -- после возрождения снова человек
 		info.active, info.acting, info.joints = false, false, {}
 		api.camera(player, { FieldOfView = 70 })
@@ -535,6 +706,13 @@ for _, name in { "IsDay", "FogAmount" } do
 	end)
 end
 
+api.connect(Players.PlayerRemoving, function(player)
+	if state[player] then
+		release(player)
+		state[player] = nil
+	end
+end)
+
 api.onInput(function(player, kind, value)
 	if state[player] and kind == "button" then
 		if value == "MonsterToggle" then
@@ -547,9 +725,13 @@ api.onInput(function(player, kind, value)
 			refresh(player)
 		elseif value == "MonsterAttack" then
 			attack(player)
+		elseif value == "MonsterGrab" then
+			grab(player)
 		end
 	elseif state[player] and kind == "key" and value == "F" then
 		attack(player)
+	elseif state[player] and kind == "key" and value == "G" then
+		grab(player)
 	end
 end)
 
