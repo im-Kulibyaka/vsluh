@@ -2,7 +2,6 @@
 local api = ...
 local Players = game:GetService("Players")
 local Debris = game:GetService("Debris")
-local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
 
 local OUTFIT = 5082350605412153 -- "Wendigo", bundle 75010352959579
@@ -39,9 +38,7 @@ local function sound(root, id, volume)
 	item.RollOffMaxDistance = 200
 	item.Parent = root
 	item:Play()
-	if id ~= STEP then
-		Debris:AddItem(item, 10)
-	end
+	Debris:AddItem(item, 10)
 	return item
 end
 
@@ -63,36 +60,60 @@ local function burst(root)
 	Debris:AddItem(smoke, 3)
 end
 
--- Позы идут поверх шагов и плавно играются у каждого игрока (src/client/Poses).
--- Углы в градусах: x > 0 поднимает руку вперёд и голову вверх, x < 0 наклоняет корпус вперёд.
-local STAND = {
-	Waist = { -20, 0, 0 }, Neck = { 14, 0, 0 },
-	LeftShoulder = { 8, 0, -10 }, RightShoulder = { 8, 0, 10 }, LeftElbow = { 25, 0, 0 }, RightElbow = { 25, 0, 0 },
-}
-local ROAR = {
-	Waist = { 18, 0, 0 }, Neck = { 30, 0, 0 },
-	LeftShoulder = { 20, 0, -70 }, RightShoulder = { 20, 0, 70 }, LeftElbow = { 45, 0, 0 }, RightElbow = { 45, 0, 0 },
-}
-local WINDUP = {
-	Waist = { 20, 0, 0 }, Neck = { 10, 0, 0 },
-	LeftShoulder = { 165, 0, 0 }, RightShoulder = { 165, 0, 0 }, LeftElbow = { 30, 0, 0 }, RightElbow = { 30, 0, 0 },
-}
-local SLAM = {
-	Waist = { -65, 0, 0 }, Neck = { 40, 0, 0 },
-	LeftShoulder = { 70, 0, 0 }, RightShoulder = { 70, 0, 0 }, LeftElbow = { 5, 0, 0 }, RightElbow = { 5, 0, 0 },
-}
-
--- Взмах правой лапой; для левой поза отражается.
-local CLAW_BACK = {
-	Waist = { 6, -38, 0 }, Neck = { 6, 30, 0 },
-	LeftShoulder = { 25, 0, -15 }, RightShoulder = { 115, 0, 75 }, LeftElbow = { 40, 0, 0 }, RightElbow = { 55, 0, 0 },
-	RightWrist = { 25, 0, 0 },
-}
-local CLAW_HIT = {
-	Waist = { -34, 42, 0 }, Neck = { 20, -28, 0 },
-	LeftShoulder = { -25, 0, -25 }, RightShoulder = { 75, 0, -40 }, LeftElbow = { 30, 0, 0 }, RightElbow = { 10, 0, 0 },
-	RightWrist = { -30, 0, 0 },
-}
+-- Позы ударов и рёва. Бег, дыхание, прыжок и постановку ступней считает src/client/Gait на устройствах.
+-- Углы в градусах: x > 0 поднимает руку, бедро вперёд и голову вверх, x < 0 наклоняет корпус и сгибает колено.
+-- Стойка: ноги { бедро, колено } для левой и правой, ступни сами становятся ровно.
+local function body(root, left, right, upper)
+	upper.Root = root
+	for side, leg in { Left = left, Right = right } do
+		upper[side .. "Hip"] = { leg[1], 0, if side == "Left" then -(leg[3] or 0) else leg[3] or 0 }
+		upper[side .. "Knee"] = { leg[2], 0, 0 }
+		upper[side .. "Ankle"] = { -(root[1] + leg[1] + leg[2]), 0, 0 }
+	end
+	return upper
+end
+-- Сжался перед рёвом, затем раскрылся
+local GATHER = body({ -14, 0, 0 }, { 58, -88, 6 }, { 58, -88, 6 }, {
+	Waist = { -42, 0, 0 }, Neck = { -18, 0, 0 },
+	LeftShoulder = { 55, 0, 12 }, RightShoulder = { 55, 0, -12 }, LeftElbow = { 85, 0, 0 }, RightElbow = { 85, 0, 0 },
+	LeftWrist = { 30, 0, 0 }, RightWrist = { 30, 0, 0 },
+})
+local ROAR = body({ 6, 0, 0 }, { 14, -34, 14 }, { 14, -34, 14 }, {
+	Waist = { 20, 0, 0 }, Neck = { 34, 0, 0 },
+	LeftShoulder = { 18, 0, -72 }, RightShoulder = { 18, 0, 72 }, LeftElbow = { 58, 0, 0 }, RightElbow = { 58, 0, 0 },
+	LeftWrist = { 28, 0, 0 }, RightWrist = { 28, 0, 0 },
+})
+local WINDUP = body({ 8, 0, 0 }, { 26, -34, 6 }, { -4, -26, 6 }, {
+	Waist = { 24, 0, 0 }, Neck = { 2, 0, 0 },
+	LeftShoulder = { 168, 0, -6 }, RightShoulder = { 168, 0, 6 }, LeftElbow = { 38, 0, 0 }, RightElbow = { 38, 0, 0 },
+	LeftWrist = { 28, 0, 0 }, RightWrist = { 28, 0, 0 },
+})
+local SLAM = body({ -20, 0, 0 }, { 78, -96, 8 }, { 40, -84, 8 }, {
+	Waist = { -54, 0, 0 }, Neck = { 48, 0, 0 },
+	LeftShoulder = { 88, 0, -4 }, RightShoulder = { 88, 0, 4 }, LeftElbow = { 6, 0, 0 }, RightElbow = { 6, 0, 0 },
+	LeftWrist = { -12, 0, 0 }, RightWrist = { -12, 0, 0 },
+})
+local SLAM_AFTER = body({ -16, 0, 0 }, { 70, -88, 8 }, { 34, -76, 8 }, {
+	Waist = { -46, 0, 0 }, Neck = { 50, 0, 0 },
+	LeftShoulder = { 72, 0, -14 }, RightShoulder = { 72, 0, 14 }, LeftElbow = { 24, 0, 0 }, RightElbow = { 24, 0, 0 },
+	LeftWrist = { 10, 0, 0 }, RightWrist = { 10, 0, 0 },
+})
+-- Взмах правой лапой: отвёл, ударил, проводка; для левой поза отражается
+local CLAW_BACK = body({ 2, -18, 0 }, { 30, -40, 4 }, { 2, -36, 4 }, {
+	Waist = { 6, -40, 0 }, Neck = { 6, 50, 0 },
+	LeftShoulder = { 38, 0, -12 }, RightShoulder = { 112, 0, 78 }, LeftElbow = { 50, 0, 0 }, RightElbow = { 62, 0, 0 },
+	LeftWrist = { 0, 0, 0 }, RightWrist = { 34, 0, 0 },
+})
+local CLAW_HIT = body({ -14, 20, 0 }, { 62, -58, 4 }, { -4, -30, 4 }, {
+	Waist = { -28, 34, 0 }, Neck = { 28, -46, 0 },
+	LeftShoulder = { -34, 0, -28 }, RightShoulder = { 84, 0, -14 }, LeftElbow = { 40, 0, 0 }, RightElbow = { 8, 0, 0 },
+	LeftWrist = { 0, 0, 0 }, RightWrist = { -22, 0, 0 },
+})
+local CLAW_AFTER = body({ -16, 28, 0 }, { 66, -64, 4 }, { -2, -36, 4 }, {
+	Waist = { -34, 48, 0 }, Neck = { 30, -58, 0 },
+	LeftShoulder = { -42, 0, -30 }, RightShoulder = { 58, 0, -46 }, LeftElbow = { 46, 0, 0 }, RightElbow = { 30, 0, 0 },
+	LeftWrist = { 0, 0, 0 }, RightWrist = { -30, 0, 0 },
+})
 local function mirror(source)
 	local result = {}
 	for name, angle in source do
@@ -102,8 +123,9 @@ local function mirror(source)
 	return result
 end
 local STRIKES = {
-	{ back = CLAW_BACK, hit = CLAW_HIT }, { back = mirror(CLAW_BACK), hit = mirror(CLAW_HIT) },
-	{ back = WINDUP, hit = SLAM, slam = true },
+	{ back = CLAW_BACK, hit = CLAW_HIT, after = CLAW_AFTER },
+	{ back = mirror(CLAW_BACK), hit = mirror(CLAW_HIT), after = mirror(CLAW_AFTER) },
+	{ back = WINDUP, hit = SLAM, after = SLAM_AFTER, slam = true },
 }
 
 -- На время превращения суставы заменяются на Motor6D: поза поверх шагов на них работает надёжно.
@@ -200,7 +222,6 @@ end
 -- Зрение монстра: у него туман далёкий, а живые видны сквозь него красным. Остальные видят как раньше.
 local function senses(player, active)
 	player:SetAttribute("MuteSteps", if active then true else nil)
-	player:SetAttribute("AnimSpeed", if active then 0.75 else nil)
 	api.view(player, if active
 		then {
 			FogEnd = 260, Ambient = Color3.fromRGB(95, 88, 100), OutdoorAmbient = Color3.fromRGB(95, 88, 100),
@@ -269,39 +290,6 @@ local function senses(player, active)
 	end)
 end
 
--- Тяжёлый шаг в момент, когда вынесенная вперёд ступня начинает идти назад, то есть касается земли.
-local function footsteps(info, character)
-	local root, humanoid = character.HumanoidRootPart, character.Humanoid
-	local feet = {}
-	for _, name in { "LeftFoot", "RightFoot" } do
-		feet[name] = { last = 0, forward = false, at = 0 }
-	end
-	info.steps = 0
-	while info.active and root.Parent do
-		RunService.Heartbeat:Wait()
-		local velocity = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
-		local walking = velocity.Magnitude > 3 and humanoid.FloorMaterial ~= Enum.Material.Air
-		for name, foot in feet do
-			local part = character:FindFirstChild(name)
-			if part then
-				local ahead = -root.CFrame:PointToObjectSpace(part.Position).Z
-				local moved = ahead - foot.last
-				if math.abs(moved) > 0.05 then
-					if walking and foot.forward and moved < 0 and foot.last > 0.8 and os.clock() - foot.at > 0.3 then
-						foot.at = os.clock()
-						info.steps += 1
-						local step = sound(root, STEP, 1.6)
-						step.PlaybackSpeed = 0.85 + math.random() * 0.1
-						Debris:AddItem(step, 0.9) -- в записи несколько шагов, нужен один
-					end
-					foot.forward = moved > 0
-					foot.last = ahead
-				end
-			end
-		end
-	end
-end
-
 local function clearExtras(character)
 	for _, item in character:GetDescendants() do
 		if item:GetAttribute("MonsterPart") then
@@ -326,6 +314,7 @@ local function change(player, active)
 	info.active = false
 	api.pose(character, nil)
 	character:SetAttribute("BodyMotion", nil)
+	character:SetAttribute("StepSound", nil)
 	straighten(info)
 	-- Обычный масштаб до смены тела: иначе он применится дважды и человек станет меньше.
 	character:ScaleTo(1)
@@ -359,18 +348,23 @@ local function change(player, active)
 		sound(root, HOWL, 2)
 		info.joints = findJoints(character)
 		info.acting = true
-		character:SetAttribute("BodyMotion", 1)
-		pose(player, ROAR, 0.7, "Back")
-		api.camera(player, { FieldOfView = 90, Shake = 1.5 })
-		task.delay(1.8, function()
+		character:SetAttribute("StepSound", STEP)
+		character:SetAttribute("BodyMotion", true)
+		pose(player, GATHER, 0.35)
+		task.delay(0.55, function()
 			if info.active then
-				pose(player, STAND, 0.7)
+				pose(player, ROAR, 0.3, "Back")
+			end
+		end)
+		api.camera(player, { FieldOfView = 90, Shake = 1.5 })
+		task.delay(2.2, function()
+			if info.active then
+				pose(player, {}, 0.7)
 			end
 			task.wait(0.5)
 			info.acting = false
 			refresh(player)
 		end)
-		task.spawn(footsteps, info, character)
 		local head = character:FindFirstChild("Head")
 		if head then
 			local glow = Instance.new("PointLight") -- красный отсвет видно в темноте
@@ -439,11 +433,12 @@ local function attack(player)
 	pose(player, strike.hit, 0.2, "Quad")
 	task.wait(0.22)
 	info.lastHit = os.clock()
-	task.delay(0.35, function()
+	pose(player, strike.after, 0.18)
+	task.delay(if strike.slam then 0.45 else 0.25, function()
 		if info.active then
-			pose(player, STAND, 0.55)
+			pose(player, {}, 0.55)
 		end
-		task.wait(0.5)
+		task.wait(0.45)
 		info.acting = false
 		refresh(player)
 	end)

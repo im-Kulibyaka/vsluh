@@ -6,6 +6,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Gait = require(script.Parent:WaitForChild("Gait")) :: any
+
 local player = Players.LocalPlayer
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Report") :: RemoteEvent
 
@@ -37,6 +39,6 @@ remote.OnClientEvent:Connect(function()
 	end
 	remote:FireServer(HttpService:JSONEncode({
 		screen = if camera then `{camera.ViewportSize.X // 1}x{camera.ViewportSize.Y // 1}` else "",
-		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, body = body,
+		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, body = body, motion = Gait.info,
 	}))
 end)

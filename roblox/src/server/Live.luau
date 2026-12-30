@@ -176,7 +176,7 @@ local function makeApi(name: string, cleanup: { () -> () }): any
 		viewRemote:FireClient(player, settings)
 	end
 	-- Плавная поза поверх анимаций: api.pose(персонаж, { Waist = {-20, 0, 0} }, 0.4, "Sine"); nil убирает.
-	-- Атрибут персонажа BodyMotion (0..2) добавляет живость: наклон, махи рук, дыхание.
+	-- С атрибутом персонажа BodyMotion = true всё тело двигает расчёт Gait, а поза заменяет названные суставы.
 	function api.pose(character: Model, angles: { [string]: { number } }?, seconds: number?, style: string?)
 		character:SetAttribute("Pose", if angles
 			then HttpService:JSONEncode({ angles = angles, seconds = seconds or 0.3, style = style or "Sine", at = os.clock() })
