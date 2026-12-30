@@ -1,5 +1,88 @@
 -- Фонарик каждому игроку. Нажатие включает и выключает свет, после возрождения выдаётся снова.
+-- У игроков из LAMPS фонарь мощный, светит во все стороны, а пока он в руках, видно меню цвета и мощности.
 local api = ...
+local LAMPS = { NIKILS_112232 = true }
+local COLORS = {
+	{ "Белый", "#FFFFFF" }, { "Тёплый", "#FFD9A0" }, { "Красный", "#FF3B30" }, { "Оранжевый", "#FF8A1F" }, { "Жёлтый", "#FFE03A" },
+	{ "Зелёный", "#3DFF6E" }, { "Голубой", "#3AE0FF" }, { "Синий", "#3A66FF" }, { "Фиолетовый", "#A24DFF" }, { "Розовый", "#FF5FC4" },
+}
+local lamps = {} -- игрок -> { color, power, tool, on, menu }: выбор сохраняется после возрождения
+
+local function shine(player)
+	local lamp = lamps[player]
+	local tool = lamp.tool
+	if tool and tool.Parent then
+		local color = Color3.fromHex(COLORS[lamp.color][2])
+		local light = tool.Lens.PointLight
+		light.Color, light.Enabled = color, lamp.on
+		light.Range = 24 + 36 * lamp.power / 100 -- 60 - предел Roblox
+		light.Brightness = 0.6 + 7.4 * (lamp.power / 100) ^ 1.5
+		tool.Lens.Color = color
+		tool.Lens.Material = if lamp.on then Enum.Material.Neon else Enum.Material.SmoothPlastic
+	end
+	if lamp.menu then
+		lamp.menu.Enabled = tool ~= nil and tool.Parent ~= nil and tool.Parent == player.Character
+		lamp.menu.Card.LampPower:SetAttribute("Value", lamp.power)
+		for index in COLORS do
+			lamp.menu.Card.Colors["LampColor" .. index].UIStroke.Transparency = if index == lamp.color then 0 else 1
+		end
+	end
+end
+
+local function menu(player)
+	local TEXT, DARK, LIGHT = Color3.fromHex("#F0F1F4"), Color3.fromHex("#282A2F"), Color3.fromHex("#DEE0E5")
+	local function make(class, parent, properties)
+		local item = Instance.new(class)
+		for name, value in properties do
+			item[name] = value
+		end
+		item.Parent = parent
+		return item
+	end
+	local function round(item, radius)
+		make("UICorner", item, { CornerRadius = UDim.new(0, radius) })
+		return item
+	end
+	local gui = make("ScreenGui", nil, { Name = "LampMenu", ResetOnSpawn = false, Enabled = false })
+	local card = round(make("Frame", gui, {
+		Name = "Card", Position = UDim2.fromOffset(12, 12), Size = UDim2.fromOffset(196, 148),
+		BackgroundColor3 = Color3.fromHex("#5E6168"), BackgroundTransparency = 0.45,
+	}), 14)
+	make("UIStroke", card, { Color = Color3.fromHex("#D6D8DE"), Transparency = 0.65 })
+	make("TextLabel", card, {
+		Name = "Title", Text = "ФОНАРЬ", Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = Color3.fromHex("#D3D5DB"), BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(12, 6), Size = UDim2.fromOffset(120, 16), TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	local colors = make("Frame", card, { Name = "Colors", Position = UDim2.fromOffset(10, 27), Size = UDim2.fromOffset(176, 66), BackgroundTransparency = 1 })
+	make("UIGridLayout", colors, { CellSize = UDim2.fromOffset(30, 30), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder })
+	for index, info in COLORS do
+		local swatch = round(make("TextButton", colors, {
+			Name = "LampColor" .. index, Text = "", LayoutOrder = index, BackgroundColor3 = Color3.fromHex(info[2]), BackgroundTransparency = 0.1,
+		}), 15)
+		make("UIStroke", swatch, { Color = Color3.new(1, 1, 1), Thickness = 3, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+		swatch:SetAttribute("Live", true)
+	end
+	local power = round(make("TextButton", card, {
+		Name = "LampPower", Text = "", AutoButtonColor = false, Position = UDim2.fromOffset(8, 96), Size = UDim2.fromOffset(180, 44),
+		BackgroundColor3 = DARK, BackgroundTransparency = 0.5,
+	}), 9)
+	for name, side in { Title = Enum.TextXAlignment.Left, Amount = Enum.TextXAlignment.Right } do
+		make("TextLabel", power, {
+			Name = name, Text = if name == "Title" then "Мощность" else "", Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = TEXT,
+			BackgroundTransparency = 1, Position = UDim2.fromOffset(10, 5), Size = UDim2.new(1, -20, 0, 16), TextXAlignment = side,
+		})
+	end
+	local bar = round(make("Frame", power, {
+		Name = "Bar", Position = UDim2.new(0, 16, 1, -14), Size = UDim2.new(1, -32, 0, 6), BackgroundColor3 = DARK, BackgroundTransparency = 0.2,
+	}), 3)
+	round(make("Frame", bar, { Name = "Fill", Size = UDim2.fromScale(0, 1), BackgroundColor3 = LIGHT, BackgroundTransparency = 0.2 }), 3)
+	round(make("Frame", bar, {
+		Name = "Knob", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromOffset(16, 16), BackgroundColor3 = LIGHT,
+	}), 8)
+	power:SetAttribute("Value", lamps[player].power)
+	power:SetAttribute("Slider", "LampPower") -- тянет src/client/Sliders
+	return api.add(gui, player:WaitForChild("PlayerGui")) or gui
+end
 local function part(name, size, color, material)
 	local item = Instance.new("Part")
 	item.Name = name
@@ -28,6 +111,26 @@ local function give(player)
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0, weld.Part1 = handle, lens
 	weld.Parent = handle
+	local lamp = lamps[player]
+	if lamp then
+		local light = Instance.new("PointLight")
+		light.Parent = lens
+		lamp.tool = tool
+		tool.Activated:Connect(function()
+			lamp.on = not lamp.on
+			shine(player)
+		end)
+		tool.AncestryChanged:Connect(function()
+			task.defer(function()
+				if lamps[player] then
+					shine(player)
+				end
+			end)
+		end)
+		api.add(tool, backpack)
+		shine(player)
+		return
+	end
 	local beam = Instance.new("SpotLight")
 	beam.Face = Enum.NormalId.Front
 	beam.Range, beam.Angle, beam.Brightness = 60, 60, 8
@@ -47,6 +150,10 @@ local function give(player)
 end
 
 api.eachPlayer(function(player)
+	if LAMPS[player.Name] then
+		lamps[player] = { color = 1, power = 80, on = true }
+		lamps[player].menu = menu(player)
+	end
 	api.connect(player.CharacterAdded, function()
 		task.wait(0.5)
 		give(player)
@@ -54,5 +161,23 @@ api.eachPlayer(function(player)
 	if player.Character then
 		give(player)
 	end
+end)
+api.connect(game:GetService("Players").PlayerRemoving, function(player)
+	lamps[player] = nil
+end)
+api.onInput(function(player, kind, value)
+	local lamp = lamps[player]
+	if not lamp or kind ~= "button" then
+		return
+	end
+	local color, power = tonumber(value:match("^LampColor(%d+)$")), tonumber(value:match("^LampPower=(%d+)$"))
+	if color and COLORS[color] then
+		lamp.color = color
+	elseif power then
+		lamp.power = math.clamp(power, 0, 100)
+	else
+		return
+	end
+	shine(player)
 end)
 return "Фонарик выдан"
