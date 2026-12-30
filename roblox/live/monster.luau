@@ -1,4 +1,5 @@
--- Превращение владельца игры в вендиго: тело и голова с рогами, анимации, рост, сила и удар когтями.
+-- Монстры владельца игры: вендиго (тело, анимации и удары свои) и The Locust (готовый набор из магазина Roblox).
+-- Удар, захват, невидимость, ESP и зрение в тумане у них общие.
 local api = ...
 local Players = game:GetService("Players")
 local Debris = game:GetService("Debris")
@@ -12,7 +13,6 @@ local ANIMATIONS = {
 }
 local SCALE = 3.2
 local STEP = "rbxassetid://9125404769" -- Giant Thumpy Dinosaur Footsteps, ProSoundEffects
-local HOWL, GROWL = "rbxassetid://9113985604", "rbxassetid://9113980480"
 local monster = Players:GetHumanoidDescriptionFromOutfitId(OUTFIT)
 for name, id in ANIMATIONS do
 	monster[name] = id
@@ -23,6 +23,32 @@ for _, name in { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "Le
 	monster[name] = Color3.fromRGB(45, 42, 42)
 end
 monster.HeightScale, monster.WidthScale, monster.DepthScale, monster.HeadScale = 1.05, 1, 1, 1
+
+-- The Locust: набор Locust Ai Kit (hackbaunhaker). Берём тело с костями, анимации и номера звуков, скрипты набора
+-- не запускаем. Анимации сжимаем в числа и раздаём игрокам, проигрывает их src/client/Rig.
+local KIT, LOCUST_SCALE = 136437715028793, 0.85
+local CLIPS = { idle = 5, walk = 3, run = 1, jumpscare = 2, spawn = 3 } -- какой по счёту кадр оставлять
+local function pick(ids)
+	return function()
+		return `rbxassetid://{ids[math.random(#ids)]}`
+	end
+end
+local KINDS = {
+	wendigo = { speed = 52, jump = 100, health = 300, howl = pick({ 9113985604 }), growl = pick({ 9113980480 }) },
+	locust = {
+		speed = 48, jump = 95, health = 300, howl = pick({ 132283738952435 }),
+		growl = pick({ 108872816009067, 137335371713082, 127815902385012, 85587225799207, 98148118548485 }),
+	},
+}
+local whisper = pick({ 70525327802740, 126345131543916, 118418749738550, 108563959125577, 90703536163927, 103337369532698, 80809195155515 })
+local LOCUST_STEPS = "126556827742991,99382135018729,87859961098263,73060285710092"
+local AMBIENCE = "rbxassetid://109550779401749"
+-- Суставы человека -> кости Locust: удары у обоих монстров одни
+local BONES = {
+	Root = "LowerTorso", Waist = "MiddleTorso", Neck = "NeckHead",
+	LeftShoulder = "UpperArm.L", LeftElbow = "LowerArm.L", LeftWrist = "Needle.L", LeftHip = "UpperLeg.L", LeftKnee = "LowerLeg.L",
+	RightShoulder = "UpperArm.R", RightElbow = "LowerArm.R", RightWrist = "Needle.R", RightHip = "UpperLeg.R", RightKnee = "LowerLeg.R",
+}
 
 local CAMERA = 12.5 -- камера игрока обычно стоит на столько позади него, поэтому видит дальше на это расстояние
 local BODY = 4 -- половина толщины монстра: его заметят по ближайшему краю
@@ -160,10 +186,171 @@ local function findJoints(character)
 	return joints
 end
 
+local HttpService = game:GetService("HttpService")
 local function pose(player, angles, seconds, style)
-	if player.Character then
+	local info = state[player]
+	if info.skin then
+		local turned = {}
+		for name, angle in angles do
+			if BONES[name] then
+				turned[BONES[name]] = angle
+			end
+		end
+		info.skin:SetAttribute("Pose", HttpService:JSONEncode({ angles = turned, seconds = seconds, style = style }))
+	elseif player.Character then
 		api.pose(player.Character, angles, seconds, style)
 	end
+end
+
+-- Сыграть готовую анимацию набора; без параметров - вернуться к ходьбе
+local function act(player, settings)
+	local skin = state[player].skin
+	if skin then
+		if settings then
+			settings.id = os.clock() -- та же анимация второй раз тоже должна начаться
+		end
+		skin:SetAttribute("Act", if settings then HttpService:JSONEncode(settings) else nil)
+	end
+end
+
+-- Анимация набора -> короткая запись: время кадров, повороты костей (ось * угол, тысячные) и сдвиги (сотые)
+local function shorten(sequence, every, bones)
+	local frames = sequence:GetKeyframes()
+	table.sort(frames, function(a, b)
+		return a.Time < b.Time
+	end)
+	local data, moved = { times = {}, turns = {}, moves = {} }, {}
+	for index, frame in frames do
+		if index % every ~= 1 % every and index ~= #frames then
+			continue
+		end
+		table.insert(data.times, math.round((frame.Time - frames[1].Time) * 1000) / 1000)
+		local found = {}
+		for _, item in frame:GetDescendants() do
+			if item:IsA("Pose") and item.Weight > 0 then
+				found[item.Name] = item.CFrame
+			end
+		end
+		for name in bones do
+			local at = found[name] or CFrame.identity
+			local axis, angle = at:ToAxisAngle()
+			local turns, moves = data.turns[name] or {}, data.moves[name] or {}
+			data.turns[name], data.moves[name] = turns, moves
+			for _, value in { axis.X, axis.Y, axis.Z } do
+				table.insert(turns, math.round(value * angle * 1000))
+			end
+			for _, value in { at.X, at.Y, at.Z } do
+				table.insert(moves, math.round(value * 100))
+				moved[name] = moved[name] or math.abs(value) > 0.01
+			end
+		end
+	end
+	for name in data.moves do
+		if not moved[name] then
+			data.moves[name] = nil
+		end
+	end
+	if next(data.moves) == nil then
+		data.moves = { none = {} } -- пустая таблица в JSON стала бы списком
+	end
+	return HttpService:JSONEncode(data)
+end
+
+local locust -- заготовка тела
+local function prepare()
+	if locust then
+		return true
+	end
+	local ok, loaded = pcall(function()
+		return game:GetService("InsertService"):LoadAsset(KIT)
+	end)
+	if not ok then
+		return false, `набор Locust не загрузился: {loaded}`
+	end
+	local source = loaded:FindFirstChild("RootPart", true).Parent
+	local bones = {}
+	for _, item in source.RootPart:GetDescendants() do
+		if item:IsA("Bone") then
+			bones[item.Name] = true
+		end
+	end
+	local clips = Instance.new("Folder")
+	clips.Name = "Locust"
+	for name, every in CLIPS do
+		local value = Instance.new("StringValue")
+		value.Name, value.Value = name, shorten(source.AnimSaves[name], every, bones)
+		value.Parent = clips
+		task.wait()
+	end
+	local storage = Instance.new("Folder")
+	storage.Name = "RigClips"
+	clips.Parent = storage
+	local model = Instance.new("Model")
+	model.Name = "LocustBody"
+	for _, item in source:GetChildren() do
+		if item:IsA("MeshPart") or item.Name == "RootPart" then
+			item.Anchored, item.CanCollide, item.CanTouch, item.CanQuery, item.Massless = false, false, false, false, true
+			item.Parent = model
+			for _, extra in item:GetDescendants() do
+				if extra:IsA("LuaSourceContainer") or extra:IsA("Sound") or extra:IsA("WeldConstraint") then
+					extra:Destroy()
+				end
+			end
+		end
+	end
+	for _, item in model:GetDescendants() do -- крепления к выброшенным деталям набора
+		if item:IsA("JointInstance") and not (item.Part0 and item.Part1 and item.Part0:IsDescendantOf(model) and item.Part1:IsDescendantOf(model)) then
+			item:Destroy()
+		end
+	end
+	model.PrimaryPart = model.RootPart
+	loaded:Destroy()
+	model:ScaleTo(LOCUST_SCALE)
+	model:SetAttribute("Scale", LOCUST_SCALE)
+	model:SetAttribute("Clips", "Locust")
+	model:SetAttribute("StepSounds", LOCUST_STEPS)
+	model:SetAttribute("WalkPace", 4.9 * LOCUST_SCALE) -- измерено по ногам в анимациях
+	model:SetAttribute("RunPace", 15 * LOCUST_SCALE)
+	model:AddTag("Rig")
+	api.add(storage, game:GetService("ReplicatedStorage"))
+	locust = model
+	return true
+end
+
+-- Надеть тело Locust: своё тело остаётся внутри невидимым, поэтому ходьба, камера и урон работают как обычно
+local function dress(info, character, root, humanoid)
+	info.veiled = {}
+	for _, item in character:GetDescendants() do
+		if (item:IsA("BasePart") or item:IsA("Decal")) and item.Name ~= "Mist" and not item:FindFirstAncestorOfClass("Tool") then
+			info.veiled[item] = item.Transparency
+			item.Transparency = 1
+		end
+	end
+	local skin = locust:Clone()
+	local weld = Instance.new("Weld")
+	weld.Name = "RigWeld"
+	weld.Part0, weld.Part1 = root, skin.RootPart
+	weld.C0 = CFrame.new(0, -(humanoid.HipHeight + root.Size.Y / 2), 0) * CFrame.Angles(0, math.pi, 0)
+	skin:PivotTo(root.CFrame * weld.C0)
+	weld.Parent = skin.RootPart
+	skin.Parent = character
+	info.skin = skin
+	local hum = Instance.new("Sound") -- тихий гул рядом с монстром
+	hum.Name, hum.SoundId, hum.Looped, hum.Volume, hum.RollOffMaxDistance = "LocustAmbience", AMBIENCE, true, 0.5, 70
+	hum:SetAttribute("MonsterPart", true)
+	hum.Parent = root
+	hum:Play()
+end
+
+local function undress(info)
+	if info.skin then
+		info.skin:Destroy()
+		info.skin = nil
+	end
+	for item, transparency in info.veiled or {} do
+		item.Transparency = transparency
+	end
+	info.veiled = nil
 end
 
 -- Вернуть суставы на место
@@ -181,6 +368,7 @@ local function refresh(player)
 	local info = state[player]
 	-- Надписи в меню (live/menu.luau) следят за этими атрибутами
 	player:SetAttribute("IsMonster", info.active)
+	player:SetAttribute("MonsterKind", if info.active then info.kind else nil)
 	player:SetAttribute("EspOn", info.esp)
 	local gui = player.PlayerGui:FindFirstChild("MonsterPanel")
 	if gui then
@@ -343,6 +531,8 @@ local function hide(player, on)
 		for _, item in character:GetDescendants() do
 			if item:IsA("PointLight") and item:GetAttribute("MonsterPart") then
 				item.Enabled = not on
+			elseif item.Name == "LocustAmbience" then
+				item.Playing = not on -- гул выдал бы невидимку
 			end
 		end
 	end
@@ -386,7 +576,7 @@ local function release(player, push)
 	end
 end
 
-local function change(player, active)
+local function change(player, active, kind)
 	local info = state[player]
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -394,14 +584,24 @@ local function change(player, active)
 	if info.busy or not humanoid or humanoid.Health <= 0 or not root then
 		return false, "нет живого персонажа"
 	end
+	if active and kind == "locust" then
+		info.busy = true
+		local ready, reason = prepare()
+		info.busy = false
+		if not ready then
+			return false, reason
+		end
+	end
 	hide(player, false)
 	info.busy = true
 	release(player)
 	burst(root)
 	if active then
-		info.original = humanoid:GetAppliedDescription()
+		info.original, info.kind = humanoid:GetAppliedDescription(), kind
 	end
+	local locustNow = info.kind == "locust"
 	info.active = false
+	undress(info)
 	api.pose(character, nil)
 	character:SetAttribute("BodyMotion", nil)
 	character:SetAttribute("StepSound", nil)
@@ -409,6 +609,9 @@ local function change(player, active)
 	-- Обычный масштаб до смены тела: иначе он применится дважды и человек станет меньше.
 	character:ScaleTo(1)
 	local ok, err = pcall(function()
+		if locustNow then
+			return -- тело Locust надевается поверх, своё менять не нужно
+		end
 		humanoid:ApplyDescriptionAsync(if active then monster else info.original)
 	end)
 	info.busy = false
@@ -429,13 +632,50 @@ local function change(player, active)
 			mist.Parent = character
 		end
 	end
-	humanoid.WalkSpeed = if active then 52 else 16
+	local traits = KINDS[info.kind]
+	humanoid.WalkSpeed = if active then traits.speed else 16
 	humanoid.UseJumpPower = true
-	humanoid.JumpPower = if active then 100 else 50
-	humanoid.MaxHealth = if active then 300 else 100
+	humanoid.JumpPower = if active then traits.jump else 50
+	humanoid.MaxHealth = if active then traits.health else 100
 	humanoid.Health = humanoid.MaxHealth
-	if active then
-		sound(root, HOWL, 2)
+	if active and locustNow then
+		-- Выбирается из-под земли (готовая анимация spawn), затем рёв
+		dress(info, character, root, humanoid)
+		info.acting = true
+		humanoid.WalkSpeed, humanoid.JumpPower = 0, 0
+		act(player, { clip = "spawn", from = 6.2, rate = 1.5, fade = 0.01 })
+		sound(root, KINDS.locust.growl(), 1.5)
+		api.camera(player, { FieldOfView = 90, Shake = 1 })
+		task.delay(2.5, function()
+			local skin = info.skin
+			if not info.active or not skin or not skin.Parent then
+				return
+			end
+			act(player, nil)
+			pose(player, ROAR, 0.3, "Back")
+			sound(root, KINDS.locust.howl(), 2)
+			api.camera(player, { Shake = 1.5 })
+			task.wait(1.4)
+			if info.skin ~= skin then
+				return
+			end
+			pose(player, {}, 0.6)
+			humanoid.WalkSpeed, humanoid.JumpPower = traits.speed, traits.jump
+			task.wait(0.4)
+			info.acting = false
+			refresh(player)
+		end)
+		task.spawn(function() -- бормочет, пока не прячется
+			local skin = info.skin
+			while info.skin == skin and skin.Parent do
+				task.wait(9 + math.random() * 9)
+				if info.skin == skin and not info.hidden and not info.acting then
+					sound(root, whisper(), 1.2)
+				end
+			end
+		end)
+	elseif active then
+		sound(root, traits.howl(), 2)
 		info.joints = findJoints(character)
 		info.acting = true
 		character:SetAttribute("StepSound", STEP)
@@ -520,7 +760,7 @@ local function attack(player)
 	info.acting = true
 	refresh(player)
 	pose(player, strike.back, 0.5, "Quad")
-	sound(root, GROWL, 1.5)
+	sound(root, KINDS[info.kind].growl(), 1.5)
 	task.wait(0.55)
 	pose(player, strike.hit, 0.2, "Quad")
 	task.wait(0.22)
@@ -578,10 +818,15 @@ local function throw(player, character, root)
 	local info = state[player]
 	info.acting = true
 	refresh(player)
-	pose(player, SWING, 0.3, "Quad")
-	task.wait(0.32)
-	pose(player, TOSS, 0.14, "Quad")
-	sound(root, GROWL, 1.5)
+	if info.skin then
+		act(player, { clip = "jumpscare", from = 2.75, to = 4, rate = 1.6, fade = 0.12, upper = true })
+		task.wait(0.32)
+	else
+		pose(player, SWING, 0.3, "Quad")
+		task.wait(0.32)
+		pose(player, TOSS, 0.14, "Quad")
+	end
+	sound(root, KINDS[info.kind].growl(), 1.5)
 	task.wait(0.1)
 	local held = info.held
 	if held and root.Parent then
@@ -591,6 +836,7 @@ local function throw(player, character, root)
 	end
 	task.wait(0.35)
 	if info.active then
+		act(player, nil)
 		pose(player, {}, 0.5)
 	end
 	task.wait(0.3)
@@ -614,7 +860,7 @@ local function grab(player)
 	info.acting = true
 	refresh(player)
 	pose(player, REACH, 0.22, "Quad")
-	sound(root, GROWL, 1.2)
+	sound(root, KINDS[info.kind].growl(), 1.2)
 	task.wait(0.24)
 	local model = info.active and root.Parent and prey(character, root)
 	if model then
@@ -633,18 +879,28 @@ local function grab(player)
 		local weld = Instance.new("Weld")
 		weld.Name = "MonsterGrip"
 		weld.Part0, weld.Part1 = root, body
-		weld.C0 = CFrame.new(GRIP) * CFrame.Angles(0, math.pi, 0)
+		-- У Locust место добычи задаёт кость eat в анимации jumpscare: 11.2 над землёй и 5.8 впереди
+		local grip = if info.skin
+			then Vector3.new(0, 11.2, 0) * LOCUST_SCALE - Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2, 5.8 * LOCUST_SCALE)
+			else GRIP
+		weld.C0 = CFrame.new(grip) * CFrame.Angles(0, math.pi, 0)
 		weld.Parent = root
 		if not root.Anchored then
 			root:SetNetworkOwner(player)
 		end
 		local held = { model = model, root = body, humanoid = target, weld = weld, light = light }
 		info.held = held
-		pose(player, HOLD, 0.35)
+		if info.skin then
+			pose(player, {}, 0.2)
+			act(player, { clip = "jumpscare", from = 0.8, to = 2.4, loop = true, fade = 0.2, upper = true })
+		else
+			pose(player, HOLD, 0.35)
+		end
 		task.delay(HOLD_TIME, function()
 			if info.held == held then -- устал держать
 				release(player)
 				if info.active then
+					act(player, nil)
 					pose(player, {}, 0.4)
 				end
 			end
@@ -654,6 +910,7 @@ local function grab(player)
 				if target.Health <= 0 or not body:IsDescendantOf(workspace) then
 					release(player)
 					if info.active then
+						act(player, nil)
 						pose(player, {}, 0.4)
 					end
 				end
@@ -675,7 +932,7 @@ api.eachPlayer(function(player)
 	if player.UserId ~= game.CreatorId then
 		return
 	end
-	state[player] = { active = false, busy = false, acting = false, joints = {}, combo = 0, lastHit = 0, esp = true }
+	state[player] = { active = false, busy = false, acting = false, joints = {}, combo = 0, lastHit = 0, esp = true, kind = "wendigo" }
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "MonsterPanel"
 	gui.ResetOnSpawn = false
@@ -720,7 +977,7 @@ api.eachPlayer(function(player)
 	api.connect(player.CharacterAdded, function()
 		release(player)
 		local info = state[player] -- после возрождения снова человек
-		info.active, info.acting, info.hidden, info.joints = false, false, false, {}
+		info.active, info.acting, info.hidden, info.joints, info.skin, info.veiled = false, false, false, {}, nil, nil
 		api.camera(player, { FieldOfView = 70 })
 		senses(player, false)
 		refresh(player)
@@ -746,8 +1003,18 @@ end)
 
 api.onInput(function(player, kind, value)
 	if state[player] and kind == "button" then
-		if value == "MonsterToggle" then
-			local ok, err = change(player, not state[player].active)
+		if value == "MonsterToggle" or value == "LocustToggle" then
+			local info, kind = state[player], if value == "LocustToggle" then "locust" else "wendigo"
+			local same = info.kind == kind
+			local ok, err = true, nil
+			if info.active then
+				ok, err = change(player, false)
+			else
+				same = false
+			end
+			if ok and not same then -- выключен или был другой монстр
+				ok, err = change(player, true, kind)
+			end
 			if not ok then
 				warn("[Монстр]", err)
 			end
@@ -775,6 +1042,12 @@ api.onStop(function()
 		if info.active and player.Parent then
 			change(player, false)
 		end
+	end
+end)
+api.spawn(function() -- готовим заранее, чтобы первое превращение не ждало загрузки
+	local ok, err = prepare()
+	if not ok then
+		warn("[Монстр]", err)
 	end
 end)
 return "Кнопка превращения готова"

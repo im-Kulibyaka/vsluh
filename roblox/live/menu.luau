@@ -1,6 +1,6 @@
 -- Скрываемое меню владельца игры: серая полупрозрачная карточка с переключателями.
 -- Здесь только вид: нажатия обрабатывают fog, night и monster, а состояние берётся из атрибутов,
--- которые они выставляют (FogOn, IsDay, IsMonster, EspOn).
+-- которые они выставляют (FogOn, IsDay, IsMonster, MonsterKind, EspOn).
 local api = ...
 local TweenService = game:GetService("TweenService")
 local TEXT, DARK, LIGHT = Color3.fromHex("#F0F1F4"), Color3.fromHex("#282A2F"), Color3.fromHex("#DEE0E5")
@@ -110,8 +110,9 @@ api.eachPlayer(function(player)
 	power:SetAttribute("Value", workspace:GetAttribute("FogPower") or 74)
 	power:SetAttribute("Slider", "FogPower")
 	local _, day = row(card, 3, "DayToggle", "День")
-	local _, monster = row(card, 4, "MonsterToggle", "Монстр")
-	local espRow, esp = row(card, 5, "EspToggle", "ESP")
+	local _, monster = row(card, 4, "MonsterToggle", "Вендиго")
+	local _, locust = row(card, 5, "LocustToggle", "Locust")
+	local espRow, esp = row(card, 6, "EspToggle", "ESP")
 
 	-- Свёрнутый вид: одна кнопка с тремя полосками
 	local show = button(gui, "MenuShow", {
@@ -132,7 +133,8 @@ api.eachPlayer(function(player)
 		fog(workspace:GetAttribute("FogOn"))
 		day(workspace:GetAttribute("IsDay"))
 		power:SetAttribute("Value", workspace:GetAttribute("FogPower") or 74)
-		monster(player:GetAttribute("IsMonster"))
+		monster(player:GetAttribute("MonsterKind") == "wendigo")
+		locust(player:GetAttribute("MonsterKind") == "locust")
 		esp(player:GetAttribute("EspOn"))
 		espRow.Visible = player:GetAttribute("IsMonster") == true
 	end
