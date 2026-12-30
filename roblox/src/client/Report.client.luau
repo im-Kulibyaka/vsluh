@@ -54,6 +54,6 @@ remote.OnClientEvent:Connect(function()
 	end
 	remote:FireServer(HttpService:JSONEncode({
 		screen = if camera then `{camera.ViewportSize.X // 1}x{camera.ViewportSize.Y // 1}` else "",
-		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, build = build, body = body, motion = Gait.info,
+		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, build = build, list = game:GetService("StarterGui"):GetCoreGuiEnabled(Enum.CoreGuiType.PlayerList), body = body, motion = Gait.info,
 	}))
 end)

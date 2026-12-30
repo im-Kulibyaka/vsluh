@@ -1,4 +1,4 @@
--- Ники и полоски здоровья над головами не видны никому.
+-- Ники и полоски здоровья над головами не видны никому, список игроков Roblox тоже скрыт (PlayerList.client.luau).
 local api = ...
 local before = {}
 local function hide(character)
@@ -24,7 +24,9 @@ api.eachPlayer(function(player)
 		hide(player.Character)
 	end
 end)
+workspace:SetAttribute("HidePlayers", true)
 api.onStop(function()
+	workspace:SetAttribute("HidePlayers", nil)
 	for humanoid, kind in before do
 		humanoid.DisplayDistanceType = kind
 	end
