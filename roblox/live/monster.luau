@@ -3,6 +3,7 @@ local api = ...
 local Players = game:GetService("Players")
 local Debris = game:GetService("Debris")
 local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
 
 local OUTFIT = 5082350605412153 -- "Wendigo", bundle 75010352959579
 -- Шаги: тяжёлая походка Zombie, прыжок Vampire (наборы Roblox). Позы, дыхание и удар ниже свои.
@@ -24,7 +25,8 @@ for _, name in { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "Le
 end
 monster.HeightScale, monster.WidthScale, monster.DepthScale, monster.HeadScale = 1.05, 1, 1, 1
 
-local RADII = { 50, 100, 250, 500, 1000, math.huge } -- радиус ESP
+local CAMERA = 12.5 -- камера игрока обычно стоит на столько позади него, поэтому видит дальше на это расстояние
+local BODY = 4 -- половина толщины монстра: его заметят по ближайшему краю
 local state = {} -- игрок -> { original, active, busy, acting, joints }
 
 local function sound(root, id, volume)
@@ -151,16 +153,14 @@ local function refresh(player)
 		gui.MonsterToggle.Text = if active then "Человек" else "Монстр"
 		gui.MonsterAttack.Visible = active
 		local info = state[player]
-		local radius = RADII[info.radius]
 		gui.EspToggle.Visible = active
 		gui.EspToggle.Text = if info.esp then "ESP: ВКЛ" else "ESP: ВЫКЛ"
-		gui.EspRadius.Visible = active and info.esp
-		gui.EspRadius.Text = if radius == math.huge then "Радиус: ∞" else `Радиус: {radius} м`
 		gui.MonsterAttack.BackgroundTransparency = if state[player].acting then 0.8 else 0.5
 	end
 end
 
--- ESP: силуэт и подпись с именем, расстоянием и здоровьем, видны сквозь туман и стены
+-- ESP: силуэт и подпись с именем, расстоянием и здоровьем, видны сквозь туман и стены.
+-- Круг вокруг игрока показывает, откуда он разглядит монстра в тумане: жёлтый - не видит, красный - вы внутри.
 local function target(sight, character, head)
 	local light = Instance.new("Highlight")
 	light.FillColor = Color3.fromRGB(255, 45, 35)
@@ -185,7 +185,16 @@ local function target(sight, character, head)
 	text.TextStrokeTransparency = 0.4
 	text.Parent = card
 	card.Parent = sight
-	return { light = light, card = card, text = text }
+	local function circle(transparency)
+		local item = Instance.new("CylinderHandleAdornment")
+		item.Height = 0.3
+		item.Transparency = transparency
+		item.AlwaysOnTop = true
+		item.Visible = false
+		item.Parent = sight
+		return item
+	end
+	return { light = light, card = card, text = text, ring = circle(0.15), disk = circle(0.88) }
 end
 
 -- Зрение монстра: у него туман далёкий, а живые видны сквозь него красным. Остальные видят как раньше.
@@ -216,6 +225,8 @@ local function senses(player, active)
 				if not character:IsDescendantOf(workspace) then
 					mark.light:Destroy()
 					mark.card:Destroy()
+					mark.ring:Destroy()
+					mark.disk:Destroy()
 					marks[character] = nil
 				end
 			end
@@ -231,8 +242,22 @@ local function senses(player, active)
 					marks[character] = mark
 				end
 				local distance = if eye then (head.Position - eye.Position).Magnitude else 0
-				local info = state[player]
-				local shown = info.esp and humanoid.Health > 0 and distance <= RADII[info.radius]
+				local shown = state[player].esp and humanoid.Health > 0
+				-- Общий туман, а не ослабленный туман монстра. Если он выключен, видно отовсюду и зоны нет.
+				local fog = Lighting.FogEnd
+				local radius = fog + CAMERA
+				local seen = distance - BODY <= radius
+				local color = if seen then Color3.fromRGB(255, 45, 35) else Color3.fromRGB(255, 190, 60)
+				local root = character:FindFirstChild("HumanoidRootPart")
+				for _, item in { mark.ring, mark.disk } do
+					item.Visible = shown and root ~= nil and fog < 1000
+					item.Adornee = root
+					item.Radius = radius
+					item.Color3 = color
+					item.CFrame = CFrame.new(0, -(humanoid.HipHeight + (if root then root.Size.Y / 2 else 0)) + 0.3, 0)
+						* CFrame.Angles(math.rad(90), 0, 0)
+				end
+				mark.ring.InnerRadius = radius - 0.8
 				local owner = Players:GetPlayerFromCharacter(character)
 				local name = if owner then owner.DisplayName else character.Name
 				mark.text.Text = `{name}\n{math.round(distance)} м · {math.ceil(humanoid.Health)} HP`
@@ -465,7 +490,7 @@ api.eachPlayer(function(player)
 	if player.UserId ~= game.CreatorId then
 		return
 	end
-	state[player] = { active = false, busy = false, acting = false, joints = {}, combo = 0, lastHit = 0, esp = true, radius = #RADII }
+	state[player] = { active = false, busy = false, acting = false, joints = {}, combo = 0, lastHit = 0, esp = true }
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "MonsterPanel"
 	gui.ResetOnSpawn = false
@@ -484,12 +509,9 @@ api.eachPlayer(function(player)
 	ring.Parent = hit
 	hit.Visible = false
 	-- Справа от кнопок тумана и монстра, чтобы не мешать джойстику
-	for index, name in { "EspToggle", "EspRadius" } do
-		local item = button(gui, name, "", (index - 1) * 34)
-		item.Position = UDim2.new(0, 110, 0.4, (index - 1) * 34)
-		item.Size = UDim2.fromOffset(104, 28)
-		item.Visible = false
-	end
+	local esp = button(gui, "EspToggle", "ESP: ВКЛ", 0)
+	esp.Position = UDim2.new(0, 110, 0.4, 0)
+	esp.Visible = false
 	api.add(gui, player:WaitForChild("PlayerGui"))
 	api.connect(player.CharacterAdded, function()
 		local info = state[player] -- после возрождения снова человек
@@ -509,9 +531,6 @@ api.onInput(function(player, kind, value)
 			end
 		elseif value == "EspToggle" then
 			state[player].esp = not state[player].esp
-			refresh(player)
-		elseif value == "EspRadius" then
-			state[player].radius = state[player].radius % #RADII + 1
 			refresh(player)
 		elseif value == "MonsterAttack" then
 			attack(player)
