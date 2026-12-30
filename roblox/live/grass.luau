@@ -52,6 +52,30 @@ workspace.GlobalWind = Vector3.new(9, 0, 5)
 local CELL, CHUNK = 4, 64
 local SIDE = CELL * CHUNK
 local grass, air, rock, soil = Enum.Material.Grass, Enum.Material.Air, Enum.Material.Rock, Enum.Material.Ground
+local STONE = { [rock] = Color3.fromRGB(88, 84, 82), [Enum.Material.Slate] = Color3.fromRGB(66, 67, 74), [Enum.Material.Basalt] = Color3.fromRGB(44, 44, 50), [soil] = Color3.fromRGB(84, 70, 56), [Enum.Material.Mud] = Color3.fromRGB(62, 50, 42) }
+local stoneBefore = {}
+for material, color in STONE do
+	stoneBefore[material] = terrain:GetMaterialColor(material)
+	terrain:SetMaterialColor(material, color)
+end
+api.onStop(function()
+	workspace:SetAttribute("CaveReady", nil)
+	for material, color in stoneBefore do
+		terrain:SetMaterialColor(material, color)
+	end
+end)
+-- Порода меняется пятнами и слоями; у выхода стены зарастают
+local function stone(x, y, z)
+	if z < -66 and math.noise(x / 9, y / 9, z / 9 + 5) > 0.05 then
+		return grass
+	end
+	local vein = math.noise(x / 22, y / 8, z / 22 + 40)
+	return if vein > 0.16 then Enum.Material.Slate elseif vein < -0.2 then Enum.Material.Basalt else rock
+end
+local function ground(x, z)
+	local spot = math.noise(x / 11, 3, z / 11)
+	return if spot > 0.25 then rock elseif spot < -0.25 then Enum.Material.Mud else soil
+end
 local top = 0
 
 local function build(cx, cz)
@@ -86,9 +110,9 @@ local function build(cx, cz)
 					local wall = hollow(x, math.max(bottom + CELL / 2, GROUND + 4), z)
 					fill = math.min(fill, math.max(floor, math.clamp(wall / CELL + 0.5, 0, 1)))
 					if wall < 1 and floor > 0 then
-						kind = soil
+						kind = ground(x, z)
 					elseif wall < 8 then
-						kind = rock
+						kind = stone(x, bottom, z)
 					end
 				end
 				amount[k], material[k] = fill, if fill > 0 then kind else air
@@ -140,8 +164,11 @@ api.spawn(function()
 end)
 
 local began, slice = os.clock(), os.clock()
-for _, corner in order do
+for index, corner in order do
 	build(corner.X, corner.Y)
+	if index == 4 then
+		workspace:SetAttribute("CaveReady", os.clock()) -- пещеру можно обставлять (cave.luau)
+	end
 	if os.clock() - slice > 0.015 then
 		task.wait()
 		slice = os.clock()

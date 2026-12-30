@@ -76,6 +76,164 @@ crackle.Parent = heart
 api.add(camp, workspace)
 crackle:Play()
 
+-- Убранство: места ищем лучами по настоящим стенам, поэтому ждём, пока grass.luau построит пещеру.
+local function decorate(decor)
+	local rays = RaycastParams.new()
+	rays.FilterType = Enum.RaycastFilterType.Include
+	rays.FilterDescendantsInstances = { workspace.Terrain }
+	local function cast(from, direction)
+		return workspace:Raycast(from, direction, rays)
+	end
+	local dice = Random.new(19)
+	local STONES = { Color3.fromRGB(88, 84, 82), Color3.fromRGB(66, 67, 74), Color3.fromRGB(76, 72, 70) }
+	local function put(size, cframe, color, material, solid)
+		local item = Instance.new("Part")
+		item.Anchored, item.CanCollide, item.CanTouch, item.CanQuery = true, solid == true, false, false
+		item.Size, item.CFrame, item.Color, item.Material = size, cframe, color, material
+		item.TopSurface, item.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		item.Parent = decor
+		return item
+	end
+	local function oval(size, cframe, color, material, solid) -- вытянутая капля
+		local item = put(size, cframe, color, material, solid)
+		Instance.new("SpecialMesh", item).MeshType = Enum.MeshType.Sphere
+		return item
+	end
+	local function glow(parent, color, range, brightness)
+		local item = Instance.new("PointLight")
+		item.Color, item.Range, item.Brightness = color, range, brightness
+		item.Parent = parent
+		return item
+	end
+
+	-- Сталактиты гроздьями; над проходом и серединой короткие, чтобы монстр не задевал
+	for index = 1, 34 do
+		local tunnel = index > 24
+		local x = if tunnel then dice:NextNumber(-10, 10) else dice:NextNumber(-27, 27)
+		local z = if tunnel then dice:NextNumber(-76, -34) else dice:NextNumber(-25, 25)
+		local hit = cast(Vector3.new(x, 18, z), Vector3.new(0, 45, 0))
+		if hit then
+			local longest = math.clamp(hit.Position.Y - 30, 1.5, 9)
+			for piece = 1, dice:NextInteger(2, 4) do
+				local length = longest * dice:NextNumber(0.45, 1) / (if piece == 1 then 1 else 1.7)
+				local width = math.clamp(length * 0.34, 0.7, 2.6)
+				local shift = if piece == 1 then Vector3.zero else Vector3.new(dice:NextNumber(-2, 2), 0, dice:NextNumber(-2, 2))
+				oval(Vector3.new(width, length * 2, width), CFrame.new(hit.Position + shift + Vector3.new(0, 0.6, 0))
+					* CFrame.Angles(dice:NextNumber(-0.07, 0.07), dice:NextNumber(0, 3), dice:NextNumber(-0.07, 0.07)),
+					STONES[dice:NextInteger(1, 3)], Enum.Material.Slate)
+			end
+		end
+	end
+	-- Сталагмиты и валуны вдоль стен зала; проход к выходу свободен
+	for index = 1, 26 do
+		local angle = index / 26 * 2 * math.pi + dice:NextNumber(-0.1, 0.1)
+		local way = Vector3.new(math.sin(angle), 0, math.cos(angle))
+		local wall = cast(Vector3.new(0, 13, 0), way * 60)
+		if wall and not (way.Z < -0.6) then
+			local spot = Vector3.new(wall.Position.X, FLOOR, wall.Position.Z) - way * dice:NextNumber(1, 4)
+			local color = STONES[dice:NextInteger(1, 3)]
+			if index % 2 == 0 then
+				local height = dice:NextNumber(3, 8)
+				oval(Vector3.new(height * 0.45, height * 2, height * 0.45), CFrame.new(spot), color, Enum.Material.Slate, true)
+				oval(Vector3.new(height * 0.3, height, height * 0.3), CFrame.new(spot + Vector3.new(dice:NextNumber(-2, 2), 0, dice:NextNumber(-2, 2))), color, Enum.Material.Slate, true)
+			else
+				local size = dice:NextNumber(2.5, 5)
+				oval(Vector3.new(size * 1.3, size, size * 1.1), CFrame.new(spot + Vector3.new(0, size * 0.2, 0)) * CFrame.Angles(dice:NextNumber(-0.4, 0.4), dice:NextNumber(0, 3), dice:NextNumber(-0.4, 0.4)), color, Enum.Material.Rock, true)
+			end
+		end
+	end
+	-- Кристаллы светят холодно: спорят с тёплым костром
+	for _, place in { { 62, Color3.fromRGB(90, 190, 255) }, { 178, Color3.fromRGB(120, 130, 255) }, { 292, Color3.fromRGB(80, 225, 215) } } do
+		local way = Vector3.new(math.sin(math.rad(place[1])), 0, math.cos(math.rad(place[1])))
+		local wall = cast(Vector3.new(0, 14, 0), way * 60)
+		if wall then
+			local foot = Vector3.new(wall.Position.X, FLOOR - 0.3, wall.Position.Z) - way * 2.5
+			for piece = 1, 7 do
+				local height = if piece == 1 then 6 else dice:NextNumber(1.6, 4.2)
+				local width = height * 0.2 + 0.2
+				local lean = CFrame.new(foot + Vector3.new(dice:NextNumber(-2.2, 2.2), 0, dice:NextNumber(-2.2, 2.2)) * (if piece == 1 then 0 else 1))
+					* CFrame.Angles(dice:NextNumber(-0.45, 0.45), dice:NextNumber(0, 3), dice:NextNumber(-0.45, 0.45))
+				local body = put(Vector3.new(width, height, width), lean * CFrame.new(0, height / 2, 0), place[2], Enum.Material.Glass)
+				body.Transparency, body.Reflectance = 0.3, 0.1
+				put(Vector3.new(width * 0.55, height * 0.86, width * 0.55), body.CFrame * CFrame.Angles(0, 0.8, 0), place[2], Enum.Material.Neon).Transparency = 0.15
+				if piece == 1 then
+					glow(body, place[2], 22, 1.5)
+				end
+			end
+		end
+	end
+	-- Факелы по стенам прохода, через один с каждой стороны
+	local flames = {}
+	for index, z in { -36, -50, -64, -78 } do
+		local side = if index % 2 == 0 then 1 else -1
+		local wall = cast(Vector3.new(0, 17, z), Vector3.new(side * 40, 0, 0))
+		if wall then
+			local hold = CFrame.new(wall.Position - Vector3.new(side * 0.9, 0, 0)) * CFrame.Angles(0, 0, math.rad(side * 24))
+			put(Vector3.new(0.45, 3, 0.45), hold, Color3.fromRGB(78, 52, 34), Enum.Material.Wood)
+			put(Vector3.new(0.8, 0.7, 0.8), hold * CFrame.new(0, 1.3, 0), Color3.fromRGB(40, 38, 38), Enum.Material.Metal)
+			local tip = put(Vector3.new(0.6, 0.3, 0.6), hold * CFrame.new(0, 1.8, 0), Color3.fromRGB(255, 120, 40), Enum.Material.Neon)
+			local fire = Instance.new("ParticleEmitter")
+			fire.Texture, fire.LightEmission, fire.LightInfluence, fire.Rate = "rbxasset://textures/particles/fire_main.dds", 1, 0, 16
+			fire.Color = ColorSequence.new(Color3.fromRGB(255, 190, 90), Color3.fromRGB(255, 70, 20))
+			fire.Size, fire.Transparency = NumberSequence.new(1.1, 0.2), NumberSequence.new(0.2, 1)
+			fire.Lifetime, fire.Speed, fire.SpreadAngle = NumberRange.new(0.4, 0.8), NumberRange.new(2, 3.5), Vector2.new(8, 8)
+			fire.Parent = tip
+			table.insert(flames, glow(tip, Color3.fromRGB(255, 150, 70), 26, 1.6))
+		end
+	end
+	-- Лужа, в которую капает с потолка
+	local pool = Vector3.new(15, FLOOR + 0.12, 13)
+	for _, blot in { { 0, 0, 11, 8 }, { -4, 2.5, 7, 6 }, { 4, -2, 6, 5 } } do
+		local water = oval(Vector3.new(blot[3], 0.22, blot[4]), CFrame.new(pool + Vector3.new(blot[1], 0, blot[2])), Color3.fromRGB(38, 58, 70), Enum.Material.Glass)
+		water.Transparency, water.Reflectance = 0.25, 0.25
+	end
+	local roof = cast(pool + Vector3.new(0, 4, 0), Vector3.new(0, 45, 0))
+	local height = if roof then roof.Position.Y - pool.Y else 15
+	local source = put(Vector3.new(2, 0.2, 2), CFrame.new(pool + Vector3.new(0, height - 0.5, 0)), Color3.new(), Enum.Material.SmoothPlastic)
+	source.Transparency = 1
+	local drops = Instance.new("ParticleEmitter")
+	drops.Texture, drops.Rate, drops.Color = "rbxasset://textures/particles/sparkles_main.dds", 1.4, ColorSequence.new(Color3.fromRGB(170, 215, 240))
+	drops.Size, drops.Transparency, drops.EmissionDirection = NumberSequence.new(0.28), NumberSequence.new(0.2), Enum.NormalId.Bottom
+	drops.Acceleration, drops.Speed, drops.SpreadAngle = Vector3.new(0, -50, 0), NumberRange.new(0), Vector2.zero
+	drops.Lifetime = NumberRange.new(math.sqrt(2 * height / 50))
+	drops.Parent = source
+	-- Пылинки в свете огня
+	local air = put(Vector3.new(44, 16, 44), CFrame.new(0, FLOOR + 9, 0), Color3.new(), Enum.Material.SmoothPlastic)
+	air.Transparency = 1
+	local dust = Instance.new("ParticleEmitter")
+	dust.Texture, dust.Rate, dust.LightEmission = "rbxasset://textures/particles/sparkles_main.dds", 7, 0.6
+	dust.Color, dust.Size = ColorSequence.new(Color3.fromRGB(255, 205, 150)), NumberSequence.new(0.09)
+	dust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.45), NumberSequenceKeypoint.new(1, 1) })
+	dust.Lifetime, dust.Speed, dust.SpreadAngle = NumberRange.new(6, 10), NumberRange.new(0.2, 0.7), Vector2.new(180, 180)
+	dust.Parent = air
+	local drip = Instance.new("Sound")
+	drip.SoundId, drip.Looped, drip.Volume = "rbxassetid://9126190860", true, 0.35
+	drip.RollOffMinDistance, drip.RollOffMaxDistance = 6, 70
+	drip.Parent = source
+	drip.Playing = true
+	return flames
+end
+local decor, torches
+local function furnish()
+	if decor then
+		decor:Destroy()
+	end
+	decor, torches = nil, {}
+	if workspace:GetAttribute("CaveReady") then
+		decor = Instance.new("Model")
+		decor.Name = "CaveDecor"
+		torches = decorate(decor)
+		decor.Parent = workspace
+	end
+end
+furnish()
+api.connect(workspace:GetAttributeChangedSignal("CaveReady"), furnish)
+api.onStop(function()
+	if decor then
+		decor:Destroy()
+	end
+end)
+
 -- Внутри пещеры тумана нет: он начинается дальше выхода. Туман и дальность у каждого игрока свои.
 -- Насколько игрок внутри (0..1), видно в его атрибуте CaveLevel; монстру зрение настраивает monster.luau.
 local CLEAR, LIMIT = 90, 140 -- до какого расстояния чисто и где туман снова сплошной
@@ -170,6 +328,9 @@ api.spawn(function()
 	while true do -- огонь мерцает
 		local time = random:NextNumber(0.12, 0.3)
 		TweenService:Create(light, TweenInfo.new(time), { Brightness = random:NextNumber(2, 3.2), Range = random:NextNumber(50, 58) }):Play()
+		for _, torch in torches do
+			TweenService:Create(torch, TweenInfo.new(time), { Brightness = random:NextNumber(1.2, 1.9) }):Play()
+		end
 		task.wait(time)
 	end
 end)
