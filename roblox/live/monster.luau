@@ -237,8 +237,8 @@ local SWING = { Waist = { 10, -34, 0 }, RightShoulder = { 128, 0, 34 }, RightElb
 local TOSS = { Waist = { -30, 26, 0 }, RightShoulder = { 74, 0, -8 }, RightElbow = { 4, 0, 0 }, RightWrist = { -20, 0, 0 } }
 local HOLD_TIME, THROW_DAMAGE = 12, 20
 local GRIP = Vector3.new(3.4, 1.4, -11)
--- Конечности Locust: руки и ноги длиннее, острия вытянуты (src/client/Reach); RAISE - насколько выше стало тело
-local LONG, RAISE = { arm = 1.22, leg = 1.15, needle = 2.4, foot = 2.5, tip = 8.6 }, 3.4
+-- Конечности Locust: руки и ноги длиннее (src/client/Reach); RAISE - насколько выше стало тело
+local LONG, RAISE = { arm = 1.22, leg = 1.15, needle = 0, foot = 0, tip = 8.6 }, 0.9
 -- Прокол: отвёл иглу, согнулся к цели, поднял над землёй. Правую руку на цель наводит Reach
 local SKEWER_BACK = body({ 6, -12, 0 }, { 44, -66, 6 }, { -12, -40, 6 }, {
 	Waist = { -14, -30, 0 }, Neck = { 14, 30, 0 }, LeftShoulder = { 50, 0, -24 }, LeftElbow = { 50, 0, 0 }, LeftWrist = { 10, 0, 0 },
@@ -252,7 +252,7 @@ local SKEWER_HOLD = {
 local SKEWER_POKE = { Waist = { -10, -22, 0 }, Neck = { 12, 20, 0 } }
 -- side, high, far - где висит наколотый (вправо, над землёй, вперёд); stop - с какого расстояния колет
 local SKEWER = {
-	locust = { side = 1.6, high = 20.5, far = -14, stop = 13 },
+	locust = { side = 1.6, high = 18, far = -14, stop = 13 },
 	organator = { side = 3.2, high = 29, far = -21, stop = 18 },
 }
 local SQUELCH = pick({ 18512264302, 18512270266, 18512265986, 18512268597 })

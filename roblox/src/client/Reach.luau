@@ -1,5 +1,5 @@
 --!nonstrict
--- Длинные острые конечности и наведение иглы для тел с меткой Rig (Locust).
+-- Длинные конечности и наведение иглы для тел с меткой Rig (Locust).
 --   Long на модели: JSON { arm, leg = во сколько раз длиннее кости, needle, foot = насколько длиннее острия, tip = длина иглы }
 --   AimR, AimL: JSON { part = "body" | "head", on = 0..1, over = насколько остриё выходит за цель, seconds };
 --   AimTarget (ObjectValue): кого колоть. Игла входит горизонтально, то есть под прямым углом к стоящему телу.
@@ -75,9 +75,8 @@ local function rod(width, length)
 end
 local LAY = CFrame.Angles(0, 0, math.pi / 2) -- ось цилиндра X кладём вдоль Y
 
--- Шипы и стержни видны только на устройстве, сервер о них не знает
+-- Стержни внутри растянутых рук и ног закрывают разрывы; видны только на устройстве
 function Reach.dress(rig, model, root)
-	local long = rig.long
 	rig.extra = {}
 	local function add(bone, name, color, shape, at)
 		if rig.names[bone] then
@@ -85,24 +84,11 @@ function Reach.dress(rig, model, root)
 		end
 	end
 	for _, side in { "L", "R" } do
-		local tip = long.tip + long.needle
-		add("Needle." .. side, "Spike", DARK, cone(0.3, tip * 0.62), CFrame.new(0, tip * 0.69, 0))
 		local shin = rig.names["LowerLeg." .. side]
-		if shin then
-			add("LowerLeg." .. side, "Spike", DARK, cone(0.55, long.foot + 4), CFrame.new(0, shin.tip - (long.foot + 4) / 2, 0))
-		end
 		local upper, lower, thigh = rig.names["LowerArm." .. side], rig.names["Needle." .. side], shin
 		add("UpperArm." .. side, "Rod", STEEL, rod(0.42, upper.reach), CFrame.new(0, upper.reach / 2, 0) * LAY)
 		add("LowerArm." .. side, "Rod", STEEL, rod(0.34, lower.reach), CFrame.new(0, lower.reach / 2, 0) * LAY)
 		add("UpperLeg." .. side, "Rod", STEEL, rod(0.55, thigh.reach), CFrame.new(0, thigh.reach / 2, 0) * LAY)
-		-- Острые локти и колени: { кость, куда смотрит в осях монстра }
-		rig.blades = rig.blades or {}
-		for _, info in { { "LowerArm." .. side, Vector3.new(0, 0.35, 1), 0.26, 2.6 }, { "LowerLeg." .. side, Vector3.new(0, 0.3, -1), 0.3, 1.9 } } do
-			local entry = rig.names[info[1]]
-			local way = entry.straight:Inverse() * info[2].Unit
-			local turn = Reach.between(Vector3.yAxis, way)
-			add(info[1], "Spike", DARK, cone(info[3], info[4]), turn * CFrame.new(0, info[4] / 2, 0))
-		end
 	end
 end
 
