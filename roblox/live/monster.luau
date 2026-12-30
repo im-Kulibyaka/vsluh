@@ -39,13 +39,15 @@ local KINDS = {
 	locust = locustKind("locust"),
 	-- Готовый монстр из чужого модуля: тело, звуки и удар его, движения (src/client/Module), захваты и рывок наши
 	organator = { module = "organator", jump = 125, speed = 46, slow = 18, size = 1.25 },
+	-- Парящая голова: тело невидимо, голову и иглы ставит live/head.luau, их водит src/client/VrHead. float - высота глаз
+	head = { float = 12, speed = 38, jump = 95, health = 300, howl = pick({ 132283738952435 }), growl = LOCUST_GROWLS },
 }
 -- MainModule, 2sweett4me: require(MODULE).MorphMonster(имя, монстр) заменяет персонажа целиком
 local MODULE = 119819780800418
 local MODULE_PROPS = { heart = true, liver = true, lungs = true, brain = true } -- реквизит, виден только в сценах модуля
 local HAIR = "locust_body3" -- карточки волос: рисунок прозрачен, только если сама деталь чуть прозрачна
 -- Кнопка меню -> вид монстра
-local TOGGLES = { MonsterToggle = "wendigo", LocustToggle = "locust", OrganatorToggle = "organator" }
+local TOGGLES = { MonsterToggle = "wendigo", LocustToggle = "locust", OrganatorToggle = "organator", HeadToggle = "head" }
 local whisper = pick({ 70525327802740, 126345131543916, 118418749738550, 108563959125577, 90703536163927, 103337369532698, 80809195155515 })
 local THUMP = "rbxassetid://365001429"
 local AMBIENCE = "rbxassetid://109550779401749"
@@ -318,8 +320,8 @@ local function bodyFor(kind)
 	return bodies and bodies:WaitForChild(KINDS[kind].body, 25)
 end
 
--- Надеть тело Locust: своё тело остаётся внутри невидимым, поэтому ходьба, камера и урон работают как обычно
-local function dress(info, template, character, root, humanoid)
+-- Своё тело остаётся внутри невидимым, поэтому ходьба, камера и урон работают как обычно
+local function conceal(info, character)
 	info.veiled = {}
 	for _, item in character:GetDescendants() do
 		if (item:IsA("BasePart") or item:IsA("Decal")) and item.Name ~= "Mist" and not item:FindFirstAncestorOfClass("Tool") then
@@ -327,6 +329,10 @@ local function dress(info, template, character, root, humanoid)
 			item.Transparency = 1
 		end
 	end
+end
+-- Надеть тело Locust
+local function dress(info, template, character, root, humanoid)
+	conceal(info, character)
 	local skin, stand = template:Clone(), humanoid.HipHeight + root.Size.Y / 2
 	skin.Name = "LocustBody"
 	local weld = Instance.new("Weld")
@@ -380,7 +386,8 @@ local function refresh(player)
 	local gui = player.PlayerGui:FindFirstChild("MonsterPanel")
 	if gui then
 		local foreign = info.active and KINDS[info.kind].module ~= nil
-		gui.MonsterGrab.Visible = info.active
+		local hands = info.active and not KINDS[info.kind].float -- у головы свои кнопки (live/head.luau)
+		gui.MonsterGrab.Visible = hands
 		gui.MonsterGrab.Text = if info.held then "БРОСИТЬ" else "СХВАТИТЬ"
 		gui.MonsterHead.Visible = info.active and info.held ~= nil and info.held.impaled == true
 		gui.MonsterPierce.Visible = foreign and not info.held
@@ -393,7 +400,7 @@ local function refresh(player)
 		gui.MonsterGrab.BackgroundTransparency = if info.acting then 0.8 else 0.5
 		gui.MonsterHide.Visible = info.active
 		gui.MonsterHide.Text = if info.hidden then "ПОЯВИТЬСЯ" else "СКРЫТЬСЯ"
-		gui.MonsterAttack.Visible = info.active
+		gui.MonsterAttack.Visible = hands
 		gui.MonsterAttack.BackgroundTransparency = if info.acting then 0.8 else 0.5
 	end
 end
@@ -751,8 +758,11 @@ local function change(player, active, kind)
 	if active then
 		info.original, info.kind = humanoid:GetAppliedDescription(), kind
 	end
-	local locustNow = KINDS[info.kind].body ~= nil
+	local locustNow = KINDS[info.kind].body ~= nil or KINDS[info.kind].float ~= nil
 	info.active = false
+	if info.hip then
+		humanoid.HipHeight, info.hip = info.hip, nil
+	end
 	undress(info)
 	info.figure = nil
 	api.pose(character, nil)
@@ -791,7 +801,21 @@ local function change(player, active, kind)
 	humanoid.JumpPower = if active then traits.jump else 50
 	humanoid.MaxHealth = if active then traits.health else 100
 	humanoid.Health = humanoid.MaxHealth
-	if active and locustNow then
+	if active and traits.float then
+		conceal(info, character)
+		info.hip = humanoid.HipHeight
+		humanoid.HipHeight = traits.float - root.Size.Y / 2
+		sound(root, traits.howl(), 2)
+		api.camera(player, { FieldOfView = 90, Shake = 1.5 })
+		task.spawn(function() -- бормочет, пока не прячется
+			while info.active and info.kind == "head" and root.Parent do
+				task.wait(8 + math.random() * 9)
+				if info.active and info.kind == "head" and not info.hidden and root.Parent then
+					sound(root, whisper(), 1.2)
+				end
+			end
+		end)
+	elseif active and locustNow then
 		-- Выбирается из-под земли (готовая анимация spawn), затем рёв
 		dress(info, template, character, root, humanoid)
 		info.acting = true
@@ -978,7 +1002,7 @@ local function attack(player)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not info.active or not root or not humanoid or humanoid.Health <= 0 or info.acting then
+	if not info.active or KINDS[info.kind].float or not root or not humanoid or humanoid.Health <= 0 or info.acting then
 		return
 	end
 	if info.held then
@@ -1225,7 +1249,7 @@ local function grab(player)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not info.active or info.busy or info.acting or not (root and humanoid) or humanoid.Health <= 0 then
+	if not info.active or KINDS[info.kind].float or info.busy or info.acting or not (root and humanoid) or humanoid.Health <= 0 then
 		return
 	end
 	if info.held then
@@ -1425,6 +1449,7 @@ local function headBurst(model, head)
 	end
 end
 
+shared.MonsterFx = { headBurst = headBurst, bleed = bleed, sound = sound, splat = SPLAT, growl = LOCUST_GROWLS } -- нужны live/head.luau
 function poke(player, head)
 	local info, character = state[player], player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -1633,7 +1658,7 @@ api.eachPlayer(function(player)
 		if info.swapping then
 			return -- нового персонажа создал модуль, дальше всё настроит morph
 		end
-		info.active, info.acting, info.hidden, info.joints, info.skin, info.veiled, info.figure = false, false, false, {}, nil, nil, nil
+		info.active, info.acting, info.hidden, info.joints, info.skin, info.veiled, info.figure, info.hip = false, false, false, {}, nil, nil, nil, nil
 		api.camera(player, { FieldOfView = 70 })
 		senses(player, false)
 		refresh(player)

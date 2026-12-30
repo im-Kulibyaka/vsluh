@@ -76,12 +76,12 @@ api.eachPlayer(function(player)
 	local gap = UDim.new(0, 8)
 	make("UIPadding", card, { PaddingLeft = gap, PaddingRight = gap, PaddingTop = gap, PaddingBottom = gap })
 	make("UIListLayout", card, { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder })
-	local head = make("Frame", card, { Name = "Head", Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1 })
-	make("TextLabel", head, {
+	local title = make("Frame", card, { Name = "Head", Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1 })
+	make("TextLabel", title, {
 		Text = "МЕНЮ", Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = Color3.fromHex("#D3D5DB"), BackgroundTransparency = 1,
 		Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -50, 1, 0), TextXAlignment = Enum.TextXAlignment.Left,
 	})
-	local hide = button(head, "MenuHide", {
+	local hide = button(title, "MenuHide", {
 		Text = "‹", TextSize = 20, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(40, 28),
 		BackgroundColor3 = DARK, BackgroundTransparency = 0.5,
 	})
@@ -118,8 +118,9 @@ api.eachPlayer(function(player)
 	local _, monster = row(card, 5, "MonsterToggle", "Вендиго")
 	local _, locust = row(card, 6, "LocustToggle", "Locust")
 	local _, organator = row(card, 7, "OrganatorToggle", "Organator")
-	local _, possess = row(card, 8, "PossessToggle", "Вселиться")
-	local espRow, esp = row(card, 9, "EspToggle", "ESP")
+	local _, head = row(card, 8, "HeadToggle", "Голова VR")
+	local _, possess = row(card, 9, "PossessToggle", "Вселиться")
+	local espRow, esp = row(card, 10, "EspToggle", "ESP")
 
 	-- Свёрнутый вид: одна кнопка с тремя полосками
 	local show = button(gui, "MenuShow", {
@@ -144,6 +145,7 @@ api.eachPlayer(function(player)
 		monster(player:GetAttribute("MonsterKind") == "wendigo")
 		locust(player:GetAttribute("MonsterKind") == "locust")
 		organator(player:GetAttribute("MonsterKind") == "organator")
+		head(player:GetAttribute("MonsterKind") == "head")
 		possess(player:GetAttribute("PossessMenu") or player:FindFirstChild("PossessTarget") ~= nil)
 		esp(player:GetAttribute("EspOn"))
 		espRow.Visible = player:GetAttribute("IsMonster") == true
