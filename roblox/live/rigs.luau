@@ -1,6 +1,6 @@
 -- Готовые тела Locust из магазина Roblox. Складывает заготовки в ServerStorage.MonsterBodies, надевает их monster.luau.
 -- Движения у всех из набора Locust Ai Kit: здесь они сжимаются в числа и раздаются игрокам (src/client/Rig).
--- Скрипты моделей не запускаются. Имена тел: locust - ржавое, white - белое из набора, flesh - на пробу.
+-- Скрипты моделей не запускаются. Имена тел: locust - ржавое, flesh - на пробу.
 local api = ...
 local HttpService = game:GetService("HttpService")
 local InsertService = game:GetService("InsertService")
@@ -11,7 +11,6 @@ local STEPS = "126556827742991,99382135018729,87859961098263,73060285710092"
 local HIP = 13.41 -- высота таза над землёй в наборе
 local BODIES = {
 	{ name = "locust", asset = 100181559149807, base = "Locust", scale = 1.15 }, -- Locust_MorphTemplate, sekyrra1
-	{ name = "white", asset = KIT, base = "RootPart", scale = 0.85 },
 	{
 		name = "flesh", asset = 139430823082724, base = "HumanoidRootPart", scale = 1.15, plant = true, -- Locust_ModelV2, Redcowfive
 		names = {
@@ -216,11 +215,9 @@ api.spawn(function()
 	end
 	for _, info in BODIES do
 		local done, problem = pcall(function()
-			local model = if info.asset == KIT then loaded else InsertService:LoadAsset(info.asset)
+			local model = InsertService:LoadAsset(info.asset)
 			build(info, model, kit, kitBase, sequences)
-			if model ~= loaded then
-				model:Destroy()
-			end
+			model:Destroy()
 		end)
 		if not done then
 			warn(`[Тела] {info.name}: {problem}`)

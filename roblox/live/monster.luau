@@ -36,10 +36,10 @@ local function locustKind(body)
 end
 local KINDS = {
 	wendigo = { speed = 52, jump = 100, health = 300, howl = pick({ 9113985604 }), growl = pick({ 9113980480 }) },
-	locust = locustKind("locust"), white = locustKind("white"), flesh = locustKind("flesh"),
+	locust = locustKind("locust"), flesh = locustKind("flesh"),
 }
 -- Кнопка меню -> вид монстра
-local TOGGLES = { MonsterToggle = "wendigo", LocustToggle = "locust", LocustWhiteToggle = "white", LocustTrialToggle = "flesh" }
+local TOGGLES = { MonsterToggle = "wendigo", LocustToggle = "locust", LocustTrialToggle = "flesh" }
 local whisper = pick({ 70525327802740, 126345131543916, 118418749738550, 108563959125577, 90703536163927, 103337369532698, 80809195155515 })
 local THUMP = "rbxassetid://365001429"
 local AMBIENCE = "rbxassetid://109550779401749"
