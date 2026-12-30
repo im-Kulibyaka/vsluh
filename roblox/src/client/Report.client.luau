@@ -37,8 +37,17 @@ remote.OnClientEvent:Connect(function()
 			end
 		end
 	end
+	-- Где на экране панели F3X
+	local build = {}
+	local tools = gui:FindFirstChild("Building Tools by F3X (UI)")
+	for _, item in if tools then tools:GetChildren() else {} do
+		if item:IsA("GuiObject") and item.Visible then
+			local at, size = item.AbsolutePosition, item.AbsoluteSize
+			build[item.Name] = `{at.X // 1},{at.Y // 1} {size.X // 1}x{size.Y // 1}`
+		end
+	end
 	remote:FireServer(HttpService:JSONEncode({
 		screen = if camera then `{camera.ViewportSize.X // 1}x{camera.ViewportSize.Y // 1}` else "",
-		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, body = body, motion = Gait.info,
+		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, build = build, body = body, motion = Gait.info,
 	}))
 end)

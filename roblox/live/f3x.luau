@@ -6,6 +6,12 @@ local source = require(LATEST)()
 assert(typeof(source) == "Instance" and source:IsA("Tool"), "модуль F3X не вернул инструмент")
 source.CanBeDropped = false
 local given = {}
+-- Окна инструментов слева поднимаем, чтобы на них не налезала нижняя строка F3X
+for _, window in source.Interfaces:GetChildren() do
+	if window:IsA("GuiObject") and window.Name:match("ToolGUI$") then
+		window.Position = if window.Size.Y.Offset > 200 then UDim2.fromOffset(window.Position.X.Offset, 40) else window.Position - UDim2.fromOffset(0, 32)
+	end
+end
 
 local function give(player)
 	local backpack = player:WaitForChild("Backpack", 10)
