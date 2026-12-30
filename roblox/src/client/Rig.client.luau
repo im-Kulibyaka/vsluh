@@ -233,7 +233,7 @@ local function advance(model, rig, delta)
 	end
 
 	-- Концы ног: звук шага, а в позах ещё и постановка нижней ноги на землю
-	local ground, lowest = rig.base.Y, math.huge
+	local ground, lowest = rig.bones[1].world.Y, math.huge
 	for _, side in { "L", "R" } do
 		local shin = rig.names["LowerLeg." .. side]
 		if shin then
