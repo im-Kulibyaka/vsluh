@@ -308,6 +308,7 @@ api.onStop(function()
 end)
 
 -- Roblox ставит появившегося игрока в толщу потолка: сразу переносим его на пол, лицом к костру.
+-- Владелец игры появляется на крыше пещеры, лицом к полю перед входом.
 api.eachPlayer(function(player)
 	api.connect(player.CharacterAdded, function(character)
 		local root = character:WaitForChild("HumanoidRootPart", 10)
@@ -319,7 +320,20 @@ api.eachPlayer(function(player)
 			return
 		end
 		task.wait()
-		local place = Vector3.new(random:NextNumber(-5, 5), FLOOR + humanoid.HipHeight + root.Size.Y / 2 + 0.2, random:NextNumber(-3, 5))
+		local stand = humanoid.HipHeight + root.Size.Y / 2
+		if player.UserId == game.CreatorId then
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Include
+			params.FilterDescendantsInstances = { workspace.Terrain }
+			local roof = workspace:Raycast(Vector3.new(0, 200, 0), Vector3.new(0, -180, 0), params)
+			if roof and roof.Position.Y > FLOOR + 30 then
+				local top = roof.Position + Vector3.new(0, stand + 0.3, 0)
+				character:PivotTo(CFrame.lookAt(top, top - Vector3.zAxis))
+				setLevel(player, 0)
+				return
+			end
+		end
+		local place = Vector3.new(random:NextNumber(-5, 5), FLOOR + stand + 0.2, random:NextNumber(-3, 5))
 		character:PivotTo(CFrame.lookAt(place, Vector3.new(at.X, place.Y, at.Z)))
 		setLevel(player, 1)
 	end)
