@@ -1,8 +1,6 @@
--- Люди видят от первого лица. Вид со стороны остаётся монстру, тому, кто вселился в другого,
--- и владельцу, пока у него в руках F3X (иначе строить неудобно).
+-- Игроки видят от первого лица. У владельца камера обычная; вид со стороны остаётся и монстру, и тому, кто вселился.
 local api = ...
 local Players = game:GetService("Players")
-local BUILD = "Building Tools"
 local OUT = 14 -- на столько камера отъезжает, когда возвращается вид со стороны
 local starter = game:GetService("StarterPlayer")
 local LEAST, MOST = starter.CameraMinZoomDistance, starter.CameraMaxZoomDistance
@@ -29,12 +27,7 @@ local function set(player, first)
 	end
 end
 local function wanted(player)
-	local character = player.Character
-	return not (
-		player:GetAttribute("IsMonster")
-		or player:FindFirstChild("PossessTarget")
-		or player.UserId == game.CreatorId and character and character:FindFirstChild(BUILD)
-	)
+	return player.UserId ~= game.CreatorId and not player:GetAttribute("IsMonster") and not player:FindFirstChild("PossessTarget")
 end
 api.spawn(function()
 	while true do
