@@ -76,9 +76,9 @@ local function mist(character)
 	task.spawn(function()
 		while high.Parent and root.Parent and character.Parent do
 			high.Position = Vector3.new(root.Position.X, math.max(40, root.Position.Y + 27), root.Position.Z)
-			-- В пещере воздух почти чистый
+			-- В пещере воздух чистый
 			local covered = workspace:Raycast(root.Position, Vector3.new(0, 70, 0), roof) ~= nil
-			for item, share in { [near] = if covered then 0.15 else 1, [high] = if covered then 0 else 1 } do
+			for item, share in { [near] = if covered then 0 else 1, [high] = if covered then 0 else 1 } do
 				if clouds[item] then
 					item.ParticleEmitter.Rate = if enabled then clouds[item] * share else 0
 				end

@@ -225,12 +225,16 @@ local function view(player, active)
 		local amount = workspace:GetAttribute("FogAmount") or 0
 		if amount > 0 then -- проявляется вместе с общим туманом, но встаёт намного дальше
 			settings.FogEnd = 1500 * (260 / 1500) ^ amount
+			settings.FogStart = 90 * (player:GetAttribute("CaveLevel") or 0) -- в пещере чисто
 		end
 		if not workspace:GetAttribute("IsDay") then -- ночью монстру чуть светлее
 			settings.Ambient, settings.OutdoorAmbient = Color3.fromRGB(95, 88, 100), Color3.fromRGB(95, 88, 100)
 		end
 	end
 	api.view(player, settings)
+	if not active then
+		player:SetAttribute("ViewAsk", os.clock())
+	end
 end
 
 -- Зрение монстра: у него туман далёкий, а живые видны сквозь него красным. Остальные видят как раньше.
@@ -275,7 +279,10 @@ local function senses(player, active)
 				local shown = state[player].esp and humanoid.Health > 0
 				-- Общий туман, а не ослабленный туман монстра. Если он выключен, видно отовсюду и зоны нет.
 				local fog = Lighting.FogEnd
-				local radius = fog + CAMERA
+				local owner = Players:GetPlayerFromCharacter(character)
+				local cave = owner and owner:GetAttribute("CaveLevel") or 0
+				-- Из пещеры туман начинается дальше (LIMIT в cave.luau), поэтому и заметят оттуда дальше
+				local radius = fog * (math.max(140, fog) / fog) ^ cave + CAMERA
 				local seen = distance - BODY <= radius
 				local color = if seen then Color3.fromRGB(255, 45, 35) else Color3.fromRGB(255, 190, 60)
 				local root = character:FindFirstChild("HumanoidRootPart")
@@ -288,7 +295,6 @@ local function senses(player, active)
 						* CFrame.Angles(math.rad(90), 0, 0)
 				end
 				mark.ring.InnerRadius = radius - 0.8
-				local owner = Players:GetPlayerFromCharacter(character)
 				local name = if owner then owner.DisplayName else character.Name
 				mark.text.Text = `{name}\n{math.round(distance)} м · {math.ceil(humanoid.Health)} HP`
 				mark.light.Enabled = shown
@@ -504,6 +510,11 @@ api.eachPlayer(function(player)
 	hit.Parent = gui
 	api.add(gui, player:WaitForChild("PlayerGui"))
 	refresh(player)
+	api.connect(player:GetAttributeChangedSignal("CaveLevel"), function()
+		if state[player].active then
+			view(player, true)
+		end
+	end)
 	api.connect(player.CharacterAdded, function()
 		local info = state[player] -- после возрождения снова человек
 		info.active, info.acting, info.joints = false, false, {}

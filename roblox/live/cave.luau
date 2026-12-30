@@ -1,6 +1,7 @@
 -- Костёр в пещере на месте появления. Саму пещеру вырезает grass.luau; пол на высоте 10.
 local api = ...
 local FLOOR = 10
+local Players = game:GetService("Players")
 local at = Vector3.new(0, FLOOR, -17)
 local camp = Instance.new("Model")
 camp.Name = "Campfire"
@@ -75,6 +76,77 @@ crackle.Parent = heart
 api.add(camp, workspace)
 crackle:Play()
 
+-- Внутри пещеры тумана нет: он начинается дальше выхода. Туман и дальность у каждого игрока свои.
+-- Насколько игрок внутри (0..1), видно в его атрибуте CaveLevel; монстру зрение настраивает monster.luau.
+local CLEAR, LIMIT = 90, 140 -- до какого расстояния чисто и где туман снова сплошной
+local levels = {}
+local function look(player)
+	if player:GetAttribute("IsMonster") then
+		return
+	end
+	local level, fog = levels[player] or 0, workspace:GetAttribute("FogAmount") or 0
+	if level <= 0 or fog <= 0 then
+		api.view(player, {})
+		return
+	end
+	local shared = game:GetService("Lighting").FogEnd
+	api.view(player, {
+		FogStart = CLEAR * level, FogEnd = math.max(shared * (math.max(LIMIT, shared) / shared) ^ level, CLEAR * level + 1),
+		HideParticles = if level > 0.3 then { "Mist", "HighMist" } else nil,
+	})
+end
+local function inside(point)
+	if point.Y > FLOOR + 45 or point.Y < FLOOR - 5 then
+		return false
+	end
+	local hall = (point.X / 36) ^ 2 + (point.Z / 36) ^ 2 < 1
+	return hall or (math.abs(point.X) < 17 and point.Z < 0 and point.Z > -84)
+end
+local function setLevel(player, level)
+	levels[player] = level
+	player:SetAttribute("CaveLevel", level)
+	look(player)
+end
+api.spawn(function()
+	while true do
+		local delta = task.wait(0.1)
+		for _, player in Players:GetPlayers() do
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			local goal = if root and inside(root.Position) then 1 else 0
+			local level = levels[player] or 0
+			if level ~= goal then
+				setLevel(player, level + math.clamp(goal - level, -delta / 1.5, delta / 1.5))
+			end
+		end
+	end
+end)
+api.connect(Players.PlayerRemoving, function(player)
+	levels[player] = nil
+end)
+api.connect(workspace:GetAttributeChangedSignal("FogAmount"), function()
+	for player, level in levels do
+		if level > 0 then
+			look(player)
+		end
+	end
+end)
+api.eachPlayer(function(player)
+	-- Монстр снова стал человеком: возвращаем зрение пещеры
+	api.connect(player:GetAttributeChangedSignal("ViewAsk"), function()
+		task.defer(look, player)
+	end)
+end)
+api.onStop(function()
+	for player in levels do
+		if player.Parent then
+			player:SetAttribute("CaveLevel", nil)
+			if not player:GetAttribute("IsMonster") then
+				api.view(player, {})
+			end
+		end
+	end
+end)
+
 -- Roblox ставит появившегося игрока в толщу потолка: сразу переносим его на пол, лицом к костру.
 api.eachPlayer(function(player)
 	api.connect(player.CharacterAdded, function(character)
@@ -89,6 +161,7 @@ api.eachPlayer(function(player)
 		task.wait()
 		local place = Vector3.new(random:NextNumber(-5, 5), FLOOR + humanoid.HipHeight + root.Size.Y / 2 + 0.2, random:NextNumber(-3, 5))
 		character:PivotTo(CFrame.lookAt(place, Vector3.new(at.X, place.Y, at.Z)))
+		setLevel(player, 1)
 	end)
 end)
 
