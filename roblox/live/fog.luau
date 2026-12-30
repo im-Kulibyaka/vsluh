@@ -1,9 +1,12 @@
--- Плотный тёмный туман с кнопкой включения у владельца игры (действует на всех).
+-- Плотный тёмный туман; кнопка FogToggle в меню владельца (действует на всех).
 -- Atmosphere не подходит: ночью она чернеет, а FogEnd при ней не действует.
 local api = ...
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
-local COLOR = Color3.fromRGB(38, 41, 49)
+local function pick()
+	return if workspace:GetAttribute("IsDay") then Color3.fromRGB(150, 156, 164) else Color3.fromRGB(38, 41, 49)
+end
+local COLOR = pick() -- днём туман светлый, ночью тёмный
 local before = { FogStart = Lighting.FogStart, FogEnd = Lighting.FogEnd, FogColor = Lighting.FogColor }
 
 local enabled = false
@@ -68,6 +71,7 @@ end
 
 local function turnOff()
 	enabled = false
+	workspace:SetAttribute("FogOn", false)
 	for index = #undo, 1, -1 do
 		undo[index]()
 	end
@@ -79,6 +83,8 @@ end
 
 local function turnOn()
 	enabled = true
+	COLOR = pick()
+	workspace:SetAttribute("FogOn", true)
 	for _, item in Lighting:GetChildren() do
 		if item:IsA("Atmosphere") or item:IsA("Sky") then
 			item.Parent = nil
@@ -122,34 +128,14 @@ local function turnOn()
 end
 api.onStop(turnOff)
 
-local function refresh(button)
-	button.Text = if enabled then "Туман: ВКЛ" else "Туман: ВЫКЛ"
-end
-
-local button
 api.eachPlayer(function(player)
 	api.connect(player.CharacterAdded, mist)
-	if player.UserId ~= game.CreatorId then
-		return
+end)
+api.connect(workspace:GetAttributeChangedSignal("IsDay"), function()
+	if enabled and COLOR ~= pick() then
+		turnOff()
+		turnOn()
 	end
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "FogPanel"
-	gui.ResetOnSpawn = false
-	button = Instance.new("TextButton")
-	button.Name = "FogToggle"
-	button.Font = Enum.Font.GothamBold
-	button.TextSize = 12
-	button.BackgroundColor3 = Color3.fromHex("#6B6E75")
-	button.BackgroundTransparency = 0.5
-	button.TextColor3 = Color3.new(1, 1, 1)
-	button.AnchorPoint = Vector2.new(0, 0.5)
-	button.Position = UDim2.new(0, 12, 0.4, 0)
-	button.Size = UDim2.fromOffset(92, 28)
-	button:SetAttribute("Live", true)
-	Instance.new("UICorner").Parent = button
-	refresh(button)
-	button.Parent = gui
-	api.add(gui, player:WaitForChild("PlayerGui"))
 end)
 
 local lastPress = 0
@@ -158,9 +144,6 @@ local function toggle()
 		turnOff()
 	else
 		turnOn()
-	end
-	if button then
-		refresh(button)
 	end
 end
 api.onInput(function(player, kind, value)

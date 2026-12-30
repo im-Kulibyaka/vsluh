@@ -169,15 +169,14 @@ local function straighten(info)
 end
 
 local function refresh(player)
+	local info = state[player]
+	-- Надписи в меню (live/menu.luau) следят за этими атрибутами
+	player:SetAttribute("IsMonster", info.active)
+	player:SetAttribute("EspOn", info.esp)
 	local gui = player.PlayerGui:FindFirstChild("MonsterPanel")
 	if gui then
-		local active = state[player].active
-		gui.MonsterToggle.Text = if active then "Человек" else "Монстр"
-		gui.MonsterAttack.Visible = active
-		local info = state[player]
-		gui.EspToggle.Visible = active
-		gui.EspToggle.Text = if info.esp then "ESP: ВКЛ" else "ESP: ВЫКЛ"
-		gui.MonsterAttack.BackgroundTransparency = if state[player].acting then 0.8 else 0.5
+		gui.MonsterAttack.Visible = info.active
+		gui.MonsterAttack.BackgroundTransparency = if info.acting then 0.8 else 0.5
 	end
 end
 
@@ -219,15 +218,21 @@ local function target(sight, character, head)
 	return { light = light, card = card, text = text, ring = circle(0.15), disk = circle(0.88) }
 end
 
+local function view(player, active)
+	local settings = {}
+	if active then
+		settings = { FogEnd = 260, HideParticles = { "Mist", "HighMist" } }
+		if not workspace:GetAttribute("IsDay") then -- ночью монстру чуть светлее
+			settings.Ambient, settings.OutdoorAmbient = Color3.fromRGB(95, 88, 100), Color3.fromRGB(95, 88, 100)
+		end
+	end
+	api.view(player, settings)
+end
+
 -- Зрение монстра: у него туман далёкий, а живые видны сквозь него красным. Остальные видят как раньше.
 local function senses(player, active)
 	player:SetAttribute("MuteSteps", if active then true else nil)
-	api.view(player, if active
-		then {
-			FogEnd = 260, Ambient = Color3.fromRGB(95, 88, 100), OutdoorAmbient = Color3.fromRGB(95, 88, 100),
-			HideParticles = { "Mist", "HighMist" },
-		}
-		else {})
+	view(player, active)
 	local old = player.PlayerGui:FindFirstChild("MonsterSight")
 	if old then
 		old:Destroy()
@@ -463,24 +468,6 @@ local function attack(player)
 	end
 end
 
-local function button(parent, name, text, offset)
-	local item = Instance.new("TextButton")
-	item.Name = name
-	item.Text = text
-	item.Font = Enum.Font.GothamBold
-	item.TextSize = 12
-	item.TextColor3 = Color3.new(1, 1, 1)
-	item.BackgroundColor3 = Color3.fromHex("#6B6E75")
-	item.BackgroundTransparency = 0.5
-	item.AnchorPoint = Vector2.new(0, 0.5)
-	item.Position = UDim2.new(0, 12, 0.4, offset) -- под кнопкой тумана
-	item.Size = UDim2.fromOffset(92, 28)
-	item:SetAttribute("Live", true)
-	Instance.new("UICorner").Parent = item
-	item.Parent = parent
-	return item
-end
-
 api.eachPlayer(function(player)
 	if player.UserId ~= game.CreatorId then
 		return
@@ -489,25 +476,30 @@ api.eachPlayer(function(player)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "MonsterPanel"
 	gui.ResetOnSpawn = false
-	button(gui, "MonsterToggle", "Монстр", 34)
 	-- Большая круглая кнопка под правый палец, рядом с прыжком
-	local hit = button(gui, "MonsterAttack", "УДАР", 0)
+	local hit = Instance.new("TextButton")
+	hit.Name = "MonsterAttack"
+	hit.Text = "УДАР"
+	hit.Font = Enum.Font.GothamBold
+	hit.TextSize = 20
+	hit.TextColor3 = Color3.new(1, 1, 1)
+	hit.BackgroundColor3 = Color3.fromHex("#6B6E75")
 	hit.AnchorPoint = Vector2.new(1, 1)
 	hit.Position = UDim2.new(1, -108, 1, -62)
 	hit.Size = UDim2.fromOffset(96, 96)
-	hit.TextSize = 20
-	hit.UICorner.CornerRadius = UDim.new(1, 0)
+	hit:SetAttribute("Live", true)
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(1, 0)
+	round.Parent = hit
 	local ring = Instance.new("UIStroke")
 	ring.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	ring.Color = Color3.fromHex("#C9CBD1")
 	ring.Thickness, ring.Transparency = 2, 0.6
 	ring.Parent = hit
 	hit.Visible = false
-	-- Справа от кнопок тумана и монстра, чтобы не мешать джойстику
-	local esp = button(gui, "EspToggle", "ESP: ВКЛ", 0)
-	esp.Position = UDim2.new(0, 110, 0.4, 0)
-	esp.Visible = false
+	hit.Parent = gui
 	api.add(gui, player:WaitForChild("PlayerGui"))
+	refresh(player)
 	api.connect(player.CharacterAdded, function()
 		local info = state[player] -- после возрождения снова человек
 		info.active, info.acting, info.joints = false, false, {}
@@ -515,6 +507,14 @@ api.eachPlayer(function(player)
 		senses(player, false)
 		refresh(player)
 	end)
+end)
+
+api.connect(workspace:GetAttributeChangedSignal("IsDay"), function()
+	for player, info in state do
+		if info.active and player.Parent then
+			view(player, true)
+		end
+	end
 end)
 
 api.onInput(function(player, kind, value)
