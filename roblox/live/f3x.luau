@@ -21,9 +21,11 @@ local function give(player)
 	local tool = source:Clone()
 	tool.Name = NAME
 	-- Если инструмент окажется у кого-то другого, он исчезнет
-	tool.AncestryChanged:Connect(function(_, parent)
-		local holder = parent and (parent:IsA("Backpack") and parent.Parent or game:GetService("Players"):GetPlayerFromCharacter(parent))
-		if (holder and holder ~= player) or parent == workspace then
+	tool.AncestryChanged:Connect(function(moved, parent)
+		if moved ~= tool or not parent then
+			return -- переместился персонаж или рюкзак, а не сам инструмент
+		end
+		if parent ~= player.Character and parent ~= player:FindFirstChild("Backpack") then
 			task.defer(tool.Destroy, tool)
 		end
 	end)
