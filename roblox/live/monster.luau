@@ -323,7 +323,15 @@ local function dust(root)
 	local spot = Instance.new("Part")
 	spot.Anchored, spot.Transparency, spot.Size = true, 1, Vector3.new(12, 1, 8)
 	spot.CanCollide, spot.CanQuery, spot.CanTouch = false, false, false
-	spot.CFrame = CFrame.new((root.CFrame * CFrame.new(0, 0, -9)).Position * Vector3.new(1, 0, 1) + Vector3.new(0, 0.5, 0))
+	local filter = RaycastParams.new()
+	filter.FilterDescendantsInstances = { root.Parent }
+	local ahead = (root.CFrame * CFrame.new(0, 0, -9)).Position
+	local ground = workspace:Raycast(ahead, Vector3.new(0, -40, 0), filter)
+	if not ground then
+		spot:Destroy()
+		return
+	end
+	spot.CFrame = CFrame.new(ground.Position + Vector3.new(0, 0.5, 0))
 	spot.Parent = workspace
 	local puff = Instance.new("ParticleEmitter")
 	puff.Texture = "rbxasset://textures/particles/smoke_main.dds"
