@@ -46,6 +46,12 @@ remote.OnClientEvent:Connect(function()
 			build[item.Name] = `{at.X // 1},{at.Y // 1} {size.X // 1}x{size.Y // 1}`
 		end
 	end
+	local held = character and character:FindFirstChild("Building Tools")
+	if tools and held then
+		local button = tools:FindFirstChild("ResetButton", true) :: any
+		build.reset = if button then `{button.AbsolutePosition.X // 1},{button.AbsolutePosition.Y // 1} {button.AbsoluteSize.X // 1}x{button.AbsoluteSize.Y // 1}` else "нет"
+		build.dragging, build.result = held:GetAttribute("Dragging"), held:GetAttribute("ResetResult")
+	end
 	remote:FireServer(HttpService:JSONEncode({
 		screen = if camera then `{camera.ViewportSize.X // 1}x{camera.ViewportSize.Y // 1}` else "",
 		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, build = build, body = body, motion = Gait.info,
