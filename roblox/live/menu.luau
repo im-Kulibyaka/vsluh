@@ -126,8 +126,8 @@ api.eachPlayer(function(player)
 	local _, possess = row(card, 9, "PossessToggle", "Вселиться")
 	local espRow, esp = row(card, 10, "EspToggle", "ESP")
 
-	-- Окна: voice.luau, catalog.luau, exit.luau, kick.luau, scare.luau
-	local windows = make("Frame", card, { Name = "Windows", LayoutOrder = 11, Size = UDim2.new(1, 0, 0, 72), BackgroundTransparency = 1 })
+	-- Окна: voice.luau, catalog.luau, exit.luau, kick.luau, scare.luau; MapReset - действие, его выполняет grass.luau
+	local windows = make("Frame", card, { Name = "Windows", LayoutOrder = 11, Size = UDim2.new(1, 0, 0, 110), BackgroundTransparency = 1 })
 	for side, info in { { "ChatToggle", "Чат" }, { "CatalogToggle", "Гиры" }, { "CaveToggle", "Пещера" } } do
 		round(button(windows, info[1], {
 			Text = info[2], TextSize = 11, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Position = UDim2.new((side - 1) / 3, (side - 1) * 2, 0, 0), Size = UDim2.new(1 / 3, -4, 0, 34),
@@ -138,6 +138,11 @@ api.eachPlayer(function(player)
 			Text = info[2], TextSize = 11, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Position = UDim2.new((side - 1) / 2, (side - 1) * 3, 0, 38), Size = UDim2.new(1 / 2, -3, 0, 34),
 		}), 9)
 	end
+
+	local reset = button(windows, "MapReset", {
+		Text = "Сброс карты", TextSize = 11, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Position = UDim2.fromOffset(0, 76), Size = UDim2.new(1, 0, 0, 34),
+	})
+	round(reset, 9)
 
 	-- Свёрнутый вид: одна кнопка с тремя полосками
 	local show = button(gui, "MenuShow", {
@@ -156,6 +161,7 @@ api.eachPlayer(function(player)
 	local function refresh()
 		card.Visible, show.Visible = open[player], not open[player]
 		player:SetAttribute("MenuOpen", open[player]) -- при открытом меню head и monster убирают джойстики головы
+		reset.Text = workspace:GetAttribute("MapReset") or "Сброс карты"
 		fog(workspace:GetAttribute("FogOn"))
 		day(workspace:GetAttribute("IsDay"))
 		power:SetAttribute("Value", workspace:GetAttribute("FogPower") or 74)

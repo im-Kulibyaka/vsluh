@@ -229,6 +229,81 @@ table.sort(order, function(a, b)
 	return (a + Vector2.one * SIDE / 2).Magnitude < (b + Vector2.one * SIDE / 2).Magnitude
 end)
 
+-- Сброс карты: заново строятся только куски, где копали или взрывали; рельеф не стирается, и никто не падает
+local ServerStorage = game:GetService("ServerStorage")
+local dirty = {}
+local function spoil(at, wide)
+	for _, x in { -wide, wide } do
+		for _, z in { -wide, wide } do
+			local cx, cz = piece(at.X + x, at.Z + z)
+			dirty[Vector3.new(cx, 0, cz)] = true
+		end
+	end
+end
+local function watchZones(zones)
+	api.connect(zones.ChildAdded, function(zone)
+		spoil(zone:GetAttribute("At"), zone:GetAttribute("Wide") + 4)
+	end)
+end
+if ServerStorage:FindFirstChild("DigZones") then
+	watchZones(ServerStorage.DigZones)
+else
+	api.connect(ServerStorage.ChildAdded, function(item)
+		if item.Name == "DigZones" then
+			watchZones(item)
+		end
+	end)
+end
+local function reset()
+	local count, slice = 0, os.clock()
+	local broken = dirty
+	dirty = {}
+	local zones = ServerStorage:FindFirstChild("DigZones")
+	if zones then
+		zones:ClearAllChildren()
+	end
+	for corner in broken do
+		local goal = bottoms[corner]
+		if goal then
+			bottoms[corner] = nil
+			deepen(corner.X, corner.Z, goal)
+			build(corner.X, corner.Z)
+			count += 1
+			if os.clock() - slice > 0.015 then
+				task.wait()
+				slice = os.clock()
+			end
+		end
+	end
+	return count
+end
+local ready, asked, busy = false, 0, false
+api.onInput(function(player, kind, value)
+	if player.UserId ~= game.CreatorId or kind ~= "button" or value ~= "MapReset" or busy or not ready then
+		return
+	end
+	if os.clock() - asked > 4 then -- случайное касание ничего не стирает: нужно нажать дважды
+		local mark = os.clock()
+		asked = mark
+		workspace:SetAttribute("MapReset", "Точно? Нажмите ещё раз")
+		task.wait(4)
+		if asked == mark then
+			workspace:SetAttribute("MapReset", nil)
+		end
+		return
+	end
+	asked, busy = 0, true
+	workspace:SetAttribute("MapReset", "Восстанавливаю…")
+	local ok, count = pcall(reset)
+	workspace:SetAttribute("MapReset", if not ok then "Не получилось" elseif count > 0 then "Карта целая" else "Повреждений нет")
+	task.wait(2.5)
+	workspace:SetAttribute("MapReset", nil)
+	busy = false
+end)
+api.onStop(function()
+	workspace:SetAttribute("MapReset", nil)
+end)
+
 -- Взрывы роют ямы, но стены и пол пещеры остаются целыми
 api.connect(workspace.DescendantAdded, function(item)
 	if not item:IsA("Explosion") then
@@ -245,6 +320,9 @@ api.connect(workspace.DescendantAdded, function(item)
 	task.defer(function()
 		check()
 		digging(item.Position, AHEAD + item.BlastRadius)
+		if item.ExplosionType == Enum.ExplosionType.Craters then
+			spoil(item.Position, item.BlastRadius + 4)
+		end
 	end) -- место взрыва могут назначить строчкой позже
 end)
 
@@ -296,4 +374,5 @@ for index, corner in order do
 		slice = os.clock()
 	end
 end
+ready = true
 return `Карта {HALF * 2} x {HALF * 2}, вглубь {GROUND - BOTTOM}, самый высокий холм {math.round(top - GROUND)}, построена за {math.round((os.clock() - began) * 10) / 10} с`

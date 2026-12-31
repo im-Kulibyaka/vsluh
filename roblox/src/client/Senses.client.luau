@@ -25,11 +25,16 @@ local deep = 0 -- 1 под землёй: там туман непроглядн�
 local BURIED = { FogStart = 0, FogEnd = 13, FogColor = Color3.fromRGB(16, 15, 15) }
 local clear = 0 -- 0 в гуще тумана .. 1 над ним, см. ниже
 
+local lit = 0 -- 1, когда игрок светит фонарём туда, куда смотрит: свет раздвигает туман
+
 local CLEAR_VIEW = 9000
 local function apply(name: string)
 	local value = if wanted[name] ~= nil then wanted[name] else shared[name]
 	if name == "FogEnd" and clear > 0 and value < CLEAR_VIEW then
 		value *= (CLEAR_VIEW / value) ^ clear
+	end
+	if name == "FogEnd" and lit > 0 then
+		value += (70 + value * 1.2) * lit
 	end
 	if deep > 0 and BURIED[name] ~= nil then
 		value = if name == "FogColor" then value:Lerp(BURIED.FogColor, deep)
@@ -47,7 +52,7 @@ for name in ALLOWED do
 	Lighting:GetPropertyChangedSignal(name):Connect(function()
 		if not applying and lighting[name] ~= placed[name] then
 			shared[name] = lighting[name]
-			if wanted[name] ~= nil or name == "FogEnd" and clear > 0 or deep > 0 then
+			if wanted[name] ~= nil or name == "FogEnd" and (clear > 0 or lit > 0) or deep > 0 then
 				apply(name)
 			end
 		end
@@ -146,11 +151,56 @@ local function burrow(at: Vector3)
 	end
 	Report.deep = math.round(deep * 100) / 100
 end
-RunService:BindToRenderStep("FogHeight", Enum.RenderPriority.Camera.Value + 5, function()
+-- Фонарь в руках включён - туман впереди редеет, а клубы вокруг игрока тают. Вдоль узкого луча видно
+-- дальше, чем в стороне от него; фонарь, который светит во все стороны, действует везде одинаково. Чужой фонарь рядом помогает слабее. Под землёй не действует.
+local melted: { [ParticleEmitter]: boolean } = {}
+local function lamp(delta: number)
+	local look = (workspace.CurrentCamera :: Camera).CFrame.LookVector
+	local mine = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local goal = 0
+	for _, other in if mine then Players:GetPlayers() else {} do
+		local tool = other.Character and other.Character:FindFirstChild("Фонарик")
+		local lens = tool and tool:FindFirstChild("Lens") :: BasePart?
+		local beam = lens and lens:FindFirstChildOfClass("SpotLight")
+		local bulb = lens and lens:FindFirstChildOfClass("PointLight")
+		if lens and bulb and bulb.Enabled then
+			local aim = if beam then 0.5 + 0.5 * smooth((look:Dot(lens.CFrame.LookVector) + 0.1) / 0.8) else 1
+			local close = if other == player then 1 else 0.6 * smooth(1 - (lens.Position - (mine :: BasePart).Position).Magnitude / 45)
+			goal = math.max(goal, aim * close)
+		end
+	end
+	if lit == goal then
+		return
+	end
+	local before = lit
+	lit += math.clamp(goal - lit, -delta * 1.4, delta * 1.4)
+	apply("FogEnd")
+	if (before > 0.3) == (lit > 0.3) then
+		return
+	end
+	for item in melted do
+		item.Enabled = true
+	end
+	table.clear(melted)
+	if lit > 0.3 then
+		for _, name in { "Mist", "HighMist" } do
+			for _, item in workspace:GetDescendants() do
+				local puff = item.Name == name and item:FindFirstChildOfClass("ParticleEmitter")
+				if puff and puff.Enabled and ((item :: BasePart).Position - (mine :: BasePart).Position).Magnitude < 60 then
+					puff.Enabled = false
+					puff:Clear()
+					melted[puff] = true
+				end
+			end
+		end
+	end
+end
+RunService:BindToRenderStep("FogHeight", Enum.RenderPriority.Camera.Value + 5, function(delta)
 	local top, amount = workspace:GetAttribute("FogTop"), workspace:GetAttribute("FogAmount") or 0
 	local eye = (workspace.CurrentCamera :: Camera).CFrame.Position
 	local high = eye.Y
 	burrow(eye)
+	lamp(delta)
 	local now = if type(top) == "number" and amount > 0 then smooth((high / top - 0.25) / 0.85) else 0
 	if now == 0 and clear == 0 then
 		return

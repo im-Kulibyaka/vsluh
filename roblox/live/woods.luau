@@ -1,25 +1,31 @@
 -- Заготовки леса: деревья, кусты, папоротники, камни и брёвна из «Forest Pack», набора самого Roblox.
--- Сервер один раз готовит их в ReplicatedStorage.WoodsKit, а расставляет каждый телефон вокруг своего игрока
--- (src/client/Woods): место каждого дерева считается по формуле, поэтому у всех лес одинаковый.
+-- Сервер один раз готовит их в ReplicatedStorage.ForestKit, а каждый телефон при входе сажает весь лес сразу на всю карту
+-- (src/client/Woods): место каждого дерева считается по формуле, поэтому у всех лес одинаковый, и он больше не меняется.
+-- Большие деревья: к стволу приделаны толстые твёрдые ветви. На деревья залезают (src/client/Climb), а сиденья ставит этот файл.
 local api = ...
 local PACK = 6432306802
 -- вид -> { модели, размеры, посадка в землю }
 local KINDS = {
-	pine = { { "RedwoodTree-Var01", "Redwoodtree-LowLOD-Var01" }, { 0.55, 0.8, 1.05 }, 2 },
-	leafy = { { "BeechwoodTree_Var01", "BroadLeafTree_Var01", "DogwoodTree_Var01", "MapleLeafTreeVar01" }, { 0.85, 1.15 }, 1.2 },
+	pine = { { "Redwoodtree-LowLOD-Var01" }, { 0.9, 1.1 }, 2 },
+	leafy = { { "BeechwoodTreeLarge_Var01" }, { 1.25, 1.5 }, 1.2 },
+	low = { { "BroadLeafTree_Var01", "DogwoodTree_Var01", "MapleLeafTreeVar01" }, { 1.2 }, 1.2 },
 	young = { { "BeechwoodSapling_Var01", "BeechwoodTree_Var02" }, { 0.8, 1.2 }, 0.4 },
-	bush = { { "MountainLaurelBush_Var01", "RhododendronVar01", "RhododendronVar02" }, { 1, 1.6 }, 0.3 },
-	fern = { { "Fern_Var01", "FernTallVar01", "DyingFern01" }, { 0.45, 0.75 }, 0.2 },
+	bush = { { "MountainLaurelBush_Var01", "RhododendronVar01", "RhododendronVar02" }, { 1.5, 2.3 }, 0.4 },
+	fern = { { "Fern_Var01", "FernTallVar01", "DyingFern01" }, { 0.75, 1.1 }, 0.25 },
 	flower = { { "WildFlower01", "Wildflower02", "WildFlower03", "WildFlower04", "CloverPatch" }, { 1, 1.4 }, 0.1 },
 	log = { { "FallenTree", "FallenTreeMossyVar01", "TreeStump", "BranchVar01" }, { 0.6, 0.9 }, 0.8 },
 	stone = { { "MediumBoulderVar01", "MediumMossBoulder01", "LargeBoulder_Var01" }, { 0.5, 0.9, 1.3 }, 1.5 },
 }
--- Густота: сторона клетки, дальность полной густоты, дальность и доля оставшихся вдали (из 100); 1 - деревья, 2 - подлесок
-local LAYERS = {
-	{ step = 13.5, near = 205, far = 600, sparse = 7 },
-	{ step = 5, near = 52, far = 82, sparse = 40 },
+-- Ветви: ось ствола (в самой модели), высоты, длина и толщина. Ветвь - упавшее дерево из того же набора, толстый конец в стволе.
+local LIMBS = {
+	pine = { axis = Vector2.new(2, -1.2), at = { 17, 32, 47, 63 }, long = 40, wide = 0.68 },
+	leafy = { axis = Vector2.new(-0.5, -1), at = { 14, 25, 36, 47 }, long = 28, wide = 0.46 },
 }
-local TALL = { pine = true, leafy = true, young = true }
+-- Стороны клеток: в клетке не больше одного предмета; первая - большие деревья, вторая - всё остальное
+local STEPS = { 62, 42 }
+-- Без тумана: как далеко видно всё целиком и как далеко только стволы с кронами
+local REACH = Vector2.new(260, 900)
+local TALL = { pine = true, leafy = true, low = true, young = true }
 local LEAF = { Color3.fromRGB(150, 162, 140), Color3.fromRGB(205, 210, 195) } -- тёмный лес: деревья и подлесок
 
 local pack
@@ -36,8 +42,30 @@ for attempt = 1, 5 do
 	task.wait(attempt)
 end
 local kit = Instance.new("Folder")
-kit.Name = "WoodsKit"
+kit.Name = "ForestKit"
 local count = 0
+-- Монстры большие и застревали бы между деревьями, поэтому для них лес проходим. Камни и холмы нет.
+local Physics = game:GetService("PhysicsService")
+for _, group in { "Trees", "Beasts" } do
+	if not Physics:IsCollisionGroupRegistered(group) then
+		Physics:RegisterCollisionGroup(group)
+	end
+end
+Physics:CollisionGroupSetCollidable("Trees", "Beasts", false)
+
+local wood = pack:FindFirstChild("FallenTree"):FindFirstChildWhichIsA("MeshPart", true)
+local function limbs(model, trunk, info)
+	for index, high in info.at do
+		local limb = wood:Clone()
+		limb.Name, limb.Anchored, limb.CanTouch, limb.CanCollide, limb.CanQuery, limb.CastShadow = "Limb", true, false, true, true, false
+		local size = wood.Size
+		local long = info.long * (1 - (index - 1) * 0.07)
+		limb.Size = Vector3.new(long, size.Y * info.wide, size.Z * info.wide)
+		limb.CFrame = trunk.CFrame * CFrame.new(info.axis.X, high - trunk.Size.Y / 2, info.axis.Y)
+			* CFrame.Angles(0, index * math.rad(137.5), 0) * CFrame.Angles(0, 0, 0.1) * CFrame.new(long / 2 - 1, 0, 0)
+		limb.Parent = model
+	end
+end
 for kind, info in KINDS do
 	local folder = Instance.new("Folder")
 	folder.Name = kind
@@ -53,6 +81,9 @@ for kind, info in KINDS do
 				part.Anchored, part.CanTouch = true, false
 				part.CanCollide = not leaf and (TALL[kind] or kind == "log" or kind == "stone") == true
 				part.CanQuery = part.CanCollide
+				if kind ~= "stone" then
+					part.CollisionGroup = "Trees"
+				end
 				part.CastShadow = TALL[kind] == true or kind == "stone" or kind == "log"
 				local skin = part:FindFirstChildOfClass("SurfaceAppearance")
 				if skin and leaf then
@@ -68,14 +99,19 @@ for kind, info in KINDS do
 				base = base or part
 			end
 		end
+		if base and LIMBS[kind] then
+			wood.CollisionGroup = "Trees"
+			limbs(model, base, LIMBS[kind])
+		end
 		if base then
 			-- Точка посадки: низ ствола
 			local at, size = base.CFrame, base.Size
 			local half = (at.RightVector:Abs() * size.X + at.UpVector:Abs() * size.Y + at.LookVector:Abs() * size.Z) / 2
 			model.PrimaryPart = nil
 			model.WorldPivot = CFrame.new(at.X, at.Y - half.Y, at.Z)
-			for _, scale in info[2] do
+			for index, scale in info[2] do
 				local copy = model:Clone()
+				copy.Name = `{name} {index}` -- телефоны берут заготовки по порядку имён
 				copy:ScaleTo(scale)
 				copy:PivotTo(CFrame.identity)
 				copy:SetAttribute("Sink", info[3] * scale)
@@ -88,7 +124,61 @@ for kind, info in KINDS do
 	folder.Parent = kit
 end
 pack.Parent:Destroy()
-kit:SetAttribute("Layers", game:GetService("HttpService"):JSONEncode(LAYERS))
+kit:SetAttribute("Steps", Vector2.new(STEPS[1], STEPS[2]))
+kit:SetAttribute("Reach", REACH)
 kit:SetAttribute("Ready", count)
 api.add(kit, game:GetService("ReplicatedStorage"))
+
+local function beast(player)
+	local function paint()
+		local character = player.Character
+		if not character then
+			return
+		end
+		local group = if player:GetAttribute("IsMonster") then "Beasts" else "Default"
+		for _, part in character:GetDescendants() do
+			if part:IsA("BasePart") and (part.CollisionGroup == "Default" or part.CollisionGroup == "Beasts") then
+				part.CollisionGroup = group
+			end
+		end
+	end
+	local function watch(character)
+		api.connect(character.DescendantAdded, function(part)
+			if part:IsA("BasePart") and part.CollisionGroup == "Default" and player:GetAttribute("IsMonster") then
+				part.CollisionGroup = "Beasts"
+			end
+		end)
+		paint()
+	end
+	api.connect(player:GetAttributeChangedSignal("IsMonster"), paint)
+	api.connect(player.CharacterAdded, watch)
+	if player.Character then
+		watch(player.Character)
+	end
+end
+api.eachPlayer(beast)
+
+-- Сесть там, где стоишь: невидимое сиденье живёт, пока на нём сидят. Встать - прыжок.
+api.onInput(function(player, kind, _, position)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if kind ~= "sit" or not position or not root or not humanoid or humanoid.Health <= 0 or humanoid.SeatPart or root.Anchored or player:GetAttribute("IsMonster") then
+		return
+	elseif (position - root.Position).Magnitude > 9 then
+		return
+	end
+	local seat = Instance.new("Seat")
+	seat.Name, seat.Anchored, seat.Transparency, seat.Size = "TreeSeat", true, 1, Vector3.new(2, 0.4, 2)
+	seat.CanCollide, seat.CanQuery, seat.CanTouch = false, false, false
+	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+	seat.CFrame = CFrame.lookAlong(position, if look.Magnitude > 0.1 then look.Unit else Vector3.zAxis)
+	api.add(seat, workspace)
+	seat:Sit(humanoid)
+	task.wait(0.5)
+	while seat.Parent and seat.Occupant do
+		seat:GetPropertyChangedSignal("Occupant"):Wait()
+	end
+	seat:Destroy()
+end)
 return `Лес готов, заготовок {count}`

@@ -1,60 +1,36 @@
 --!strict
--- Лес вокруг игрока. Места деревьев, кустов и камней считаются по номеру клетки, поэтому у всех они одинаковые,
--- а на телефоне одновременно стоит только то, что рядом. Заготовки готовит live/woods.luau.
+-- Лес на всю карту. Телефон один раз при входе сажает все деревья, кусты и камни, и дальше они стоят всегда:
+-- ничего не загружается по пути. Места считаются по номеру клетки, поэтому у всех они одинаковые.
+-- Рисовать все сразу телефон не успевает, поэтому то, что целиком скрыто туманом, лежит готовым вне мира, а у далёких
+-- деревьев не показаны ветви и подлесок.
+-- Заготовки готовит live/woods.luau.
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
 
 local Land = require(ReplicatedStorage:WaitForChild("Land")) :: any
 local Report = require(script.Parent:WaitForChild("Gait")) :: any
 
--- step: сторона клетки (в ней не больше одного предмета), far: как далеко видно.
--- Дальше near остаётся часть деревьев (sparse из 100): листва - самое тяжёлое для телефона.
--- Настоящие числа приходят с заготовками (атрибут Layers, live/woods.luau), здесь запасные.
-local LAYERS = {
-	{ step = 22, far = 620, near = 260, sparse = 16, seed = 11, trees = true },
-	{ step = 9, far = 105, near = 70, sparse = 45, seed = 29, trees = false },
-}
-local BUDGET = 0.003 -- секунд на расстановку в одном кадре
-type Item = { model: Model?, at: Vector3, tree: boolean, solid: boolean? }
-local active: { { [Vector3]: Item } } = { {}, {} }
-local queue: { { layer: number, cell: Vector3, far: number } } = {}
-local folder = Instance.new("Folder")
-folder.Name = "Woods"
-folder.Parent = workspace
+local SEEDS = { 11, 29 }
+local BUDGET, HURRY = 0.0025, 0.01 -- секунд на посадку в одном кадре: обычно и рядом с игроком
+type Item = { model: Model, at: Vector3, big: boolean, limbs: { BasePart }, dug: boolean? }
+type Square = { items: { Item }, level: number }
+local steps = Vector2.new(62, 42)
 local kit: Instance? = nil
-local total = 0
-local quality = 1 -- множитель дальности: телефон не успевает - лес ближе, успевает с запасом - дальше
-
--- Большие монстры в чаще застревали бы между стволами, поэтому для них деревья проходимы. Камни и холмы нет.
-local me = Players.LocalPlayer
-local function soften(model: Model)
-	local ghost = me:GetAttribute("IsMonster") == true
-	for _, part in model:GetChildren() do
-		if part:IsA("BasePart") then
-			if part.CanCollide and ghost then
-				part.CanCollide = false
-				part:SetAttribute("Solid", true)
-			elseif not ghost and part:GetAttribute("Solid") then
-				part.CanCollide = true
-			end
-		end
-	end
-end
-me:GetAttributeChangedSignal("IsMonster"):Connect(function()
-	for _, cells in active do
-		for _, item in cells do
-			if item.model and item.solid then
-				soften(item.model)
-			end
-		end
-	end
-end)
+local shelves: { [string]: { Instance } } = {} -- заготовки по именам: у всех телефонов порядок одинаковый
+local folder: Folder? = nil
+local queue: { { layer: number, cell: Vector3, far: number } } = {}
+local SIDE = 128
+local squares: { [Vector3]: Square } = {} -- посаженное по квадратам; level: 0 не видно, 1 только большие деревья, 2 всё
+local changes: { { at: Vector3, level: number, far: number } } = {}
+local total, parts, began, took = 0, 0, 0, 0
 
 local function choose(dice: Random, layer: number, x: number, z: number): (string?, number)
 	local center = math.sqrt(x * x + z * z)
-	if center < Land.CAVE + 12 and not (layer == 2 and center > 70 and z > -20) or math.abs(x) < 20 and z < 0 and z > -330 then
+	local path = if layer == 1 then 34 else 20
+	if center < Land.CAVE + 14 and not (layer == 2 and center > 70 and z > -20) or math.abs(x) < path and z < 0 and z > -330 then
 		return nil, 0 -- у пещеры и перед входом свободно
 	end
 	local high = Land.height(x, z)
@@ -64,121 +40,126 @@ local function choose(dice: Random, layer: number, x: number, z: number): (strin
 	if high < Land.WATER + 0.8 then
 		return nil, high
 	elseif layer == 1 then
-		local stony = if high > 95 then 0.16 else 0.02
-		if luck < stony then
-			return "stone", high
-		elseif slope > 0.95 or high > 190 then
-			return nil, high
-		elseif luck < stony + 0.3 + thick * 0.68 then
-			return if sort < 0.2 then "young" elseif kind + (sort - 0.5) * 0.5 + (if high > 70 then 0.3 else 0) > 0 then "pine" else "leafy", high
+		if slope > 1 or high > 200 then
+			return if luck < 0.3 then "stone" else nil, high
+		elseif luck < 0.4 + thick * 0.6 then
+			return if kind + (sort - 0.5) * 0.5 + (if high > 70 then 0.3 else 0) > 0 then "pine" else "leafy", high
 		end
 		return nil, high
 	end
-	if slope > 1.1 or high > 170 or luck > 0.55 + thick * 0.4 then
+	if slope > 1.1 or high > 180 or luck > 0.7 + thick * 0.3 then
 		return nil, high
 	elseif thick < 0.35 then
-		return if sort < 0.62 then "flower" elseif sort < 0.9 then "bush" else "fern", high
+		return if sort < 0.4 then "bush" elseif sort < 0.7 then "flower" elseif sort < 0.85 then "low" else "fern", high
 	end
-	return if sort < 0.45 then "fern" elseif sort < 0.84 then "bush" elseif sort < 0.93 then "flower" elseif sort < 0.975 then "log" else "stone", high
+	return if sort < 0.4 then "bush" elseif sort < 0.7 then "fern" elseif sort < 0.82 then "young" elseif sort < 0.92 then "low" elseif sort < 0.97 then "log" else "stone", high
+end
+
+local function show(item: Item, level: number)
+	local full = level == 2
+	for _, limb in item.limbs do
+		limb.Parent = if full then item.model else nil
+	end
+	item.model.Parent = if not item.dug and (full or level == 1 and item.big) then folder else nil
 end
 
 local function plant(layer: number, cell: Vector3)
-	local info = LAYERS[layer]
-	local dice = Random.new((cell.X * 73856093 + cell.Z * 19349663 + info.seed * 83492791) % 2147483647)
-	local x = (cell.X + 0.5 + dice:NextNumber(-0.36, 0.36)) * info.step
-	local z = (cell.Z + 0.5 + dice:NextNumber(-0.36, 0.36)) * info.step
-	local item: Item = { model = nil, at = Vector3.new(x, 0, z), tree = info.trees }
-	active[layer][cell] = item
+	local step = if layer == 1 then steps.X else steps.Y
+	local dice = Random.new((cell.X * 73856093 + cell.Z * 19349663 + SEEDS[layer] * 83492791) % 2147483647)
+	local x = (cell.X + 0.5 + dice:NextNumber(-0.33, 0.33)) * step
+	local z = (cell.Z + 0.5 + dice:NextNumber(-0.33, 0.33)) * step
 	if math.abs(x) > Land.HALF - 30 or math.abs(z) > Land.HALF - 30 then
 		return
 	end
 	local kind, high = choose(dice, layer, x, z)
-	local shelf = kind and (kit :: Instance):FindFirstChild(kind)
-	local list = if shelf then shelf:GetChildren() else {}
+	local list = if kind then shelves[kind] or {} else {}
 	if #list == 0 then
 		return
 	end
 	local source = list[dice:NextInteger(1, #list)] :: Model
 	local model = source:Clone()
-	local lean = if kind == "stone" then 0.25 else 0.035
-	item.at = Vector3.new(x, high, z)
+	local lean = if kind == "stone" then 0.25 else 0.03
 	model:PivotTo(CFrame.new(x, high - (source:GetAttribute("Sink") :: any or 0), z)
 		* CFrame.Angles(dice:NextNumber(-lean, lean), dice:NextNumber(0, 2 * math.pi), dice:NextNumber(-lean, lean)))
-	item.solid = kind ~= "stone"
-	if item.solid then
-		soften(model)
+	local limbs = {}
+	for _, part in model:GetChildren() do
+		if part.Name == "Limb" then
+			table.insert(limbs, part :: BasePart)
+		end
 	end
-	model.Parent = folder
-	item.model = model
 	total += 1
-end
-local function remove(layer: number, cell: Vector3)
-	local item = active[layer][cell]
-	active[layer][cell] = nil
-	if item and item.model then
-		item.model:Destroy()
-		total -= 1
-	end
-end
-local function reach(layer: number): number -- в густом тумане дальние деревья всё равно не видны
-	return math.min(LAYERS[layer].far * quality, math.max(Lighting.FogEnd * 1.1, 120))
-end
-local function range(layer: number, cell: Vector3): number
-	local info = LAYERS[layer]
-	local far = reach(layer)
-	return if (cell.X * 7919 + cell.Z * 104729) % 100 < info.sparse then far else math.min(far, info.near * quality)
+	parts += #model:GetChildren()
+	local key = Vector3.new(x // SIDE, 0, z // SIDE)
+	local square = squares[key] or { items = {}, level = 0 }
+	squares[key] = square
+	local item: Item = { model = model, at = Vector3.new(x, high, z), big = layer == 1, limbs = limbs }
+	table.insert(square.items, item)
+	show(item, square.level)
 end
 
-local last: Vector3? = nil
-local lastReach = 0
-local function plan(eye: Vector3)
-	table.clear(queue)
-	for layer, info in LAYERS do
-		local far = reach(layer) -- самое большее; у каждой клетки своя дальность
-		local cells = active[layer]
-		for cell in cells do
-			local away = Vector2.new((cell.X + 0.5) * info.step - eye.X, (cell.Z + 0.5) * info.step - eye.Z).Magnitude
-			if away > range(layer, cell) + info.step * 2 then
-				remove(layer, cell)
-			end
-		end
-		local wide = math.ceil(far / info.step)
-		local cx, cz = eye.X // info.step, eye.Z // info.step
-		for dx = -wide, wide do
-			for dz = -wide, wide do
-				local cell = Vector3.new(cx + dx, 0, cz + dz)
-				if not cells[cell] then
-					local away = Vector2.new((cell.X + 0.5) * info.step - eye.X, (cell.Z + 0.5) * info.step - eye.Z).Magnitude
-					if away < range(layer, cell) then
-						table.insert(queue, { layer = layer, cell = cell, far = away })
+-- Подкопанное дерево не висит в воздухе: оно пропадает, пока под ним яма, и возвращается со сбросом карты
+local soil = RaycastParams.new()
+soil.FilterType, soil.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
+local function undermined(eye: Vector3)
+	local sx, sz = eye.X // SIDE, eye.Z // SIDE
+	for dx = -1, 1 do
+		for dz = -1, 1 do
+			local square = squares[Vector3.new(sx + dx, 0, sz + dz)]
+			for _, item in (if square then square.items else {}) :: { Item } do
+				if (item.at - eye).Magnitude < 90 then
+					local hit = workspace:Raycast(item.at + Vector3.new(0, 5, 0), Vector3.new(0, -13, 0), soil)
+					if item.dug ~= (hit == nil) then
+						item.dug = hit == nil
+						show(item, square.level)
 					end
 				end
 			end
 		end
+	end
+end
+
+-- Как далеко рисовать: все детали и только большие деревья. В тумане - с запасом на свет фонаря (Senses)
+local function reach(): (number, number)
+	local limit = (kit and kit:GetAttribute("Reach") or Vector2.new(260, 900)) :: any
+	local fog = workspace:GetAttribute("FogNear")
+	local hidden = math.huge
+	if type(fog) == "number" and (workspace:GetAttribute("FogAmount") or 0) :: any >= 1 and Lighting.FogEnd < fog * 2.2 + 90 then
+		hidden = fog * 2.2 + 170
+	end
+	return math.min(limit.X, hidden), math.min(limit.Y, hidden)
+end
+local function look(eye: Vector3)
+	table.clear(changes)
+	local full, far = reach()
+	for key, square in squares do
+		-- до ближнего края квадрата; чуть дальше, чтобы не переключать туда и обратно
+		local dx = math.max(math.abs((key.X + 0.5) * SIDE - eye.X) - SIDE / 2, 0)
+		local dz = math.max(math.abs((key.Z + 0.5) * SIDE - eye.Z) - SIDE / 2, 0)
+		local away = math.sqrt(dx * dx + dz * dz)
+		local level = if away < full + (if square.level == 2 then 30 else 0) then 2
+			elseif away < far + (if square.level >= 1 then 30 else 0) then 1 else 0
+		if level ~= square.level then
+			table.insert(changes, { at = key, level = level, far = away })
+		end
+	end
+	table.sort(changes, function(a, b)
+		return a.far > b.far
+	end)
+end
+
+local from = Vector3.zero -- откуда считали очередь
+local function sort(eye: Vector3)
+	from = eye
+	for _, job in queue do
+		local step = if job.layer == 1 then steps.X else steps.Y
+		job.far = Vector2.new((job.cell.X + 0.5) * step - eye.X, (job.cell.Z + 0.5) * step - eye.Z).Magnitude
 	end
 	table.sort(queue, function(a, b)
 		return a.far > b.far -- берём с конца: сначала ближние
 	end)
 end
 
--- Подкопанное дерево не висит в воздухе: прячем, пока под ним яма
-local soil = RaycastParams.new()
-soil.FilterType, soil.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
-local function undermined(eye: Vector3)
-	for _, cells in active do
-		for _, item in cells do
-			if item.model and (item.at - eye).Magnitude < 45 then
-				local hit = workspace:Raycast(item.at + Vector3.new(0, 5, 0), Vector3.new(0, -11, 0), soil)
-				local home = if hit then folder else nil
-				if item.model.Parent ~= home then
-					item.model.Parent = home
-				end
-			end
-		end
-	end
-end
-
-local function ready(found: Instance)
+local function start(found: Instance)
 	while not found:GetAttribute("Ready") do
 		task.wait(0.2)
 	end
@@ -193,73 +174,82 @@ local function ready(found: Instance)
 		end
 		task.wait(0.1)
 	end
-	for layer, cells in active do
-		for cell in table.clone(cells) do
-			remove(layer, cell)
-		end
+	for _, shelf in found:GetChildren() do
+		local list = shelf:GetChildren()
+		table.sort(list, function(a, b)
+			return a.Name < b.Name
+		end)
+		shelves[shelf.Name] = list
 	end
-	local text = found:GetAttribute("Layers")
-	if type(text) == "string" then
-		for layer, info in game:GetService("HttpService"):JSONDecode(text) do
-			for name, value in info do
-				(LAYERS[layer] :: any)[name] = value
+	if folder then
+		folder:Destroy()
+	end
+	local home = Instance.new("Folder")
+	home.Name, home.Parent = "Woods", workspace
+	folder, kit, steps = home, found, found:GetAttribute("Steps") :: any
+	total, parts, took, began = 0, 0, 0, os.clock()
+	table.clear(squares)
+	table.clear(changes)
+	table.clear(queue)
+	local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local eye = if root then root.Position else Vector3.zero
+	for layer = 1, 2 do
+		local step = if layer == 1 then steps.X else steps.Y
+		local wide = math.ceil(Land.HALF / step)
+		for x = -wide, wide - 1 do
+			for z = -wide, wide - 1 do
+				table.insert(queue, { layer = layer, cell = Vector3.new(x, 0, z), far = 0 })
 			end
 		end
 	end
-	quality = 1
-	kit, last = found, nil
+	sort(eye)
 end
 ReplicatedStorage.ChildAdded:Connect(function(item)
-	if item.Name == "WoodsKit" then
-		ready(item)
+	if item.Name == "ForestKit" then
+		start(item)
 	end
 end)
-local first = ReplicatedStorage:FindFirstChild("WoodsKit")
+local first = ReplicatedStorage:FindFirstChild("ForestKit")
 if first then
-	task.spawn(ready, first)
+	task.spawn(start, first)
 end
 
-local checked = 0
-local frame, judged = 1 / 60, 0
-RunService.RenderStepped:Connect(function(delta)
-	frame += (math.min(delta, 0.2) - frame) * 0.03
-	if #queue > 0 then
-		judged = os.clock() -- пока лес достраивается, скорость не показательна
-	elseif os.clock() - judged > 4 then
-		judged = os.clock()
-		if frame > 1 / 36 then
-			quality = math.max(quality - 0.12, 0.45)
-		elseif frame < 1 / 52 then
-			quality = math.min(quality + 0.06, 1)
-		end
-	end
-end)
+local checked, looked, shown = 0, 0, 0
 RunService.Heartbeat:Connect(function()
-	local camera = workspace.CurrentCamera
-	if not camera or not kit then
-		return
-	end
 	local character = Players.LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local eye = camera.CFrame.Position
-	if root and (root.Position - eye).Magnitude > 300 then
-		eye = root.Position -- камера смотрит со стороны, а опора под ногами нужна у тела
-	end
-	local far = reach(1)
-	if not last or (eye - last).Magnitude > 9 or math.abs(far - lastReach) > 25 then
-		last, lastReach = eye, far
-		plan(eye)
-	end
-	local began = os.clock()
-	while #queue > 0 and os.clock() - began < BUDGET do
-		local job = table.remove(queue) :: any
-		if not active[job.layer][job.cell] then
+	if #queue > 0 then
+		if root and (root.Position - from).Magnitude > 500 then
+			sort(root.Position) -- игрока перенесли далеко: сначала сажаем там
+		end
+		local clock = os.clock()
+		local limit = if queue[#queue].far < 700 then HURRY else BUDGET
+		while #queue > 0 and os.clock() - clock < limit do
+			local job = table.remove(queue) :: any
 			plant(job.layer, job.cell)
 		end
+		if #queue == 0 then
+			took = os.clock() - began
+		end
 	end
-	if os.clock() - checked > 1.5 and workspace:GetAttribute("CaveReady") then
+	local eye = if root then root.Position else Vector3.zero
+	if os.clock() - looked > 0.3 then
+		looked = os.clock()
+		look(eye)
+		shown = if folder then #folder:GetChildren() else 0
+	end
+	local clock = os.clock()
+	while #changes > 0 and os.clock() - clock < 0.002 do
+		local change = table.remove(changes) :: any
+		local square = squares[change.at]
+		square.level = change.level
+		for _, item in square.items do
+			show(item, change.level)
+		end
+	end
+	if root and os.clock() - checked > 1.5 and workspace:GetAttribute("CaveReady") then
 		checked = os.clock()
-		undermined(if root then root.Position else eye)
+		undermined(root.Position)
 	end
-	Report.woods = `стоит {total}, ждёт {#queue}, видно на {math.round(far)}{if me:GetAttribute("IsMonster") then ", стволы проходимы" else ""}, качество {math.round(quality * 100)}`
+	Report.woods = `стоит {total} из {parts} деталей, на виду {shown}, ждёт {#queue}, посажен за {math.round(took)} с, память {math.round(Stats:GetTotalMemoryUsageMb())} МБ`
 end)

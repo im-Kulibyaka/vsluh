@@ -37,15 +37,27 @@ local function prepare(list: string)
 		table.insert(wanted, scream)
 	end
 	gui, screen.Parent = screen, Players.LocalPlayer:WaitForChild("PlayerGui")
-	local good, bad = 0, {}
-	ContentProvider:PreloadAsync(wanted, function(id, status)
-		if status == Enum.AssetFetchStatus.Success then
-			good += 1
-		else
-			table.insert(bad, id:match("%d+") or id)
+	local lost: { [string]: boolean } = {}
+	for attempt = 1, 4 do -- картинки приходят не всегда с первого раза
+		local good = 0
+		table.clear(lost)
+		ContentProvider:PreloadAsync(wanted, function(id, status)
+			if status == Enum.AssetFetchStatus.Success then
+				good += 1
+			else
+				lost[id:match("%d+") or id] = true
+			end
+		end)
+		local bad = {}
+		for id in lost do
+			table.insert(bad, id)
 		end
-		Report.scare = `готово {good}, не загрузилось: {table.concat(bad, " ")}`
-	end)
+		Report.scare = `готово {good}, не загрузилось: {table.concat(bad, " ")}, попытка {attempt}`
+		if #bad == 0 or screen ~= gui then
+			break
+		end
+		task.wait(attempt * 8)
+	end
 	local quiet = {}
 	for _, show in shows do
 		if show.scream.TimeLength == 0 then

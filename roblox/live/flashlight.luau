@@ -96,6 +96,39 @@ local function part(name, size, color, material)
 	return item
 end
 
+-- Кисть при ходьбе качается, поэтому фонарь держится не за неё, а за корпус: место берём у руки (среднее), а
+-- направление всегда прямо вперёд.
+local function steady(tool)
+	tool.Equipped:Connect(function()
+		task.wait() -- рука берёт предмет чуть позже
+		local character = tool.Parent
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		local hand = character and (character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm"))
+		local grip = hand and (hand:FindFirstChild("RightGrip") or hand:WaitForChild("RightGrip", 2))
+		if not root or not grip or tool.Parent ~= character then
+			return
+		end
+		local spot, count = Vector3.zero, 0
+		for _ = 1, 9 do -- рука поднимается за треть секунды, потом усредняем
+			task.wait(0.04)
+			if not hand.Parent or tool.Parent ~= character then
+				return
+			end
+			count += 1
+			if count > 5 then
+				spot += root.CFrame:PointToObjectSpace(tool.Handle.Position) / 4
+			end
+		end
+		local hold = Instance.new("Weld")
+		hold.Name, hold.Part0, hold.Part1, hold.C0 = "Steady", root, tool.Handle, CFrame.new(spot)
+		grip.Enabled = false
+		hold.Parent = tool.Handle
+		tool.Unequipped:Once(function()
+			hold:Destroy()
+		end)
+	end)
+end
+
 local function give(player)
 	local backpack = player:WaitForChild("Backpack", 10)
 	if not backpack or backpack:FindFirstChild("Фонарик") then
@@ -113,6 +146,7 @@ local function give(player)
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0, weld.Part1 = handle, lens
 	weld.Parent = handle
+	steady(tool)
 	local lamp = lamps[player]
 	if lamp then
 		local light = Instance.new("PointLight")
