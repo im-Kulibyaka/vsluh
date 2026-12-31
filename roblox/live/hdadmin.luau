@@ -29,7 +29,9 @@ local function restrict(config)
 			role.giveToEveryone = nil
 		end
 	end
-	require(config.Settings).SystemSettings.DisableBoosterBundles = true -- не предлагать игрокам купить команды
+	local system = require(config.Settings).SystemSettings
+	system.ChartsNotice = false -- окно «Join the HD Admin…» с просьбой включить HTTP
+	system.DisableBoosterBundles = true -- не предлагать игрокам купить команды
 end
 
 local function start()
