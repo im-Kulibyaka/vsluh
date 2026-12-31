@@ -387,7 +387,7 @@ local function refresh(player)
 	if gui then
 		local foreign = info.active and KINDS[info.kind].module ~= nil
 		local hands = info.active and not KINDS[info.kind].float -- у головы свои кнопки (live/head.luau)
-		gui.MonsterGrab.Visible = hands
+		gui.MonsterGrab.Visible = hands and (not info.skin or info.held ~= nil) -- Locust не хватает, только бросает проткнутого
 		gui.MonsterGrab.Text = if info.held then "БРОСИТЬ" else "СХВАТИТЬ"
 		gui.MonsterHead.Visible = info.active and info.held ~= nil and info.held.impaled == true
 		gui.MonsterPierce.Visible = foreign and not info.held
@@ -1280,6 +1280,9 @@ local function grab(player)
 	end
 	if info.held then
 		throw(player, character, root)
+		return
+	end
+	if info.skin then
 		return
 	end
 	hide(player, false)

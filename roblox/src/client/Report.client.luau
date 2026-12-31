@@ -62,7 +62,16 @@ remote.OnClientEvent:Connect(function()
 	end
 	local amount = gui:FindFirstChild("FogPower", true)
 	local slider = amount and amount:FindFirstChild("Amount") :: any
+	-- Фоновые звуки: загружен ли, громкость и что звучит на самом деле
+	local ambient = {}
+	local sounds = gui:FindFirstChild("AmbientSounds")
+	for _, item in if sounds then sounds:GetDescendants() else {} :: { Instance } do
+		if item:IsA("Sound") then
+			ambient[item.Name] = `{item.TimeLength // 1} с, громкость {item.Volume // 0.01 / 100}, играет {item.IsPlaying}, слышно {item.PlaybackLoudness // 1}`
+		end
+	end
 	remote:FireServer(HttpService:JSONEncode({
+		ambient = ambient,
 		screen = if camera then `{camera.ViewportSize.X // 1}x{camera.ViewportSize.Y // 1}` else "",
 		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, build = build, seen = seen, slider = slider and slider.Text, list = game:GetService("StarterGui"):GetCoreGuiEnabled(Enum.CoreGuiType.PlayerList), body = body, motion = Gait.info, haze = Gait.fog, vr = Gait.vr, first = Gait.first,
 	}))
