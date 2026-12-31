@@ -10,7 +10,7 @@
       "$properties": { "UserEmotesEnabled": false },
       "StarterPlayerScripts": { "Bridge": { "$path": "src/client" } }
     },
-    "ReplicatedStorage": { "Land": { "$path": "src/shared/Land.luau" } },
+    "ReplicatedStorage": { "Land": { "$path": "src/shared/Land.luau" }, "Mosquito": { "$path": "src/shared/Mosquito.luau" } },
     "TextChatService": { "$properties": { "ChatVersion": "TextChatService" } },
     "Workspace": {
       "$properties": { "StreamingEnabled": false, "FallenPartsDestroyHeight": -1600 },
