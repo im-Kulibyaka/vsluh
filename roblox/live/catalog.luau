@@ -108,6 +108,12 @@ local function panel(owner, card, name, toggle)
 	show()
 end
 
+-- Набор одной кнопкой: все мечи Periastron и предметы, которые выбрал владелец
+local SET = {
+	69499437, 73829193, 80661504, 80597060, 93136802, 99119240, -- Azure, Grimgold, Chartreuse, Fake Chartreuse, Amethyst, Crimson
+	108158379, 120307951, 139577901, 159229806, 233520257, 2544549379, -- Ivory, Noir, Festive, Rainbow, Joyful, Fall
+	130113146, 78730532, 129471121, 89487934, 225921000, -- Hyperlaser Gun, Body Swap Potion, Trololo Cape, Medusa Head, Rainbow Magic Carpet
+}
 local tools = {}
 local function gear(player, item)
 	if not tools[item.id] then
@@ -118,12 +124,45 @@ local function gear(player, item)
 		end
 		tool.Parent = nil
 		tool:SetAttribute("Given", true)
+		tool:SetAttribute("GearId", item.id)
 		tools[item.id] = tool
 	end
 	for _, place in { player:FindFirstChildOfClass("Backpack"), player:FindFirstChild("StarterGear") } do -- из StarterGear предмет вернётся после гибели
 		tools[item.id]:Clone().Parent = place
 	end
 	return true
+end
+local function owns(player, id)
+	for _, place in { player:FindFirstChildOfClass("Backpack"), player.Character } do
+		for _, item in place:GetChildren() do
+			if item:GetAttribute("GearId") == id then
+				return true
+			end
+		end
+	end
+	return false
+end
+-- Выдать набор: чего у игрока ещё нет. Возвращает, сколько выдано и сколько Roblox не отдал
+local function giveSet(player)
+	local given, failed, left = 0, 0, #SET
+	for _, id in SET do
+		task.spawn(function()
+			if not owns(player, id) then
+				local ok, result = pcall(gear, player, { id = id })
+				if ok and result then
+					given += 1
+				else
+					failed += 1
+				end
+			end
+			left -= 1
+		end)
+	end
+	local deadline = os.clock() + 30
+	while left > 0 and os.clock() < deadline do
+		task.wait(0.1)
+	end
+	return given, failed + left
 end
 local function takeBack(player) -- забрать всё выданное
 	for _, place in { player:FindFirstChildOfClass("Backpack"), player:FindFirstChild("StarterGear"), player.Character } do
@@ -140,15 +179,16 @@ api.eachPlayer(function(owner)
 	if owner.UserId ~= game.CreatorId then
 		return
 	end
-	local gui, card = window("Catalog", "ГИРЫ", UDim2.fromOffset(430, 306))
+	local gui, card = window("Catalog", "ГИРЫ", UDim2.fromOffset(430, 330))
 	local names = strip(card, "Names", 34)
 	field(card, "Find", "CatalogForm", "Название гира, ID или ссылка", UDim2.fromOffset(8, 67), UDim2.new(1, -188, 0, 28))
 	local find = button(card, "CatalogFind", { Text = "НАЙТИ", Position = UDim2.new(1, -174, 0, 67), Size = UDim2.fromOffset(78, 28) })
 	find:SetAttribute("Live", nil)
 	find:SetAttribute("Submit", "Find")
 	button(card, "CatalogTake", { Text = "ЗАБРАТЬ ВСЁ", TextSize = 10, Position = UDim2.new(1, -90, 0, 67), Size = UDim2.fromOffset(82, 28) })
+	button(card, "CatalogSet", { Text = `ВЫДАТЬ МЕЧИ PERIASTRON И НАБОР ({#SET})`, Position = UDim2.fromOffset(8, 101), Size = UDim2.new(1, -16, 0, 28) })
 	local shelf = make("ScrollingFrame", card, {
-		Name = "Shelf", Position = UDim2.fromOffset(8, 102), Size = UDim2.new(1, -16, 1, -110), BackgroundTransparency = 1, BorderSizePixel = 0,
+		Name = "Shelf", Position = UDim2.fromOffset(8, 135), Size = UDim2.new(1, -16, 1, -143), BackgroundTransparency = 1, BorderSizePixel = 0,
 		ScrollBarThickness = 4, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y,
 	})
 	make("UIGridLayout", shelf, { CellSize = UDim2.fromOffset(76, 92), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder })
@@ -270,6 +310,12 @@ api.eachPlayer(function(owner)
 			each(function(other)
 				local ok, why = gear(other, item)
 				say(if not ok then `Не вышло: {why}` else `Выдано {other.DisplayName}: {item.name}`)
+			end)
+		elseif value == "CatalogSet" then
+			say("Выдаю набор…")
+			each(function(other)
+				local given, failed = giveSet(other)
+				say(if failed > 0 then `{other.DisplayName}: выдано {given}, не вышло {failed}` elseif given == 0 then `У {other.DisplayName} уже всё есть` else `Выдано {other.DisplayName}: {given}`)
 			end)
 		elseif value == "CatalogTake" then
 			each(takeBack)
