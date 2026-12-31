@@ -71,7 +71,7 @@ remote.OnClientEvent:Connect(function()
 		end
 	end
 	remote:FireServer(HttpService:JSONEncode({
-		ambient = ambient,
+		ambient = ambient, said = Gait.said,
 		screen = if camera then `{camera.ViewportSize.X // 1}x{camera.ViewportSize.Y // 1}` else "",
 		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, build = build, seen = seen, slider = slider and slider.Text, list = game:GetService("StarterGui"):GetCoreGuiEnabled(Enum.CoreGuiType.PlayerList), body = body, motion = Gait.info, haze = Gait.fog, vr = Gait.vr, first = Gait.first,
 	}))

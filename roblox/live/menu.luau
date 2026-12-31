@@ -126,6 +126,14 @@ api.eachPlayer(function(player)
 	local _, possess = row(card, 9, "PossessToggle", "Вселиться")
 	local espRow, esp = row(card, 10, "EspToggle", "ESP")
 
+	-- Окна «Чат за игрока» (voice.luau) и «Каталог» (catalog.luau)
+	local windows = make("Frame", card, { Name = "Windows", LayoutOrder = 11, Size = UDim2.new(1, 0, 0, 34), BackgroundTransparency = 1 })
+	for side, info in { { "ChatToggle", "Чат" }, { "CatalogToggle", "Каталог" } } do
+		round(button(windows, info[1], {
+			Text = info[2], TextSize = 13, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Position = UDim2.new((side - 1) * 0.5, (side - 1) * 3, 0, 0), Size = UDim2.new(0.5, -3, 1, 0),
+		}), 9)
+	end
+
 	-- Свёрнутый вид: одна кнопка с тремя полосками
 	local show = button(gui, "MenuShow", {
 		Text = "", Position = UDim2.fromOffset(12, 12), Size = UDim2.fromOffset(36, 36),
@@ -160,6 +168,11 @@ api.eachPlayer(function(player)
 		if player:GetAttribute("MonsterKind") == "head" then
 			open[player] = false -- у головы на месте меню джойстики
 			refresh()
+		end
+	end)
+	api.connect(player:GetAttributeChangedSignal("PossessMenu"), function()
+		if player:GetAttribute("PossessMenu") then
+			player:SetAttribute("Panel", nil) -- списки открываются на одном месте
 		end
 	end)
 	api.connect(workspace.AttributeChanged, refresh)
