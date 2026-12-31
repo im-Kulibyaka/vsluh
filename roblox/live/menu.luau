@@ -72,7 +72,7 @@ api.eachPlayer(function(player)
 	make("UIGradient", card, { Rotation = 90, Color = ColorSequence.new(Color3.fromHex("#787B83"), Color3.fromHex("#4A4D54")) })
 	round(card, 14)
 	outline(card)
-	make("UIScale", card, { Scale = 0.62 })
+	local zoom = make("UIScale", card, { Scale = 0.62 })
 	local gap = UDim.new(0, 8)
 	make("UIPadding", card, { PaddingLeft = gap, PaddingRight = gap, PaddingTop = gap, PaddingBottom = gap })
 	make("UIListLayout", card, { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder })
@@ -185,6 +185,7 @@ api.eachPlayer(function(player)
 			item.BackgroundColor3, item.BackgroundTransparency = if on then LIGHT else DARK, if on then 0.15 else 0.5
 			item.TextColor3 = if on then DARK else TEXT
 		end
+		zoom.Scale = if player:GetAttribute("MonsterKind") == "wendigo" then 0.54 else 0.62 -- с двумя лишними ползунками меню иначе не влезает по высоте
 		for _, item in { size, harm } do
 			item:SetAttribute("Value", workspace:GetAttribute(item.Name) or 50)
 			item.Visible = player:GetAttribute("MonsterKind") == "wendigo"
