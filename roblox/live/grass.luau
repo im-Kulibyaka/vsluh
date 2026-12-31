@@ -1,4 +1,4 @@
--- Земля: 4096 x 4096, холмы под травой и пещера на месте появления (костёр в ней ставит cave.luau).
+-- Земля: 6144 x 6144: тёмный лес, поляны, горы, озёра, реки и пещера на месте появления (костёр в ней ставит cave.luau).
 -- Стебельки включены в файле игры (Terrain.Decoration), их качает ветер.
 -- Форма земли в src/shared/Land. Вглубь порода идёт до отметки BOTTOM, под ней и по краям тонкий камень, который
 -- ничем не пробить, а ещё ниже плита с сеткой. Взрывы копают землю везде, кроме пещеры.
@@ -20,7 +20,7 @@ api.onStop(function()
 	workspace.GlobalWind = before.wind
 end)
 
-terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(74, 98, 48))
+terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(38, 54, 28))
 base.Position = Vector3.new(0, BOTTOM - THIN - base.Size.Y / 2, 0)
 -- Непробиваемый слой: детали, а не рельеф, поэтому взрывы их не берут
 local shell = Instance.new("Folder")
@@ -33,9 +33,10 @@ local function slab(size, position)
 	item.Size, item.Position = size, position
 	item.Parent = shell
 end
-for _, x in { -1, 1 } do
-	for _, z in { -1, 1 } do
-		slab(Vector3.new(HALF, THIN, HALF), Vector3.new(x * HALF / 2, BOTTOM - THIN / 2, z * HALF / 2))
+local TILE = HALF / 2 -- деталь не бывает длиннее 2048
+for x = -1.5, 1.5 do
+	for z = -1.5, 1.5 do
+		slab(Vector3.new(TILE, THIN, TILE), Vector3.new(x * TILE, BOTTOM - THIN / 2, z * TILE))
 	end
 end
 -- Стены чуть внутри края, сверху повторяют рельеф и наружу не торчат
@@ -62,6 +63,11 @@ api.add(shell)
 spawn.Transparency, spawn.CanCollide = 1, true
 spawn.Position = Vector3.new(0, GROUND + 2 - spawn.Size.Y / 2, 0)
 workspace.GlobalWind = Vector3.new(9, 0, 5)
+local waterBefore = { terrain.WaterColor, terrain.WaterTransparency, terrain.WaterReflectance, terrain.WaterWaveSize }
+terrain.WaterColor, terrain.WaterTransparency, terrain.WaterReflectance, terrain.WaterWaveSize = Color3.fromRGB(16, 30, 32), 0.45, 0.35, 0.08
+api.onStop(function()
+	terrain.WaterColor, terrain.WaterTransparency, terrain.WaterReflectance, terrain.WaterWaveSize = table.unpack(waterBefore)
+end)
 
 local CELL, CHUNK = 4, 64
 local SIDE = CELL * CHUNK
@@ -105,7 +111,7 @@ local function digging(at, margin) -- земли под этим местом д
 	end
 end
 
-local STONE = { [rock] = Color3.fromRGB(88, 84, 82), [Enum.Material.Slate] = Color3.fromRGB(66, 67, 74), [Enum.Material.Basalt] = Color3.fromRGB(44, 44, 50), [soil] = Color3.fromRGB(84, 70, 56), [Enum.Material.Mud] = Color3.fromRGB(62, 50, 42) }
+local STONE = { [rock] = Color3.fromRGB(88, 84, 82), [Enum.Material.Slate] = Color3.fromRGB(66, 67, 74), [Enum.Material.Basalt] = Color3.fromRGB(44, 44, 50), [soil] = Color3.fromRGB(84, 70, 56), [Enum.Material.Mud] = Color3.fromRGB(46, 38, 32), [Enum.Material.LeafyGrass] = Color3.fromRGB(50, 52, 32) }
 local stoneBefore = {}
 for material, color in STONE do
 	stoneBefore[material] = terrain:GetMaterialColor(material)
@@ -125,6 +131,19 @@ local function stone(x, y, z)
 	local vein = math.noise(x / 22, y / 8, z / 22 + 40)
 	return if vein > 0.16 then Enum.Material.Slate elseif vein < -0.2 then Enum.Material.Basalt else rock
 end
+-- Что лежит на поверхности: в чаще опавшая листва и земля, у воды грязь, на кручах и вершинах скала
+local mud, leaves = Enum.Material.Mud, Enum.Material.LeafyGrass
+local function cover(x, z, high, slope)
+	local spot = math.noise(x / 26, 8, z / 26)
+	if high < Land.WATER + 1.5 + spot * 3 then
+		return mud
+	elseif slope > 1.15 + spot * 0.5 or high > 175 + spot * 50 then
+		return if spot > 0.1 then Enum.Material.Slate else rock
+	elseif spot > 0.12 and Land.forest(x, z) > 0.5 then
+		return if spot > 0.36 then soil else leaves
+	end
+	return grass
+end
 local function ground(x, z)
 	local spot = math.noise(x / 11, 3, z / 11)
 	return if spot > 0.25 then rock elseif spot < -0.25 then Enum.Material.Mud else soil
@@ -142,22 +161,32 @@ local function build(cx, cz)
 		end
 	end
 	top = math.max(top, high)
+	local covers = {}
+	for i = 1, CHUNK do
+		covers[i] = {}
+		for k = 1, CHUNK do
+			local h = heights[i][k]
+			local a, b = heights[if i < CHUNK then i + 1 else i - 1][k], heights[i][if k < CHUNK then k + 1 else k - 1]
+			covers[i][k] = cover(cx + (i - 0.5) * CELL, cz + (k - 0.5) * CELL, h, math.sqrt((a - h) ^ 2 + (b - h) ^ 2) / CELL)
+		end
+	end
+	local wet = low < Land.WATER
 	deepen(cx, cz, SHALLOW)
 	local caved = math.abs(cx + SIDE / 2) <= SIDE and math.abs(cz + SIDE / 2) <= SIDE
 	local first = if caved then 0 else math.floor(low / CELL) -- ниже этого слоя сплошная земля
-	local layers = math.ceil(high / CELL) + 1 - first
+	local layers = math.ceil(math.max(high, if wet then Land.WATER else high) / CELL) + 1 - first
 	if first > 0 then
-		terrain:FillBlock(CFrame.new(cx + SIDE / 2, first * CELL / 2, cz + SIDE / 2), Vector3.new(SIDE, first * CELL, SIDE), grass)
+		terrain:FillBlock(CFrame.new(cx + SIDE / 2, first * CELL / 2, cz + SIDE / 2), Vector3.new(SIDE, first * CELL, SIDE), soil)
 	end
-	local materials, amounts = table.create(CHUNK), table.create(CHUNK)
+	local materials, amounts, waters = table.create(CHUNK), table.create(CHUNK), table.create(CHUNK)
 	for i = 1, CHUNK do
 		local x = cx + (i - 0.5) * CELL
-		materials[i], amounts[i] = table.create(layers), table.create(layers)
+		materials[i], amounts[i], waters[i] = table.create(layers), table.create(layers), table.create(layers)
 		for j = 1, layers do
 			local bottom = (first + j - 1) * CELL
-			local material, amount = table.create(CHUNK), table.create(CHUNK)
+			local material, amount, water = table.create(CHUNK), table.create(CHUNK), nil
 			for k = 1, CHUNK do
-				local fill, kind = math.clamp((heights[i][k] - bottom) / CELL, 0, 1), grass
+				local fill, kind = math.clamp((heights[i][k] - bottom) / CELL, 0, 1), if heights[i][k] - bottom > 9 then soil else covers[i][k]
 				local z = cz + (k - 0.5) * CELL
 				if caved and fill > 0 and x * x + z * z < CAVE * CAVE then
 					local floor = math.clamp((GROUND - bottom) / CELL, 0, 1)
@@ -171,13 +200,22 @@ local function build(cx, cz)
 				end
 				amount[k], material[k] = fill, if fill > 0 then kind else air
 			end
-			materials[i][j], amounts[i][j] = material, amount
+			if wet then
+				water = table.create(CHUNK)
+				local level = math.clamp((Land.WATER - bottom) / CELL, 0, 1)
+				for k = 1, CHUNK do
+					water[k] = if amount[k] < 1 and heights[i][k] < Land.WATER then level else 0
+				end
+			end
+			materials[i][j], amounts[i][j], waters[i][j] = material, amount, water
 		end
 	end
-	terrain:WriteVoxels(
-		Region3.new(Vector3.new(cx, first * CELL, cz), Vector3.new(cx + SIDE, (first + layers) * CELL, cz + SIDE)),
-		CELL, materials, amounts
-	)
+	local region = Region3.new(Vector3.new(cx, first * CELL, cz), Vector3.new(cx + SIDE, (first + layers) * CELL, cz + SIDE))
+	if wet then
+		terrain:WriteVoxelChannels(region, CELL, { SolidMaterial = materials, SolidOccupancy = amounts, LiquidOccupancy = waters })
+	else
+		terrain:WriteVoxels(region, CELL, materials, amounts)
+	end
 end
 
 -- От середины к краям, чтобы место появления было готово первым
@@ -214,8 +252,8 @@ end)
 -- поднимаем наверх, а с края карты возвращаем. В вырытых ямах быть можно.
 local function solid(point)
 	local cell = Vector3.new(point.X // 4, point.Y // 4, point.Z // 4) * 4
-	local _, amount = terrain:ReadVoxels(Region3.new(cell, cell + Vector3.new(4, 8, 4)), 4)
-	return amount[1][1][1] > 0.95 and amount[1][2][1] > 0.95
+	local material, amount = terrain:ReadVoxels(Region3.new(cell, cell + Vector3.new(4, 8, 4)), 4)
+	return material[1][1][1] ~= Enum.Material.Water and amount[1][1][1] > 0.95 and amount[1][2][1] > 0.95
 end
 api.spawn(function()
 	while true do

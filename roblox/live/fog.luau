@@ -28,7 +28,7 @@ local function thick(y) -- 1 в гуще .. 0 над туманом
 	return 1 - share * share * (3 - 2 * share)
 end
 local FADE, RECOLOR = 5, 10 -- секунды: появление и смена цвета (как у смены дня и ночи)
-local EDGE = 2070 -- чуть дальше края карты
+local EDGE = 3090 -- чуть дальше края карты
 
 local enabled = false
 local clouds = {} -- дымка вокруг игроков: деталь -> частота клубов
@@ -131,9 +131,9 @@ local function build()
 		item.Parent = scene.shell
 		table.insert(scene.parts, item)
 	end
-	local tile = EDGE * 2 / 3 -- деталь не бывает длиннее 2048
-	for a = -1, 1 do
-		for b = -1, 1 do
+	local tile = EDGE / 2 -- деталь не бывает длиннее 2048
+	for a = -1.5, 1.5 do
+		for b = -1.5, 1.5 do
 			side(Vector3.new(tile, 4, tile), Vector3.new(a * tile, 600, b * tile))
 		end
 		for _, sign in { -1, 1 } do

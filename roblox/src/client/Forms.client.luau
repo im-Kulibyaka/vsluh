@@ -16,7 +16,9 @@ local function submit(box: TextBox)
 		return
 	end
 	last[box] = os.clock()
-	remote:FireServer(box.Text)
+	local with = box:GetAttribute("With") -- второе поле уходит вместе с первым
+	local other = if with and box.Parent then box.Parent:FindFirstChild(with :: string) else nil
+	remote:FireServer(box.Text, if other then (other :: TextBox).Text else nil)
 	if box:GetAttribute("Clear") then
 		box.Text = ""
 	end
@@ -24,7 +26,7 @@ end
 local function watch(item: Instance)
 	if item:IsA("TextBox") and item:GetAttribute("Form") then
 		item.FocusLost:Connect(function(enter)
-			if enter then
+			if enter and not item:GetAttribute("Quiet") then
 				submit(item)
 			end
 		end)
@@ -33,6 +35,16 @@ local function watch(item: Instance)
 		end)
 		item.Destroying:Once(function()
 			last[item] = nil
+		end)
+	elseif item:IsA("GuiButton") and item:GetAttribute("Fill_Words") then -- готовый текст: заполняет поля карточки
+		item.Activated:Connect(function()
+			local card = item:FindFirstAncestor("Card")
+			for name, value in item:GetAttributes() do
+				local box = card and card:FindFirstChild(name:match("^Fill_(.+)") or "")
+				if box and box:IsA("TextBox") then
+					box.Text = tostring(value)
+				end
+			end
 		end)
 	elseif item:IsA("GuiButton") and item:GetAttribute("Submit") then
 		item.Activated:Connect(function()

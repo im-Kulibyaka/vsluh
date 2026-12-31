@@ -126,11 +126,16 @@ api.eachPlayer(function(player)
 	local _, possess = row(card, 9, "PossessToggle", "Вселиться")
 	local espRow, esp = row(card, 10, "EspToggle", "ESP")
 
-	-- Окна «Чат за игрока» (voice.luau) и «Гиры» (catalog.luau) и «Пещера» (exit.luau)
-	local windows = make("Frame", card, { Name = "Windows", LayoutOrder = 11, Size = UDim2.new(1, 0, 0, 34), BackgroundTransparency = 1 })
+	-- Окна: voice.luau, catalog.luau, exit.luau, kick.luau, scare.luau
+	local windows = make("Frame", card, { Name = "Windows", LayoutOrder = 11, Size = UDim2.new(1, 0, 0, 72), BackgroundTransparency = 1 })
 	for side, info in { { "ChatToggle", "Чат" }, { "CatalogToggle", "Гиры" }, { "CaveToggle", "Пещера" } } do
 		round(button(windows, info[1], {
-			Text = info[2], TextSize = 11, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Position = UDim2.new((side - 1) / 3, (side - 1) * 2, 0, 0), Size = UDim2.new(1 / 3, -4, 1, 0),
+			Text = info[2], TextSize = 11, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Position = UDim2.new((side - 1) / 3, (side - 1) * 2, 0, 0), Size = UDim2.new(1 / 3, -4, 0, 34),
+		}), 9)
+	end
+	for side, info in { { "KickToggle", "Кик" }, { "ScareToggle", "Скримеры" } } do
+		round(button(windows, info[1], {
+			Text = info[2], TextSize = 11, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Position = UDim2.new((side - 1) / 2, (side - 1) * 3, 0, 38), Size = UDim2.new(1 / 2, -3, 0, 34),
 		}), 9)
 	end
 

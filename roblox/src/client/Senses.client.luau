@@ -100,8 +100,8 @@ local function sheet()
 	folder.Name = "FogSheets"
 	for _, info in LAYERS do
 		local parts = {}
-		for _, x in { -1024, 1024 } do
-			for _, z in { -1024, 1024 } do
+		for _, x in { -2048, 0, 2048 } do
+			for _, z in { -2048, 0, 2048 } do
 				local part = Instance.new("Part")
 				part.Anchored, part.CastShadow = true, false
 				part.CanCollide, part.CanQuery, part.CanTouch = false, false, false

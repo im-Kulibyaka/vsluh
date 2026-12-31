@@ -1,4 +1,4 @@
--- Меню владельца «Пещера»: вывести всех наружу, унести всех, кроме себя, далеко от неё и закрыть вход каменными плитами, которые поднимаются из пола.
+-- Меню владельца «Пещера»: вывести всех, кроме себя, наружу, унести их далеко от неё и закрыть вход каменными плитами, которые поднимаются из пола.
 -- Закрыта ли пещера, видно в атрибуте workspace.CaveClosed: пока закрыта, cave.luau ставит появившихся снаружи.
 -- Закрытое состояние запоминается и переходит на новые серверы.
 local api = ...
@@ -132,7 +132,7 @@ local function lead(player, center) -- поставить снаружи, спи
 	if center then
 		x, z = center.X + x, center.Z + (spot // 5 % 3 - 1) * 9
 	end
-	local hit = workspace:Raycast(Vector3.new(x, 200, z), Vector3.new(0, -300, 0), ground)
+	local hit = workspace:Raycast(Vector3.new(x, 420, z), Vector3.new(0, -520, 0), ground)
 	local y = (if hit then hit.Position.Y else FLOOR) + humanoid.HipHeight + root.Size.Y / 2 + 0.5
 	root.AssemblyLinearVelocity = Vector3.zero
 	character:PivotTo(CFrame.lookAlong(Vector3.new(x, y, z), -Vector3.zAxis))
@@ -141,7 +141,7 @@ end
 local function empty()
 	local number = 0
 	for _, player in Players:GetPlayers() do
-		if inside(player) and lead(player) then
+		if player.UserId ~= game.CreatorId and inside(player) and lead(player) then -- владелец остаётся
 			number += 1
 		end
 	end
@@ -151,8 +151,15 @@ end
 -- Всех, кроме владельца, вместе в случайное место далеко от пещеры, но не у самого края карты
 local FAR, SPREAD = 1300, 450
 local function away()
-	local angle, far = math.random() * 2 * math.pi, FAR + math.random() * SPREAD
-	local center, number = Vector3.new(math.cos(angle) * far, 0, math.sin(angle) * far), 0
+	local center, number = nil, 0
+	for _ = 1, 40 do -- на суше и не на горе
+		local angle, far = math.random() * 2 * math.pi, FAR + math.random() * SPREAD
+		center = Vector3.new(math.cos(angle) * far, 0, math.sin(angle) * far)
+		local high = Land.height(center.X, center.Z)
+		if high > Land.WATER + 3 and high < 90 then
+			break
+		end
+	end
 	for _, player in Players:GetPlayers() do
 		number += if player.UserId ~= game.CreatorId and lead(player, center) then 1 else 0
 	end
@@ -171,7 +178,12 @@ local function set(closed)
 			api.camera(player, { Shake = 1.2 })
 		end
 		if closed and root and math.abs(root.Position.Z - DOOR) < 7 and inside(player) then
-			lead(player) -- стоял прямо в проёме: плиты бы его зажали
+			-- Стоял прямо в проёме, плиты бы его зажали: владельца сдвигаем внутрь, остальных выводим
+			if player.UserId == game.CreatorId then
+				player.Character:PivotTo(player.Character:GetPivot() + Vector3.new(0, 1, DOOR + 14 - root.Position.Z))
+			else
+				lead(player)
+			end
 		end
 	end
 	rumble:Play()
@@ -192,10 +204,10 @@ api.eachPlayer(function(owner)
 	local function line(name, text, order)
 		return button(card, name, { Text = text, TextSize = 12, Position = UDim2.fromOffset(8, 34 + order * 36), Size = UDim2.new(1, -16, 0, 32) })
 	end
-	line("CaveOut", "ВЫВЕСТИ ВСЕХ", 0)
+	line("CaveOut", "ВЫВЕСТИ ВСЕХ, КРОМЕ МЕНЯ", 0)
 	line("CaveFar", "ВСЕХ, КРОМЕ МЕНЯ, ДАЛЕКО", 1)
 	local door = line("CaveDoor", "", 2)
-	local both = line("CaveOutShut", "ВЫВЕСТИ ВСЕХ И ЗАКРЫТЬ", 3)
+	local both = line("CaveOutShut", "ВЫВЕСТИ ИХ И ЗАКРЫТЬ", 3)
 	local note, till = "", 0
 	local function refresh()
 		local closed = workspace:GetAttribute("CaveClosed") == true

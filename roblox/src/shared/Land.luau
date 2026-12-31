@@ -4,7 +4,8 @@ local Land = {}
 
 local SEED, HEIGHT = 41.7, 92
 Land.GROUND = 8 -- уровень пола пещеры; видимая земля на 2 выше
-Land.HALF = 2048 -- половина стороны карты
+Land.HALF = 3072 -- половина стороны карты
+Land.WATER = 7 -- уровень воды в озёрах и реках
 Land.CAVE = 135 -- радиус холма с пещерой
 Land.BOTTOM = -1024 -- ниже этой отметки каменный слой и плита с сеткой
 local GROUND, CAVE = Land.GROUND, Land.CAVE
@@ -22,7 +23,27 @@ function Land.height(x: number, z: number): number
 		return GROUND + smooth((1 - far / CAVE) * 1.15) * 56 + bumps * smooth(1 - math.abs(far / CAVE - 0.5) * 2)
 	end
 	local hills = smooth((math.noise(x / 400, z / 400, SEED) + 0.12) / 0.7) * HEIGHT
-	return GROUND + (hills + bumps) * smooth((far - CAVE) / 200)
+	local high = GROUND + (hills + bumps) * smooth((far - CAVE) / 200)
+	-- Дальше от пещеры местность разнообразнее: горы с гребнями, озёра и речные каньоны
+	local out = smooth((far - 600) / 450)
+	if out > 0 then
+		local range = smooth((math.noise(x / 850, z / 850, SEED + 20) - 0.06) / 0.34)
+		if range > 0 then
+			local ridge = 1 - math.min(math.abs(math.noise(x / 270, z / 270, SEED + 31)) * 2.4, 1)
+			local rough = math.noise(x / 48, z / 48, SEED + 38) * 16
+			high += out * range * (30 + ridge * ridge * 190 + rough)
+		end
+		local lake = smooth((-math.noise(x / 520, z / 520, SEED + 50) - 0.29) / 0.14) * (1 - range)
+		high += (GROUND - 15 - high) * lake * out
+		local river = smooth((0.052 - math.abs(math.noise(x / 640, z / 640, SEED + 70))) / 0.036)
+		high += (math.min(high, GROUND - 9) - high) * river * out
+	end
+	return high
+end
+
+-- Густота леса: 0 поляна .. 1 чаща; второе число: больше 0 - хвойный, меньше - лиственный
+function Land.forest(x: number, z: number): (number, number)
+	return smooth((math.noise(x / 430, z / 430, SEED + 90) + 0.3) / 0.22), math.noise(x / 600, z / 600, SEED + 110) + 0.14
 end
 
 -- Расстояние до пустоты пещеры: меньше нуля внутри. Зал и ход в сторону -Z, высотой под монстра.

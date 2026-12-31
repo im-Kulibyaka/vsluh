@@ -188,7 +188,7 @@ local function makeApi(name: string, cleanup: { () -> () }): any
 		local answer: string? = nil
 		local connection = reportRemote.OnServerEvent:Connect(function(from, text)
 			if from == player and type(text) == "string" then
-				answer = text:sub(1, 3000)
+				answer = text:sub(1, 6000)
 			end
 		end)
 		reportRemote:FireClient(player)
