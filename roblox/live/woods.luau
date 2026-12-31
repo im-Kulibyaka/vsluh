@@ -6,8 +6,8 @@ local api = ...
 local PACK = 6432306802
 -- вид -> { модели, размеры, посадка в землю }
 local KINDS = {
-	pine = { { "Redwoodtree-LowLOD-Var01" }, { 1.6, 1.9 }, 2 },
-	leafy = { { "BeechwoodTreeLarge_Var01" }, { 2.1, 2.5 }, 1.2 },
+	pine = { { "Redwoodtree-LowLOD-Var01" }, { 1.6, 1.9 }, 3.2 },
+	leafy = { { "BeechwoodTreeLarge_Var01" }, { 2.1, 2.5 }, 13.8 },
 	low = { { "BroadLeafTree_Var01", "DogwoodTree_Var01", "MapleLeafTreeVar01" }, { 1.2 }, 1.2 },
 	young = { { "BeechwoodSapling_Var01", "BeechwoodTree_Var02" }, { 0.8, 1.2 }, 0.4 },
 	bush = { { "MountainLaurelBush_Var01", "RhododendronVar01", "RhododendronVar02" }, { 1.5, 2.3 }, 0.4 },
@@ -16,11 +16,13 @@ local KINDS = {
 	log = { { "FallenTree", "FallenTreeMossyVar01", "TreeStump", "BranchVar01" }, { 0.6, 0.9 }, 0.8 },
 	stone = { { "MediumBoulderVar01", "MediumMossBoulder01", "LargeBoulder_Var01" }, { 0.5, 0.9, 1.3 }, 1.5 },
 }
+-- Модели, у которых ствол начинается выше кончиков корней или сучьев: сажаем глубже, иначе висят (у бука это 12 шагов, см. выше)
+local DEEP = { MapleLeafTreeVar01 = 4.6, FallenTree = 3, FallenTreeMossyVar01 = 1.6 }
 -- Ветви: ось ствола (в самой модели), высоты, длина и толщина. Ветвь - упавшее дерево из того же набора, толстый конец в стволе.
 -- Ствол примерно вдвое толще ветви.
 local LIMBS = {
 	pine = { axis = Vector2.new(2, -1.2), at = { 13, 24, 36, 49, 63 }, long = 27, wide = 0.4 },
-	leafy = { axis = Vector2.new(-0.5, -1), at = { 11, 20, 29, 38, 47 }, long = 21, wide = 0.28 },
+	leafy = { axis = Vector2.new(-0.5, -1), at = { 24, 33, 42, 51, 60 }, long = 21, wide = 0.28 },
 }
 -- Стороны клеток: в клетке не больше одного предмета; первая - большие деревья, вторая - всё остальное
 local STEPS = { 84, 42 }
@@ -115,7 +117,7 @@ for kind, info in KINDS do
 				copy.Name = `{name} {index}` -- телефоны берут заготовки по порядку имён
 				copy:ScaleTo(scale)
 				copy:PivotTo(CFrame.identity)
-				copy:SetAttribute("Sink", info[3] * scale)
+				copy:SetAttribute("Sink", (DEEP[name] or info[3]) * scale)
 				copy.Parent = folder
 				count += 1
 			end

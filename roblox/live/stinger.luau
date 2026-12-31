@@ -3,7 +3,7 @@
 local api = ...
 local Players = game:GetService("Players")
 local InsertService = game:GetService("InsertService")
-local DAMAGE, PAUSE, SCALE = 40, 0.9, 0.34
+local DAMAGE, PAUSE, SCALE = 80, 0.9, 0.34
 local LONG, SPIKE = 1.6, 3.2 -- во сколько раз вытянуто тело, длина шипа
 local SPEED, DASH, TIP = 95, 240, 4.2 -- полёт, рывок, докуда от середины тела достаёт шип (читает src/client/Stinger)
 local BEE = 3126989769 -- BeeMount, Roblox: тело и два отдельных крыла
