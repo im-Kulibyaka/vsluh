@@ -132,7 +132,10 @@ api.eachPlayer(function(player)
 	local mists, lampRow, tunes = group(2, "Mists", 46), group(3, "Lamps", 46), group(4, "Tunes", 46)
 	local power, height = slider(mists, 0, "FogPower", "Сила тумана", 74), slider(mists, 1, "FogHeight", "Высота тумана", 60)
 	local lamps = slider(lampRow, 0, "LampClear", "Фонари и туман", 50) -- насколько фонари игроков рассеивают туман: flashlight.luau
-	cell(lamps, 0, 1, 0)
+	cell(lamps, 0, 2, 0)
+	local aimRow, aims = row(lampRow, 2, "TargetsToggle", "Мишени") -- поставить или убрать: targets.luau
+	aimRow.Size = UDim2.fromOffset(0, 46)
+	cell(aimRow, 1, 2, 0)
 	-- Только пока вы вендиго; действие в monster.luau
 	local size, harm = slider(tunes, 0, "WendigoSize", "Размер", 50), slider(tunes, 1, "WendigoDamage", "Урон", 50)
 	-- Монстры: кнопка светлая, пока вы этот монстр
@@ -182,6 +185,7 @@ api.eachPlayer(function(player)
 		reset.Text = workspace:GetAttribute("MapReset") or "Сброс карты"
 		fog(workspace:GetAttribute("FogOn"))
 		day(workspace:GetAttribute("IsDay"))
+		aims(workspace:GetAttribute("TargetsOn"))
 		power:SetAttribute("Value", workspace:GetAttribute("FogPower") or 74)
 		height:SetAttribute("Value", workspace:GetAttribute("FogHeight") or 60)
 		lamps:SetAttribute("Value", workspace:GetAttribute("LampClear") or 50)

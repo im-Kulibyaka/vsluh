@@ -1,7 +1,10 @@
 -- Мишени для проверки ударов: стоят и ходят перед пещерой, после гибели или броска возвращаются на место.
+-- Ставит и убирает их кнопка «Мишени» в меню владельца; на новом сервере мишеней нет.
 local api = ...
 local Players = game:GetService("Players")
 local STANDING, WALKING = 7, 5
+
+local threads, models = {}, {} -- пока мишени стоят
 
 local function ground(x, z)
 	local params = RaycastParams.new()
@@ -22,7 +25,8 @@ local function make(x, z)
 	humanoid.WalkSpeed = 10
 	humanoid.BreakJointsOnDeath = true
 	local home = ground(x, z)
-	api.add(model, workspace)
+	model.Parent = workspace
+	models[model] = true
 	model:PivotTo(CFrame.new(home + Vector3.new(0, 4, 0)))
 	return model, humanoid, home
 end
@@ -48,18 +52,44 @@ local function keep(x, z, walks)
 			end
 		end
 		task.wait(3)
+		models[model] = nil
 		model:Destroy()
 	end
 end
 
-for index = 1, STANDING do
-	api.spawn(function()
-		keep((index - 4) * 16, -135 - math.abs(index - 4) * 5, false)
-	end)
+local function clear()
+	for _, thread in threads do
+		if coroutine.status(thread) ~= "dead" then
+			task.cancel(thread)
+		end
+	end
+	threads = {}
+	for model in models do
+		model:Destroy() -- схваченную или захваченную мишень монстр при этом отпускает сам
+	end
+	models = {}
+	workspace:SetAttribute("TargetsOn", nil)
 end
-for index = 1, WALKING do
-	api.spawn(function()
-		keep((index - 3) * 34, -190, true)
-	end)
+local function place()
+	clear()
+	workspace:SetAttribute("TargetsOn", true)
+	for index = 1, STANDING do
+		table.insert(threads, task.spawn(keep, (index - 4) * 16, -135 - math.abs(index - 4) * 5, false))
+	end
+	for index = 1, WALKING do
+		table.insert(threads, task.spawn(keep, (index - 3) * 34, -190, true))
+	end
 end
-return `Мишени: {STANDING} стоят, {WALKING} ходят`
+local last = 0
+api.onInput(function(player, kind, value)
+	if player.UserId == game.CreatorId and kind == "button" and value == "TargetsToggle" and os.clock() - last > 0.4 then
+		last = os.clock()
+		if workspace:GetAttribute("TargetsOn") then
+			clear()
+		else
+			place()
+		end
+	end
+end)
+api.onStop(clear)
+return "Кнопка мишеней готова"
