@@ -114,6 +114,13 @@ local SET = {
 	108158379, 120307951, 139577901, 159229806, 233520257, 2544549379, -- Ivory, Noir, Festive, Rainbow, Joyful, Fall
 	130113146, 78730532, 129471121, 89487934, 225921000, -- Hyperlaser Gun, Body Swap Potion, Trololo Cape, Medusa Head, Rainbow Magic Carpet
 }
+-- Второй набор: известные мечи Roblox. Мечей Periastron выпущено ровно 12, все они в первом
+local SWORDS = {
+	16641274, 16895215, 37816777, 68603324, 77443704, 81154592, 83704165, -- Illumina, Darkheart, Ghostwalker, Venomshank, Windforce, Firebrand, Ice Dagger
+	101191388, 108149175, 158069180, 77443461, 77443491, -- Dual Illumina, Dual Darkhearts, Dual Venomshanks, Sword of Light, Sword of Darkness
+	341110180, 1340206957, 1033136271, 501941714, 1678314358, -- Rainbow Omega Katana, Black Hole Sword, Interplanetary Light Sword, Kernel Panic Katana, Crystal Blade
+	99199463, 64220933, 105351545, 103359953, 62350883, 743691009, 834681176, 2845994810, -- Frost, Ghostfire, Dragon's Blaze, Shadow, Ancalagon, Blue LAZER, Red LAZER, Valkyrie
+}
 local tools = {}
 local function gear(player, item)
 	if not tools[item.id] then
@@ -143,9 +150,9 @@ local function owns(player, id)
 	return false
 end
 -- Выдать набор: чего у игрока ещё нет. Возвращает, сколько выдано и сколько Roblox не отдал
-local function giveSet(player)
-	local given, failed, left = 0, 0, #SET
-	for _, id in SET do
+local function giveSet(player, set)
+	local given, failed, left = 0, 0, #set
+	for _, id in set do
 		task.spawn(function()
 			if not owns(player, id) then
 				local ok, result = pcall(gear, player, { id = id })
@@ -186,7 +193,8 @@ api.eachPlayer(function(owner)
 	find:SetAttribute("Live", nil)
 	find:SetAttribute("Submit", "Find")
 	button(card, "CatalogTake", { Text = "ЗАБРАТЬ ВСЁ", TextSize = 10, Position = UDim2.new(1, -90, 0, 67), Size = UDim2.fromOffset(82, 28) })
-	button(card, "CatalogSet", { Text = `ВЫДАТЬ МЕЧИ PERIASTRON И НАБОР ({#SET})`, Position = UDim2.fromOffset(8, 101), Size = UDim2.new(1, -16, 0, 28) })
+	button(card, "CatalogSet", { Text = `PERIASTRON И НАБОР ({#SET})`, Position = UDim2.fromOffset(8, 101), Size = UDim2.new(0.5, -11, 0, 28) })
+	button(card, "CatalogSwords", { Text = `ИЗВЕСТНЫЕ МЕЧИ ({#SWORDS})`, Position = UDim2.new(0.5, 3, 0, 101), Size = UDim2.new(0.5, -11, 0, 28) })
 	local shelf = make("ScrollingFrame", card, {
 		Name = "Shelf", Position = UDim2.fromOffset(8, 135), Size = UDim2.new(1, -16, 1, -143), BackgroundTransparency = 1, BorderSizePixel = 0,
 		ScrollBarThickness = 4, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y,
@@ -311,10 +319,10 @@ api.eachPlayer(function(owner)
 				local ok, why = gear(other, item)
 				say(if not ok then `Не вышло: {why}` else `Выдано {other.DisplayName}: {item.name}`)
 			end)
-		elseif value == "CatalogSet" then
+		elseif value == "CatalogSet" or value == "CatalogSwords" then
 			say("Выдаю набор…")
 			each(function(other)
-				local given, failed = giveSet(other)
+				local given, failed = giveSet(other, if value == "CatalogSet" then SET else SWORDS)
 				say(if failed > 0 then `{other.DisplayName}: выдано {given}, не вышло {failed}` elseif given == 0 then `У {other.DisplayName} уже всё есть` else `Выдано {other.DisplayName}: {given}`)
 			end)
 		elseif value == "CatalogTake" then
