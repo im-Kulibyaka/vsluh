@@ -118,12 +118,22 @@ api.eachPlayer(function(player)
 		return power
 	end
 	local power, height = slider(2, "FogPower", "Сила тумана", 74), slider(3, "FogHeight", "Высота тумана", 60)
-	local _, day = row(card, 4, "DayToggle", "День")
-	local _, monster = row(card, 5, "MonsterToggle", "Вендиго")
-	local _, locust = row(card, 6, "LocustToggle", "Locust")
-	local _, organator = row(card, 7, "OrganatorToggle", "Organator")
-	local _, head = row(card, 8, "HeadToggle", "Голова VR")
-	local _, possess = row(card, 9, "PossessToggle", "Вселиться")
+	local lamps = slider(4, "LampClear", "Фонари и туман", 50) -- насколько фонари игроков рассеивают туман: flashlight.luau
+	local _, day = row(card, 5, "DayToggle", "День")
+	-- Монстры: кнопка светлая, пока вы этот монстр
+	local beasts = make("Frame", card, { Name = "Beasts", LayoutOrder = 6, Size = UDim2.new(1, 0, 0, 72), BackgroundTransparency = 1 })
+	local lights = {}
+	for index, info in {
+		{ "MonsterToggle", "Вендиго", "wendigo" }, { "LocustToggle", "Locust", "locust" }, { "OrganatorToggle", "Organator", "organator" },
+		{ "HeadToggle", "Голова", "head" }, { "StingerToggle", "Жало", "stinger" }, { "PossessToggle", "Вселиться" },
+	} do
+		local side, line = (index - 1) % 3, (index - 1) // 3
+		local item = button(beasts, info[1], {
+			Text = info[2], TextSize = 10, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Position = UDim2.new(side / 3, side * 2, 0, line * 38), Size = UDim2.new(1 / 3, -4, 0, 34),
+		})
+		round(item, 9)
+		lights[item] = info[3] or ""
+	end
 	local espRow, esp = row(card, 10, "EspToggle", "ESP")
 
 	-- Окна: voice.luau, catalog.luau, exit.luau, kick.luau, scare.luau; MapReset - действие, его выполняет grass.luau
@@ -166,11 +176,13 @@ api.eachPlayer(function(player)
 		day(workspace:GetAttribute("IsDay"))
 		power:SetAttribute("Value", workspace:GetAttribute("FogPower") or 74)
 		height:SetAttribute("Value", workspace:GetAttribute("FogHeight") or 60)
-		monster(player:GetAttribute("MonsterKind") == "wendigo")
-		locust(player:GetAttribute("MonsterKind") == "locust")
-		organator(player:GetAttribute("MonsterKind") == "organator")
-		head(player:GetAttribute("MonsterKind") == "head")
-		possess(player:GetAttribute("PossessMenu") or player:FindFirstChild("PossessTarget") ~= nil)
+		lamps:SetAttribute("Value", workspace:GetAttribute("LampClear") or 50)
+		for item, kind in lights do
+			local on = if kind == "" then player:GetAttribute("PossessMenu") or player:FindFirstChild("PossessTarget") ~= nil
+				else player:GetAttribute("MonsterKind") == kind
+			item.BackgroundColor3, item.BackgroundTransparency = if on then LIGHT else DARK, if on then 0.15 else 0.5
+			item.TextColor3 = if on then DARK else TEXT
+		end
 		esp(player:GetAttribute("EspOn"))
 		espRow.Visible = player:GetAttribute("IsMonster") == true
 	end

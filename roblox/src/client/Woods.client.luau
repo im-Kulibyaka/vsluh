@@ -29,8 +29,8 @@ local total, parts, began, took = 0, 0, 0, 0
 
 local function choose(dice: Random, layer: number, x: number, z: number): (string?, number)
 	local center = math.sqrt(x * x + z * z)
-	local path = if layer == 1 then 34 else 20
-	if center < Land.CAVE + 14 and not (layer == 2 and center > 70 and z > -20) or math.abs(x) < path and z < 0 and z > -330 then
+	local path = if layer == 1 then 46 else 20
+	if center < Land.CAVE + (if layer == 1 then 26 else 14) and not (layer == 2 and center > 70 and z > -20) or math.abs(x) < path and z < 0 and z > -330 then
 		return nil, 0 -- у пещеры и перед входом свободно
 	end
 	local high = Land.height(x, z)
@@ -40,7 +40,7 @@ local function choose(dice: Random, layer: number, x: number, z: number): (strin
 	if high < Land.WATER + 0.8 then
 		return nil, high
 	elseif layer == 1 then
-		if slope > 1 or high > 200 then
+		if slope > 0.8 or high > 200 then
 			return if luck < 0.3 then "stone" else nil, high
 		elseif luck < 0.4 + thick * 0.6 then
 			return if kind + (sort - 0.5) * 0.5 + (if high > 70 then 0.3 else 0) > 0 then "pine" else "leafy", high
@@ -79,7 +79,9 @@ local function plant(layer: number, cell: Vector3)
 	local source = list[dice:NextInteger(1, #list)] :: Model
 	local model = source:Clone()
 	local lean = if kind == "stone" then 0.25 else 0.03
-	model:PivotTo(CFrame.new(x, high - (source:GetAttribute("Sink") :: any or 0), z)
+	-- Толстый ствол на склоне сажаем глубже, чтобы нижний край не висел
+	local tilt = if layer == 1 and kind ~= "stone" then math.max(math.abs(Land.height(x + 8, z) - Land.height(x - 8, z)), math.abs(Land.height(x, z + 8) - Land.height(x, z - 8))) / 2 else 0
+	model:PivotTo(CFrame.new(x, high - tilt - (source:GetAttribute("Sink") :: any or 0), z)
 		* CFrame.Angles(dice:NextNumber(-lean, lean), dice:NextNumber(0, 2 * math.pi), dice:NextNumber(-lean, lean)))
 	local limbs = {}
 	for _, part in model:GetChildren() do
@@ -123,8 +125,9 @@ local function reach(): (number, number)
 	local limit = (kit and kit:GetAttribute("Reach") or Vector2.new(260, 900)) :: any
 	local fog = workspace:GetAttribute("FogNear")
 	local hidden = math.huge
-	if type(fog) == "number" and (workspace:GetAttribute("FogAmount") or 0) :: any >= 1 and Lighting.FogEnd < fog * 2.2 + 90 then
-		hidden = fog * 2.2 + 170
+	local clearing = if type(fog) == "number" then fog + (70 + fog * 1.2) * Land.lamp(workspace:GetAttribute("LampClear")) else 0
+	if clearing > 0 and (workspace:GetAttribute("FogAmount") or 0) :: any >= 1 and Lighting.FogEnd < clearing + 20 then
+		hidden = clearing + 100
 	end
 	return math.min(limit.X, hidden), math.min(limit.Y, hidden)
 end

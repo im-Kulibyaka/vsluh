@@ -31,7 +31,7 @@ local FADE, RECOLOR = 5, 10 -- секунды: появление и смена 
 local EDGE = 3090 -- чуть дальше края карты
 
 local enabled = false
-local clouds = {} -- дымка вокруг игроков: деталь -> частота клубов
+local clouds = {} -- дымка вокруг игроков: деталь -> частота клубов (мало и плотных: сотни прозрачных клубов вдвое замедляют телефон)
 local scene -- небо и коробка, пока туман хоть немного виден
 
 local function cloud(name, size, puff, opacity, rate)
@@ -75,14 +75,14 @@ local function mist(character)
 	if not root or not enabled or character:FindFirstChild("Mist") then
 		return
 	end
-	local near = cloud("Mist", Vector3.new(70, 14, 70), 16, 0.3, 40)
-	near.CFrame = root.CFrame * CFrame.new(0, 3, 0)
+	local low = cloud("Mist", Vector3.new(70, 14, 70), 18, 0.45, 13)
+	low.CFrame = root.CFrame * CFrame.new(0, 3, 0)
 	local weld = Instance.new("WeldConstraint")
-	weld.Part0, weld.Part1 = root, near
-	weld.Parent = near
-	near.Parent = character
+	weld.Part0, weld.Part1 = root, low
+	weld.Parent = low
+	low.Parent = character
 	-- Густой слой над головой: следует за игроком и на холмах.
-	local high = cloud("HighMist", Vector3.new(90, 30, 90), 26, 0.55, 45)
+	local high = cloud("HighMist", Vector3.new(90, 30, 90), 30, 0.75, 14)
 	high.Anchored = true
 	high.Position = Vector3.new(root.Position.X, math.max(40, root.Position.Y + 27), root.Position.Z)
 	high.Parent = workspace
@@ -94,9 +94,9 @@ local function mist(character)
 			high.Position = Vector3.new(root.Position.X, math.max(40, root.Position.Y + 27), root.Position.Z)
 			-- В пещере воздух чистый
 			local covered = workspace:Raycast(root.Position, Vector3.new(0, 70, 0), roof) ~= nil
-			for item, share in { [near] = if covered then 0 else thick(near.Position.Y), [high] = if covered then 0 else thick(high.Position.Y) } do
+			for item, share in { [low] = if covered then 0 else thick(low.Position.Y), [high] = if covered then 0 else thick(high.Position.Y) } do
 				if clouds[item] then
-					item.ParticleEmitter.Rate = if enabled then clouds[item] * share * math.min(power / USUAL, 1.3) else 0
+					item.ParticleEmitter.Rate = if enabled then clouds[item] * share * math.min(power / USUAL, 1) * math.clamp(near() / 45, 0.35, 1) else 0
 				end
 			end
 			task.wait(0.2)

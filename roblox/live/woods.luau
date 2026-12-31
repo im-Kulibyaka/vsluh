@@ -6,8 +6,8 @@ local api = ...
 local PACK = 6432306802
 -- вид -> { модели, размеры, посадка в землю }
 local KINDS = {
-	pine = { { "Redwoodtree-LowLOD-Var01" }, { 0.9, 1.1 }, 2 },
-	leafy = { { "BeechwoodTreeLarge_Var01" }, { 1.25, 1.5 }, 1.2 },
+	pine = { { "Redwoodtree-LowLOD-Var01" }, { 1.6, 1.9 }, 2 },
+	leafy = { { "BeechwoodTreeLarge_Var01" }, { 2.1, 2.5 }, 1.2 },
 	low = { { "BroadLeafTree_Var01", "DogwoodTree_Var01", "MapleLeafTreeVar01" }, { 1.2 }, 1.2 },
 	young = { { "BeechwoodSapling_Var01", "BeechwoodTree_Var02" }, { 0.8, 1.2 }, 0.4 },
 	bush = { { "MountainLaurelBush_Var01", "RhododendronVar01", "RhododendronVar02" }, { 1.5, 2.3 }, 0.4 },
@@ -17,12 +17,13 @@ local KINDS = {
 	stone = { { "MediumBoulderVar01", "MediumMossBoulder01", "LargeBoulder_Var01" }, { 0.5, 0.9, 1.3 }, 1.5 },
 }
 -- Ветви: ось ствола (в самой модели), высоты, длина и толщина. Ветвь - упавшее дерево из того же набора, толстый конец в стволе.
+-- Ствол примерно вдвое толще ветви.
 local LIMBS = {
-	pine = { axis = Vector2.new(2, -1.2), at = { 17, 32, 47, 63 }, long = 40, wide = 0.68 },
-	leafy = { axis = Vector2.new(-0.5, -1), at = { 14, 25, 36, 47 }, long = 28, wide = 0.46 },
+	pine = { axis = Vector2.new(2, -1.2), at = { 13, 24, 36, 49, 63 }, long = 27, wide = 0.4 },
+	leafy = { axis = Vector2.new(-0.5, -1), at = { 11, 20, 29, 38, 47 }, long = 21, wide = 0.28 },
 }
 -- Стороны клеток: в клетке не больше одного предмета; первая - большие деревья, вторая - всё остальное
-local STEPS = { 62, 42 }
+local STEPS = { 84, 42 }
 -- Без тумана: как далеко видно всё целиком и как далеко только стволы с кронами
 local REACH = Vector2.new(260, 900)
 local TALL = { pine = true, leafy = true, low = true, young = true }

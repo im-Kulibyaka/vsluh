@@ -66,4 +66,9 @@ function Land.deep(point: Vector3): number
 	return under
 end
 
+-- Сила рассеивания тумана фонарём по ползунку 0..100: 0 - нет, 50 - обычная (1), 100 - втрое
+function Land.lamp(slider: any): number
+	return (math.clamp(tonumber(slider) or 50, 0, 100) / 50) ^ 1.585
+end
+
 return Land

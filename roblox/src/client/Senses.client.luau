@@ -34,7 +34,7 @@ local function apply(name: string)
 		value *= (CLEAR_VIEW / value) ^ clear
 	end
 	if name == "FogEnd" and lit > 0 then
-		value += (70 + value * 1.2) * lit
+		value += (70 + value * 1.2) * lit * Land.lamp(workspace:GetAttribute("LampClear"))
 	end
 	if deep > 0 and BURIED[name] ~= nil then
 		value = if name == "FogColor" then value:Lerp(BURIED.FogColor, deep)
@@ -153,6 +153,11 @@ local function burrow(at: Vector3)
 end
 -- Фонарь в руках включён - туман впереди редеет, а клубы вокруг игрока тают. Вдоль узкого луча видно
 -- дальше, чем в стороне от него; фонарь, который светит во все стороны, действует везде одинаково. Чужой фонарь рядом помогает слабее. Под землёй не действует.
+workspace:GetAttributeChangedSignal("LampClear"):Connect(function()
+	if lit > 0 then
+		apply("FogEnd")
+	end
+end)
 local melted: { [ParticleEmitter]: boolean } = {}
 local function lamp(delta: number)
 	local look = (workspace.CurrentCamera :: Camera).CFrame.LookVector

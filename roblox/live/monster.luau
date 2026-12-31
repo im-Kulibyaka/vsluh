@@ -40,6 +40,8 @@ local KINDS = {
 	-- Готовый монстр из чужого модуля: тело, звуки и удар его, движения (src/client/Module), захваты и рывок наши
 	organator = { module = "organator", jump = 125, speed = 46, slow = 18, size = 1.25 },
 	-- Парящая голова: тело невидимо, голову и иглы ставит live/head.luau, их водит src/client/VrHead
+	-- Маленькое летающее жало: деталь и укол в live/stinger.luau, полёт и наводка в src/client/Stinger
+	stinger = { float = true, size = 0.45, speed = 38, jump = 95, health = 100, howl = pick({ 9118851498 }), growl = pick({ 9113976170, 9113977085 }) },
 	head = { float = true, speed = 38, jump = 95, health = 300, howl = pick({ 132283738952435 }), growl = LOCUST_GROWLS },
 }
 -- MainModule, 2sweett4me: require(MODULE).MorphMonster(имя, монстр) заменяет персонажа целиком
@@ -47,7 +49,7 @@ local MODULE = 119819780800418
 local MODULE_PROPS = { heart = true, liver = true, lungs = true, brain = true } -- реквизит, виден только в сценах модуля
 local HAIR = "locust_body3" -- карточки волос: рисунок прозрачен, только если сама деталь чуть прозрачна
 -- Кнопка меню -> вид монстра
-local TOGGLES = { MonsterToggle = "wendigo", LocustToggle = "locust", OrganatorToggle = "organator", HeadToggle = "head" }
+local TOGGLES = { MonsterToggle = "wendigo", LocustToggle = "locust", OrganatorToggle = "organator", HeadToggle = "head", StingerToggle = "stinger" }
 local whisper = pick({ 70525327802740, 126345131543916, 118418749738550, 108563959125577, 90703536163927, 103337369532698, 80809195155515 })
 local THUMP = "rbxassetid://365001429"
 local AMBIENCE = "rbxassetid://109550779401749"
@@ -399,7 +401,7 @@ local function refresh(player)
 		end
 		gui.MonsterGrab.BackgroundTransparency = if info.acting then 0.8 else 0.5
 		gui.MonsterHide.Visible = info.active and (hands or player:GetAttribute("MenuOpen") ~= true)
-		gui.MonsterHide.Position = if hands then UDim2.new(1, -190, 1, -132) else UDim2.new(1, -316, 1, -292) -- у головы там джойстик
+		gui.MonsterHide.Position = if info.kind ~= "head" then UDim2.new(1, -190, 1, -132) else UDim2.new(1, -316, 1, -292) -- у головы там джойстик
 		gui.MonsterHide.Text = if info.hidden then "ПОЯВИТЬСЯ" else "СКРЫТЬСЯ"
 		gui.MonsterAttack.Visible = hands
 		gui.MonsterAttack.BackgroundTransparency = if info.acting then 0.8 else 0.5
@@ -867,7 +869,7 @@ local function change(player, active, kind)
 		if mist then
 			mist.Parent = nil
 		end
-		character:ScaleTo(if KINDS[info.kind].float then 1 else SCALE) -- у головы тело обычное, спрятано внутри
+		character:ScaleTo(if KINDS[info.kind].float then KINDS[info.kind].size or 1 else SCALE) -- у головы тело обычное, спрятано внутри
 		if mist then
 			mist.CFrame = root.CFrame * CFrame.new(0, 3, 0)
 			mist.Parent = character

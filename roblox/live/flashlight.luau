@@ -203,6 +203,19 @@ end)
 api.connect(game:GetService("Players").PlayerRemoving, function(player)
 	lamps[player] = nil
 end)
+-- Насколько фонари рассеивают туман: ползунок LampClear владельца, 0 - никак, 50 - обычно, 100 - втрое (считает Senses)
+workspace:SetAttribute("LampClear", 50)
+local clearUnsaved, clearTouched = false, false
+api.onStop(function()
+	workspace:SetAttribute("LampClear", nil)
+end)
+api.onInput(function(player, kind, value)
+	local clear = player.UserId == game.CreatorId and kind == "button" and tonumber(value:match("^LampClear=(%d+)$"))
+	if clear then
+		clearUnsaved, clearTouched = true, true
+		workspace:SetAttribute("LampClear", math.clamp(clear, 0, 100))
+	end
+end)
 api.onInput(function(player, kind, value)
 	local lamp = lamps[player]
 	if not lamp or kind ~= "button" then
@@ -220,8 +233,15 @@ api.onInput(function(player, kind, value)
 	shine(player)
 end)
 api.spawn(function()
+	local ok, last = pcall(store.GetAsync, store, "lampClear")
+	if ok and type(last) == "number" and not clearTouched then
+		workspace:SetAttribute("LampClear", math.clamp(last, 0, 100))
+	end
 	while true do
 		task.wait(7)
+		if clearUnsaved then
+			clearUnsaved = not pcall(store.SetAsync, store, "lampClear", workspace:GetAttribute("LampClear"))
+		end
 		for player, lamp in unsaved do
 			unsaved[player] = nil
 			if not pcall(store.SetAsync, store, "lamp" .. player.UserId, { color = lamp.color, power = lamp.power }) then
