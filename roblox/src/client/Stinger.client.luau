@@ -1,7 +1,7 @@
 --!strict
 -- Монстр «Жало» на устройстве владельца: летит туда, куда смотрит камера (обычный джойстик ходьбы), сам берёт на прицел ближайшего
 -- впереди, а кнопка «ПРОНЗИТЬ» бросает его в цель: рывок доворачивает за ней, шип входит в тело, и жало отлетает назад.
--- Кнопка «БЕЖАТЬ» сажает на землю, прыжок поднимает. Тело, кнопки и урон: live/stinger.luau, поза: src/shared/Mosquito.
+-- Кнопка «БЕЖАТЬ» сажает на землю, стену или дерево, прыжок поднимает. Тело, кнопки и урон: live/stinger.luau, поза: src/shared/Mosquito.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -19,7 +19,10 @@ local loyal = 0 -- до какого времени держит уколоту�
 local dash: { model: Model, began: number, hit: number?, away: Vector3 }? = nil
 local moved = "-" -- как на самом деле ходят крыло и лапа, для отчёта
 local fall = 0
-local hover: number? = nil -- насколько поправить высоту, пока бежит
+local cling: Vector3? = nil -- куда смотрит спина, пока держится лапами: по нормали земли, стены или потолка
+local pressed = Vector3.zero -- джойстик в прошлом кадре
+local edge: RaycastResult?, edgeTill = nil, 0 -- грань, на которую заворачивает через край
+local hover, facing = Vector3.zero, Vector3.zAxis -- поправка расстояния до опоры; куда смотрит, пока бежит
 local pace, seen = Vector3.zero, "-"
 local controls: any = nil
 
@@ -29,6 +32,10 @@ solid.RespectCanCollide, solid.IgnoreWater = true, true
 pcall(function()
 	solid.CollisionGroup = "Beasts" -- сквозь деревья, как и остальные монстры
 end)
+
+-- За что держатся лапы: всё твёрдое, и стволы деревьев тоже
+local grip = RaycastParams.new()
+grip.RespectCanCollide, grip.IgnoreWater = true, true
 
 local function trunk(model: Model): BasePart?
 	return (model:FindFirstChild("UpperTorso") or model:FindFirstChild("Torso") or model:FindFirstChild("HumanoidRootPart")) :: any
@@ -60,6 +67,7 @@ local function seek(root: BasePart, look: Vector3)
 		end
 	end
 	solid.FilterDescendantsInstances = bodies
+	grip.FilterDescendantsInstances = bodies
 	target = best :: Model?
 	if not mark then
 		local light = Instance.new("Highlight")
@@ -73,6 +81,102 @@ local function stab()
 	if target and target.Parent and not dash and os.clock() > rest then
 		dash = { model = target, began = os.clock(), hit = nil, away = Vector3.zero }
 	end
+end
+
+-- Бег по любой поверхности: с земли на стену, по стене вверх, через край и по потолку. Возвращает скорость и куда смотреть
+local AROUND: { Vector3 } = {}
+for x = -1, 1 do
+	for y = -1, 1 do
+		for z = -1, 1 do
+			if x ~= 0 or y ~= 0 or z ~= 0 then
+				table.insert(AROUND, Vector3.new(x, y, z).Unit)
+			end
+		end
+	end
+end
+local function flatten(way: Vector3, normal: Vector3, spare: Vector3): Vector3
+	local flat = way - normal * way:Dot(normal)
+	if flat.Magnitude < 0.05 then
+		flat = spare - normal * spare:Dot(normal)
+	end
+	return if flat.Magnitude > 0.001 then flat.Unit else normal:Cross(Vector3.xAxis).Unit
+end
+local function crawl(root: BasePart, view: CFrame, stick: Vector3, speed: number, delta: number): (Vector3, Vector3)
+	local at, stand = root.Position, Mosquito.STAND
+	local held = cling
+	if not held then -- сел или падает: хватается за ближайшее
+		local near = stand + 2.5
+		for _, way in AROUND do
+			local hit = workspace:Raycast(at, way * near, grip)
+			if hit then
+				near, held = hit.Distance, hit.Normal
+			end
+		end
+	end
+	if not held then
+		fall = math.max(fall - 150 * delta, -110)
+		cling, hover = nil, Vector3.new(0, fall, 0)
+		local flat = flatten(view.LookVector, Vector3.yAxis, view.UpVector)
+		facing = flat
+		return (flat * -stick.Z + flat:Cross(Vector3.yAxis) * stick.X) * speed * 0.6, flat
+	end
+	fall = 0
+	-- Джойстик вдоль поверхности: перед стеной «вперёд» значит вверх, вдоль стены - туда, куда смотрит камера
+	local ahead, side
+	if math.abs(view.RightVector:Dot(held)) < 0.75 then
+		side = flatten(view.RightVector, held, view.LookVector)
+		ahead = held:Cross(side)
+	else
+		ahead = flatten(view.LookVector, held, view.UpVector)
+		side = ahead:Cross(held)
+	end
+	local way = ahead * -stick.Z + side * stick.X
+	local running = way.Magnitude > 0.1
+	-- Пока джойстик держат в одну сторону, поворот камеры у стены не разворачивает бег рывком
+	if running and pressed.Magnitude > 0.1 and stick.Unit:Dot(pressed.Unit) > 0.7 and way.Unit:Dot(facing) < -0.2 then
+		way = flatten(facing, held, way) * way.Magnitude
+	end
+	pressed = stick
+	local normal = held
+	local wall = if running then workspace:Raycast(at, way.Unit * (stand + 0.4 + speed * 0.03), grip) else nil
+	local floor = workspace:Raycast(at + held * 0.3, -held * (stand + 1.8), grip)
+	if wall and wall.Normal:Dot(way.Unit) < -0.35 then
+		normal, floor = wall.Normal, wall -- упёрся: переходит на стену
+	elseif floor then
+		normal = floor.Normal
+	else -- край: заглядывает за него и перелезает
+		local back = if running then way.Unit else facing
+		for _, reach in { stand + 0.6, stand + 1.6 } do
+			floor = floor or workspace:Raycast(at - held * reach + back * 0.8, -back * 4.5, grip)
+		end
+		if floor then -- заворачивает сразу, вместе с разбегом, и миг держится за новую грань, пока до неё не дошёл
+			normal = floor.Normal
+			local round = flatten(-held, normal, back)
+			pace, facing, held = round * pace.Magnitude, round, normal
+			if running then
+				way = round * way.Magnitude
+			end
+			edge, edgeTill = floor, os.clock() + 0.2
+		elseif edge and os.clock() < edgeTill then
+			floor, normal = edge, edge.Normal
+			way = if running then facing * way.Magnitude else way
+		else
+			cling = nil
+			return way * speed, facing
+		end
+	end
+	local touch = floor :: RaycastResult
+	local turned = held:Lerp(normal, math.min(delta * 16, 1))
+	cling = if turned.Magnitude > 0.1 then turned.Unit else normal
+	local now = cling :: Vector3
+	hover = normal * math.clamp((stand - (at - touch.Position):Dot(normal)) * 14, -45, 45)
+	if running then
+		facing = way
+	elseif now.Y > 0.8 then
+		facing = view.LookVector -- на земле стоя смотрит за камерой
+	end
+	facing = flatten(facing, now, view.UpVector)
+	return if running then flatten(way, normal, way) * way.Magnitude * speed else Vector3.zero, facing
 end
 
 RunService:BindToRenderStep("Stinger", Enum.RenderPriority.Camera.Value + 2, function(delta: number)
@@ -104,21 +208,10 @@ RunService:BindToRenderStep("Stinger", Enum.RenderPriority.Camera.Value + 2, fun
 	local ahead = look * Vector3.new(1, 0, 1)
 	seek(root, if walking and ahead.Magnitude > 0.01 then ahead.Unit else look) -- на земле камера смотрит сверху, цель ищем по сторонам света
 	if walking and not dash then
-		local flat = (look * Vector3.new(1, 0, 1)).Unit
-		local ground = workspace:Raycast(root.Position + Vector3.yAxis, Vector3.new(0, -7, 0), solid)
-		goal = (flat * -stick.Z + flat:Cross(Vector3.yAxis) * stick.X) * (motor:GetAttribute("Run") :: any or 60)
-		face = if goal.Magnitude > 3 then goal.Unit else flat
-		if ground then
-			up, fall = if ground.Normal.Y > 0.45 then ground.Normal else Vector3.yAxis, 0
-			goal -= up * goal:Dot(up)
-			face = (face - up * face:Dot(up)).Unit
-		end
-		hover = if ground then (ground.Position.Y + Mosquito.STAND / math.max(up.Y, 0.6) - root.Position.Y) * 14 else nil
-		if not ground then
-			fall = math.max(fall - 150 * delta, -110)
-		end
+		goal, face = crawl(root, camera.CFrame, stick, (motor:GetAttribute("Run") :: any or 60), delta)
+		up = cling or Vector3.yAxis
 	else
-		fall, hover = 0, nil
+		cling, hover, fall = nil, Vector3.zero, 0
 	end
 	local now = dash
 	if now then
@@ -155,7 +248,7 @@ RunService:BindToRenderStep("Stinger", Enum.RenderPriority.Camera.Value + 2, fun
 	end
 	-- В землю и стены не влетает, а скользит вдоль них
 	local move = pace
-	for _ = 1, 2 do
+	for _ = 1, if walking and not dash then 0 else 2 do
 		if move.Magnitude > 0.5 then
 			local hit = workspace:Spherecast(root.Position - move.Unit * 0.4, BODY, move.Unit * (move.Magnitude * 0.05 + 0.8), solid)
 			if hit and move:Dot(hit.Normal) < 0 then
@@ -164,9 +257,9 @@ RunService:BindToRenderStep("Stinger", Enum.RenderPriority.Camera.Value + 2, fun
 		end
 	end
 	local clock = os.clock()
-	motor.VectorVelocity = move + (if dash then Vector3.zero elseif walking then Vector3.new(0, hover or fall, 0) else Vector3.new(math.sin(clock * 2.3), math.sin(clock * 3.7) * 1.4, math.cos(clock * 1.9)))
+	motor.VectorVelocity = move + (if dash then Vector3.zero elseif walking then hover else Vector3.new(math.sin(clock * 2.3), math.sin(clock * 3.7) * 1.4, math.cos(clock * 1.9)))
 	turn.CFrame = if walking and not dash then CFrame.lookAlong(Vector3.zero, face, up) else CFrame.lookAlong(Vector3.zero, if face.Magnitude > 0.05 then face.Unit else look)
-	Report.sting = `цель {if target then target.Name else "нет"}, рывок {dash ~= nil}, скорость {math.round(root.AssemblyLinearVelocity.Magnitude)}, укол {seen}, бежит {walking} опора {hover ~= nil}, {moved}`
+	Report.sting = `цель {if target then target.Name else "нет"}, рывок {dash ~= nil}, скорость {math.round(root.AssemblyLinearVelocity.Magnitude)}, укол {seen}, бежит {walking} спина {if cling then ("%.1f %.1f %.1f"):format(cling.X, cling.Y, cling.Z) else "нет"}, {moved}`
 end)
 
 -- Анимация всех таких монстров, которых видно: каждое устройство считает её само
@@ -193,7 +286,10 @@ local function animate(model: Instance, root: BasePart, delta: number)
 	bodies[model] = body
 	local clock, frame = os.clock(), root.CFrame
 	local speed = frame:VectorToObjectSpace(root.AssemblyLinearVelocity)
-	local floor = if model:GetAttribute("Walking") then workspace:Raycast(root.Position, -frame.UpVector * (Mosquito.STAND + 1.6), solid) else nil
+	if root.Parent ~= player.Character then
+		grip.FilterDescendantsInstances = { root.Parent :: Instance } -- чужой комар: свои детали лапам не опора
+	end
+	local floor = if model:GetAttribute("Walking") then workspace:Raycast(root.Position, -frame.UpVector * (Mosquito.STAND + 1.6), grip) else nil
 	body.air += ((if floor then 0 else 1) - body.air) * math.min(delta * 10, 1)
 	local air = body.air
 	-- Крен в поворотах и лёгкое покачивание на бегу
@@ -214,7 +310,7 @@ local function animate(model: Instance, root: BasePart, delta: number)
 		if air < 0.98 then
 			local stand = Mosquito.stand(leg)
 			local step = stand + Mosquito.step(leg, body.phase, stride)
-			local hit = workspace:Raycast(frame * Vector3.new(step.X, 0.6, step.Z), -frame.UpVector * (Mosquito.STAND + 2), solid)
+			local hit = workspace:Raycast(frame * Vector3.new(step.X, 0.6, step.Z), -frame.UpVector * (Mosquito.STAND + 2), grip)
 			if hit then
 				step += Vector3.new(0, math.clamp(frame:PointToObjectSpace(hit.Position).Y + Mosquito.STAND, -1, 1.2), 0)
 			end
@@ -287,7 +383,7 @@ UserInputService.JumpRequest:Connect(function()
 	local remote = remotes and remotes:FindFirstChild("Sting")
 	if body and remote and body:GetAttribute("Walking") then
 		body:SetAttribute("Walking", false)
-		pace = Vector3.new(pace.X, 60, pace.Z);
+		pace = pace * 0.5 + (cling or Vector3.yAxis) * 50 + Vector3.new(0, 25, 0);
 		(remote :: RemoteEvent):FireServer(false)
 	end
 end)
