@@ -11,12 +11,13 @@ local Report = require(script.Parent:WaitForChild("Gait")) :: any
 
 -- step: сторона клетки (в ней не больше одного предмета), far: как далеко видно.
 -- Дальше near остаётся часть деревьев (sparse из 100): листва - самое тяжёлое для телефона.
+-- Настоящие числа приходят с заготовками (атрибут Layers, live/woods.luau), здесь запасные.
 local LAYERS = {
-	{ step = 34, far = 620, near = 330, sparse = 30, seed = 11, trees = true },
-	{ step = 15, far = 125, near = 125, sparse = 100, seed = 29, trees = false },
+	{ step = 22, far = 620, near = 260, sparse = 16, seed = 11, trees = true },
+	{ step = 9, far = 105, near = 70, sparse = 45, seed = 29, trees = false },
 }
-local BUDGET = 0.0022 -- секунд на расстановку в одном кадре
-type Item = { model: Model?, at: Vector3, tree: boolean }
+local BUDGET = 0.003 -- секунд на расстановку в одном кадре
+type Item = { model: Model?, at: Vector3, tree: boolean, solid: boolean? }
 local active: { { [Vector3]: Item } } = { {}, {} }
 local queue: { { layer: number, cell: Vector3, far: number } } = {}
 local folder = Instance.new("Folder")
@@ -24,6 +25,32 @@ folder.Name = "Woods"
 folder.Parent = workspace
 local kit: Instance? = nil
 local total = 0
+local quality = 1 -- множитель дальности: телефон не успевает - лес ближе, успевает с запасом - дальше
+
+-- Большие монстры в чаще застревали бы между стволами, поэтому для них деревья проходимы. Камни и холмы нет.
+local me = Players.LocalPlayer
+local function soften(model: Model)
+	local ghost = me:GetAttribute("IsMonster") == true
+	for _, part in model:GetChildren() do
+		if part:IsA("BasePart") then
+			if part.CanCollide and ghost then
+				part.CanCollide = false
+				part:SetAttribute("Solid", true)
+			elseif not ghost and part:GetAttribute("Solid") then
+				part.CanCollide = true
+			end
+		end
+	end
+end
+me:GetAttributeChangedSignal("IsMonster"):Connect(function()
+	for _, cells in active do
+		for _, item in cells do
+			if item.model and item.solid then
+				soften(item.model)
+			end
+		end
+	end
+end)
 
 local function choose(dice: Random, layer: number, x: number, z: number): (string?, number)
 	local center = math.sqrt(x * x + z * z)
@@ -42,12 +69,12 @@ local function choose(dice: Random, layer: number, x: number, z: number): (strin
 			return "stone", high
 		elseif slope > 0.95 or high > 190 then
 			return nil, high
-		elseif luck < stony + 0.06 + thick * 0.84 then
-			return if sort < 0.12 then "young" elseif kind + (sort - 0.5) * 0.5 + (if high > 70 then 0.3 else 0) > 0 then "pine" else "leafy", high
+		elseif luck < stony + 0.3 + thick * 0.68 then
+			return if sort < 0.2 then "young" elseif kind + (sort - 0.5) * 0.5 + (if high > 70 then 0.3 else 0) > 0 then "pine" else "leafy", high
 		end
 		return nil, high
 	end
-	if slope > 1.1 or high > 170 or luck > 0.35 + thick * 0.35 then
+	if slope > 1.1 or high > 170 or luck > 0.55 + thick * 0.4 then
 		return nil, high
 	elseif thick < 0.35 then
 		return if sort < 0.62 then "flower" elseif sort < 0.9 then "bush" else "fern", high
@@ -77,6 +104,10 @@ local function plant(layer: number, cell: Vector3)
 	item.at = Vector3.new(x, high, z)
 	model:PivotTo(CFrame.new(x, high - (source:GetAttribute("Sink") :: any or 0), z)
 		* CFrame.Angles(dice:NextNumber(-lean, lean), dice:NextNumber(0, 2 * math.pi), dice:NextNumber(-lean, lean)))
+	item.solid = kind ~= "stone"
+	if item.solid then
+		soften(model)
+	end
 	model.Parent = folder
 	item.model = model
 	total += 1
@@ -89,8 +120,6 @@ local function remove(layer: number, cell: Vector3)
 		total -= 1
 	end
 end
--- Множитель дальности: телефон не успевает - лес ближе, успевает с запасом - дальше
-local quality = 1
 local function reach(layer: number): number -- в густом тумане дальние деревья всё равно не видны
 	return math.min(LAYERS[layer].far * quality, math.max(Lighting.FogEnd * 1.1, 120))
 end
@@ -169,6 +198,15 @@ local function ready(found: Instance)
 			remove(layer, cell)
 		end
 	end
+	local text = found:GetAttribute("Layers")
+	if type(text) == "string" then
+		for layer, info in game:GetService("HttpService"):JSONDecode(text) do
+			for name, value in info do
+				(LAYERS[layer] :: any)[name] = value
+			end
+		end
+	end
+	quality = 1
 	kit, last = found, nil
 end
 ReplicatedStorage.ChildAdded:Connect(function(item)
@@ -223,5 +261,5 @@ RunService.Heartbeat:Connect(function()
 		checked = os.clock()
 		undermined(if root then root.Position else eye)
 	end
-	Report.woods = `стоит {total}, ждёт {#queue}, видно на {math.round(far)}, качество {math.round(quality * 100)}`
+	Report.woods = `стоит {total}, ждёт {#queue}, видно на {math.round(far)}{if me:GetAttribute("IsMonster") then ", стволы проходимы" else ""}, качество {math.round(quality * 100)}`
 end)

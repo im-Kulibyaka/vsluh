@@ -90,12 +90,6 @@ do
 		part.Parent = nil
 	end
 end
-local spare = Instance.new("Folder") -- копии для скримеров (scare.luau)
-spare.Name = "HeadParts"
-for _, part in parts do
-	part:Clone().Parent = spare
-end
-api.add(spare, game:GetService("ServerStorage"))
 api.onStop(function()
 	for _, part in parts do
 		part:Destroy()

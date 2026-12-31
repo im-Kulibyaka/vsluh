@@ -1,10 +1,12 @@
--- Меню владельца «Скримеры»: лицо монстра с криком на весь экран выбранного игрока или всех, кроме владельца.
--- Показывает src/client/Scare; здесь лица и кнопки.
+-- Меню владельца «Скримеры»: картинка с криком на весь экран выбранного игрока или всех, кроме владельца.
+-- Картинки и звуки готовые, из магазина Roblox. Показывает src/client/Scare; здесь список и кнопки.
 local api = ...
 local Players = game:GetService("Players")
-local ServerStorage = game:GetService("ServerStorage")
-local FACES = { -- имя, название, звук
-	{ "wendigo", "Вендиго", 9113985604 }, { "locust", "Locust", 132283738952435 }, { "head", "Голова", 9116454961 },
+local FACES = { -- имя, название, картинка, крик
+	{ "smile", "Улыбка", 1243374081, 104210546222583 }, { "nightmare", "Кошмар", 303041331, 114342167442853 },
+	{ "huggy", "Хагги", 7775787392, 77129075685289 }, { "figure", "Фигура", 11347971999, 132287165710104 },
+	{ "glitch", "A-90", 12351005389, 84909470598244 }, { "foxy", "Фокси", 189203248, 93093877629089 },
+	{ "beast", "Тварь", 1146185601, 130990524400761 }, { "grin", "Оскал", 18558702152, 6150329916 },
 }
 local TEXT, DARK, LIGHT = Color3.fromHex("#F0F1F4"), Color3.fromHex("#282A2F"), Color3.fromHex("#DEE0E5")
 
@@ -99,88 +101,12 @@ local function panel(owner, card, name, toggle)
 end
 
 
--- Лица: центр в начале координат, смотрят в сторону -Z, атрибут Face - размер
-local faces = Instance.new("Folder")
-faces.Name = "ScareFaces"
-api.add(faces, game:GetService("ReplicatedStorage"))
-local function put(name, model, center, size)
-	for _, item in model:GetDescendants() do
-		if item:IsA("BasePart") then
-			item.Anchored = true
-		elseif item:IsA("LuaSourceContainer") or item:IsA("Humanoid") and name ~= "wendigo" then
-			item:Destroy()
-		end
-	end
-	model.PrimaryPart = nil
-	model.WorldPivot = center
-	model:PivotTo(CFrame.identity)
-	model.Name = name
-	model:SetAttribute("Face", size)
-	model.Parent = faces
-end
-local function eyes(model, center, apart, size) -- горящие глаза
-	for _, side in { -1, 1 } do
-		local eye = Instance.new("Part")
-		eye.Shape, eye.Size, eye.Material, eye.Color = Enum.PartType.Ball, Vector3.one * size, Enum.Material.Neon, Color3.fromRGB(255, 236, 190)
-		eye.CFrame = center * CFrame.new(side * apart, 0, 0)
-		eye.Parent = model
-	end
-end
-api.spawn(function()
-	local ok, problem = pcall(function()
-		local look = Players:GetHumanoidDescriptionFromOutfitId(5082350605412153)
-		look.HairAccessory = "97483287253992"
-		for _, name in { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" } do
-			look[name] = Color3.fromRGB(45, 42, 42)
-		end
-		local model = Players:CreateHumanoidModelFromDescriptionAsync(look, Enum.HumanoidRigType.R15)
-		local head = model.Head
-		eyes(model, head.CFrame * CFrame.new(0, head.Size.Y * 0.1, -head.Size.Z * 0.47), head.Size.X * 0.2, head.Size.X * 0.13)
-		put("wendigo", model, head.CFrame, head.Size.Y * 1.7)
-	end)
-	if not ok then
-		warn("[Скримеры] вендиго:", problem)
-	end
-end)
-api.spawn(function()
-	local bodies = ServerStorage:WaitForChild("MonsterBodies", 60)
-	local body = bodies and bodies:WaitForChild("locust", 60)
-	if body then
-		local copy = body:Clone()
-		copy:PivotTo(body:GetAttribute("Foot") or CFrame.identity) -- стоит прямо, лицом к -Z
-		local head = copy:FindFirstChild("Head", true)
-		put("locust", copy, CFrame.new(head.WorldPosition) * CFrame.new(0, 0.7, 0), 3)
-	end
-end)
-api.spawn(function()
-	local parts = ServerStorage:WaitForChild("HeadParts", 60)
-	if parts then
-		local copy = Instance.new("Model")
-		for _, part in parts:GetChildren() do
-			local item = part:Clone()
-			item.CFrame = CFrame.identity
-			local at = item:GetAttribute("At")
-			if at then
-				item.CFrame = at
-			end
-			if item.Name == "Jaw" then -- пасть открыта
-				local hinge = CFrame.new(Vector3.new(0, -0.18, 0.3) * 4.6) -- 4.6: радиус головы в head.luau
-				item.CFrame = hinge * CFrame.Angles(math.rad(-32), 0, 0) * hinge:Inverse() * item.CFrame
-			end
-			local teeth = item:FindFirstChild("Teeth")
-			local weld = teeth and teeth:FindFirstChildOfClass("Weld")
-			if weld then
-				teeth.CFrame = item.CFrame * weld.C0
-				weld:Destroy()
-			end
-			item.Parent = copy
-		end
-		eyes(copy, CFrame.new(0, 1.3, -4.3), 1.5, 0.75)
-		put("head", copy, CFrame.new(0, -0.7, 0), 5.3)
-	end
-end)
-
 local signal = remote("Scare")
+local all = {} -- телефон загружает всё заранее, чтобы скример появлялся сразу
+for index, info in FACES do
+	all[index] = { `rbxthumb://type=Asset&id={info[3]}&w=420&h=420`, `rbxassetid://{info[4]}` }
+end
+signal:SetAttribute("List", game:GetService("HttpService"):JSONEncode(all))
 api.eachPlayer(function(owner)
 	if owner.UserId ~= game.CreatorId then
 		return
@@ -236,7 +162,7 @@ api.eachPlayer(function(owner)
 			local count = 0
 			for _, target in Players:GetPlayers() do
 				if target.UserId == chosen or chosen == 0 and target ~= owner then
-					signal:FireClient(target, look[1], `rbxassetid://{look[3]}`)
+					signal:FireClient(target, table.find(FACES, look))
 					count += 1
 				end
 			end

@@ -14,6 +14,11 @@ local KINDS = {
 	log = { { "FallenTree", "FallenTreeMossyVar01", "TreeStump", "BranchVar01" }, { 0.6, 0.9 }, 0.8 },
 	stone = { { "MediumBoulderVar01", "MediumMossBoulder01", "LargeBoulder_Var01" }, { 0.5, 0.9, 1.3 }, 1.5 },
 }
+-- Густота: сторона клетки, дальность полной густоты, дальность и доля оставшихся вдали (из 100); 1 - деревья, 2 - подлесок
+local LAYERS = {
+	{ step = 13.5, near = 205, far = 600, sparse = 7 },
+	{ step = 5, near = 52, far = 82, sparse = 40 },
+}
 local TALL = { pine = true, leafy = true, young = true }
 local LEAF = { Color3.fromRGB(150, 162, 140), Color3.fromRGB(205, 210, 195) } -- тёмный лес: деревья и подлесок
 
@@ -83,6 +88,7 @@ for kind, info in KINDS do
 	folder.Parent = kit
 end
 pack.Parent:Destroy()
+kit:SetAttribute("Layers", game:GetService("HttpService"):JSONEncode(LAYERS))
 kit:SetAttribute("Ready", count)
 api.add(kit, game:GetService("ReplicatedStorage"))
 return `Лес готов, заготовок {count}`
