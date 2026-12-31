@@ -126,9 +126,9 @@ api.eachPlayer(function(player)
 	local _, possess = row(card, 9, "PossessToggle", "Вселиться")
 	local espRow, esp = row(card, 10, "EspToggle", "ESP")
 
-	-- Окна «Чат за игрока» (voice.luau) и «Каталог» (catalog.luau)
+	-- Окна «Чат за игрока» (voice.luau) и «Гиры» (catalog.luau)
 	local windows = make("Frame", card, { Name = "Windows", LayoutOrder = 11, Size = UDim2.new(1, 0, 0, 34), BackgroundTransparency = 1 })
-	for side, info in { { "ChatToggle", "Чат" }, { "CatalogToggle", "Каталог" } } do
+	for side, info in { { "ChatToggle", "Чат" }, { "CatalogToggle", "Гиры" } } do
 		round(button(windows, info[1], {
 			Text = info[2], TextSize = 13, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Position = UDim2.new((side - 1) * 0.5, (side - 1) * 3, 0, 0), Size = UDim2.new(0.5, -3, 1, 0),
 		}), 9)

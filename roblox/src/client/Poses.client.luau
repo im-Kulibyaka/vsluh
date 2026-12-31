@@ -134,7 +134,7 @@ local function advance(character: Model, root: BasePart, humanoid: Humanoid, bod
 	local hit = workspace:Raycast(root.Position, Vector3.new(0, -stand - 2.2 * size, 0), params)
 	local grounded = hit ~= nil and velocity.Y < 25
 	body.air += ((if grounded then 0 else 1) - body.air) * (1 - math.exp(-delta * 12))
-	body.rise += (math.clamp(velocity.Y / 45, -1, 1) - body.rise) * (1 - math.exp(-delta * 8))
+	body.rise += (math.clamp(velocity.Y / math.max(humanoid.JumpPower * 0.6, 45), -1, 1) - body.rise) * (1 - math.exp(-delta * 8))
 	if not grounded then
 		body.fall = math.min(body.fall, velocity.Y)
 	elseif body.fall < -12 then
@@ -167,7 +167,7 @@ local function advance(character: Model, root: BasePart, humanoid: Humanoid, bod
 	body.twitch = body.twitch:Lerp(body.twitchGoal, 1 - math.exp(-delta * 16))
 
 	local angles = Gait.mix(Gait.idle(now), Gait.run(body.phase, body.speed, body.turn), body.moving)
-	angles = Gait.mix(angles, Gait.air(body.rise, now), body.air)
+	angles = Gait.mix(angles, (if humanoid.JumpPower > 140 then Gait.pounce(body.rise, now) else Gait.air(body.rise, now)), body.air)
 	Gait.add(angles, Gait.crouch(body.land * (1 - body.air)))
 
 	local pose = {}
@@ -189,7 +189,7 @@ local function advance(character: Model, root: BasePart, humanoid: Humanoid, bod
 		pose.Root = CFrame.new(0, body.lift, 0) * pose.Root
 	end
 	if character == (Players.LocalPlayer :: Player).Character then
-		Gait.info = `ход {body.moving // 0.01 / 100} бег {body.speed // 0.01 / 100} шаг {body.phase // 0.1 / 10} воздух {body.air // 0.01 / 100} присед {body.land // 0.01 / 100} таз {body.lift // 0.1 / 10}`
+		Gait.info = `ход {body.moving // 0.01 / 100} бег {body.speed // 0.01 / 100} шаг {body.phase // 0.1 / 10} воздух {body.air // 0.01 / 100} взлёт {body.rise // 0.01 / 100} присед {body.land // 0.01 / 100} таз {body.lift // 0.1 / 10}`
 	end
 	return pose
 end

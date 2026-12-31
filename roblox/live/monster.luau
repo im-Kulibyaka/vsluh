@@ -35,7 +35,7 @@ local function locustKind(body)
 	return { body = body, speed = 48, jump = 95, health = 300, howl = pick({ 132283738952435 }), growl = LOCUST_GROWLS }
 end
 local KINDS = {
-	wendigo = { speed = 52, jump = 100, health = 300, howl = pick({ 9113985604 }), growl = pick({ 9113980480 }) },
+	wendigo = { speed = 80, jump = 170, ram = true, health = 300, howl = pick({ 9113985604 }), growl = pick({ 9113980480 }) },
 	locust = locustKind("locust"),
 	-- Готовый монстр из чужого модуля: тело, звуки и удар его, движения (src/client/Module), захваты и рывок наши
 	organator = { module = "organator", jump = 125, speed = 46, slow = 18, size = 1.25 },
@@ -944,6 +944,85 @@ local function dust(root)
 	end)
 	Debris:AddItem(spot, 2)
 end
+
+-- Вендиго на бегу сбивает с ног всех, в кого врезался, а после высокого прыжка тяжело приземляется
+local RAM_SPEED, RAM_DAMAGE = 45, 15
+local rammed = setmetatable({}, { __mode = "k" }) -- когда сбит в последний раз
+local function knock(model, humanoid, body, way)
+	local owner = Players:GetPlayerFromCharacter(model)
+	humanoid.Sit, humanoid.PlatformStand = false, true
+	if not body.Anchored then
+		body:SetNetworkOwner(nil) -- пока летит, движение считает сервер
+	end
+	body.AssemblyLinearVelocity = way * 75 + Vector3.new(0, 48, 0)
+	body.AssemblyAngularVelocity = way:Cross(Vector3.yAxis) * -9
+	humanoid:TakeDamage(RAM_DAMAGE)
+	task.delay(1.6, function()
+		if humanoid.Parent and body.Parent and humanoid.Health > 0 and body.AssemblyRootPart == body then
+			local _, yaw = body.CFrame:ToOrientation()
+			body.CFrame = CFrame.new(body.Position + Vector3.new(0, 2, 0)) * CFrame.Angles(0, yaw, 0) -- поднимается на ноги, а не остаётся лежать
+			body.AssemblyAngularVelocity = Vector3.zero
+			humanoid.PlatformStand = false
+			humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+			if not body.Anchored then
+				if owner and owner.Parent then
+					body:SetNetworkOwner(owner)
+				else
+					body:SetNetworkOwnershipAuto()
+				end
+			end
+		end
+	end)
+end
+local function charge(player, info)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not root or not humanoid or humanoid.Health <= 0 then
+		return
+	end
+	local velocity = root.AssemblyLinearVelocity
+	-- Прыжок и приземление
+	if velocity.Y > 90 and not info.leaping then
+		info.leaping, info.drop = true, 0
+		sound(root, KINDS[info.kind].growl(), 1.4)
+	elseif info.leaping then
+		info.drop = math.min(info.drop, velocity.Y)
+		if info.drop < -40 and velocity.Y > -10 then
+			info.leaping = false
+			dust(root)
+			sound(root, THUMP, 1.2)
+			api.camera(player, { Shake = 2 })
+		end
+	end
+	local flat = velocity * Vector3.new(1, 0, 1)
+	if flat.Magnitude < RAM_SPEED then
+		return
+	end
+	local way = flat.Unit
+	local params = OverlapParams.new()
+	params.FilterDescendantsInstances = { character }
+	local stand = humanoid.HipHeight + root.Size.Y / 2
+	local middle = root.Position + way * (4 + flat.Magnitude * 0.04) - Vector3.new(0, stand / 2 - 2, 0)
+	for _, part in workspace:GetPartBoundsInBox(CFrame.lookAlong(middle, way), Vector3.new(10, stand + 6, 9), params) do
+		local model = part:FindFirstAncestorOfClass("Model")
+		local target = model and model:FindFirstChildOfClass("Humanoid")
+		local body = model and model:FindFirstChild("HumanoidRootPart")
+		if target and body and target.Health > 0 and body.AssemblyRootPart == body and not model:GetAttribute("Pinned") and not model:FindFirstChildOfClass("ForceField") and os.clock() - (rammed[model] or 0) > 2 then
+			rammed[model] = os.clock()
+			sound(body, THUMP, 0.9)
+			api.camera(player, { Shake = 0.9 })
+			knock(model, target, body, way)
+		end
+	end
+end
+api.connect(game:GetService("RunService").Heartbeat, function()
+	for player, info in state do
+		if info.active and KINDS[info.kind].ram and not info.busy then
+			charge(player, info)
+		end
+	end
+end)
 
 -- Урон всем живым перед монстром; size 1 - вендиго
 local function strikeAhead(character, root, amount, size)

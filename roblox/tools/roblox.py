@@ -59,6 +59,14 @@ def send(message):
     call("POST", universe() + ":publishMessage", body)
 
 
+def slim(code):
+    """Без отступов и строк-комментариев: в одно сообщение влезает больше. Номера строк в ошибках не сдвигаются."""
+    if "[[" in code or "\\\n" in code:
+        return code  # многострочный текст: отступы могут быть его частью
+    lines = (line.strip() for line in code.split("\n"))
+    return "\n".join("" if line.startswith("--") and not line.startswith("--!") else line for line in lines)
+
+
 def split(code, base):
     parts, current = [], ""
     for char in code:
@@ -110,7 +118,7 @@ def main():
         else:
             name = os.path.splitext(os.path.basename(args[1]))[0]
             with open(args[1], encoding="utf-8") as file:
-                code = file.read()
+                code = slim(file.read())
         base = {"id": ident, "name": name[:50]}
         if args[0] == "keep":
             base["keep"] = True

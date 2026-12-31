@@ -56,6 +56,23 @@ function Gait.air(rise: number, time: number): Angles
 	}
 end
 
+-- Высокий прыжок вендиго: взлетает вытянувшись, руки вперёд и вверх; наверху поджимает ноги и разводит лапы;
+-- падает ногами вперёд, занеся когти над головой. rise: 1 взлетает, 0 вершина, -1 падает
+function Gait.pounce(rise: number, time: number): Angles
+	local up, down = math.clamp(rise, 0, 1), math.clamp(-rise, 0, 1)
+	local top = 1 - up - down
+	local shake = math.sin(time * 14) * 5 * down
+	return {
+		Root = { -24 * up - 8 * top + 12 * down, 0, 0 },
+		LeftHip = { -14 * up + 88 * top + 46 * down, 0, -4 * top }, LeftKnee = { -14 * up - 112 * top - 26 * down, 0, 0 }, LeftAnkle = { -42 * up - 12 * top + 14 * down, 0, 0 },
+		RightHip = { -34 * up + 66 * top + 20 * down, 0, 4 * top }, RightKnee = { -30 * up - 98 * top - 40 * down, 0, 0 }, RightAnkle = { -46 * up - 12 * top + 10 * down, 0, 0 },
+		Waist = { 14 * up - 30 * top - 6 * down, 0, 0 }, Neck = { 30 * up + 16 * top - 22 * down, 0, 0 },
+		LeftShoulder = { 140 * up + 78 * top + 158 * down + shake, 0, -8 * up - 58 * top - 24 * down }, RightShoulder = { 150 * up + 78 * top + 150 * down - shake, 0, 8 * up + 58 * top + 24 * down },
+		LeftElbow = { 10 * up + 38 * top + 52 * down, 0, 0 }, RightElbow = { 6 * up + 38 * top + 60 * down, 0, 0 },
+		LeftWrist = { -12 * up + 28 * top - 30 * down, 0, 0 }, RightWrist = { -12 * up + 28 * top - 30 * down, 0, 0 },
+	}
+end
+
 -- Присед: 0..1 (приземление). Добавляется к остальному.
 function Gait.crouch(k: number): Angles
 	return {

@@ -1,5 +1,5 @@
--- Меню владельца «Каталог»: поиск по каталогу Roblox и выдача любому игроку прямо в игре, без покупки.
--- Вещи и оружие кладутся в инвентарь, шапки, одежда, тела и анимации надеваются. Действует до выхода игрока с сервера.
+-- Меню владельца «Гиры»: поиск гиров (оружие, машины, вещи) в каталоге Roblox и выдача любому игроку прямо в игре, без покупки.
+-- Гир кладётся в рюкзак и возвращается после гибели; действует до выхода игрока с сервера. Взрывы гиров карту не портят.
 local api = ...
 local AvatarEditor = game:GetService("AvatarEditorService")
 local InsertService = game:GetService("InsertService")
@@ -107,74 +107,6 @@ local function panel(owner, card, name, toggle)
 	end)
 	show()
 end
-local function kindOf(id) -- номер типа из карточки товара -> имя, как в поиске
-	for _, item in Enum.AssetType:GetEnumItems() do
-		if item.Value == id then
-			return item.Name
-		end
-	end
-	return ""
-end
-
-local GROUPS = {
-	{ "all", "ВСЁ" }, { "gear", "ОРУЖИЕ И ВЕЩИ", { "Gear" } }, { "hat", "ШАПКИ", { "Hat" } }, { "hair", "ВОЛОСЫ", { "HairAccessory" } },
-	{ "face", "ЛИЦА", { "Face", "FaceAccessory" } }, { "body", "АКСЕССУАРЫ", { "NeckAccessory", "ShoulderAccessory", "FrontAccessory", "BackAccessory", "WaistAccessory" } },
-	{ "wear", "ОДЕЖДА", { "Shirt", "Pants", "TShirt", "ShirtAccessory", "TShirtAccessory", "PantsAccessory", "JacketAccessory", "SweaterAccessory", "ShortsAccessory", "DressSkirtAccessory" } },
-	{ "bundle", "НАБОРЫ" },
-}
-local RIGID = { Hat = "HatAccessory", HairAccessory = "HairAccessory", FaceAccessory = "FaceAccessory", NeckAccessory = "NeckAccessory", ShoulderAccessory = "ShouldersAccessory", FrontAccessory = "FrontAccessory", BackAccessory = "BackAccessory", WaistAccessory = "WaistAccessory" }
-local PLAIN = { Shirt = "Shirt", Pants = "Pants", TShirt = "GraphicTShirt", Face = "Face", Head = "Head", DynamicHead = "Head", Torso = "Torso", LeftArm = "LeftArm", RightArm = "RightArm", LeftLeg = "LeftLeg", RightLeg = "RightLeg" }
-for _, name in { "Climb", "Fall", "Idle", "Jump", "Run", "Swim", "Walk", "Mood" } do
-	PLAIN[name .. "Animation"] = name .. "Animation"
-end
-
--- Добавить вещь к внешности. false - такой тип надеть нельзя
-local function add(look, item)
-	local field = RIGID[item.kind]
-	if item.kind == "Bundle" then
-		local some = false
-		for _, part in item.parts do
-			some = add(look, part) or some
-		end
-		return some
-	elseif field then
-		if not table.find(look[field]:split(","), tostring(item.id)) then
-			look[field] = if look[field] == "" then tostring(item.id) else `{look[field]},{item.id}`
-		end
-		return true
-	elseif PLAIN[item.kind] then
-		look[PLAIN[item.kind]] = item.id
-		return true
-	end
-	local ok, layer = pcall(function()
-		return (Enum.AccessoryType :: any)[(item.kind:gsub("Accessory$", ""))]
-	end)
-	if not ok or not item.kind:find("Accessory$") then
-		return false
-	end
-	local list = look:GetAccessories(false)
-	table.insert(list, { AssetId = item.id, AccessoryType = layer, IsLayered = true, Order = #list + 1 })
-	look:SetAccessories(list, false)
-	return true
-end
-
-local worn, usual = {}, {} -- что выдали игроку и как он выглядел до этого
-local function dress(player, items)
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if player:GetAttribute("IsMonster") or not humanoid or humanoid.Health <= 0 then
-		return true -- наденется, когда станет человеком или появится снова
-	end
-	local look = humanoid:GetAppliedDescription()
-	usual[player] = usual[player] or look:Clone()
-	for _, item in items do
-		if not add(look, item) then
-			return false, "такое не надеть"
-		end
-	end
-	local ok = pcall(humanoid.ApplyDescriptionAsync, humanoid, look)
-	return ok, if ok then nil else "Roblox не отдал вещь"
-end
 
 local tools = {}
 local function gear(player, item)
@@ -193,17 +125,6 @@ local function gear(player, item)
 	end
 	return true
 end
-local function give(player, item)
-	if item.kind == "Gear" then
-		return gear(player, item)
-	end
-	local ok, why = dress(player, { item })
-	if ok then
-		worn[player] = worn[player] or {}
-		table.insert(worn[player], item)
-	end
-	return ok, why
-end
 local function takeBack(player) -- забрать всё выданное
 	for _, place in { player:FindFirstChildOfClass("Backpack"), player:FindFirstChild("StarterGear"), player.Character } do
 		for _, item in place:GetChildren() do
@@ -212,60 +133,35 @@ local function takeBack(player) -- забрать всё выданное
 			end
 		end
 	end
-	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if worn[player] and usual[player] and humanoid and not player:GetAttribute("IsMonster") then
-		pcall(humanoid.ApplyDescriptionAsync, humanoid, usual[player])
-	end
-	worn[player], usual[player] = nil, nil
 end
-api.eachPlayer(function(player)
-	local function again(character)
-		if not worn[player] then
-			return
-		end
-		character:WaitForChild("Humanoid", 10)
-		if not character:IsDescendantOf(workspace) then
-			character.AncestryChanged:Wait()
-		end
-		task.wait(1)
-		if player.Character == character and worn[player] and not player:GetAttribute("IsMonster") and not character:FindFirstChild("DogServer") then
-			dress(player, worn[player])
-		end
+
+-- Взрывы гиров выбивали ямы в земле: силу по игрокам оставляем, рельеф не трогаем
+local function calm(item)
+	if item:IsA("Explosion") then
+		item.ExplosionType = Enum.ExplosionType.NoCraters
 	end
-	api.connect(player.CharacterAdded, again)
-	api.connect(player:GetAttributeChangedSignal("IsMonster"), function()
-		if not player:GetAttribute("IsMonster") and player.Character then
-			again(player.Character)
-		end
-	end)
-end)
-api.connect(Players.PlayerRemoving, function(player)
-	worn[player], usual[player] = nil, nil
-end)
+end
+api.connect(workspace.DescendantAdded, calm)
 
 local form = remote("CatalogForm")
 api.eachPlayer(function(owner)
 	if owner.UserId ~= game.CreatorId then
 		return
 	end
-	local gui, card = window("Catalog", "КАТАЛОГ", UDim2.fromOffset(430, 334))
+	local gui, card = window("Catalog", "ГИРЫ", UDim2.fromOffset(430, 306))
 	local names = strip(card, "Names", 34)
-	field(card, "Find", "CatalogForm", "Название, ID или ссылка", UDim2.fromOffset(8, 67), UDim2.new(1, -188, 0, 28))
+	field(card, "Find", "CatalogForm", "Название гира, ID или ссылка", UDim2.fromOffset(8, 67), UDim2.new(1, -188, 0, 28))
 	local find = button(card, "CatalogFind", { Text = "НАЙТИ", Position = UDim2.new(1, -174, 0, 67), Size = UDim2.fromOffset(78, 28) })
 	find:SetAttribute("Live", nil)
 	find:SetAttribute("Submit", "Find")
 	button(card, "CatalogTake", { Text = "ЗАБРАТЬ ВСЁ", TextSize = 10, Position = UDim2.new(1, -90, 0, 67), Size = UDim2.fromOffset(82, 28) })
-	local groups = strip(card, "Groups", 100)
-	for index, group in GROUPS do
-		chip(groups, `Group_{group[1]}`, group[2], index)
-	end
 	local shelf = make("ScrollingFrame", card, {
-		Name = "Shelf", Position = UDim2.fromOffset(8, 134), Size = UDim2.new(1, -16, 1, -142), BackgroundTransparency = 1, BorderSizePixel = 0,
+		Name = "Shelf", Position = UDim2.fromOffset(8, 102), Size = UDim2.new(1, -16, 1, -110), BackgroundTransparency = 1, BorderSizePixel = 0,
 		ScrollBarThickness = 4, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y,
 	})
 	make("UIGridLayout", shelf, { CellSize = UDim2.fromOffset(76, 92), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder })
 
-	local target, group, word = owner.UserId, "gear", ""
+	local target, word = owner.UserId, ""
 	local stock, pages, asked, count = {}, nil, 0, 0
 	local function say(text)
 		card.Status.Text = text
@@ -292,7 +188,7 @@ api.eachPlayer(function(owner)
 	end)
 
 	local function put(item)
-		local key = `{if item.kind == "Bundle" then "b" else "a"}{item.id}`
+		local key = tostring(item.id)
 		if stock[key] then
 			return
 		end
@@ -301,7 +197,7 @@ api.eachPlayer(function(owner)
 		local tile = button(shelf, `Give_{key}`, { Text = "", LayoutOrder = count })
 		make("ImageLabel", tile, {
 			BackgroundTransparency = 1, Position = UDim2.fromOffset(8, 2), Size = UDim2.fromOffset(60, 60),
-			Image = `rbxthumb://type={if item.kind == "Bundle" then "BundleThumbnail" else "Asset"}&id={item.id}&w=150&h=150`,
+			Image = `rbxthumb://type=Asset&id={item.id}&w=150&h=150`,
 		})
 		make("TextLabel", tile, {
 			Text = item.name, Font = Enum.Font.GothamMedium, TextSize = 9, TextColor3 = TEXT, BackgroundTransparency = 1, TextWrapped = true, TextTruncate = Enum.TextTruncate.AtEnd,
@@ -317,71 +213,34 @@ api.eachPlayer(function(owner)
 		end
 		shelf.CanvasPosition = Vector2.zero
 	end
-	local function parts(list)
-		local result = {}
-		for _, part in list or {} do
-			if part.Type == "Asset" then
-				table.insert(result, { id = part.Id, kind = part.AssetType or "", name = part.Name })
-			end
-		end
-		return result
-	end
 	local function fill()
 		for _, found in pages:GetCurrentPage() do
-			if found.ItemType == "Bundle" then
-				put({ id = found.Id, kind = "Bundle", name = found.Name, parts = parts(found.BundledItems) })
-			else
-				put({ id = found.Id, kind = found.AssetType, name = found.Name })
-			end
+			put({ id = found.Id, name = found.Name })
 		end
 		if not pages.IsFinished then
 			button(shelf, "CatalogMore", { Text = "ЕЩЁ", LayoutOrder = 1e6 })
 		end
 	end
-	local function byId(id, bundle)
-		if bundle then
-			local info = game:GetService("AssetService"):GetBundleDetailsAsync(id)
-			local list = {}
-			for _, part in info.Items do
-				if part.Type == "Asset" then
-					local kind = Marketplace:GetProductInfoAsync(part.Id).AssetTypeId
-					table.insert(list, { id = part.Id, kind = kindOf(kind), name = part.Name })
-				end
-			end
-			put({ id = id, kind = "Bundle", name = info.Name, parts = list })
-		else
-			local info = Marketplace:GetProductInfoAsync(id)
-			put({ id = id, kind = kindOf(info.AssetTypeId), name = info.Name })
+	local function byId(id)
+		local info = Marketplace:GetProductInfoAsync(id)
+		if info.AssetTypeId == Enum.AssetType.Gear.Value then
+			put({ id = id, name = info.Name })
 		end
 	end
-	local search
-	function search()
+	local function search()
 		asked += 1
 		local mine = asked
 		clear()
-		mark(groups, `Group_{group}`)
 		say("Ищу…")
-		local bundle = word:match("bundles/(%d+)")
-		local id = bundle or word:match("catalog/(%d+)") or word:match("^%d%d%d%d+$")
+		local id = word:match("catalog/(%d+)") or word:match("^%d%d%d%d+$")
 		local ok, result = pcall(function()
 			if id then
-				byId(tonumber(id), bundle ~= nil)
+				byId(tonumber(id))
 				return nil
 			end
 			local query = CatalogSearchParams.new()
 			query.SearchKeyword = word
-			for _, info in GROUPS do
-				if info[1] == group and info[3] then
-					local types = {}
-					for _, name in info[3] do
-						table.insert(types, (Enum.AvatarAssetType :: any)[name])
-					end
-					query.AssetTypes = types
-				end
-			end
-			if group == "bundle" then
-				query.BundleTypes = { Enum.BundleType.BodyParts, Enum.BundleType.DynamicHead, Enum.BundleType.Shoes, Enum.BundleType.Animations }
-			end
+			query.AssetTypes = { Enum.AvatarAssetType.Gear }
 			return AvatarEditor:SearchCatalogAsync(query)
 		end)
 		if mine ~= asked then
@@ -389,19 +248,14 @@ api.eachPlayer(function(owner)
 		end
 		if not ok then
 			warn("[Каталог]", result)
-			say(if id then "Нет такого предмета" else "Каталог занят, повторите через минуту")
+			say(if id then "Нет такого гира" else "Каталог занят, повторите через минуту")
 			return
 		end
 		if result then
 			pages = result
 			fill()
 		end
-		if count == 0 and word ~= "" and group ~= "all" then -- в этом разделе нет: ищем везде
-			group = "all"
-			search()
-			return
-		end
-		say(if count == 0 then "Ничего не найдено" else `Найдено: {count}. Нажмите, чтобы выдать`)
+		say(if count == 0 then (if id then "Это не гир" else "Ничего не найдено") else `Найдено: {count}. Нажмите, чтобы выдать`)
 	end
 
 	local function each(action)
@@ -414,22 +268,16 @@ api.eachPlayer(function(owner)
 		if player ~= owner or kind ~= "button" then
 			return
 		end
-		local to, key, chosen = value:match("^To_(%-?%d+)$"), value:match("^Give_(%w+)$"), value:match("^Group_(%a+)$")
+		local to, key = value:match("^To_(%-?%d+)$"), value:match("^Give_(%d+)$")
 		if to then
 			target = tonumber(to)
 			mark(names, `To_{target}`)
-		elseif chosen then
-			group = chosen
-			if word:match("%d%d%d%d") then
-				word = ""
-			end
-			search()
 		elseif key and stock[key] then
 			local item = stock[key]
 			say(`Выдаю: {item.name}`)
 			each(function(other)
-				local ok, why = give(other, item)
-				say(if not ok then `Не вышло: {why}` elseif item.kind ~= "Gear" and other:GetAttribute("IsMonster") then `{other.DisplayName} сейчас монстр: наденется потом` else `Выдано {other.DisplayName}: {item.name}`)
+				local ok, why = gear(other, item)
+				say(if not ok then `Не вышло: {why}` else `Выдано {other.DisplayName}: {item.name}`)
 			end)
 		elseif value == "CatalogTake" then
 			each(takeBack)
@@ -461,4 +309,4 @@ api.eachPlayer(function(owner)
 	panel(owner, card, "catalog", "CatalogToggle")
 	api.add(gui, owner:WaitForChild("PlayerGui"))
 end)
-return "Каталог готов"
+return "Гиры готовы"
