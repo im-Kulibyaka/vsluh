@@ -77,6 +77,28 @@ local function guard()
 	end)
 end
 
+-- Окно «Join the HD Admin...» открывается по сигналу PromptJoinGroup. Вместо него игрокам достаётся пустышка с тем же
+-- именем: остальное продолжает работать, а окно не появляется
+local function hush(item)
+	if item.Name == "PromptJoinGroup" and item:IsA("RemoteEvent") and not item:GetAttribute("Muted") then
+		task.defer(function()
+			local place = item.Parent
+			if place then
+				local mute = Instance.new("RemoteEvent")
+				mute.Name = item.Name
+				mute:SetAttribute("Muted", true)
+				item.Parent = nil
+				mute.Parent = place
+			end
+		end)
+	end
+end
+local shared = game:GetService("ReplicatedStorage")
+api.connect(shared.DescendantAdded, hush)
+for _, item in shared:GetDescendants() do
+	hush(item)
+end
+
 api.spawn(function()
 	local ok, problem = true, nil
 	if not running then

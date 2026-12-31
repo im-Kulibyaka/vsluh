@@ -281,6 +281,10 @@ api.spawn(function()
 	end
 end)
 
+local dug = game:GetService("ServerStorage"):FindFirstChild("DigZones")
+if dug then -- земля снова целая
+	dug:ClearAllChildren()
+end
 local began, slice = os.clock(), os.clock()
 for index, corner in order do
 	build(corner.X, corner.Y)

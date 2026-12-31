@@ -465,6 +465,67 @@ local function view(player, active)
 	end
 end
 
+-- ESP: норы, вырытые лопатой (shovel.luau), видны сквозь землю, у каждой подпись, кто копал
+local function burrows(player, sight)
+	local balls, signs = {}, {} -- отметка -> шар; нора -> подпись
+	while sight.Parent and player.Character do
+		local eye = player.Character:FindFirstChild("HumanoidRootPart")
+		local zones = game:GetService("ServerStorage"):FindFirstChild("DigZones")
+		local shown = state[player] and state[player].esp == true
+		local alive, holes = {}, {}
+		for _, zone in if zones and shown then zones:GetChildren() else {} do
+			alive[zone] = true
+			local at, hole = zone:GetAttribute("At"), zone:GetAttribute("Hole")
+			if not balls[zone] then
+				local ball = Instance.new("SphereHandleAdornment")
+				ball.Name, ball.Adornee, ball.AlwaysOnTop, ball.ZIndex = "DigZone", workspace.Terrain, true, 1
+				ball.CFrame, ball.Radius = CFrame.new(at), zone:GetAttribute("Wide")
+				ball.Color3, ball.Transparency = Color3.fromRGB(255, 150, 40), 0.78
+				ball.Parent = sight
+				balls[zone] = ball
+			end
+			holes[hole] = holes[hole] or { sum = Vector3.zero, count = 0, who = zone:GetAttribute("Who") }
+			holes[hole].sum += at
+			holes[hole].count += 1
+		end
+		for zone, ball in balls do
+			if not alive[zone] then
+				ball:Destroy()
+				balls[zone] = nil
+			end
+		end
+		for hole, info in holes do
+			local sign = signs[hole]
+			if not sign then
+				local spot = Instance.new("Attachment") -- подписи нужна точка в мире
+				spot.Name, spot.Parent = "DigSign", workspace.Terrain
+				local card = Instance.new("BillboardGui")
+				card.Name, card.Adornee, card.AlwaysOnTop, card.Size = "DigSign", spot, true, UDim2.fromOffset(130, 30)
+				local text = Instance.new("TextLabel")
+				text.Size, text.BackgroundTransparency, text.Font, text.TextSize = UDim2.fromScale(1, 1), 1, Enum.Font.GothamBold, 11
+				text.TextColor3, text.TextStrokeTransparency = Color3.fromRGB(255, 190, 110), 0.4
+				text.Parent, card.Parent = card, sight
+				sign = { spot = spot, card = card, text = text }
+				signs[hole] = sign
+			end
+			local center = info.sum / info.count
+			sign.spot.Position = center
+			sign.text.Text = `Нора: {info.who}\n{if eye then math.round((center - eye.Position).Magnitude) else 0} м`
+		end
+		for hole, sign in signs do
+			if not holes[hole] then
+				sign.spot:Destroy()
+				sign.card:Destroy()
+				signs[hole] = nil
+			end
+		end
+		task.wait(0.4)
+	end
+	for _, sign in signs do
+		sign.spot:Destroy()
+	end
+end
+
 -- Зрение монстра: у него туман далёкий, а живые видны сквозь него красным. Остальные видят как раньше.
 local function senses(player, active)
 	player:SetAttribute("MuteSteps", if active then true else nil)
@@ -479,6 +540,7 @@ local function senses(player, active)
 	local sight = Instance.new("Folder") -- подсветку в PlayerGui видит только сам игрок
 	sight.Name = "MonsterSight"
 	sight.Parent = player.PlayerGui
+	task.spawn(burrows, player, sight)
 	task.spawn(function()
 		local marks = {} -- персонаж -> { light, card, text }
 		while sight.Parent and player.Character do

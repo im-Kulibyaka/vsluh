@@ -85,6 +85,36 @@ local function crumbs(at, back, color)
 	Debris:AddItem(spot, 3)
 end
 
+-- Где копали: шары складываются в норы, их показывает ESP (monster.luau), а очищает grass.luau, когда строит землю заново
+local ServerStorage = game:GetService("ServerStorage")
+local zones = ServerStorage:FindFirstChild("DigZones") or Instance.new("Folder")
+zones.Name, zones.Parent = "DigZones", ServerStorage
+local MANY = 400
+local function remember(player, center)
+	local nearest, gap = nil, 14
+	for _, zone in zones:GetChildren() do
+		local away = (zone:GetAttribute("At") - center).Magnitude
+		if away < gap then
+			nearest, gap = zone, away
+		end
+	end
+	if nearest and gap < 3 and nearest:GetAttribute("Who") == player.DisplayName then
+		return -- здесь уже отмечено
+	end
+	local all = zones:GetChildren()
+	if #all >= MANY then
+		all[1]:Destroy()
+	end
+	local zone = Instance.new("Configuration")
+	zone:SetAttribute("At", center)
+	zone:SetAttribute("Wide", WIDE)
+	zone:SetAttribute("Who", player.DisplayName)
+	-- Соседние шары того же игрока - одна нора с одной подписью
+	local same = nearest and nearest:GetAttribute("Who") == player.DisplayName
+	zone:SetAttribute("Hole", if same then nearest:GetAttribute("Hole") else game:GetService("HttpService"):GenerateGUID(false))
+	zone.Parent = zones
+end
+
 local last = {}
 local function dig(player, point)
 	local character = player.Character
@@ -115,6 +145,7 @@ local function dig(player, point)
 		return -- воду не копаем
 	end
 	terrain:FillBall(center, WIDE, Enum.Material.Air)
+	remember(player, center)
 	crumbs(point, -gap.Unit, COLORS[kinds[1][1][1]] or Color3.fromRGB(74, 58, 44))
 end
 api.onInput(function(player, kind, _, position)
