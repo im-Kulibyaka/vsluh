@@ -48,11 +48,14 @@ local function usual(character)
 			end
 		end
 	end
-	local pose = animate:FindFirstChild("pose") -- поза из купленного набора
-	if pose then
-		pose:Destroy()
+	for _, name in { "pose", "mood" } do -- поза из набора и «настроение» аватара: оно может сгибать всё тело
+		local extra = animate:FindFirstChild(name)
+		if extra then
+			changed = true
+			extra:Destroy()
+		end
 	end
-	character:SetAttribute("UsualMoves", if changed then "заменены" else "были стандартные")
+	character:SetAttribute("UsualMoves", if changed or character:GetAttribute("UsualMoves") == "заменены" then "заменены" else "были стандартные")
 end
 api.eachPlayer(function(player)
 	api.connect(player.CharacterAdded, usual)
