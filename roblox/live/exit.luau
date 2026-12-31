@@ -1,5 +1,6 @@
--- Меню владельца «Пещера»: вывести всех наружу и закрыть вход каменными плитами, которые поднимаются из пола.
+-- Меню владельца «Пещера»: вывести всех наружу, унести всех далеко от неё и закрыть вход каменными плитами, которые поднимаются из пола.
 -- Закрыта ли пещера, видно в атрибуте workspace.CaveClosed: пока закрыта, cave.luau ставит появившихся снаружи.
+-- Закрытое состояние запоминается и переходит на новые серверы.
 local api = ...
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -117,7 +118,7 @@ end
 local ground = RaycastParams.new()
 ground.FilterType, ground.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
 local spot = 0
-local function lead(player) -- поставить снаружи, спиной ко входу; каждому своё место
+local function lead(player, center) -- поставить снаружи, спиной ко входу, или вокруг center; каждому своё место
 	local character, root, humanoid = body(player)
 	if not character then
 		return false
@@ -128,6 +129,9 @@ local function lead(player) -- поставить снаружи, спиной �
 	end
 	spot += 1
 	local x, z = (spot % 5 - 2) * 8, -112 - (spot // 5 % 3) * 9
+	if center then
+		x, z = center.X + x, center.Z + (spot // 5 % 3 - 1) * 9
+	end
 	local hit = workspace:Raycast(Vector3.new(x, 200, z), Vector3.new(0, -300, 0), ground)
 	local y = (if hit then hit.Position.Y else FLOOR) + humanoid.HipHeight + root.Size.Y / 2 + 0.5
 	root.AssemblyLinearVelocity = Vector3.zero
@@ -144,6 +148,18 @@ local function empty()
 	return number
 end
 
+-- Всех вместе в случайное место далеко от пещеры, но не у самого края карты
+local FAR, SPREAD = 1300, 450
+local function away()
+	local angle, far = math.random() * 2 * math.pi, FAR + math.random() * SPREAD
+	local center, number = Vector3.new(math.cos(angle) * far, 0, math.sin(angle) * far), 0
+	for _, player in Players:GetPlayers() do
+		number += if lead(player, center) then 1 else 0
+	end
+	return number
+end
+
+local memory = game:GetService("DataStoreService"):GetDataStore("Live_v1")
 local function set(closed)
 	if closed == (workspace:GetAttribute("CaveClosed") == true) then
 		return
@@ -172,13 +188,14 @@ api.eachPlayer(function(owner)
 	if owner.UserId ~= game.CreatorId then
 		return
 	end
-	local gui, card = window("Cave", "ПЕЩЕРА", UDim2.fromOffset(250, 146))
+	local gui, card = window("Cave", "ПЕЩЕРА", UDim2.fromOffset(250, 182))
 	local function line(name, text, order)
 		return button(card, name, { Text = text, TextSize = 12, Position = UDim2.fromOffset(8, 34 + order * 36), Size = UDim2.new(1, -16, 0, 32) })
 	end
 	line("CaveOut", "ВЫВЕСТИ ВСЕХ", 0)
-	local door = line("CaveDoor", "", 1)
-	local both = line("CaveOutShut", "ВЫВЕСТИ ВСЕХ И ЗАКРЫТЬ", 2)
+	line("CaveFar", "ВСЕХ ДАЛЕКО ОТ ПЕЩЕРЫ", 1)
+	local door = line("CaveDoor", "", 2)
+	local both = line("CaveOutShut", "ВЫВЕСТИ ВСЕХ И ЗАКРЫТЬ", 3)
 	local note, till = "", 0
 	local function refresh()
 		local closed = workspace:GetAttribute("CaveClosed") == true
@@ -196,10 +213,18 @@ api.eachPlayer(function(owner)
 			if value == "CaveOutShut" then
 				set(true)
 			end
+		elseif value == "CaveFar" then
+			note, till = `Унесено: {away()}`, os.clock() + 3
 		elseif value == "CaveDoor" then
 			set(workspace:GetAttribute("CaveClosed") ~= true)
 		end
 		refresh()
+		if value == "CaveDoor" or value == "CaveOutShut" then
+			local ok, problem = pcall(memory.SetAsync, memory, "caveClosed", workspace:GetAttribute("CaveClosed") == true)
+			if not ok then
+				warn("[Пещера] не запомнилось:", problem)
+			end
+		end
 	end
 	api.onInput(press)
 	api.spawn(function()
@@ -213,5 +238,17 @@ api.eachPlayer(function(owner)
 	refresh()
 	panel(owner, card, "cave", "CaveToggle")
 	api.add(gui, owner:WaitForChild("PlayerGui"))
+end)
+api.spawn(function()
+	local ok, closed = pcall(memory.GetAsync, memory, "caveClosed")
+	if ok and closed then
+		set(true)
+		for _ = 1, 4 do -- кто успел появиться внутри, пока сервер запускался, того выводим
+			if workspace:GetAttribute("CaveClosed") and workspace.DistributedGameTime < 60 then
+				empty()
+			end
+			task.wait(2)
+		end
+	end
 end)
 return "Меню пещеры готово"
