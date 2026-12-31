@@ -320,6 +320,11 @@ local function arrive(player, character)
 	task.wait()
 	local stand = humanoid.HipHeight + root.Size.Y / 2
 	local place = Vector3.new(random:NextNumber(-5, 5), FLOOR + stand + 0.2, random:NextNumber(-3, 5))
+	if workspace:GetAttribute("CaveClosed") then -- вход закрыт (exit.luau): появляется снаружи
+		character:PivotTo(CFrame.lookAlong(Vector3.new(random:NextNumber(-16, 16), FLOOR + stand + 1.5, random:NextNumber(-130, -108)), -Vector3.zAxis))
+		setLevel(player, 0)
+		return
+	end
 	character:PivotTo(CFrame.lookAt(place, Vector3.new(at.X, place.Y, at.Z)))
 	setLevel(player, 1)
 end
