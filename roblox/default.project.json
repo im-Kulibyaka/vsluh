@@ -9,9 +9,10 @@
     "StarterPlayer": {
       "StarterPlayerScripts": { "Bridge": { "$path": "src/client" } }
     },
+    "ReplicatedStorage": { "Land": { "$path": "src/shared/Land.luau" } },
     "TextChatService": { "$properties": { "ChatVersion": "TextChatService" } },
     "Workspace": {
-      "$properties": { "StreamingEnabled": false },
+      "$properties": { "StreamingEnabled": false, "FallenPartsDestroyHeight": -1600 },
       "Terrain": { "$className": "Terrain", "$properties": { "Decoration": true, "GrassLength": 1 } },
       "Baseplate": {
         "$className": "Part",

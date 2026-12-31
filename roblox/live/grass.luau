@@ -1,14 +1,16 @@
 -- Земля: 4096 x 4096, холмы под травой и пещера на месте появления (костёр в ней ставит cave.luau).
 -- Стебельки включены в файле игры (Terrain.Decoration), их качает ветер.
--- Холмы считаются по шуму с постоянным числом SEED, поэтому на каждом сервере карта одинаковая.
+-- Форма земли в src/shared/Land. Вглубь порода идёт до отметки BOTTOM, под ней и по краям тонкий камень, который
+-- ничем не пробить, а ещё ниже плита с сеткой. Взрывы копают землю везде, кроме пещеры.
 local api = ...
 local Players = game:GetService("Players")
+local Land = require(game:GetService("ReplicatedStorage"):WaitForChild("Land", 5))
 local terrain = workspace.Terrain
 local base, spawn = workspace.Baseplate, workspace.SpawnLocation
 local before = { base = base.Position, color = terrain:GetMaterialColor(Enum.Material.Grass), wind = workspace.GlobalWind, look = spawn.Transparency, place = spawn.Position }
-local SEED, HEIGHT, HALF = 41.7, 92, 2048
-local GROUND = before.base.Y + base.Size.Y / 2 -- верх плиты; видимая земля на 2 выше
-local CAVE = 135 -- радиус холма с пещерой
+local GROUND, CAVE, HALF, BOTTOM = Land.GROUND, Land.CAVE, Land.HALF, Land.BOTTOM
+local heightAt, hollow = Land.height, Land.hollow
+local THIN = 4 -- толщина каменного слоя
 
 api.onStop(function()
 	terrain:Clear()
@@ -18,32 +20,44 @@ api.onStop(function()
 	workspace.GlobalWind = before.wind
 end)
 
-local function smooth(value)
-	value = math.clamp(value, 0, 1)
-	return value * value * (3 - 2 * value)
-end
-local function heightAt(x, z)
-	local far = math.sqrt(x * x + z * z)
-	local bumps = (math.noise(x / 75, z / 75, SEED + 9) + 0.5) * 4
-	if far < CAVE then
-		return GROUND + smooth((1 - far / CAVE) * 1.15) * 56 + bumps * smooth(1 - math.abs(far / CAVE - 0.5) * 2)
-	end
-	local hills = smooth((math.noise(x / 400, z / 400, SEED) + 0.12) / 0.7) * HEIGHT
-	return GROUND + (hills + bumps) * smooth((far - CAVE) / 200)
-end
--- Расстояние до пустоты пещеры: меньше нуля внутри. Зал и ход в сторону -Z, высотой под монстра.
-local function hollow(x, y, z)
-	local up = y - GROUND
-	local hall = (math.sqrt((x / 36) ^ 2 + ((up - 4) / 27) ^ 2 + (z / 36) ^ 2) - 1) * 27
-	local tunnel = math.huge
-	if z < -10 then
-		tunnel = (math.sqrt((x / 14) ^ 2 + ((up - 4) / 20) ^ 2) - 1) * 14
-	end
-	return math.min(hall, tunnel) + math.noise(x / 13, y / 13, z / 13) * 5
-end
-
 terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(74, 98, 48))
-base.Position = before.base - Vector3.new(0, 5, 0) -- плита остаётся опорой под травой
+base.Position = Vector3.new(0, BOTTOM - THIN - base.Size.Y / 2, 0)
+-- Непробиваемый слой: детали, а не рельеф, поэтому взрывы их не берут
+local shell = Instance.new("Folder")
+shell.Name = "Bedrock"
+local function slab(size, position)
+	local item = Instance.new("Part")
+	item.Name, item.Anchored, item.Locked, item.CastShadow = "Bedrock", true, true, false
+	item.Material, item.Color = Enum.Material.Slate, Color3.fromRGB(58, 58, 64)
+	item.TopSurface, item.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	item.Size, item.Position = size, position
+	item.Parent = shell
+end
+for _, x in { -1, 1 } do
+	for _, z in { -1, 1 } do
+		slab(Vector3.new(HALF, THIN, HALF), Vector3.new(x * HALF / 2, BOTTOM - THIN / 2, z * HALF / 2))
+	end
+end
+-- Стены чуть внутри края, сверху повторяют рельеф и наружу не торчат
+local WIDE, EDGE = 128, HALF - 14
+for along = -HALF + WIDE / 2, HALF, WIDE do
+	for _, side in { -EDGE, EDGE } do
+		for _, turned in { false, true } do
+			local peak = math.huge
+			for step = -WIDE / 2, WIDE / 2, 8 do
+				local x, z = along + step, side
+				peak = math.min(peak, if turned then heightAt(z, x) else heightAt(x, z))
+			end
+			local tall = peak - 1.5 - BOTTOM
+			slab(
+				if turned then Vector3.new(THIN, tall, WIDE) else Vector3.new(WIDE, tall, THIN),
+				if turned then Vector3.new(side, BOTTOM + tall / 2, along) else Vector3.new(along, BOTTOM + tall / 2, side)
+			)
+		end
+	end
+end
+shell.Parent = workspace
+api.add(shell)
 -- Невидимая твёрдая опора вровень с землёй: появившийся игрок стоит, пока телефон загружает карту
 spawn.Transparency, spawn.CanCollide = 1, true
 spawn.Position = Vector3.new(0, GROUND + 2 - spawn.Size.Y / 2, 0)
@@ -52,6 +66,45 @@ workspace.GlobalWind = Vector3.new(9, 0, 5)
 local CELL, CHUNK = 4, 64
 local SIDE = CELL * CHUNK
 local grass, air, rock, soil = Enum.Material.Grass, Enum.Material.Air, Enum.Material.Rock, Enum.Material.Ground
+
+-- Сразу вся толща слишком тяжела для телефона (зависает на полминуты), поэтому сначала земля строится до SHALLOW,
+-- а глубже, до самого камня, дорастает под тем местом, где копают: снаружи этого не видно
+local DEPTHS = { { 0, -32, soil }, { -32, -256, rock }, { -256, -640, Enum.Material.Slate }, { -640, BOTTOM, Enum.Material.Basalt } } -- верх, низ, порода
+local SHALLOW, STEP, AHEAD = -64, 128, 110
+local bottoms = {} -- кусок карты -> докуда построен
+local function deepen(cx, cz, goal)
+	local key = Vector3.new(cx, 0, cz) -- Vector2 ключом таблицы быть не может
+	local from = bottoms[key] or 0
+	goal = math.max(goal, BOTTOM)
+	if goal >= from then
+		return
+	end
+	bottoms[key] = goal
+	for _, layer in DEPTHS do
+		local high, low = math.min(layer[1], from), math.max(layer[2], goal)
+		if high > low then
+			terrain:FillBlock(CFrame.new(cx + SIDE / 2, (high + low) / 2, cz + SIDE / 2), Vector3.new(SIDE, high - low, SIDE), layer[3])
+		end
+	end
+end
+local function piece(x, z)
+	return math.clamp(x // SIDE * SIDE, -HALF, HALF - SIDE), math.clamp(z // SIDE * SIDE, -HALF, HALF - SIDE)
+end
+local function digging(at, margin) -- земли под этим местом должно хватать с запасом
+	if at.Y - margin > SHALLOW then
+		return
+	end
+	local goal = (at.Y - margin) // STEP * STEP
+	for _, x in { -60, 60 } do
+		for _, z in { -60, 60 } do
+			local cx, cz = piece(at.X + x, at.Z + z)
+			if bottoms[Vector3.new(cx, 0, cz)] then -- ещё не построенный кусок не трогаем
+				deepen(cx, cz, goal)
+			end
+		end
+	end
+end
+
 local STONE = { [rock] = Color3.fromRGB(88, 84, 82), [Enum.Material.Slate] = Color3.fromRGB(66, 67, 74), [Enum.Material.Basalt] = Color3.fromRGB(44, 44, 50), [soil] = Color3.fromRGB(84, 70, 56), [Enum.Material.Mud] = Color3.fromRGB(62, 50, 42) }
 local stoneBefore = {}
 for material, color in STONE do
@@ -89,6 +142,7 @@ local function build(cx, cz)
 		end
 	end
 	top = math.max(top, high)
+	deepen(cx, cz, SHALLOW)
 	local caved = math.abs(cx + SIDE / 2) <= SIDE and math.abs(cz + SIDE / 2) <= SIDE
 	local first = if caved then 0 else math.floor(low / CELL) -- ниже этого слоя сплошная земля
 	local layers = math.ceil(high / CELL) + 1 - first
@@ -137,24 +191,50 @@ table.sort(order, function(a, b)
 	return (a + Vector2.one * SIDE / 2).Magnitude < (b + Vector2.one * SIDE / 2).Magnitude
 end)
 
--- Страховка: кто оказался под землёй (например, телефон ещё не загрузил холмы), того поднимаем наверх,
--- а с края карты возвращаем.
+-- Взрывы роют ямы, но стены и пол пещеры остаются целыми
+api.connect(workspace.DescendantAdded, function(item)
+	if not item:IsA("Explosion") then
+		return
+	end
+	local kind = item.ExplosionType
+	local function check()
+		local at = item.Position
+		local near = hollow(at.X, math.max(at.Y, GROUND + 4), at.Z)
+		local cave = at.X ^ 2 + at.Z ^ 2 < (CAVE + 20) ^ 2 and at.Y > GROUND - 20 - item.BlastRadius and near < item.BlastRadius + 8
+		item.ExplosionType = if cave then Enum.ExplosionType.NoCraters else kind
+	end
+	check()
+	task.defer(function()
+		check()
+		digging(item.Position, AHEAD + item.BlastRadius)
+	end) -- место взрыва могут назначить строчкой позже
+end)
+
+-- Страховка: кто застрял в толще земли (например, телефон ещё не загрузил рельеф) или провалился под дно, того
+-- поднимаем наверх, а с края карты возвращаем. В вырытых ямах быть можно.
+local function solid(point)
+	local cell = Vector3.new(point.X // 4, point.Y // 4, point.Z // 4) * 4
+	local _, amount = terrain:ReadVoxels(Region3.new(cell, cell + Vector3.new(4, 8, 4)), 4)
+	return amount[1][1][1] > 0.95 and amount[1][2][1] > 0.95
+end
 api.spawn(function()
 	while true do
 		for _, player in Players:GetPlayers() do
 			local character = player.Character
 			local root = character and character:FindFirstChild("HumanoidRootPart")
 			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-			if root and humanoid then
+			if root and humanoid and root:IsDescendantOf(workspace) and root.AssemblyRootPart == root then
 				local at = root.Position
 				local x, z = math.clamp(at.X, 20 - HALF, HALF - 20), math.clamp(at.Z, 20 - HALF, HALF - 20)
-				-- Под холмом с пещерой быть можно, поэтому там земля — это пол пещеры
-				local ground = if x * x + z * z < CAVE * CAVE then GROUND else heightAt(x, z)
-				local feet = at.Y - root.Size.Y / 2 - humanoid.HipHeight
-				local buried = feet < ground - 4 and at.Y > GROUND - 200
+				digging(at, AHEAD)
+				local cx, cz = piece(x, z)
+				local floor = bottoms[Vector3.new(cx, 0, cz)]
+				local buried = floor and at.Y < floor or at.Y < 400 and solid(at)
 				if buried or x ~= at.X or z ~= at.Z then
+					local cave = x * x + z * z < CAVE * CAVE and hollow(x, GROUND + 4, z) < 0
+					local feet = at.Y - root.Size.Y / 2 - humanoid.HipHeight
 					root.AssemblyLinearVelocity = Vector3.zero
-					local lift = if buried then ground + 6 - feet else 0
+					local lift = if buried then (if cave then GROUND else heightAt(x, z)) + 6 - feet else 0
 					character:PivotTo(root.CFrame + Vector3.new(x - at.X, lift, z - at.Z))
 				end
 			end
@@ -174,4 +254,4 @@ for index, corner in order do
 		slice = os.clock()
 	end
 end
-return `Карта {HALF * 2} x {HALF * 2}, самый высокий холм {math.round(top - GROUND)}, построена за {math.round((os.clock() - began) * 10) / 10} с`
+return `Карта {HALF * 2} x {HALF * 2}, вглубь {GROUND - BOTTOM}, самый высокий холм {math.round(top - GROUND)}, построена за {math.round((os.clock() - began) * 10) / 10} с`

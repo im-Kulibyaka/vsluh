@@ -1,5 +1,5 @@
 -- Меню владельца «Гиры»: поиск гиров (оружие, машины, вещи) в каталоге Roblox и выдача любому игроку прямо в игре, без покупки.
--- Гир кладётся в рюкзак и возвращается после гибели; действует до выхода игрока с сервера. Взрывы гиров карту не портят.
+-- Гир кладётся в рюкзак и возвращается после гибели; действует до выхода игрока с сервера.
 local api = ...
 local AvatarEditor = game:GetService("AvatarEditorService")
 local InsertService = game:GetService("InsertService")
@@ -134,14 +134,6 @@ local function takeBack(player) -- забрать всё выданное
 		end
 	end
 end
-
--- Взрывы гиров выбивали ямы в земле: силу по игрокам оставляем, рельеф не трогаем
-local function calm(item)
-	if item:IsA("Explosion") then
-		item.ExplosionType = Enum.ExplosionType.NoCraters
-	end
-end
-api.connect(workspace.DescendantAdded, calm)
 
 local form = remote("CatalogForm")
 api.eachPlayer(function(owner)

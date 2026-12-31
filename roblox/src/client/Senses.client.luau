@@ -20,6 +20,9 @@ local shared: { [string]: any } = {} -- общее значение с серв�
 local placed: { [string]: any } = {} -- что последним поставили сами
 local hidden: { [string]: boolean } = {}
 local applying = false
+local Land = require(ReplicatedStorage:WaitForChild("Land")) :: any
+local deep = 0 -- 1 под землёй: там туман непроглядный всегда, у всех и при любых настройках
+local BURIED = { FogStart = 0, FogEnd = 13, FogColor = Color3.fromRGB(16, 15, 15) }
 local clear = 0 -- 0 в гуще тумана .. 1 над ним, см. ниже
 
 local CLEAR_VIEW = 9000
@@ -27,6 +30,11 @@ local function apply(name: string)
 	local value = if wanted[name] ~= nil then wanted[name] else shared[name]
 	if name == "FogEnd" and clear > 0 and value < CLEAR_VIEW then
 		value *= (CLEAR_VIEW / value) ^ clear
+	end
+	if deep > 0 and BURIED[name] ~= nil then
+		value = if name == "FogColor" then value:Lerp(BURIED.FogColor, deep)
+			elseif name == "FogEnd" then math.min(value, value * (BURIED.FogEnd / math.max(value, 1)) ^ deep)
+			else value * (1 - deep)
 	end
 	applying = true -- сигнал об изменении может прийти прямо во время записи
 	lighting[name] = value
@@ -39,7 +47,7 @@ for name in ALLOWED do
 	Lighting:GetPropertyChangedSignal(name):Connect(function()
 		if not applying and lighting[name] ~= placed[name] then
 			shared[name] = lighting[name]
-			if wanted[name] ~= nil or name == "FogEnd" and clear > 0 then
+			if wanted[name] ~= nil or name == "FogEnd" and clear > 0 or deep > 0 then
 				apply(name)
 			end
 		end
@@ -111,9 +119,38 @@ local function smooth(value: number): number
 	value = math.clamp(value, 0, 1)
 	return value * value * (3 - 2 * value)
 end
+-- Коробка цвета тумана вокруг камеры: из ямы не видно неба
+local walls: { BasePart } = {}
+local function burrow(at: Vector3)
+	local now = Land.deep(at)
+	if math.abs(now - deep) > 0.002 or (now == 0 or now == 1) and now ~= deep then
+		deep = now
+		for name in BURIED do
+			apply(name)
+		end
+	end
+	if deep > 0 and #walls == 0 then
+		for _, way in Enum.NormalId:GetEnumItems() do
+			local side = Vector3.fromNormalId(way)
+			local part = Instance.new("Part")
+			part.Name, part.Anchored, part.CastShadow = "DeepFog", true, false
+			part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
+			part.Material, part.Size = Enum.Material.SmoothPlastic, Vector3.one * 82 - side:Abs() * 81
+			part:SetAttribute("Side", side * 40)
+			table.insert(walls, part)
+		end
+	end
+	for _, part in walls do
+		part.Parent = if deep > 0 then workspace.CurrentCamera else nil
+		part.Position, part.Transparency, part.Color = at + part:GetAttribute("Side") :: any, 1 - deep, Lighting.FogColor
+	end
+	Report.deep = math.round(deep * 100) / 100
+end
 RunService:BindToRenderStep("FogHeight", Enum.RenderPriority.Camera.Value + 5, function()
 	local top, amount = workspace:GetAttribute("FogTop"), workspace:GetAttribute("FogAmount") or 0
-	local high = (workspace.CurrentCamera :: Camera).CFrame.Position.Y
+	local eye = (workspace.CurrentCamera :: Camera).CFrame.Position
+	local high = eye.Y
+	burrow(eye)
 	local now = if type(top) == "number" and amount > 0 then smooth((high / top - 0.25) / 0.85) else 0
 	if now == 0 and clear == 0 then
 		return
