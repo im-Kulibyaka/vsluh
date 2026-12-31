@@ -3,12 +3,11 @@
 local api = ...
 local Players = game:GetService("Players")
 local InsertService = game:GetService("InsertService")
-local DAMAGE, PAUSE, SCALE = 80, 0.9, 0.34
-local LONG, SPIKE = 1.6, 3.2 -- во сколько раз вытянуто тело, длина шипа
-local SPEED, DASH, TIP = 95, 240, 4.2 -- полёт, рывок, докуда от середины тела достаёт шип (читает src/client/Stinger)
-local BEE = 3126989769 -- BeeMount, Roblox: тело и два отдельных крыла
+local DAMAGE, PAUSE = 80, 0.9
+local SCALE, SPIKE = 0.11, 3.6 -- размер тела и длина хоботка
+local SPEED, DASH, TIP = 95, 240, 4.8 -- полёт, рывок, докуда от середины тела достаёт хоботок (читает src/client/Stinger)
+local MOSQUITO = 70854377 -- Giant Mosquito, Hypermatter: без скриптов, взят владельцем в инвентарь, иначе не загрузится
 local BUZZ = "rbxassetid://122874011826341"
-local BLACK = Color3.fromRGB(24, 20, 24)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -23,54 +22,63 @@ api.add(remote, remotes)
 -- Заготовка тела: смотрит вперёд (-Z), середина в начале координат
 local source
 for attempt = 1, 4 do
-	local ok, result = pcall(InsertService.LoadAsset, InsertService, BEE)
+	local ok, result = pcall(InsertService.LoadAsset, InsertService, MOSQUITO)
 	if ok then
-		source = result:FindFirstChild("BeeMount")
+		source = result
 		break
 	elseif attempt == 4 then
-		error(`Тело не загрузилось: {result}`, 0)
+		error(`Комар не загрузился: {result}`, 0)
 	end
 	task.wait(attempt)
 end
 local shape = Instance.new("Model")
 shape.Name = "Stinger"
 do
-	local trunk, face = source.Torso, source.Head
-	-- у этой модели голова впереди: по ней узнаём, куда она смотрит
-	local ahead = (face.Position - trunk.Position) * Vector3.new(1, 0, 1)
-	local center = CFrame.lookAlong(trunk.Position, ahead.Unit)
-	for _, name in { "Torso", "LeftWing", "RightWing" } do
-		local part = source[name]:Clone()
-		for _, item in part:GetChildren() do
-			item:Destroy()
+	-- Глаза и тело лежат вдоль оси X модели, глаза впереди
+	local eyes, bodies, spike = {}, {}, nil
+	for _, part in source:GetDescendants() do
+		local mesh = part:IsA("BasePart") and part:FindFirstChildOfClass("SpecialMesh")
+		if not mesh then
+			continue
+		elseif part.Size == Vector3.new(3, 3, 3) then
+			table.insert(eyes, part)
+		elseif mesh.MeshType == Enum.MeshType.Sphere and part.Transparency == 0 then
+			table.insert(bodies, part)
+		elseif mesh.MeshType == Enum.MeshType.FileMesh and (not spike or part.Position.X > spike.Position.X) then
+			spike = part -- самый передний конус, остальные - когти
 		end
-		local at = center:ToObjectSpace(source[name].CFrame)
-		part.Name = if name == "Torso" then "Trunk" else name
-		part.Size *= if name == "Torso" then Vector3.new(SCALE, SCALE, SCALE * LONG) else Vector3.one * SCALE
-		part.TextureID = "" -- без весёлой раскраски
-		part.Color = if name == "Torso" then BLACK else Color3.fromRGB(120, 60, 60)
-		part.Material = if name == "Torso" then Enum.Material.Slate else Enum.Material.Glass
-		part.Transparency = if name == "Torso" then 0 else 0.45
-		part:SetAttribute("At", at.Rotation + at.Position * SCALE)
-		part.Parent = shape
 	end
-	local length = trunk.Size.Z * SCALE * LONG
-	local function add(name, size, at, color, material)
-		local part = Instance.new("Part")
-		part.Name, part.Size, part.Color, part.Material = name, size, color, material
-		part:SetAttribute("At", at)
-		part.Parent = shape
-		return part
+	local face, middle = (eyes[1].Position + eyes[2].Position) / 2, Vector3.zero
+	for _, part in bodies do
+		middle += part.Position / #bodies
 	end
-	local spike = add("Spike", Vector3.new(0.2, SPIKE, 0.2), CFrame.new(0, -0.1, -length / 2 - SPIKE / 2 + 0.35) * CFrame.Angles(-math.pi / 2, 0, 0), Color3.fromRGB(150, 145, 150), Enum.Material.Metal)
-	local mesh = Instance.new("SpecialMesh") -- тот же острый конус, что у игл головы
-	mesh.MeshType, mesh.MeshId, mesh.Scale, mesh.Parent = Enum.MeshType.FileMesh, "rbxassetid://1033714", Vector3.new(0.24, SPIKE / 0.75, 0.24), spike
-	for _, side in { -1, 1 } do
-		local eye = add("Eye", Vector3.one * 0.28, CFrame.new(side * 0.34, 0.2, -length / 2 + 0.25), Color3.fromRGB(255, 30, 20), Enum.Material.Neon)
-		eye.Shape = Enum.PartType.Ball
+	local center = CFrame.lookAlong(Vector3.new(middle.X, middle.Y, face.Z), Vector3.xAxis)
+	local front = center:PointToObjectSpace(face) * SCALE
+	for _, piece in source:GetDescendants() do
+		if piece:IsA("BasePart") then
+			local part = piece:Clone()
+			local mesh = part:FindFirstChildOfClass("SpecialMesh")
+			local at = center:ToObjectSpace(piece.CFrame)
+			at = at.Rotation + at.Position * SCALE
+			part.Name, part.Size = "Body", piece.Size * SCALE
+			if mesh and mesh.MeshType == Enum.MeshType.FileMesh then
+				mesh.Scale *= SCALE -- у чужой сетки размер свой, от детали не зависит
+			end
+			if piece == spike then
+				part.Name, part.Size = "Spike", Vector3.new(0.2, SPIKE, 0.2)
+				mesh.Scale = Vector3.new(mesh.Scale.X, SPIKE / 0.75, mesh.Scale.Z) -- высота этой сетки 0.75
+				at = CFrame.new(0, front.Y - 0.2, front.Z - SPIKE / 2 + 0.1) * CFrame.Angles(-math.pi / 2, 0, 0)
+			elseif piece.Transparency > 0 then -- крыло машет вокруг нижнего конца, он у спины
+				local ends = { at * Vector3.new(0, 0, part.Size.Z / 2), at * Vector3.new(0, 0, -part.Size.Z / 2) }
+				part.Name = "Wing"
+				part:SetAttribute("Hinge", if ends[1].Y < ends[2].Y then ends[1] else ends[2])
+			end
+			part:SetAttribute("At", at)
+			part.Parent = shape
+		end
 	end
 end
-source.Parent:Destroy()
+source:Destroy()
 for _, part in shape:GetChildren() do
 	part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery, part.Massless, part.CastShadow = false, false, false, false, true, false
 end

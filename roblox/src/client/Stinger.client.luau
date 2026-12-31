@@ -147,13 +147,12 @@ end)
 RunService.Heartbeat:Connect(function()
 	for _, other in Players:GetPlayers() do
 		local model = other.Character and other.Character:FindFirstChild("Stinger")
-		for name, side in { LeftWing = 1, RightWing = -1 } do
-			local wing = model and model:FindFirstChild(name)
-			local weld, at = wing and wing:FindFirstChild("Hold") :: Weld?, wing and wing:GetAttribute("At") :: any
-			if weld and at then
-				-- машет вокруг места крепления у тела
-				local base = Vector3.new(0, at.Position.Y, at.Position.Z)
-				weld.C0 = CFrame.new(base) * CFrame.Angles(0, 0, (side :: any) * math.sin(os.clock() * 70) * 0.7) * CFrame.new(-base) * at
+		for _, wing in if model then model:GetChildren() else {} do
+			local hinge = wing:GetAttribute("Hinge") :: any
+			local weld, at = wing:FindFirstChild("Hold") :: Weld?, wing:GetAttribute("At") :: any
+			if hinge and weld and at then
+				local side = if at.Position.X > hinge.X then 1 else -1
+				weld.C0 = CFrame.new(hinge) * CFrame.Angles(0, 0, side * (math.sin(os.clock() * 70) * 0.5 - 0.15)) * CFrame.new(-hinge) * at
 			end
 		end
 	end
