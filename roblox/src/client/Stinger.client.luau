@@ -9,9 +9,8 @@ local UserInputService = game:GetService("UserInputService")
 
 local Report = require(script.Parent:WaitForChild("Gait")) :: any
 local player = Players.LocalPlayer
-local SPEED, DASH = 62, 170
 local SEEK, CONE = 150, 0.45 -- на сколько шагов берёт на прицел и насколько в стороне от взгляда
-local BODY, TIP = 1.3, 3.2 -- радиус тела для столкновений, докуда достаёт остриё
+local BODY = 1.3 -- радиус тела для столкновений
 
 local mark: Highlight? = nil
 local target: Model? = nil
@@ -72,7 +71,7 @@ local function stab()
 	end
 end
 
-RunService:BindToRenderStep("Stinger", Enum.RenderPriority.Camera.Value + 2, function(delta)
+RunService:BindToRenderStep("Stinger", Enum.RenderPriority.Camera.Value + 2, function(delta: number)
 	local character, camera = player.Character, workspace.CurrentCamera
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local motor = root and root:FindFirstChild("StingFly") :: LinearVelocity?
@@ -88,6 +87,8 @@ RunService:BindToRenderStep("Stinger", Enum.RenderPriority.Camera.Value + 2, fun
 		local module = player:WaitForChild("PlayerScripts"):FindFirstChild("PlayerModule")
 		controls = module and (require :: any)(module):GetControls()
 	end
+	-- Скорость, рывок и длину шипа задаёт live/stinger.luau
+	local SPEED, DASH, TIP = motor:GetAttribute("Speed") :: any or 95, motor:GetAttribute("Dash") :: any or 240, motor:GetAttribute("Tip") :: any or 4.2
 	local look = camera.CFrame.LookVector
 	seek(root, look)
 	local stick = if controls then controls:GetMoveVector() else Vector3.zero
