@@ -681,6 +681,24 @@ local function morph(player, kind, humanoid, root)
 	end
 	pace()
 	form:GetPropertyChangedSignal("WalkSpeed"):Connect(pace)
+	-- После удара о землю модуль закрепляет монстра на 3,6 секунды и не даёт поворачиваться: снимаем сразу
+	local function loose()
+		if os.clock() < (info.free or 0) then
+			if trunk and trunk.Anchored then
+				trunk.Anchored = false
+				trunk:SetNetworkOwner(player)
+			end
+			form.AutoRotate = true
+		end
+	end
+	if trunk then
+		trunk:GetPropertyChangedSignal("Anchored"):Connect(loose)
+	end
+	form:GetPropertyChangedSignal("AutoRotate"):Connect(function()
+		if not form.AutoRotate and trunk and os.clock() < (info.free or 0) then
+			loose()
+		end
+	end)
 	putBack(character, ground, facing) -- cave.luau переносит нового персонажа на место появления
 	-- Модуль появляется невидимым
 	local veil = character:FindFirstChild("invis")
