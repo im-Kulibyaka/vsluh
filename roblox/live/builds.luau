@@ -3,6 +3,7 @@ local api = ...
 local PARTS = {
 	{ at = Vector3.new(367.86505, 94.4172, 454.34628), size = Vector3.new(4, 3, 3), color = "a3a2a5" },
 	{ at = Vector3.new(182.11499, -0.67557, 52.39647), size = Vector3.new(29, 11, 2), color = "002060", texture = Enum.NormalId.Front },
+	{ at = Vector3.new(1.50857, 3, -105.71884), size = Vector3.new(2, 2, 2), color = "a3a2a5" },
 	{
 		class = "WedgePart", at = Vector3.new(5.71806, -23.5, 2.36586), turn = CFrame.Angles(math.rad(90), 0, 0),
 		size = Vector3.new(4, 1, 11), color = "a3a2a5", light = { Range = 16, Angle = 90, Brightness = 100, Face = Enum.NormalId.Front },
