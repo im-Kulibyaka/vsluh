@@ -1,4 +1,4 @@
--- Вид от первого лица (камера приближена до упора): видно всё своё тело, у людей ещё и руки перед собой. Обычно Roblox в этом виде прячет персонажа
+-- Вид от первого лица (камера приближена до упора): видно всё своё тело. Обычно Roblox в этом виде прячет персонажа
 -- и держит камеру на высоте головы человека; здесь камера встаёт туда, где глаза у самого монстра, чуть впереди лица.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -51,31 +51,6 @@ local function worn(item: Instance): boolean
 	return accessory ~= nil and ON_HEAD[accessory.AccessoryType.Name] == true
 end
 
--- Руки человека: приподняты, чтобы попадали в кадр. Меняется только на своём экране. Занятая предметом рука не трогается
-local ARMS = { { "LeftUpperArm", "LeftShoulder", 48, 9 }, { "LeftLowerArm", "LeftElbow", 42, 0 }, { "RightUpperArm", "RightShoulder", 48, -9 }, { "RightLowerArm", "RightElbow", 42, 0 } }
-local raise = 0 -- 0 опущены .. 1 подняты
-local human = false
-local written: { [Instance]: { raw: CFrame, put: CFrame } } = {}
-RunService.Stepped:Connect(function(_, delta)
-	raise += ((if human then 1 else 0) - raise) * (1 - math.exp(-delta * 10))
-	local character = player.Character
-	if raise < 0.01 or not character or character:GetAttribute("Pose") then
-		table.clear(written)
-		return
-	end
-	local busy = character:FindFirstChildOfClass("Tool") ~= nil
-	for _, arm in ARMS do
-		local part = character:FindFirstChild(arm[1])
-		local joint: any = part and part:FindFirstChild(arm[2])
-		if joint and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) and not (busy and arm[1]:sub(1, 5) == "Right") then
-			local last, now = written[joint], joint.Transform
-			local raw = if last and now:FuzzyEq(last.put, 1e-4) then last.raw else now -- анимация сустав не трогала
-			joint.Transform = CFrame.Angles(math.rad(arm[3] * raise), 0, math.rad(arm[4] * raise)) * raw
-			written[joint] = { raw = raw, put = joint.Transform }
-		end
-	end
-end)
-
 RunService:BindToRenderStep("FirstBody", Enum.RenderPriority.Last.Value + 1, function(delta)
 	local character, camera = player.Character, workspace.CurrentCamera
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -85,12 +60,10 @@ RunService:BindToRenderStep("FirstBody", Enum.RenderPriority.Last.Value + 1, fun
 	local mine = camera and camera.CameraSubject and character and (camera.CameraSubject :: Instance):IsDescendantOf(character)
 	if not character or not root or not humanoid or not camera or not close or not mine or humanoid.Health <= 0 then
 		release()
-		human = false
 		place, Gait.first = nil, nil
 		return
 	end
 	local monster = player:GetAttribute("IsMonster")
-	human = not monster
 	local flat = camera.CFrame.LookVector * Vector3.new(1, 0, 1)
 	flat = if flat.Magnitude > 0.05 then flat.Unit else root.CFrame.LookVector
 	if player:GetAttribute("MonsterKind") ~= "head" and not root.Anchored and not humanoid.PlatformStand and not humanoid.Sit then

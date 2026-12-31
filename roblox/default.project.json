@@ -7,6 +7,7 @@
       "Live": { "$path": "src/server" }
     },
     "StarterPlayer": {
+      "$properties": { "UserEmotesEnabled": false },
       "StarterPlayerScripts": { "Bridge": { "$path": "src/client" } }
     },
     "ReplicatedStorage": { "Land": { "$path": "src/shared/Land.luau" } },
