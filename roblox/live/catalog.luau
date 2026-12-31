@@ -112,7 +112,7 @@ end
 local SET = {
 	69499437, 73829193, 80661504, 80597060, 93136802, 99119240, -- Azure, Grimgold, Chartreuse, Fake Chartreuse, Amethyst, Crimson
 	108158379, 120307951, 139577901, 159229806, 233520257, 2544549379, -- Ivory, Noir, Festive, Rainbow, Joyful, Fall
-	130113146, 78730532, 129471121, 89487934, 225921000, -- Hyperlaser Gun, Body Swap Potion, Trololo Cape, Medusa Head, Rainbow Magic Carpet
+	130113146, 78730532, 129471121, 89487934, 225921000, 718245473, -- Hyperlaser Gun, Body Swap Potion, Trololo Cape, Medusa Head, Rainbow Magic Carpet, TechnoWizard Staff
 }
 -- Второй набор: известные мечи Roblox. Мечей Periastron выпущено ровно 12, все они в первом
 local SWORDS = {
@@ -121,6 +121,7 @@ local SWORDS = {
 	341110180, 1340206957, 1033136271, 501941714, 1678314358, -- Rainbow Omega Katana, Black Hole Sword, Interplanetary Light Sword, Kernel Panic Katana, Crystal Blade
 	99199463, 64220933, 105351545, 103359953, 62350883, 743691009, 834681176, 2845994810, -- Frost, Ghostfire, Dragon's Blaze, Shadow, Ancalagon, Blue LAZER, Red LAZER, Valkyrie
 }
+local BROKEN = { [718245473] = true } -- свой скрипт не работает, вместо него staff.luau
 local tools = {}
 local function gear(player, item)
 	if not tools[item.id] then
@@ -132,6 +133,13 @@ local function gear(player, item)
 		tool.Parent = nil
 		tool:SetAttribute("Given", true)
 		tool:SetAttribute("GearId", item.id)
+		if BROKEN[item.id] then
+			for _, part in tool:GetChildren() do
+				if part:IsA("LuaSourceContainer") then
+					part:Destroy()
+				end
+			end
+		end
 		tools[item.id] = tool
 	end
 	for _, place in { player:FindFirstChildOfClass("Backpack"), player:FindFirstChild("StarterGear") } do -- из StarterGear предмет вернётся после гибели
