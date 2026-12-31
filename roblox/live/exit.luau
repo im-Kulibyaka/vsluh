@@ -1,4 +1,4 @@
--- Меню владельца «Пещера»: вывести всех наружу, унести всех далеко от неё и закрыть вход каменными плитами, которые поднимаются из пола.
+-- Меню владельца «Пещера»: вывести всех наружу, унести всех, кроме себя, далеко от неё и закрыть вход каменными плитами, которые поднимаются из пола.
 -- Закрыта ли пещера, видно в атрибуте workspace.CaveClosed: пока закрыта, cave.luau ставит появившихся снаружи.
 -- Закрытое состояние запоминается и переходит на новые серверы.
 local api = ...
@@ -148,13 +148,13 @@ local function empty()
 	return number
 end
 
--- Всех вместе в случайное место далеко от пещеры, но не у самого края карты
+-- Всех, кроме владельца, вместе в случайное место далеко от пещеры, но не у самого края карты
 local FAR, SPREAD = 1300, 450
 local function away()
 	local angle, far = math.random() * 2 * math.pi, FAR + math.random() * SPREAD
 	local center, number = Vector3.new(math.cos(angle) * far, 0, math.sin(angle) * far), 0
 	for _, player in Players:GetPlayers() do
-		number += if lead(player, center) then 1 else 0
+		number += if player.UserId ~= game.CreatorId and lead(player, center) then 1 else 0
 	end
 	return number
 end
@@ -193,7 +193,7 @@ api.eachPlayer(function(owner)
 		return button(card, name, { Text = text, TextSize = 12, Position = UDim2.fromOffset(8, 34 + order * 36), Size = UDim2.new(1, -16, 0, 32) })
 	end
 	line("CaveOut", "ВЫВЕСТИ ВСЕХ", 0)
-	line("CaveFar", "ВСЕХ ДАЛЕКО ОТ ПЕЩЕРЫ", 1)
+	line("CaveFar", "ВСЕХ, КРОМЕ МЕНЯ, ДАЛЕКО", 1)
 	local door = line("CaveDoor", "", 2)
 	local both = line("CaveOutShut", "ВЫВЕСТИ ВСЕХ И ЗАКРЫТЬ", 3)
 	local note, till = "", 0
