@@ -134,6 +134,8 @@ api.eachPlayer(function(player)
 		round(item, 9)
 		lights[item] = info[3] or ""
 	end
+	-- Только пока вы вендиго; действие в monster.luau
+	local size, harm = slider(7, "WendigoSize", "Размер", 50), slider(8, "WendigoDamage", "Урон", 50)
 	local espRow, esp = row(card, 10, "EspToggle", "ESP")
 
 	-- Окна: voice.luau, catalog.luau, exit.luau, kick.luau, scare.luau; MapReset - действие, его выполняет grass.luau
@@ -182,6 +184,10 @@ api.eachPlayer(function(player)
 				else player:GetAttribute("MonsterKind") == kind
 			item.BackgroundColor3, item.BackgroundTransparency = if on then LIGHT else DARK, if on then 0.15 else 0.5
 			item.TextColor3 = if on then DARK else TEXT
+		end
+		for _, item in { size, harm } do
+			item:SetAttribute("Value", workspace:GetAttribute(item.Name) or 50)
+			item.Visible = player:GetAttribute("MonsterKind") == "wendigo"
 		end
 		esp(player:GetAttribute("EspOn"))
 		espRow.Visible = player:GetAttribute("IsMonster") == true

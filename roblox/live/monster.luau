@@ -62,6 +62,17 @@ local BONES = {
 
 local CAMERA = 0.5 -- люди смотрят от первого лица (camera.luau), камера у них в голове
 local BODY = 4 -- половина толщины монстра: его заметят по ближайшему краю
+-- Ползунки вендиго в меню: 50 - обычный. Размер 0 - вдвое меньше, 100 - вдвое больше; урон 0 - никакого, 100 - втрое
+local TUNES = { WendigoSize = "wendigoSize", WendigoDamage = "wendigoDamage" }
+for name in TUNES do
+	workspace:SetAttribute(name, 50)
+end
+local function sizeOf(info)
+	return if info.kind == "wendigo" then 2 ^ ((workspace:GetAttribute("WendigoSize") - 50) / 50) else 1
+end
+local function harm(info, amount)
+	return if info.kind == "wendigo" then amount * (workspace:GetAttribute("WendigoDamage") / 50) ^ 1.585 else amount
+end
 local state = {} -- игрок -> { original, active, busy, acting, joints }
 
 local function sound(root, id, volume)
@@ -239,6 +250,11 @@ local REACH = {
 local HOLD = { Waist = { -8, 8, 0 }, Neck = { 6, -8, 0 }, RightShoulder = { 78, 0, 6 }, RightElbow = { 34, 0, 0 }, RightWrist = { -8, 0, 0 } }
 local SWING = { Waist = { 10, -34, 0 }, RightShoulder = { 128, 0, 34 }, RightElbow = { 62, 0, 0 }, RightWrist = { 0, 0, 0 } }
 local TOSS = { Waist = { -30, 26, 0 }, RightShoulder = { 74, 0, -8 }, RightElbow = { 4, 0, 0 }, RightWrist = { -20, 0, 0 } }
+-- Добивание: заносит левую лапу над схваченным и бьёт в голову
+local FINISH_BACK = { Waist = { 4, -6, 0 }, Neck = { 20, -4, 0 }, RightShoulder = HOLD.RightShoulder, RightElbow = HOLD.RightElbow, RightWrist = HOLD.RightWrist,
+	LeftShoulder = { 158, 0, -18 }, LeftElbow = { 58, 0, 0 }, LeftWrist = { 24, 0, 0 } }
+local FINISH_HIT = { Waist = { -16, 14, 0 }, Neck = { -4, -10, 0 }, RightShoulder = HOLD.RightShoulder, RightElbow = HOLD.RightElbow, RightWrist = HOLD.RightWrist,
+	LeftShoulder = { 78, 0, 14 }, LeftElbow = { 4, 0, 0 }, LeftWrist = { -18, 0, 0 } }
 local HOLD_TIME, THROW_DAMAGE = 12, 20
 local GRIP = Vector3.new(3.4, 1.4, -11)
 -- Конечности Locust: руки и ноги длиннее (src/client/Reach); RAISE - насколько выше стало тело
@@ -391,6 +407,8 @@ local function refresh(player)
 		local hands = info.active and not KINDS[info.kind].float -- у головы свои кнопки (live/head.luau)
 		gui.MonsterGrab.Visible = hands and (not info.skin or info.held ~= nil) -- Locust не хватает, только бросает проткнутого
 		gui.MonsterGrab.Text = if info.held then "БРОСИТЬ" else "СХВАТИТЬ"
+		gui.MonsterFinish.Visible = info.active and info.kind == "wendigo" and info.held ~= nil
+		gui.MonsterFinish.BackgroundTransparency = if info.acting then 0.8 else 0.5
 		gui.MonsterHead.Visible = info.active and info.held ~= nil and info.held.impaled == true
 		gui.MonsterPierce.Visible = foreign and not info.held
 		for _, name in { "MonsterHeavy", "MonsterDash", "MonsterRoar" } do
@@ -869,7 +887,7 @@ local function change(player, active, kind)
 		if mist then
 			mist.Parent = nil
 		end
-		character:ScaleTo(if KINDS[info.kind].float then KINDS[info.kind].size or 1 else SCALE) -- у головы тело обычное, спрятано внутри
+		character:ScaleTo(if KINDS[info.kind].float then KINDS[info.kind].size or 1 else SCALE * sizeOf(info)) -- у головы тело обычное, спрятано внутри
 		if mist then
 			mist.CFrame = root.CFrame * CFrame.new(0, 3, 0)
 			mist.Parent = character
@@ -1012,7 +1030,7 @@ end
 -- Вендиго на бегу сбивает с ног всех, в кого врезался, а после высокого прыжка тяжело приземляется
 local RAM_SPEED, RAM_DAMAGE = 45, 15
 local rammed = setmetatable({}, { __mode = "k" }) -- когда сбит в последний раз
-local function knock(model, humanoid, body, way)
+local function knock(model, humanoid, body, way, amount)
 	local owner = Players:GetPlayerFromCharacter(model)
 	humanoid.Sit, humanoid.PlatformStand = false, true
 	if not body.Anchored then
@@ -1020,7 +1038,7 @@ local function knock(model, humanoid, body, way)
 	end
 	body.AssemblyLinearVelocity = way * 75 + Vector3.new(0, 48, 0)
 	body.AssemblyAngularVelocity = way:Cross(Vector3.yAxis) * -9
-	humanoid:TakeDamage(RAM_DAMAGE)
+	humanoid:TakeDamage(amount)
 	task.delay(1.6, function()
 		if humanoid.Parent and body.Parent and humanoid.Health > 0 and body.AssemblyRootPart == body then
 			local _, yaw = body.CFrame:ToOrientation()
@@ -1067,8 +1085,8 @@ local function charge(player, info)
 	local params = OverlapParams.new()
 	params.FilterDescendantsInstances = { character }
 	local stand = humanoid.HipHeight + root.Size.Y / 2
-	local middle = root.Position + way * (4 + flat.Magnitude * 0.04) - Vector3.new(0, stand / 2 - 2, 0)
-	for _, part in workspace:GetPartBoundsInBox(CFrame.lookAlong(middle, way), Vector3.new(10, stand + 6, 9), params) do
+	local middle = root.Position + way * (4 * sizeOf(info) + flat.Magnitude * 0.04) - Vector3.new(0, stand / 2 - 2, 0)
+	for _, part in workspace:GetPartBoundsInBox(CFrame.lookAlong(middle, way), Vector3.new(10 * sizeOf(info), stand + 6, 9 * sizeOf(info)), params) do
 		local model = part:FindFirstAncestorOfClass("Model")
 		local target = model and model:FindFirstChildOfClass("Humanoid")
 		local body = model and model:FindFirstChild("HumanoidRootPart")
@@ -1076,7 +1094,7 @@ local function charge(player, info)
 			rammed[model] = os.clock()
 			sound(body, THUMP, 0.9)
 			api.camera(player, { Shake = 0.9 })
-			knock(model, target, body, way)
+			knock(model, target, body, way, harm(info, RAM_DAMAGE))
 		end
 	end
 end
@@ -1153,7 +1171,7 @@ local function locustAttack(player, info, character, root)
 	refresh(player)
 end
 
-local prey, skewer, poke, seize -- ниже
+local prey, skewer, poke, seize, finish -- ниже
 local function attack(player)
 	local info = state[player]
 	local character = player.Character
@@ -1165,6 +1183,8 @@ local function attack(player)
 	if info.held then
 		if info.held.impaled then
 			poke(player, false)
+		elseif info.kind == "wendigo" then
+			finish(player, false)
 		end
 		return
 	end
@@ -1209,7 +1229,7 @@ local function attack(player)
 	if strike.slam then
 		dust(root)
 	end
-	strikeAhead(character, root, 35, 1)
+	strikeAhead(character, root, harm(info, 35), sizeOf(info))
 end
 
 -- Organator высокий: ищем от земли до пояса, а не вокруг корня
@@ -1351,11 +1371,11 @@ local function special(player, name)
 end
 
 -- Ближайший живой перед монстром. Поднятый навстречу щит (live/shield.luau) не даёт схватить.
-function prey(character, root, humanoid)
+function prey(character, root, humanoid, wide)
 	local params = OverlapParams.new()
 	params.FilterDescendantsInstances = { character }
 	local best, distance = nil, math.huge
-	local at, size = root.CFrame * CFrame.new(0, 0, -11), Vector3.new(20, 24, 24)
+	local at, size = root.CFrame * CFrame.new(0, 0, -11 * (wide or 1)), Vector3.new(20, 24, 24) * (wide or 1)
 	if humanoid then
 		at, size = bodyBox(root, humanoid, 28, 24)
 	end
@@ -1400,7 +1420,7 @@ local function throw(player, character, root)
 	local held = info.held
 	if held and root.Parent then
 		release(player, root.CFrame.LookVector * 85 + Vector3.new(0, 42, 0))
-		held.humanoid:TakeDamage(THROW_DAMAGE)
+		held.humanoid:TakeDamage(harm(info, THROW_DAMAGE))
 		api.camera(player, { Shake = 1.2 })
 	end
 	task.wait(0.35)
@@ -1439,7 +1459,7 @@ local function grab(player)
 	end
 	pose(player, REACH, 0.22, "Quad")
 	task.wait(0.24)
-	local model = info.active and root.Parent and prey(character, root, if foreign then humanoid else nil)
+	local model = info.active and root.Parent and prey(character, root, if foreign then humanoid else nil, sizeOf(info))
 	if model then
 		local body, target = model.HumanoidRootPart, model:FindFirstChildOfClass("Humanoid")
 		local light = {}
@@ -1460,7 +1480,7 @@ local function grab(player)
 		local size = if info.skin then info.skin:GetAttribute("Scale") else 1
 		local grip = if info.skin
 			then Vector3.new(0, RAISE + 11.2 * size - humanoid.HipHeight - root.Size.Y / 2, -5.8 * size)
-			else GRIP
+			else GRIP * sizeOf(info)
 		weld.C0 = CFrame.new(grip) * CFrame.Angles(0, math.pi, 0)
 		if foreign then -- с земли добыча поднимается вслед за лапой
 			local goal = CFrame.new(MODULE_GRIP) * CFrame.Angles(0, math.pi, 0)
@@ -1586,7 +1606,7 @@ local function headBurst(model, head)
 	sound(spot, "rbxassetid://75432133026860", 2)
 	head.Transparency = 1
 	for _, item in model:GetDescendants() do
-		if item:IsA("Decal") and item:IsDescendantOf(head) then
+		if (item:IsA("Decal") or item:IsA("BasePart")) and item:IsDescendantOf(head) then -- и прежняя голова из live/skins.luau
 			item.Transparency = 1
 		elseif item:IsA("Accessory") then
 			local handle = item:FindFirstChild("Handle")
@@ -1665,6 +1685,48 @@ function poke(player, head)
 	if info.figure == figure then
 		pose(player, if info.held then SKEWER_HOLD else {}, 0.3)
 	end
+	info.acting = false
+	refresh(player)
+end
+
+-- Вендиго бьёт схваченного левой лапой: deadly - в голову насмерть, иначе обычный удар с уроном из ползунка
+function finish(player, deadly)
+	local info, character = state[player], player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local held = info.held
+	if not info.active or info.kind ~= "wendigo" or not held or not root or info.acting then
+		return
+	end
+	info.acting = true
+	refresh(player)
+	local back = if deadly then 0.5 else 0.24
+	pose(player, FINISH_BACK, back, "Quad", "Out")
+	sound(root, if deadly then KINDS.wendigo.howl() else KINDS.wendigo.growl(), if deadly then 2 else 1.4)
+	task.wait(back + 0.04)
+	pose(player, FINISH_HIT, 0.12, "Quad")
+	task.wait(0.12)
+	if info.active and info.held == held and held.root.Parent and held.humanoid.Health > 0 then
+		local head = held.model:FindFirstChild("Head")
+		sound(held.root, SQUELCH(), 2.5)
+		bleed(head or held.root, if deadly then 90 else 40)
+		api.camera(player, { Shake = if deadly then 2.5 else 1 })
+		if deadly then
+			if head then
+				headBurst(held.model, head)
+			end
+			held.humanoid.Health = 0
+			task.wait(0.5) -- миг держит тело, потом роняет
+			if info.held == held then
+				release(player, root.CFrame.LookVector * 14)
+			end
+		else
+			held.humanoid:TakeDamage(harm(info, 35))
+		end
+	end
+	if info.active then
+		pose(player, if info.held then HOLD else {}, 0.35)
+	end
+	task.wait(0.3)
 	info.acting = false
 	refresh(player)
 end
@@ -1796,6 +1858,7 @@ api.eachPlayer(function(player)
 	veil.Parent = gui
 	-- Способности organator: ряд слева и дуга над прыжком
 	for _, info in {
+		{ "MonsterFinish", "ДОБИТЬ", UDim2.new(1, -256, 1, -62), 62, 11 },
 		{ "MonsterHead", "В ГОЛОВУ", UDim2.new(1, -256, 1, -62), 62, 9 },
 		{ "MonsterPierce", "ПРОТКНУТЬ", UDim2.new(1, -256, 1, -62), 62, 9 }, { "MonsterRoar", "РЫК", UDim2.new(1, -252, 1, -132), 54, 11 },
 		{ "MonsterDash", "РЫВОК", UDim2.new(1, -118, 1, -146), 54, 10 }, { "MonsterHeavy", "О ЗЕМЛЮ", UDim2.new(1, -44, 1, -142), 54, 9 },
@@ -1886,6 +1949,8 @@ api.onInput(function(player, kind, value)
 			grab(player)
 		elseif value == "MonsterHead" then
 			poke(player, true)
+		elseif value == "MonsterFinish" then
+			finish(player, true)
 		elseif value == "MonsterPierce" then
 			pierceAhead(player)
 		elseif value == "MonsterDash" then
@@ -1901,6 +1966,68 @@ api.onInput(function(player, kind, value)
 		grab(player)
 	elseif state[player] and kind == "key" and value == "H" then
 		hide(player, not state[player].hidden)
+	end
+end)
+
+-- Ползунки размера и урона: действуют сразу и запоминаются
+local store = game:GetService("DataStoreService"):GetDataStore("Live_v1")
+local unsaved, touched = {}, {}
+local function resize(player, info)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not info.active or info.busy or info.kind ~= "wendigo" or not root or not humanoid then
+		return
+	end
+	local goal = SCALE * sizeOf(info)
+	if math.abs(character:GetScale() - goal) < 0.01 then
+		return
+	end
+	local mist, stand = character:FindFirstChild("Mist"), humanoid.HipHeight + root.Size.Y / 2
+	if mist then
+		mist.Parent = nil
+	end
+	character:ScaleTo(goal)
+	local rise = humanoid.HipHeight + root.Size.Y / 2 - stand
+	if rise > 0 then -- вырос: поднимаем, чтобы не ушёл ногами в землю
+		character:PivotTo(character:GetPivot() + Vector3.new(0, rise, 0))
+	end
+	if mist then
+		mist.CFrame = root.CFrame * CFrame.new(0, 3, 0)
+		mist.Parent = character
+	end
+	if info.held then
+		info.held.weld.C0 = CFrame.new(GRIP * sizeOf(info)) * CFrame.Angles(0, math.pi, 0)
+	end
+end
+api.onInput(function(player, kind, value)
+	local name, amount = value:match("^(%a+)=(%d+)$")
+	if state[player] and kind == "button" and name and TUNES[name] then
+		unsaved[name], touched[name] = true, true
+		workspace:SetAttribute(name, math.clamp(tonumber(amount) or 50, 0, 100))
+	end
+end)
+api.spawn(function()
+	for name, key in TUNES do
+		local ok, last = pcall(store.GetAsync, store, key)
+		if ok and type(last) == "number" and not touched[name] then
+			workspace:SetAttribute(name, math.clamp(last, 0, 100))
+		end
+	end
+	local clock = 0
+	while true do
+		clock += task.wait(0.15)
+		for player, info in state do
+			resize(player, info)
+		end
+		if clock > 7 then
+			clock = 0
+			for name in unsaved do
+				if pcall(store.SetAsync, store, TUNES[name], workspace:GetAttribute(name)) then
+					unsaved[name] = nil
+				end
+			end
+		end
 	end
 end)
 
