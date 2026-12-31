@@ -35,7 +35,7 @@ end
 local function window(name, title, size)
 	local gui = make("ScreenGui", nil, { Name = name, ResetOnSpawn = false, DisplayOrder = 5 })
 	local card = make("Frame", gui, {
-		Name = "Card", Position = UDim2.fromOffset(134, 8), Size = size, BackgroundColor3 = Color3.fromHex("#5E6169"), BackgroundTransparency = 0.25, Active = true, Visible = false,
+		Name = "Card", Position = UDim2.fromOffset(292, 8), Size = size, BackgroundColor3 = Color3.fromHex("#5E6169"), BackgroundTransparency = 0.25, Active = true, Visible = false,
 	})
 	card:SetAttribute("Drag", "-")
 	round(card, 14)

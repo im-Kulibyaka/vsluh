@@ -281,7 +281,7 @@ api.eachPlayer(function(player)
 	player:SetAttribute("PossessMenu", false)
 	gui = make("ScreenGui", nil, { Name = "PossessPanel", ResetOnSpawn = false })
 	card = make("Frame", gui, {
-		Name = "Card", Position = UDim2.fromOffset(156, 12), Size = UDim2.fromOffset(170, 0), AutomaticSize = Enum.AutomaticSize.Y,
+		Name = "Card", Position = UDim2.fromOffset(292, 12), Size = UDim2.fromOffset(170, 0), AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = Color3.fromHex("#5E6169"), BackgroundTransparency = 0.45, Visible = false,
 	})
 	make("UIScale", card, { Scale = 0.78 })

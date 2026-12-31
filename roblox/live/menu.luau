@@ -66,17 +66,17 @@ api.eachPlayer(function(player)
 	end
 	local gui = make("ScreenGui", nil, { Name = "MainMenu", ResetOnSpawn = false })
 	local card = make("Frame", gui, {
-		Name = "Card", Position = UDim2.fromOffset(12, 12), Size = UDim2.fromOffset(176, 0), AutomaticSize = Enum.AutomaticSize.Y,
+		Name = "Card", Position = UDim2.fromOffset(12, 12), Size = UDim2.fromOffset(380, 0), AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.45, Active = true,
 	})
 	make("UIGradient", card, { Rotation = 90, Color = ColorSequence.new(Color3.fromHex("#787B83"), Color3.fromHex("#4A4D54")) })
 	round(card, 14)
 	outline(card)
-	local zoom = make("UIScale", card, { Scale = 0.62 })
+	make("UIScale", card, { Scale = 0.72 }) -- на экране 274 точки в ширину; окна справа (kick, voice и другие) стоят с 292
 	local gap = UDim.new(0, 8)
 	make("UIPadding", card, { PaddingLeft = gap, PaddingRight = gap, PaddingTop = gap, PaddingBottom = gap })
 	make("UIListLayout", card, { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder })
-	local title = make("Frame", card, { Name = "Head", Size = UDim2.new(1, 0, 0, 38), BackgroundTransparency = 1 })
+	local title = make("Frame", card, { Name = "Head", Size = UDim2.new(1, 0, 0, 34), BackgroundTransparency = 1 })
 	card:SetAttribute("Drag", "MenuShow") -- перетаскивает src/client/Drag; кнопка с полосками едет вместе с карточкой
 	round(make("Frame", title, { -- ручка: видно, за что тянуть
 		Name = "Grip", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.52, 0.5), Size = UDim2.fromOffset(34, 5), BackgroundColor3 = LIGHT, BackgroundTransparency = 0.5,
@@ -86,16 +86,28 @@ api.eachPlayer(function(player)
 		Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -50, 1, 0), TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	local hide = button(title, "MenuHide", {
-		Text = "‹", TextSize = 20, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(46, 38),
+		Text = "‹", TextSize = 20, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(56, 34),
 		BackgroundColor3 = DARK, BackgroundTransparency = 0.5,
 	})
 	round(hide, 9)
-	local _, fog = row(card, 1, "FogToggle", "Туман")
+	-- Ячейка: какая по счёту из count в строке line
+	local function cell(item, index, count, line)
+		item.Position = UDim2.new(index / count, index * 6 / count, 0, line * 39)
+		item.Size = UDim2.new(1 / count, -6 * (count - 1) / count, 0, item.Size.Y.Offset)
+	end
+	local function group(order, name, height)
+		return make("Frame", card, { Name = name, LayoutOrder = order, Size = UDim2.new(1, 0, 0, height), BackgroundTransparency = 1 })
+	end
+	local switches = group(1, "Switches", 34)
+	local fogRow, fog = row(switches, 1, "FogToggle", "Туман")
+	local dayRow, day = row(switches, 2, "DayToggle", "День")
+	local espRow, esp = row(switches, 3, "EspToggle", "ESP")
 	-- Ползунки тумана: тянет их src/client/Sliders, действие в fog.luau
-	local function slider(order, name, label, usual)
-		local power = make("TextButton", card, {
-			Name = name, LayoutOrder = order, Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Text = "", AutoButtonColor = false,
+	local function slider(parent, side, name, label, usual)
+		local power = make("TextButton", parent, {
+			Name = name, Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Text = "", AutoButtonColor = false,
 		})
+		cell(power, side, 2, 0)
 		round(power, 9)
 		local function caption(part, side)
 			return make("TextLabel", power, {
@@ -117,44 +129,38 @@ api.eachPlayer(function(player)
 		power:SetAttribute("Slider", name)
 		return power
 	end
-	local power, height = slider(2, "FogPower", "Сила тумана", 74), slider(3, "FogHeight", "Высота тумана", 60)
-	local lamps = slider(4, "LampClear", "Фонари и туман", 50) -- насколько фонари игроков рассеивают туман: flashlight.luau
-	local _, day = row(card, 5, "DayToggle", "День")
+	local mists, lampRow, tunes = group(2, "Mists", 46), group(3, "Lamps", 46), group(4, "Tunes", 46)
+	local power, height = slider(mists, 0, "FogPower", "Сила тумана", 74), slider(mists, 1, "FogHeight", "Высота тумана", 60)
+	local lamps = slider(lampRow, 0, "LampClear", "Фонари и туман", 50) -- насколько фонари игроков рассеивают туман: flashlight.luau
+	cell(lamps, 0, 1, 0)
+	-- Только пока вы вендиго; действие в monster.luau
+	local size, harm = slider(tunes, 0, "WendigoSize", "Размер", 50), slider(tunes, 1, "WendigoDamage", "Урон", 50)
 	-- Монстры: кнопка светлая, пока вы этот монстр
-	local beasts = make("Frame", card, { Name = "Beasts", LayoutOrder = 6, Size = UDim2.new(1, 0, 0, 72), BackgroundTransparency = 1 })
+	local beasts = group(6, "Beasts", 73)
 	local lights = {}
 	for index, info in {
 		{ "MonsterToggle", "Вендиго", "wendigo" }, { "LocustToggle", "Locust", "locust" }, { "OrganatorToggle", "Organator", "organator" },
 		{ "HeadToggle", "Голова", "head" }, { "StingerToggle", "Жало", "stinger" }, { "PossessToggle", "Вселиться" },
 	} do
-		local side, line = (index - 1) % 3, (index - 1) // 3
 		local item = button(beasts, info[1], {
-			Text = info[2], TextSize = 10, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Position = UDim2.new(side / 3, side * 2, 0, line * 38), Size = UDim2.new(1 / 3, -4, 0, 34),
+			Text = info[2], TextSize = 13, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34),
 		})
+		cell(item, (index - 1) % 3, 3, (index - 1) // 3)
 		round(item, 9)
 		lights[item] = info[3] or ""
 	end
-	-- Только пока вы вендиго; действие в monster.luau
-	local size, harm = slider(7, "WendigoSize", "Размер", 50), slider(8, "WendigoDamage", "Урон", 50)
-	local espRow, esp = row(card, 10, "EspToggle", "ESP")
-
 	-- Окна: voice.luau, catalog.luau, exit.luau, kick.luau, scare.luau; MapReset - действие, его выполняет grass.luau
-	local windows = make("Frame", card, { Name = "Windows", LayoutOrder = 11, Size = UDim2.new(1, 0, 0, 110), BackgroundTransparency = 1 })
-	for side, info in { { "ChatToggle", "Чат" }, { "CatalogToggle", "Гиры" }, { "CaveToggle", "Пещера" } } do
-		round(button(windows, info[1], {
-			Text = info[2], TextSize = 11, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Position = UDim2.new((side - 1) / 3, (side - 1) * 2, 0, 0), Size = UDim2.new(1 / 3, -4, 0, 34),
-		}), 9)
+	local windows = group(11, "Windows", 73)
+	for index, info in {
+		{ "ChatToggle", "Чат" }, { "CatalogToggle", "Гиры" }, { "CaveToggle", "Пещера" }, { "KickToggle", "Кик" }, { "ScareToggle", "Скримеры" }, { "MapReset", "Сброс карты" },
+	} do
+		local item = button(windows, info[1], {
+			Text = info[2], TextSize = 13, TextWrapped = true, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34),
+		})
+		cell(item, (index - 1) % 3, 3, (index - 1) // 3)
+		round(item, 9)
 	end
-	for side, info in { { "KickToggle", "Кик" }, { "ScareToggle", "Скримеры" } } do
-		round(button(windows, info[1], {
-			Text = info[2], TextSize = 11, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Position = UDim2.new((side - 1) / 2, (side - 1) * 3, 0, 38), Size = UDim2.new(1 / 2, -3, 0, 34),
-		}), 9)
-	end
-
-	local reset = button(windows, "MapReset", {
-		Text = "Сброс карты", TextSize = 11, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Position = UDim2.fromOffset(0, 76), Size = UDim2.new(1, 0, 0, 34),
-	})
-	round(reset, 9)
+	local reset = windows.MapReset
 
 	-- Свёрнутый вид: одна кнопка с тремя полосками
 	local show = button(gui, "MenuShow", {
@@ -185,13 +191,16 @@ api.eachPlayer(function(player)
 			item.BackgroundColor3, item.BackgroundTransparency = if on then LIGHT else DARK, if on then 0.15 else 0.5
 			item.TextColor3 = if on then DARK else TEXT
 		end
-		zoom.Scale = if player:GetAttribute("MonsterKind") == "wendigo" then 0.54 else 0.62 -- с двумя лишними ползунками меню иначе не влезает по высоте
 		for _, item in { size, harm } do
 			item:SetAttribute("Value", workspace:GetAttribute(item.Name) or 50)
-			item.Visible = player:GetAttribute("MonsterKind") == "wendigo"
 		end
+		tunes.Visible = player:GetAttribute("MonsterKind") == "wendigo"
 		esp(player:GetAttribute("EspOn"))
 		espRow.Visible = player:GetAttribute("IsMonster") == true
+		local count = if espRow.Visible then 3 else 2
+		for index, item in { fogRow, dayRow, espRow } do
+			cell(item, index - 1, count, 0)
+		end
 	end
 	refresh()
 	api.connect(player:GetAttributeChangedSignal("MonsterKind"), function()
