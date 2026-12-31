@@ -67,22 +67,26 @@ api.eachPlayer(function(player)
 	local gui = make("ScreenGui", nil, { Name = "MainMenu", ResetOnSpawn = false })
 	local card = make("Frame", gui, {
 		Name = "Card", Position = UDim2.fromOffset(12, 12), Size = UDim2.fromOffset(176, 0), AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.45,
+		BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.45, Active = true,
 	})
 	make("UIGradient", card, { Rotation = 90, Color = ColorSequence.new(Color3.fromHex("#787B83"), Color3.fromHex("#4A4D54")) })
 	round(card, 14)
 	outline(card)
-	make("UIScale", card, { Scale = 0.78 })
+	make("UIScale", card, { Scale = 0.62 })
 	local gap = UDim.new(0, 8)
 	make("UIPadding", card, { PaddingLeft = gap, PaddingRight = gap, PaddingTop = gap, PaddingBottom = gap })
 	make("UIListLayout", card, { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder })
-	local title = make("Frame", card, { Name = "Head", Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1 })
+	local title = make("Frame", card, { Name = "Head", Size = UDim2.new(1, 0, 0, 38), BackgroundTransparency = 1 })
+	card:SetAttribute("Drag", "MenuShow") -- перетаскивает src/client/Drag; кнопка с полосками едет вместе с карточкой
+	round(make("Frame", title, { -- ручка: видно, за что тянуть
+		Name = "Grip", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.52, 0.5), Size = UDim2.fromOffset(34, 5), BackgroundColor3 = LIGHT, BackgroundTransparency = 0.5,
+	}), 3)
 	make("TextLabel", title, {
 		Text = "МЕНЮ", Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = Color3.fromHex("#D3D5DB"), BackgroundTransparency = 1,
 		Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -50, 1, 0), TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	local hide = button(title, "MenuHide", {
-		Text = "‹", TextSize = 20, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(40, 28),
+		Text = "‹", TextSize = 20, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(46, 38),
 		BackgroundColor3 = DARK, BackgroundTransparency = 0.5,
 	})
 	round(hide, 9)
@@ -138,6 +142,7 @@ api.eachPlayer(function(player)
 	open[player] = true
 	local function refresh()
 		card.Visible, show.Visible = open[player], not open[player]
+		player:SetAttribute("MenuOpen", open[player]) -- при открытом меню head и monster убирают джойстики головы
 		fog(workspace:GetAttribute("FogOn"))
 		day(workspace:GetAttribute("IsDay"))
 		power:SetAttribute("Value", workspace:GetAttribute("FogPower") or 74)

@@ -227,6 +227,14 @@ local function panel(player)
 		Name = "Title", Text = "КОГО ПРОНЗИТЬ", Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = Color3.fromHex("#D3D5DB"),
 		BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 24), LayoutOrder = 0,
 	})
+	local function veil() -- открыто меню: джойстики и кнопки головы убираем
+		gui.Enabled = player:GetAttribute("MenuOpen") ~= true
+	end
+	veil()
+	local link = player:GetAttributeChangedSignal("MenuOpen"):Connect(veil)
+	gui.Destroying:Once(function()
+		link:Disconnect()
+	end)
 	return api.add(gui, player:WaitForChild("PlayerGui"))
 end
 local function list(show)

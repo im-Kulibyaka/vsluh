@@ -398,7 +398,7 @@ local function refresh(player)
 			gui[name].Relay.Value = if info.held then nil else info.remote
 		end
 		gui.MonsterGrab.BackgroundTransparency = if info.acting then 0.8 else 0.5
-		gui.MonsterHide.Visible = info.active
+		gui.MonsterHide.Visible = info.active and (hands or player:GetAttribute("MenuOpen") ~= true)
 		gui.MonsterHide.Position = if hands then UDim2.new(1, -190, 1, -132) else UDim2.new(1, -316, 1, -292) -- у головы там джойстик
 		gui.MonsterHide.Text = if info.hidden then "ПОЯВИТЬСЯ" else "СКРЫТЬСЯ"
 		gui.MonsterAttack.Visible = hands
@@ -1671,6 +1671,9 @@ api.eachPlayer(function(player)
 				warn("[Монстр]", err)
 			end
 		end
+	end)
+	api.connect(player:GetAttributeChangedSignal("MenuOpen"), function()
+		refresh(player)
 	end)
 	api.connect(player:GetAttributeChangedSignal("CaveLevel"), function()
 		if state[player].active then
