@@ -63,10 +63,15 @@ local function panel(owner, card, name, toggle)
 end
 
 
-local MAPS = { { "forest", "ЛЕС И ПЕЩЕРА" }, { "fields", "БЕСКОНЕЧНЫЕ ПОЛЯ" }, { "rooms", "БЭКРУМС" } }
+local MAPS = { { "forest", "ЛЕС И ПЕЩЕРА" }, { "fields", "БЕСКОНЕЧНЫЕ ПОЛЯ" }, { "rooms", "БЕСКОНЕЧНЫЙ БЭКРУМС" }, { "ready", "ГОТОВЫЙ БЭКРУМС" } }
+local READY = 1000 -- готовые карты бэкрумс - это "rooms" с числом 1001, 1002... (ready.luau)
 local memory = game:GetService("DataStoreService"):GetDataStore("Live_v1")
 local function current()
-	return workspace:GetAttribute("Map") or "forest"
+	local kind, seed = workspace:GetAttribute("Map") or "forest", workspace:GetAttribute("MapSeed")
+	return if kind == "rooms" and type(seed) == "number" and seed > READY then "ready" else kind
+end
+local function number() -- какая из готовых карт стоит и сколько их
+	return (workspace:GetAttribute("MapSeed") or READY + 1) - READY, workspace:GetAttribute("ReadyMaps") or 1
 end
 local function choose(kind, seed)
 	for attempt = 1, 3 do
@@ -84,7 +89,7 @@ api.eachPlayer(function(owner)
 	if owner.UserId ~= game.CreatorId then
 		return
 	end
-	local gui, card = window("Maps", "КАРТЫ", UDim2.fromOffset(250, 182))
+	local gui, card = window("Maps", "КАРТЫ", UDim2.fromOffset(250, 218))
 	local function line(name, text, order)
 		return button(card, name, { Text = text, TextSize = 12, Position = UDim2.fromOffset(8, 34 + order * 36), Size = UDim2.new(1, -16, 0, 32) })
 	end
@@ -102,7 +107,8 @@ api.eachPlayer(function(owner)
 			item.BackgroundColor3, item.BackgroundTransparency, item.TextColor3 = if on then LIGHT else DARK, if on then 0.1 else 0.5, if on then DARK else TEXT
 		end
 		fresh.Visible = current() ~= "forest"
-		fresh.Text = if current() == "rooms" then "НОВЫЙ ЛАБИРИНТ" else "СОЗДАТЬ НОВЫЕ ПОЛЯ"
+		local which, many = number()
+		fresh.Text = if current() == "ready" then `ДРУГАЯ ГОТОВАЯ ({which} из {many})` elseif current() == "rooms" then "НОВЫЙ ЛАБИРИНТ" else "СОЗДАТЬ НОВЫЕ ПОЛЯ"
 		card.Status.Text = if note then note elseif waiting and sure then "Перезапуск. Точно?" else ""
 	end
 	api.onInput(function(player, kind, value)
@@ -123,7 +129,9 @@ api.eachPlayer(function(owner)
 		end
 		sure, note, busy = nil, "Перезапускаю…", true
 		refresh()
-		if not choose(pick, math.random(1, 996)) then
+		local which, many = number()
+		local seed = if pick ~= "ready" then math.random(1, 996) elseif current() == "ready" then READY + which % many + 1 else READY + 1
+		if not choose(if pick == "ready" then "rooms" else pick, seed) then
 			note = "Не запомнилось"
 			refresh()
 		else

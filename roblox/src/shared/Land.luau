@@ -3,6 +3,7 @@
 -- Карт две, какая стоит, видно в атрибуте workspace.Map: пусто - лес с пещерой, "fields" - бесконечные поля без них
 -- (какие именно холмы на полях, решает число workspace.MapSeed), "rooms" - бэкрумс: ровный пол под бесконечными комнатами (Rooms).
 -- Land.fields() верно для обеих бесконечных карт: ни леса, ни пещеры, ни края; Land.rooms() - только для комнат.
+-- Число от 1001 у комнат - не бесконечный лабиринт, а готовая карта номер 1, 2, 3 (live/ready.luau): Land.ready() даёт номер.
 local Land = {}
 
 local SEED, HEIGHT = 41.7, 92
@@ -21,17 +22,22 @@ local smooth = Land.smooth
 
 local seed: number? = nil -- число полей, пока стоят они
 local maze: number? = nil -- число комнат
+local whole: number? = nil -- номер готовой карты
 function Land.refresh()
 	local kind = workspace:GetAttribute("Map")
 	local chosen = if kind == "fields" or kind == "rooms" then workspace:GetAttribute("MapSeed") else nil
 	seed = if type(chosen) == "number" then chosen % 997 + 0.37 else nil
 	maze = if kind == "rooms" and type(chosen) == "number" then chosen % 997 * 64 else nil
+	whole = if maze and chosen > 1000 then chosen - 1000 else nil
 end
 function Land.fields(): boolean
 	return seed ~= nil
 end
 function Land.rooms(): number?
 	return maze
+end
+function Land.ready(): number?
+	return whole
 end
 if typeof(workspace) == "Instance" then
 	Land.refresh()

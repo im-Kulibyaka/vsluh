@@ -201,6 +201,7 @@ RunService:BindToRenderStep("Rooms", Enum.RenderPriority.Camera.Value + 4, funct
 	if found and found ~= kit and #found:GetDescendants() < (found:GetAttribute("Ready") or math.huge) :: any then
 		found = nil -- ещё не весь приехал
 	end
+	local ready = Land.ready()
 	if seed ~= current or found ~= kit then
 		clear()
 		current = seed
@@ -226,6 +227,10 @@ RunService:BindToRenderStep("Rooms", Enum.RenderPriority.Camera.Value + 4, funct
 	local cx, cz = (eye.X + CELL / 2) // SIDE, (eye.Z + CELL / 2) // SIDE
 	local clock = os.clock()
 	repeat
+		if ready then -- готовая карта уже стоит в мире, здесь только свет её ламп
+			missing = 0
+			break
+		end
 		local best: Vector3?, least = nil, AROUND
 		missing = 0
 		for x = -3, 3 do
@@ -262,6 +267,13 @@ RunService:BindToRenderStep("Rooms", Enum.RenderPriority.Camera.Value + 4, funct
 				end
 			end
 		end
+		local map = ready and workspace:FindFirstChild("ReadyMap")
+		local lamps = map and map:FindFirstChild("Lamps")
+		for _, part in if lamps then lamps:GetChildren() else {} :: { Instance } do
+			if part:IsA("BasePart") and (part.Position - eye).Magnitude < REACH then
+				table.insert(near, { part = part, state = "on", lit = true, wait = 0 })
+			end
+		end
 		table.sort(near, function(a, b)
 			return (a.part.Position - eye).Magnitude < (b.part.Position - eye).Magnitude
 		end)
@@ -291,12 +303,12 @@ RunService:BindToRenderStep("Rooms", Enum.RenderPriority.Camera.Value + 4, funct
 	for index, part in veil do
 		part.Position, part.Color = center + SIDES[index] * 345, Lighting.FogColor
 	end
-	local goal = Rooms.dark(eye.X, eye.Z, seed)
+	local goal = if ready then 0 else Rooms.dark(eye.X, eye.Z, seed)
 	Gait.gloom = (Gait.gloom or 0) + math.clamp(goal - (Gait.gloom or 0), -delta * 0.8, delta * 0.8)
 	if os.clock() - said < 0.25 then
 		return
 	end
 	said = os.clock()
 	local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	Gait.rooms = `кусков {count}, ждёт {missing}, деталей {total}, светит {shining}, темнота {math.round(Gait.gloom * 100)}%, место {Rooms.place(math.round(eye.X / CELL), math.round(eye.Z / CELL), seed)}, дымка {math.round(Lighting.FogEnd)}, серверных {workspace:FindFirstChild("RoomsServer") and #(workspace:FindFirstChild("RoomsServer") :: Instance):GetDescendants() or "нет"}, набор {kit ~= nil}, картинки {pictures()}, над полом {root and math.round((root.Position.Y - FLOOR) * 10) / 10}`
+	Gait.rooms = `кусков {count}, ждёт {missing}, деталей {total}, светит {shining}, темнота {math.round(Gait.gloom * 100)}%, место {if ready then `готовая {ready} {workspace:GetAttribute("ReadyState")}` else Rooms.place(math.round(eye.X / CELL), math.round(eye.Z / CELL), seed)}, дымка {math.round(Lighting.FogEnd)}, серверных {workspace:FindFirstChild("RoomsServer") and #(workspace:FindFirstChild("RoomsServer") :: Instance):GetDescendants() or "нет"}, набор {kit ~= nil}, картинки {pictures()}, над полом {root and math.round((root.Position.Y - FLOOR) * 10) / 10}`
 end)

@@ -194,7 +194,7 @@ local function wall(size, at, parent)
 end
 api.spawn(function()
 	while true do
-		local seed = Land.rooms()
+		local seed = if Land.ready and Land.ready() then nil else Land.rooms()
 		if seed and not gathered then -- наборы нужны только этой карте
 			gathered = true
 			task.spawn(function()
