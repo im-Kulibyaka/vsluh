@@ -129,23 +129,29 @@ api.eachPlayer(function(player)
 		power:SetAttribute("Slider", name)
 		return power
 	end
-	local mists, lampRow, tunes = group(2, "Mists", 46), group(3, "Lamps", 46), group(4, "Tunes", 46)
+	local mists, lampRow, tunes = group(2, "Mists", 46), group(3, "Lamps", 46), group(5, "Tunes", 46)
 	local power, height = slider(mists, 0, "FogPower", "Сила тумана", 74), slider(mists, 1, "FogHeight", "Высота тумана", 60)
 	local lamps = slider(lampRow, 0, "LampClear", "Фонари и туман", 50) -- насколько фонари игроков рассеивают туман: flashlight.luau
 	cell(lamps, 0, 2, 0)
 	local aimRow, aims = row(lampRow, 2, "TargetsToggle", "Мишени") -- поставить или убрать: targets.luau
 	aimRow.Size = UDim2.fromOffset(0, 46)
 	cell(aimRow, 1, 2, 0)
+	local days = group(4, "Days", 46)
+	local hour = slider(days, 0, "DayHour", "Время", 58) -- время суток: night.luau
+	hour:SetAttribute("Clock", true)
+	local godRow, god = row(days, 2, "GodToggle", "Бессмертие") -- god.luau
+	godRow.Size = UDim2.fromOffset(0, 46)
+	cell(godRow, 1, 2, 0)
 	-- Только пока вы вендиго; действие в monster.luau
 	local size, harm = slider(tunes, 0, "WendigoSize", "Размер", 50), slider(tunes, 1, "WendigoDamage", "Урон", 50)
 	-- Только пока вы гончая; действие в beast.luau
-	local paces = group(5, "Paces", 46)
+	local paces = group(6, "Paces", 46)
 	local pace = slider(paces, 0, "BeastSpeed", "Скорость", 30)
 	cell(pace, 0, 1, 0)
 	pace:SetAttribute("Low", 20)
 	pace:SetAttribute("Top", 10000)
 	-- Монстры: кнопка светлая, пока вы этот монстр
-	local beasts = group(6, "Beasts", 73)
+	local beasts = group(7, "Beasts", 73)
 	local lights = {}
 	for index, info in {
 		{ "MonsterToggle", "Вендиго", "wendigo" }, { "LocustToggle", "Locust", "locust" }, { "OrganatorToggle", "Organator", "organator" },
@@ -210,6 +216,8 @@ api.eachPlayer(function(player)
 		fog(workspace:GetAttribute("FogOn"))
 		day(workspace:GetAttribute("IsDay"))
 		aims(workspace:GetAttribute("TargetsOn"))
+		god(player:GetAttribute("GodOn"))
+		hour:SetAttribute("Value", workspace:GetAttribute("DayHour") or 58)
 		for item, name in scripts do
 			local running = player:GetAttribute(name) == true or type(player:GetAttribute(name)) == "string"
 			item.BackgroundColor3, item.BackgroundTransparency, item.TextColor3 = if running then LIGHT else DARK, if running then 0.15 else 0.5, if running then DARK else TEXT

@@ -25,6 +25,11 @@ local function watch(item: Instance)
 		fill.Size = UDim2.fromScale(value / 100, 1)
 		knob.Position = UDim2.fromScale(value / 100, 0.5)
 		local low, top = item:GetAttribute("Low"), item:GetAttribute("Top")
+		if item:GetAttribute("Clock") then -- время суток
+			local minutes = math.round(value / 100 * 1440) % 1440
+			label.Text = string.format("%02d:%02d", minutes // 60, minutes % 60)
+			return
+		end
 		-- Обычно проценты; с Low и Top - само число, каждый шаг во столько же раз больше
 		label.Text = if type(low) == "number" and type(top) == "number" then tostring(math.round(low * (top / low) ^ (value / 100))) else `{value}%`
 	end

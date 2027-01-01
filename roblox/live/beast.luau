@@ -1,10 +1,11 @@
 -- Монстр «Гончая»: большой зверь на четырёх лапах. Превращает monster.luau (вид "beast"), бег до 10000, прыжки и таран
--- считает устройство (src/client/Beast, поза в src/shared/Beast); здесь тело, кнопка удара, урон и ползунок скорости.
+-- считает устройство (src/client/Beast, поза в src/shared/Beast); здесь тело, кнопки УДАР, ХВОСТ и НАВОДКА, урон и ползунок скорости.
 local api = ...
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Beast = require(ReplicatedStorage:WaitForChild("Beast", 10))
-local DAMAGE, STRIKE = 15, 30 -- таран (растёт со скоростью до 60) и удар лапой
+local DAMAGE, STRIKE, LASH = 15, 30, 45 -- таран, удар лапой и хвостом стоя; растёт со скоростью, быстрее 150 - насмерть (Beast.harm)
+local SWEEP = 17 -- достаёт хвост
 
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local old = remotes:FindFirstChild("Beast")
@@ -15,97 +16,206 @@ local remote = Instance.new("RemoteEvent")
 remote.Name = "Beast"
 api.add(remote, remotes)
 
--- Тело. Role говорит src/client/Beast, за чем деталь двигается; At - место в покое (у лап - вдоль своей кости)
+-- Тело. Двигаются только невидимые кости (Role, Leg, Order: src/client/Beast), остальные детали приварены к ним
 local shape = Instance.new("Model")
 shape.Name = "Hound"
 do
-	local V, C, rod = Vector3.new, CFrame.new, Beast.rod
-	local SKIN, DARK, BONE, RED = Color3.fromRGB(38, 35, 38), Color3.fromRGB(22, 20, 23), Color3.fromRGB(196, 186, 164), Color3.fromRGB(255, 34, 20)
-	local function add(form, role, size, at, color, values)
+	local V, C, A, rod = Vector3.new, CFrame.new, CFrame.Angles, Beast.rod
+	local SKIN, MUSCLE, DARK = Color3.fromRGB(44, 39, 43), Color3.fromRGB(60, 50, 54), Color3.fromRGB(20, 18, 22)
+	local BONE, OLD, FLESH, RED = Color3.fromRGB(208, 198, 174), Color3.fromRGB(150, 136, 112), Color3.fromRGB(122, 28, 26), Color3.fromRGB(255, 38, 20)
+	local dice, bones = Random.new(4), {}
+	local function plain(size)
 		local part = Instance.new("Part")
-		part.Name, part.Size, part.Color = role, size, color
-		part.Material = if color == RED then Enum.Material.Neon else Enum.Material.Slate
+		part.Size, part.CanCollide, part.CanTouch, part.CanQuery, part.Massless = size, false, false, false, true
 		part.TopSurface, part.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
-		part.CanCollide, part.CanTouch, part.CanQuery, part.Massless = false, false, false, true
-		local mesh = Instance.new("SpecialMesh")
-		if form == "cone" then -- ось Y, остриё вверх
+		return part
+	end
+	local function bone(role, leg, order)
+		local key = role .. (leg or "") .. (order or "")
+		if not bones[key] then
+			local part = plain(V(0.2, 0.2, 0.2))
+			part.Name, part.Transparency, part.CastShadow = "Bone" .. key, 1, false
+			part:SetAttribute("Role", role)
+			part:SetAttribute("Leg", leg)
+			part:SetAttribute("Order", order)
+			part:SetAttribute("At", CFrame.identity)
+			part.Parent = shape
+			bones[key] = part
+		end
+		return bones[key]
+	end
+	local function put(home, kind, size, at, color)
+		local part, mesh = plain(size), Instance.new("SpecialMesh")
+		part.Name, part.Color = kind, color
+		part.Material = if color == RED then Enum.Material.Neon elseif color == BONE or color == OLD then Enum.Material.SmoothPlastic else Enum.Material.Slate
+		part.CastShadow = size.X * size.Y * size.Z > 1.5
+		if kind == "Cone" then -- ось Y, остриё вверх; у сетки свой размер: высота 0.75
 			mesh.MeshType, mesh.MeshId, mesh.Scale = Enum.MeshType.FileMesh, "rbxassetid://1033714", V(size.X, size.Y / 0.75, size.Z)
-			part.Material = Enum.Material.SmoothPlastic
 		else
 			mesh.MeshType = Enum.MeshType.Sphere
 		end
 		mesh.Parent = part
 		part:SetAttribute("At", at)
-		part:SetAttribute("Role", role)
-		for name, value in values or {} do
-			part:SetAttribute(name, value)
-		end
+		part.CFrame = at
+		local weld = Instance.new("Weld")
+		weld.Part0, weld.Part1, weld.C0, weld.Parent = home, part, at, part
 		part.Parent = shape
 		return part
 	end
-	-- Грудь, горб, живот, таз
-	add("ball", "Front", V(3, 3.5, 4.6), C(0, 0.1, -1.9), SKIN)
-	add("ball", "Front", V(2.3, 1.9, 3.2), C(0, 1.25, -2.2) * CFrame.Angles(0.15, 0, 0), DARK)
-	add("ball", "Middle", V(2.1, 2.2, 4.4), C(0, 0.15, 0.9), DARK)
-	add("ball", "Back", V(2.3, 2.5, 3.2), C(0, 0.2, 2.9), SKIN)
-	for side = -1, 1, 2 do
-		add("ball", "Front", V(1.3, 2.4, 1.9), C(side * 1.1, 0, -2.6), SKIN)
-		add("ball", "Back", V(1.1, 2.2, 2), C(side * 0.9, 0, 2.9), SKIN)
-		for rib = 1, 4 do
-			add("ball", "Front", V(0.16, 2.3 - rib * 0.15, 0.24), C(side * (1.48 - rib * 0.06), -0.05, -1.9 + rib * 0.55) * CFrame.Angles(0.25, 0, side * 0.12), BONE)
+	local function ball(home, size, at, color)
+		return put(home, "Ball", size, at, color)
+	end
+	local function spike(home, a, b, wide, color)
+		return put(home, "Cone", V(wide, (b - a).Magnitude, wide), rod(a, b), color)
+	end
+	local function line(home, points, wide, color) -- гнутая кость из кусков
+		for index = 2, #points do
+			local a, b = points[index - 1], points[index]
+			ball(home, V(wide, (b - a).Magnitude + wide * 0.9, wide), rod(a, b), color)
 		end
 	end
-	-- Шипы вдоль хребта
-	for index = 1, 9 do
-		local z = -3.3 + index * 0.72
-		local tall = 1.5 - math.abs(index - 3.5) * 0.14
-		local role = if index <= 4 then "Front" elseif index <= 6 then "Middle" else "Back"
-		local base = V(0, ({ 1.95, 1.95, 1.8, 1.4, 1.15, 1.1, 1.2, 1.35, 1.3 })[index], z)
-		add("cone", role, V(0.42, tall, 0.42), rod(base, base + V(0, tall, tall * 0.55)), BONE)
+	local front, middle, back, head, jaw = bone("Front"), bone("Middle"), bone("Back"), bone("Head"), bone("Jaw")
+
+	-- Грудь и плечи, подтянутый живот, таз
+	ball(front, V(2.8, 3.7, 4.3), C(0, 0.1, -2), SKIN)
+	ball(front, V(1.7, 1.5, 3.6), C(0, 1.45, -2) * A(0.12, 0, 0), DARK)
+	ball(front, V(1.9, 2.1, 1.9), C(0, -0.5, -3.3), MUSCLE)
+	ball(middle, V(2, 2.3, 4.4), C(0, 0.35, 0.6) * A(-0.08, 0, 0), SKIN)
+	ball(middle, V(1.2, 1, 3.4), C(0, -0.4, 0.5) * A(-0.18, 0, 0), DARK)
+	ball(back, V(2.1, 2.3, 2.9), C(0, 0.4, 2.8), SKIN)
+	for side = -1, 1, 2 do
+		ball(front, V(1.35, 3, 2.1), C(side * 1, 0.5, -2.7) * A(0.35, 0, side * 0.12), MUSCLE)
+		ball(front, V(0.9, 1.5, 2.6), C(side * 0.75, 1.25, -2.3) * A(0.2, 0, side * 0.5), SKIN)
+		ball(front, V(1, 2, 2.6), C(side * 0.95, 0.45, -0.9) * A(-0.15, 0, 0), SKIN)
+		ball(middle, V(0.7, 1.5, 3), C(side * 0.72, 0.5, 0.8) * A(-0.1, 0, 0), MUSCLE)
+		ball(back, V(1.25, 2.6, 2.3), C(side * 0.8, 0.1, 2.9) * A(-0.25, 0, 0), MUSCLE)
+		ball(back, V(0.7, 1, 2.2), C(side * 0.6, 1.05, 2.4), SKIN)
+		-- Рёбра наружу, между ними светятся трещины
+		for rib = 0, 4 do
+			local z, tuck = -1.35 + rib * 0.5, 1 - rib * 0.07
+			local points = { V(side * 0.55, 1.5 * tuck, z - 0.1), V(side * 1.38 * tuck, 0.85, z), V(side * 1.5 * tuck, -0.1, z + 0.14), V(side * 1.15 * tuck, -0.95 * tuck, z + 0.34) }
+			line(front, points, 0.19, BONE)
+			if rib < 4 then
+				local glow = {}
+				for index = 2, 4 do
+					glow[index - 1] = points[index] * V(0.94, 1, 1) + V(0, 0.1, 0.25)
+				end
+				line(front, glow, 0.09, RED)
+			end
+		end
+	end
+	-- Хребет: позвонки с шипами, выше всего над лопатками
+	for index = 0, 13 do
+		local z = -3.5 + index * 0.55
+		local home = if index <= 5 then front elseif index <= 9 then middle else back
+		local high = if index <= 5 then 2.2 - math.abs(index - 2.5) * 0.09 elseif index <= 9 then 1.95 - (index - 5) * 0.13 else 1.45 + math.sin((index - 9) / 5 * math.pi) * 0.12
+		local long = 1.75 - math.abs(index - 3) * 0.12
+		ball(home, V(0.42, 0.42, 0.6), C(0, high, z), OLD)
+		spike(home, V(0, high, z), V(0, high + long * 0.85, z + long * 0.75), 0.34, BONE)
+	end
+	-- Грива: тёмные иглы на шее и холке
+	for index = 1, 26 do
+		local side, along = if index % 2 == 0 then 1 else -1, (index - 1) / 25
+		local neck = along < 0.5
+		local z = -5 + along * 4
+		local spread = dice:NextNumber(0.25, 1)
+		local from = V(side * (0.25 + spread * 0.55), (if neck then 1.9 else 2) - spread * 0.55, z)
+		local long = dice:NextNumber(1.1, 1.9)
+		spike(if neck then head else front, from, from + V(side * spread * 0.55, 0.45, 1).Unit * long, 0.26, if index % 5 == 0 then OLD else DARK)
 	end
 	-- Шея и череп
-	add("ball", "Head", V(1.7, 1.9, 2.4), C(0, 0.75, -3.9) * CFrame.Angles(-0.2, 0, 0), SKIN)
-	add("ball", "Head", V(1.65, 1.5, 2.1), C(0, 1.15, -5.3), DARK)
-	add("ball", "Head", V(1.05, 0.85, 2.4), C(0, 0.95, -6.5), BONE)
-	add("ball", "Jaw", V(0.95, 0.42, 2.6), C(0, 0.35, -6.2), BONE)
-	add("ball", "Jaw", V(0.5, 0.2, 1.8), C(0, 0.56, -6.3), Color3.fromRGB(120, 24, 24))
+	ball(head, V(1.75, 2.2, 2.7), C(0, 0.75, -3.9) * A(-0.3, 0, 0), SKIN)
+	ball(head, V(1.3, 1.6, 2.2), C(0, 1.15, -5) * A(-0.2, 0, 0), MUSCLE)
+	ball(head, V(1.45, 1.2, 1.8), C(0, 1.5, -5.9), BONE)
+	ball(head, V(1, 0.72, 2.7), C(0, 1.28, -7.15) * A(0.06, 0, 0), BONE)
+	ball(head, V(0.36, 0.36, 2.4), C(0, 1.58, -7) * A(0.1, 0, 0), OLD)
+	ball(head, V(0.62, 0.4, 0.6), C(0, 1.22, -8.25), OLD)
 	for side = -1, 1, 2 do
-		add("ball", "Head", V(0.34, 0.26, 0.42), C(side * 0.55, 1.45, -6.05), RED)
-		local horn = V(side * 0.55, 1.65, -5)
-		add("cone", "Head", V(0.4, 2, 0.4), rod(horn, horn + V(side * 0.6, 0.9, 1.7)), BONE)
-		for index = 0, 4 do -- зубы
-			local z = -7.5 + index * 0.42
-			local wide = 0.25 + index * 0.05
-			add("cone", "Head", V(0.15, 0.62 - index * 0.06, 0.15), rod(V(side * wide, 0.72, z), V(side * wide, 0.1 + index * 0.06, z)), BONE)
-			add("cone", "Jaw", V(0.13, 0.5 - index * 0.05, 0.13), rod(V(side * (wide - 0.04), 0.42, z + 0.2), V(side * (wide - 0.04), 0.9 - index * 0.05, z + 0.2)), BONE)
+		ball(head, V(0.5, 0.28, 1.15), C(side * 0.48, 1.86, -6.35) * A(0.12, side * 0.25, side * -0.35), BONE) -- бровь
+		ball(head, V(0.28, 0.36, 1.7), C(side * 0.6, 1.12, -6.25) * A(0, side * 0.12, 0), BONE) -- скула
+		ball(head, V(0.45, 0.42, 0.62), C(side * 0.52, 1.52, -6.55), DARK)
+		local eye = ball(head, V(0.24, 0.22, 0.32), C(side * 0.67, 1.54, -6.66), RED)
+		eye.Name = "Eye"
+		ball(head, V(0.13, 0.16, 0.24), C(side * 0.2, 1.4, -8.42), DARK)
+		local horn = { V(side * 0.5, 1.9, -5.7), V(side * 0.95, 2.45, -5.3), V(side * 1.3, 2.65, -4.5), V(side * 1.35, 2.55, -3.7) }
+		line(head, horn, 0.36, OLD)
+		spike(head, horn[4], V(side * 1.1, 2.95, -2.4), 0.36, BONE)
+		spike(head, V(side * 0.6, 1, -5.6), V(side * 1.25, 0.9, -4.6), 0.28, BONE)
+		for index = 0, 6 do -- верхние зубы, второй - клык
+			local z, wide = -8.35 + index * 0.33, 0.17 + math.min(index, 3) * 0.09
+			local long = if index == 1 then 0.95 elseif index == 0 then 0.5 else 0.5 - index * 0.035
+			spike(head, V(side * wide, 1.05, z), V(side * wide * 1.05, 1.05 - long, z + 0.06), if index == 1 then 0.2 else 0.14, BONE)
+			if index < 6 then
+				local low = if index == 1 then 0.75 else 0.4
+				spike(jaw, V(side * (wide - 0.05), 0.6, z + 0.2), V(side * (wide - 0.03), 0.6 + low, z + 0.2), if index == 1 then 0.17 else 0.12, BONE)
+			end
 		end
+		ball(jaw, V(0.24, 0.55, 1.6), C(side * 0.52, 0.8, -6.2) * A(-0.2, side * 0.1, 0), BONE)
+		ball(jaw, V(0.28, 0.32, 2.3), C(side * 0.27, 0.55, -7.2) * A(0, side * -0.12, 0), BONE)
 	end
-	-- Хвост
-	for index = 1, 8 do
-		local wide = 0.95 - index * 0.09
-		add("ball", "Tail", V(wide, wide, 1.3), C(0, 0.35, 4.25 + (index - 1) * 0.85), if index % 2 == 0 then DARK else SKIN, { Order = index })
+	ball(jaw, V(0.7, 0.25, 2.2), C(0, 0.5, -7), FLESH)
+	ball(jaw, V(0.34, 0.13, 2), C(0, 0.68, -7.2) * A(0.06, 0, 0), Color3.fromRGB(168, 46, 44))
+	spike(jaw, V(0, 0.5, -8), V(0, -0.15, -8.35), 0.3, BONE)
+	-- Хвост: членики, шипы сверху, на конце лезвия
+	for index = 1, 10 do
+		local home, wide, z = bone("Tail", nil, index), 1.05 - index * 0.075, 4.2 + (index - 1) * 0.85
+		ball(home, V(wide, wide * 1.05, 1.35), C(0, 0.4, z), if index % 2 == 0 then DARK else SKIN)
+		ball(home, V(wide * 0.5, wide * 0.4, 0.7), C(0, 0.4 + wide * 0.42, z), OLD)
+		spike(home, V(0, 0.4 + wide * 0.45, z), V(0, 0.4 + wide * 0.45 + 0.75 - index * 0.03, z + 0.6), 0.22, BONE)
 	end
-	add("cone", "Tail", V(0.4, 1.7, 0.4), rod(V(0, 0.35, 10.5), V(0, 0.55, 12.2)), BONE, { Order = 8 })
-	-- Лапы: деталь лежит вдоль кости (ось Y), колено в своей точке
+	local tip = bone("Tail", nil, 10)
+	spike(tip, V(0, 0.4, 12.1), V(0, 0.55, 15.2), 0.5, BONE)
+	for side = -1, 1, 2 do
+		spike(tip, V(side * 0.1, 0.4, 12), V(side * 1.15, 0.5, 13.9), 0.36, BONE)
+		spike(tip, V(side * 0.1, 0.4, 11.5), V(side * 1, 0.4, 12.5), 0.28, OLD)
+	end
+	-- Лапы: ось Y вдоль кости, к концу; ступня считается от обратного поворота кости
 	for leg = 1, 4 do
-		local hind, set = leg > 2, { Leg = leg }
-		add("ball", "Thigh", V(if hind then 1.15 else 0.95, Beast.THIGH + 0.7, if hind then 1.5 else 1.15), CFrame.identity, SKIN, set)
-		add("ball", "Shin", V(0.62, Beast.SHIN + 0.35, 0.7), CFrame.identity, DARK, set)
-		add("ball", "Knee", V(0.75, 0.75, 0.75), CFrame.identity, BONE, set)
-		local long = Beast.LEGS[leg].ankle.Magnitude
-		add("ball", "Foot", V(0.5, long + 0.35, 0.55), CFrame.identity, DARK, set)
-		-- Ступня: ось Y идёт от пятки к пальцам; когти вперёд считаем от обратного поворота кости
-		local flat = rod(Beast.LEGS[leg].ankle, V(0, 0, 0))
-		local toe = flat:Inverse()
-		add("ball", "Foot", V(0.95, 0.5, 1.25), toe * C(0, 0.2, -0.3), SKIN, set)
-		for claw = -1, 1 do
-			local from = V(claw * 0.3, 0.22, -0.75)
-			add("cone", "Foot", V(0.2, 0.85, 0.2), toe * rod(from, from + V(claw * 0.08, -0.22, -0.8)), BONE, set)
+		local hind, side = leg > 2, if leg % 2 == 1 then 1 else -1
+		local thigh, shin, knee, foot = bone("Thigh", leg), bone("Shin", leg), bone("Knee", leg), bone("Foot", leg)
+		ball(thigh, V(if hind then 1.1 else 0.95, Beast.THIGH + 0.7, if hind then 1.45 else 1.15), CFrame.identity, SKIN)
+		ball(thigh, V(if hind then 1.35 else 1.15, 2.1, if hind then 1.9 else 1.5), C(side * 0.08, -0.55, 0), MUSCLE)
+		ball(thigh, V(0.5, 1.9, 0.6), C(side * 0.35, 0.35, 0.2), MUSCLE)
+		ball(shin, V(0.58, Beast.SHIN + 0.35, 0.66), CFrame.identity, DARK)
+		ball(shin, V(0.78, 1.6, 0.95), C(0, -0.55, if hind then -0.1 else 0.1), MUSCLE)
+		ball(shin, V(0.17, 2.2, 0.2), C(side * 0.26, 0.15, 0), BONE)
+		local out = if hind then -1 else 1
+		ball(knee, V(0.72, 0.78, 0.72), CFrame.identity, OLD)
+		spike(knee, V(0, 0, out * 0.2), V(side * 0.15, 0.2, out * 1.25), 0.36, BONE)
+		local ankle = Beast.LEGS[leg].ankle
+		ball(foot, V(0.46, ankle.Magnitude + 0.4, 0.52), CFrame.identity, DARK)
+		ball(foot, V(0.2, ankle.Magnitude, 0.2), C(side * 0.2, 0, 0), OLD)
+		local toe = rod(ankle, Vector3.zero):Inverse()
+		ball(foot, V(1.05, 0.55, 1.15), toe * C(0, 0.24, -0.15), SKIN)
+		for index = 1, 4 do
+			local x = (index - 2.5) * 0.3
+			local reach = if index == 2 or index == 3 then 0.2 else 0
+			ball(foot, V(0.28, 0.34, 0.85), toe * C(x, 0.2, -0.6 - reach) * A(0, -x * 0.4, 0), MUSCLE)
+			local from = V(x * 1.15, 0.24, -0.9 - reach)
+			put(foot, "Cone", V(0.19, 0.85, 0.19), toe * rod(from, from + V(x * 0.25, -0.24, -0.8)), BONE)
 		end
+	end
+	for _, side in { "L", "R" } do -- следы глаз на скорости: включает устройство
+		local eyes = {}
+		for _, part in shape:GetChildren() do
+			if part.Name == "Eye" and (part:GetAttribute("At").X > 0) == (side == "R") then
+				table.insert(eyes, part)
+			end
+		end
+		local eye = eyes[1]
+		local high, low = Instance.new("Attachment"), Instance.new("Attachment")
+		high.Position, low.Position = V(0, 0.16, 0), V(0, -0.16, 0)
+		high.Parent, low.Parent = eye, eye
+		local trail = Instance.new("Trail")
+		trail.Name, trail.Attachment0, trail.Attachment1, trail.Enabled = "EyeTrail", high, low, false
+		trail.Color, trail.LightEmission, trail.LightInfluence = ColorSequence.new(RED, Color3.fromRGB(120, 0, 0)), 1, 0
+		trail.Transparency, trail.WidthScale = NumberSequence.new(0.1, 1), NumberSequence.new(1, 0.2)
+		trail.Lifetime, trail.MaxLength, trail.FaceCamera = 0.45, 90, true
+		trail.Parent = eye
 	end
 end
 
-local now -- { player, character, model, extras, gui, struck }
+local now -- { player, character, model, extras, gui, struck, side }
 local speed = 30 -- ползунок
 local function fx()
 	return shared.MonsterFx
@@ -147,13 +257,16 @@ local function finish()
 end
 local function panel(player)
 	local gui = make("ScreenGui", nil, { Name = "BeastPanel", ResetOnSpawn = false })
-	local button = make("TextButton", gui, {
-		Name = "BeastStrike", Text = "УДАР", Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = Color3.fromHex("#F0F1F4"),
-		BackgroundColor3 = Color3.fromHex("#6B6E75"), BackgroundTransparency = 0.5, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -110, 1, -36), Size = UDim2.fromOffset(76, 76),
-	})
-	button:SetAttribute("Live", true)
-	make("UICorner", button, { CornerRadius = UDim.new(1, 0) })
-	make("UIStroke", button, { Color = Color3.fromHex("#C9CBD1"), Transparency = 0.5, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+	for _, info in { { "BeastStrike", "УДАР", 110, 36, 76 }, { "BeastTail", "ХВОСТ", 194, 36, 66 }, { "BeastHunt", "НАВОДКА", 110, 120, 76 } } do
+		local button = make("TextButton", gui, {
+			Name = info[1], Text = info[2], Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = Color3.fromHex("#F0F1F4"),
+			BackgroundColor3 = Color3.fromHex("#6B6E75"), BackgroundTransparency = 0.5, AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.new(1, -info[3], 1, -info[4]), Size = UDim2.fromOffset(info[5], info[5]),
+		})
+		button:SetAttribute("Live", true)
+		make("UICorner", button, { CornerRadius = UDim.new(1, 0) })
+		make("UIStroke", button, { Color = Color3.fromHex("#C9CBD1"), Transparency = 0.5, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+	end
 	return api.add(gui, player:WaitForChild("PlayerGui"))
 end
 local function start(player)
@@ -175,11 +288,13 @@ local function start(player)
 	local model = shape:Clone()
 	model:SetAttribute("MonsterPart", true) -- monster.luau уберёт вместе с превращением
 	for _, part in model:GetChildren() do
-		part.CFrame = root.CFrame
-		make("Motor6D", part, { Name = "Hold", Part0 = root, Part1 = part, C0 = part:GetAttribute("At") })
+		part.CFrame = root.CFrame * part:GetAttribute("At")
+		if part:GetAttribute("Role") then
+			make("Motor6D", part, { Name = "Hold", Part0 = root, Part1 = part })
+		end
 	end
 	model.Parent = character
-	now = { player = player, character = character, model = model, extras = extras, gui = panel(player), struck = 0 }
+	now = { player = player, character = character, model = model, extras = extras, gui = panel(player), struck = 0, side = 1 }
 	tune()
 	local session = now
 	task.spawn(function() -- снято превращение или вышел из игры
@@ -200,7 +315,10 @@ local function throw(model, way, pace, amount)
 	end
 	local force = math.clamp(pace * 0.9, 80, 340)
 	fx().sound(root, "rbxassetid://365001429", 1)
-	fx().knock(model, humanoid, root, way, amount, force)
+	if amount == math.huge then
+		fx().bleed(root, 40)
+	end
+	fx().knock(model, humanoid, root, way, math.min(amount, humanoid.MaxHealth * 100), force)
 	local victim = Players:GetPlayerFromCharacter(model)
 	if victim then
 		api.camera(victim, { Shake = 2 })
@@ -236,7 +354,7 @@ api.connect(remote.OnServerEvent, function(player, what, model, pace, way)
 			api.camera(player, { Shake = 1 })
 		end
 	elseif what == "ram" and model ~= session.character and typeof(way) == "Vector3" and way.Magnitude > 0.5 and way.Magnitude < 2 then
-		throw(model, way.Unit, pace, math.clamp(DAMAGE + pace / 20, DAMAGE, 60))
+		throw(model, way.Unit, pace, Beast.harm(pace, DAMAGE))
 	end
 end)
 -- Удар лапой: всех перед мордой, стоя на месте тоже
@@ -247,8 +365,14 @@ local function strike(player)
 		return
 	end
 	session.struck = os.clock()
+	session.side = -session.side -- лапы по очереди
+	session.model:SetAttribute("Side", session.side)
 	session.model:SetAttribute("Bite", workspace:GetServerTimeNow())
 	fx().sound(root, fx().roar(), 1)
+	task.wait(0.28) -- урон, когда лапа опускается
+	if now ~= session or not root.Parent then
+		return
+	end
 	local params = OverlapParams.new()
 	params.FilterDescendantsInstances = { session.character }
 	local seen = {}
@@ -257,13 +381,55 @@ local function strike(player)
 		local model = part:FindFirstAncestorOfClass("Model")
 		if model and not seen[model] and model:FindFirstChildOfClass("Humanoid") then
 			seen[model] = true
-			throw(model, look, 110, STRIKE)
+			throw(model, look, 110, Beast.harm((root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude, STRIKE))
+		end
+	end
+end
+-- Удар хвостом: оборот на месте, отбрасывает всех вокруг и ломает барьеры
+local function lash(player)
+	local session = now
+	local root = session and session.player == player and session.character:FindFirstChild("HumanoidRootPart")
+	if not root or os.clock() - session.struck < 1 then
+		return
+	end
+	session.struck = os.clock()
+	session.model:SetAttribute("Whip", workspace:GetServerTimeNow())
+	fx().sound(root, fx().roar(), 1.3)
+	local seen = {}
+	for _ = 1, 4 do -- пока хвост идёт по кругу
+		task.wait(0.11)
+		if now ~= session or not root.Parent then
+			return
+		end
+		local pace = (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude
+		for _, model in workspace:GetChildren() do
+			local body = model ~= session.character and not seen[model] and model:FindFirstChildOfClass("Humanoid") and model:FindFirstChild("HumanoidRootPart")
+			local gap = body and body.Position - root.Position
+			if gap and math.abs(gap.Y) < 10 and (gap * Vector3.new(1, 0, 1)).Magnitude < SWEEP then
+				seen[model] = true
+				local out = gap * Vector3.new(1, 0, 1)
+				out = if out.Magnitude > 0.5 then out.Unit else root.CFrame.LookVector
+				throw(model, (out + out:Cross(Vector3.yAxis) * 0.6).Unit, 170, Beast.harm(pace, LASH)) -- вбок, куда идёт хвост
+			end
+		end
+		local walls = shared.Barriers and workspace:FindFirstChild("Barriers")
+		for _, model in if walls then walls:GetChildren() else {} do
+			local gap = (model:GetPivot().Position - root.Position) * Vector3.new(1, 0, 1)
+			if gap.Magnitude < SWEEP + 2 and gap.Magnitude > 0.1 then
+				shared.Barriers.smash(model, gap.Unit, 150)
+			end
 		end
 	end
 end
 api.onInput(function(player, kind, value)
-	if kind == "button" and value == "BeastStrike" then
+	if kind ~= "button" then
+		return
+	elseif value == "BeastStrike" then
 		strike(player)
+	elseif value == "BeastTail" then
+		lash(player)
+	elseif value == "BeastHunt" and now and now.player == player then
+		remote:FireClient(player, "hunt") -- цель выбирает устройство: src/client/Beast
 	end
 end)
 

@@ -1,10 +1,12 @@
 --!strict
 -- Монстр «Гончая» на устройстве владельца: бег на четырёх лапах со скоростью до 10000, длинные прыжки, таран.
 -- Обычный шаг Roblox на такой скорости проваливается сквозь землю, поэтому высоту берём из рельефа, а очень быстро - по формуле
--- карты (Land). Кого и что сбил по пути, говорим серверу. Тело, кнопки и урон: live/beast.luau, поза: src/shared/Beast.
+-- карты (Land). Здесь же наводка на игроков и эффекты скорости. Кого и что сбил по пути, говорим серверу. Тело, кнопки и урон: live/beast.luau, поза: src/shared/Beast.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Debris = game:GetService("Debris")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Beast = require(ReplicatedStorage:WaitForChild("Beast")) :: any
@@ -25,7 +27,8 @@ local controls: any = nil
 local hit: { [Instance]: number } = setmetatable({}, { __mode = "k" }) :: any -- кого уже сбил и когда
 local living: { { model: Model, root: BasePart } } = {}
 local looked, active = 0, false
-local notes = { ram = 0, broke = 0, far = 0 }
+local prey: { model: Model, root: BasePart, till: number }? = nil -- на кого наведён
+local notes = { ram = 0, broke = 0, far = 0, lines = 0 }
 
 local solid = RaycastParams.new()
 solid.RespectCanCollide, solid.IgnoreWater = true, true
@@ -141,6 +144,54 @@ local function ram(at: Vector3, move: Vector3, delta: number)
 		end
 	end
 end
+-- Наводка: сначала тот, на кого смотрит камера, игроки раньше мишеней; расстояние любое
+local mark = Instance.new("Highlight")
+mark.Name, mark.FillColor, mark.OutlineColor = "BeastPrey", Color3.fromRGB(255, 40, 20), Color3.fromRGB(255, 90, 60)
+mark.FillTransparency, mark.DepthMode, mark.Enabled = 0.6, Enum.HighlightDepthMode.AlwaysOnTop, false
+mark.Parent = player:WaitForChild("PlayerGui")
+local function drop()
+	prey, mark.Enabled, mark.Adornee = nil, false, nil
+end
+local function aim()
+	local camera = workspace.CurrentCamera
+	if prey or not active or not camera then
+		drop()
+		return
+	end
+	looked = 0
+	scan()
+	local best, score = nil, math.huge
+	for _, other in living do
+		local gap = other.root.Position - camera.CFrame.Position
+		local angle = camera.CFrame.LookVector:Angle(gap)
+		local points = angle * 2000 + gap.Magnitude * 0.3 + (if Players:GetPlayerFromCharacter(other.model) then 0 else 20000)
+		if points < score then
+			best, score = other, points
+		end
+	end
+	if best then
+		prey = { model = best.model, root = best.root, till = os.clock() + 20 }
+		hit[best.model] = nil
+		mark.Adornee, mark.Enabled = best.model, true
+	end
+end
+local function listen(remote: Instance)
+	if remote.Name == "Beast" and remote:IsA("RemoteEvent") then
+		remote.OnClientEvent:Connect(function(what)
+			if what == "hunt" then
+				aim()
+			end
+		end)
+	end
+end
+task.spawn(function() -- событие создаёт live/beast.luau, после его обновления оно новое
+	local remotes = ReplicatedStorage:WaitForChild("Remotes")
+	remotes.ChildAdded:Connect(listen)
+	for _, remote in remotes:GetChildren() do
+		listen(remote)
+	end
+end)
+
 local function leap()
 	local character = player.Character
 	if not active or not grounded or not character or os.clock() - leapt < 0.3 then
@@ -160,6 +211,7 @@ RunService:BindToRenderStep("Beast", Enum.RenderPriority.Camera.Value + 2, funct
 	local turn = root and root:FindFirstChild("BeastTurn") :: AlignOrientation?
 	if not character or not root or not motor or not turn or not camera then
 		active = false
+		drop()
 		return
 	end
 	if not active then
@@ -182,6 +234,27 @@ RunService:BindToRenderStep("Beast", Enum.RenderPriority.Camera.Value + 2, funct
 		flat = flat:Lerp(goal.Unit * flat.Magnitude, math.min(delta * 1.5, 1))
 	end
 	local at = root.Position
+	if prey then
+		local humanoid = prey.model:FindFirstChildOfClass("Humanoid")
+		if (hit[prey.model] or 0) > 0 or os.clock() > prey.till or not prey.root:IsDescendantOf(workspace) or not humanoid or humanoid.Health <= 0 then
+			drop()
+		else
+			local gap = prey.root.Position - at
+			local plain = gap * Vector3.new(1, 0, 1)
+			if plain.Magnitude > 1 then -- вдали на полной скорости, рядом успевает довернуть, но всегда насмерть
+				local pace = math.min(math.max(top, 220), plain.Magnitude * 3 + 220)
+				flat = flat:Lerp(plain.Unit * pace, 1 - math.exp(-delta * (if plain.Magnitude < 300 then 20 else 7)))
+				local way = camera.CFrame.LookVector * Vector3.new(1, 0, 1)
+				if way.Magnitude > 0.05 then -- камера сама поворачивается к цели
+					local off = math.atan2(way.Unit:Cross(plain.Unit).Y, way.Unit:Dot(plain.Unit))
+					camera.CFrame = Beast.around(camera.Focus.Position, CFrame.Angles(0, off * math.min(delta * 5, 1), 0)) * camera.CFrame
+				end
+			end
+			if gap.Y > 9 and plain.Magnitude < 260 then
+				task.defer(leap)
+			end
+		end
+	end
 	local fast = flat.Magnitude > FAST and open(at)
 	if flat.Magnitude > FAST and not fast then
 		flat = flat.Unit * FAST -- у пещеры тесно
@@ -263,7 +336,7 @@ RunService:BindToRenderStep("Beast", Enum.RenderPriority.Camera.Value + 2, funct
 		tilt *= CFrame.Angles(math.clamp(rise / 260, -0.5, 0.45), 0, 0)
 	end
 	turn.CFrame = tilt
-	Report.beast = `скорость {math.round(root.AssemblyLinearVelocity.Magnitude)} из {top}, на земле {grounded}, над землёй {math.round((at.Y - (floor or 0)) * 10) / 10}, по формуле {fast}, сбито {notes.ram}, пробито {notes.broke}, прыжок {math.round(notes.far)}`
+	Report.beast = `скорость {math.round(root.AssemblyLinearVelocity.Magnitude)} из {top}, на земле {grounded}, над землёй {math.round((at.Y - (floor or 0)) * 10) / 10}, по формуле {fast}, сбито {notes.ram}, пробито {notes.broke}, прыжок {math.round(notes.far)}, наводка {prey and prey.model.Name or "нет"}, обзор {math.round(camera.FieldOfView)}, полос {notes.lines}, урон по скорости {Beast.harm(flat.Magnitude, 15)}`
 end)
 -- Части спрятанного тела не должны цепляться за землю и стены
 RunService.PreSimulation:Connect(function()
@@ -277,96 +350,200 @@ RunService.PreSimulation:Connect(function()
 	end
 end)
 
--- Анимация всех гончих, которых видно
-type Piece = { hold: Motor6D, role: string, leg: number, order: number, at: CFrame }
-type Body = { pieces: { Piece }, count: number, phase: number, air: number, sound: Sound, beat: number }
+-- Анимация всех гончих, которых видно. Сама поза - Beast.pose, здесь плавность, земля под лапами и следы скорости
+type Piece = { hold: Motor6D, role: string, leg: number, order: number }
+type Body = {
+	pieces: { Piece }, phase: number, air: number, sound: Sound, beat: number, state: any, face: Vector3, drop: number, landed: number, gear: number,
+	trails: { Trail }, claws: { Trail }, blade: Trail?, dust: ParticleEmitter, fire: ParticleEmitter, spot: Attachment,
+}
+local PLAIN = Vector3.new(1, 0, 1)
 local bodies: { [Instance]: Body } = setmetatable({}, { __mode = "k" }) :: any
-local function study(model: Instance): Body
+local function ribbon(part: Instance, a: Vector3, b: Vector3, color: Color3, life: number): Trail
+	local one, two, trail = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Trail")
+	one.Position, two.Position, one.Parent, two.Parent = a, b, part, part
+	trail.Attachment0, trail.Attachment1, trail.Lifetime, trail.Enabled = one, two, life, false
+	trail.Color, trail.LightEmission, trail.LightInfluence = ColorSequence.new(color), 0.8, 0
+	trail.Transparency, trail.WidthScale = NumberSequence.new(0.35, 1), NumberSequence.new(1, 0.3)
+	trail.Parent = part
+	return trail
+end
+local function smoke(spot: Attachment, color: Color3, glow: number): ParticleEmitter
+	local cloud = Instance.new("ParticleEmitter")
+	cloud.Texture, cloud.Color, cloud.LightEmission, cloud.LightInfluence = "rbxasset://textures/particles/smoke_main.dds", ColorSequence.new(color), glow, 1 - glow
+	cloud.Rotation, cloud.RotSpeed, cloud.SpreadAngle = NumberRange.new(0, 360), NumberRange.new(-60, 60), Vector2.new(50, 50)
+	cloud.Rate, cloud.Enabled, cloud.Parent = 0, false, spot
+	return cloud
+end
+local function study(model: Instance, root: BasePart): Body
 	local pieces: { Piece } = {}
+	local trails: { Trail }, claws: { Trail }, blade: Trail? = {}, {}, nil
 	for _, part in model:GetChildren() do
-		local hold, at = part:FindFirstChild("Hold"), part:GetAttribute("At") :: any
-		if hold and hold:IsA("Motor6D") and at then
-			table.insert(pieces, { hold = hold, role = part:GetAttribute("Role") :: any or "", leg = part:GetAttribute("Leg") :: any or 0, order = part:GetAttribute("Order") :: any or 0, at = at })
+		local hold = part:FindFirstChild("Hold")
+		if hold and hold:IsA("Motor6D") then
+			local role, leg, order = part:GetAttribute("Role") :: any or "", part:GetAttribute("Leg") :: any or 0, part:GetAttribute("Order") :: any or 0
+			table.insert(pieces, { hold = hold, role = role, leg = leg, order = order })
+			if role == "Foot" and leg <= 2 then
+				local down = -Beast.LEGS[leg].ankle.Magnitude / 2
+				claws[leg] = ribbon(part, Vector3.new(-0.7, down, 0), Vector3.new(0.7, down, 0), Color3.fromRGB(255, 70, 50), 0.22)
+			elseif role == "Tail" and order == 10 then
+				blade = ribbon(part, Vector3.new(0, 0.4, 11.2), Vector3.new(0, 0.5, 15.2), Color3.fromRGB(255, 60, 40), 0.28)
+			end
+		end
+		local trail = part:FindFirstChild("EyeTrail")
+		if trail and trail:IsA("Trail") then
+			table.insert(trails, trail)
 		end
 	end
 	local sound = Instance.new("Sound")
 	sound.SoundId, sound.Volume, sound.PlaybackSpeed, sound.RollOffMaxDistance = "rbxassetid://365001429", 0.28, 1.7, 220
-	return { pieces = pieces, count = #model:GetChildren(), phase = 0, air = 0, sound = sound, beat = 0 }
+	sound.Parent = root
+	local spot = Instance.new("Attachment")
+	spot.Name, spot.Position, spot.Parent = "BeastDust", Vector3.new(0, -4.6, 2), root
+	local dust, fire = smoke(spot, Color3.fromRGB(112, 104, 84), 0), smoke(spot, Color3.fromRGB(255, 64, 26), 1)
+	dust.Size, dust.Transparency = NumberSequence.new(2.5, 11), NumberSequence.new(0.55, 1)
+	dust.Lifetime, dust.Speed, dust.Acceleration = NumberRange.new(0.7, 1.4), NumberRange.new(4, 12), Vector3.new(0, 4, 0)
+	fire.Size, fire.Transparency = NumberSequence.new(3, 0.5), NumberSequence.new(0.4, 1)
+	fire.Lifetime, fire.Speed = NumberRange.new(0.25, 0.6), NumberRange.new(6, 18)
+	local zero = Vector3.zero
+	return {
+		pieces = pieces, phase = 0, air = 0, sound = sound, beat = 0, face = root.CFrame.LookVector, drop = 0, landed = 0, gear = 0,
+		trails = trails, claws = claws, blade = blade, dust = dust, fire = fire, spot = spot,
+		state = { clock = 0, phase = 0, run = 0, bound = 0, half = { zero, zero, zero, zero }, ground = { 0, 0, 0, 0 }, calm = 1, air = 0, rise = 0, dip = 0, bank = 0, turn = 0, yaw = 0, pitch = 0, gape = 0.1, side = 1 },
+	}
 end
-local CHEST, WAIST, NECK, JAW = Vector3.new(0, 0, -0.6), Vector3.new(0, 0, 1), Vector3.new(0, 0.7, -3.3), Vector3.new(0, 0.55, -5.3)
+-- Ударная волна: разбежался до смертельной скорости, потом до 1000
+local function burst(root: BasePart, way: Vector3, strong: boolean)
+	local ring = Instance.new("Part")
+	ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CanTouch, ring.CastShadow = true, false, false, false, false
+	ring.Material, ring.Color, ring.Transparency = Enum.Material.Neon, if strong then Color3.fromRGB(255, 84, 50) else Color3.fromRGB(226, 232, 240), 0.5
+	ring.Size, ring.CFrame = Vector3.one, CFrame.lookAlong(root.Position, way)
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType, mesh.MeshId, mesh.Scale, mesh.Parent = Enum.MeshType.FileMesh, "rbxassetid://3270017", Vector3.new(8, 8, 4), ring
+	ring.Parent = workspace
+	local info, wide = TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), if strong then 90 else 46
+	TweenService:Create(mesh, info, { Scale = Vector3.new(wide, wide, 6) }):Play()
+	TweenService:Create(ring, info, { Transparency = 1 }):Play()
+	Debris:AddItem(ring, 0.7)
+end
+local function since(model: Instance, name: string, long: number): number? -- доля удара, который начал сервер
+	local began = model:GetAttribute(name) :: any
+	local part = if type(began) == "number" then (workspace:GetServerTimeNow() - began) / long else 1
+	return if part < 1 then math.max(part, 0) else nil
+end
 local function animate(model: Instance, root: BasePart, delta: number)
 	local known: Body? = bodies[model]
-	local body = if known and known.count == #model:GetChildren() and #known.pieces > 0 then known else study(model)
+	if known and (#known.pieces == 0 or not known.spot.Parent) then
+		known.spot:Destroy()
+		known.sound:Destroy()
+		known = nil
+	end
+	local body: Body = known or study(model, root)
 	bodies[model] = body
-	body.sound.Parent = root
-	local clock, velocity = os.clock(), root.AssemblyLinearVelocity
-	local pace = (velocity * Vector3.new(1, 0, 1)).Magnitude
-	local flying = model:GetAttribute("Flying") == true
-	if (root.Parent :: Instance) == player.Character then
-		flying = not grounded
+	local state, clock, velocity, mine = body.state, os.clock(), root.AssemblyLinearVelocity, root.Parent == player.Character
+	local function ease(name: string, goal: number, rate: number)
+		state[name] += (goal - state[name]) * (1 - math.exp(-rate * delta))
 	end
-	body.air += ((if flying then 1 else 0) - body.air) * math.min(delta * 9, 1)
-	local run = math.clamp((pace - 22) / 30, 0, 1)
-	local half = math.clamp(pace / 14, 0, 1) * (1.5 + 2.1 * run)
-	local before = body.phase
-	body.phase = (body.phase + math.clamp(pace * 0.2 / math.max(half, 0.6), 0, 4.2) * delta) % 1
-	local stride = Vector3.new(0, 0, -half)
-	if pace > 4 then -- боком и назад лапы идут туда же, куда тело
-		local way = root.CFrame:VectorToObjectSpace(velocity) * Vector3.new(1, 0, 1)
-		stride = if way.Magnitude > 0.1 then way.Unit * half else stride
+	local pace = (velocity * PLAIN).Magnitude
+	local flying = if mine then not grounded else model:GetAttribute("Flying") == true
+	local face = root.CFrame.LookVector * PLAIN
+	face = if face.Magnitude > 0.05 then face.Unit else body.face
+	local spin = math.atan2(body.face:Cross(face).Y, body.face:Dot(face)) / math.max(delta, 1 / 240) -- влево больше нуля
+	body.face = face
+	ease("turn", math.clamp(spin, -6, 6), 8)
+	ease("bank", math.clamp(state.turn * math.min(pace / 70, 1) * 0.13, -0.42, 0.42), 7)
+	ease("air", if flying then 1 else 0, if flying then 10 else 14)
+	ease("rise", math.clamp(velocity.Y / 90, -1, 1) * (if flying then 1 else 0), 9)
+	ease("run", math.clamp((pace - 22) / 30, 0, 1), 6)
+	ease("bound", math.clamp((pace - 70) / 90, 0, 1), 5)
+	-- Приседает, когда приземлился, и пружинит обратно
+	if flying then
+		body.landed = math.max(-velocity.Y, 0)
+	elseif body.landed > 0 then
+		body.drop -= math.clamp(body.landed * 0.09, 2, 14)
+		body.landed = 0
 	end
-	if pace > 10 and body.air < 0.3 and before % 0.5 > body.phase % 0.5 then
-		body.sound.Volume = 0.15 + 0.25 * run
+	local small = math.min(delta, 1 / 30)
+	body.drop += (-state.dip * 150 - body.drop * 15) * small
+	state.dip = math.clamp(state.dip + body.drop * small, -1.9, 0.6)
+
+	-- Каждая лапа идет туда, куда под ней движется земля: бег, ход боком и поворот на месте
+	local along, quick = root.CFrame:VectorToObjectSpace(velocity) * PLAIN, 0
+	for leg = 1, 4 do
+		local spot = Beast.LEGS[leg].stand
+		local move = along + Vector3.new(state.turn * spot.Z, 0, -state.turn * spot.X)
+		local long = math.clamp(move.Magnitude / 12, 0, 1) * (1.5 + 2.1 * state.run + 0.5 * state.bound)
+		quick = math.max(quick, move.Magnitude)
+		local goal = if move.Magnitude > 0.8 then move.Unit * long else Vector3.zero
+		state.half[leg] = state.half[leg]:Lerp(goal, math.min(delta * 12, 1))
+	end
+	ease("calm", 1 - math.clamp(quick / 8, 0, 1), 5)
+	local before = state.phase
+	local long = math.max(state.half[1].Magnitude, state.half[4].Magnitude, 0.6)
+	state.phase = (before + math.clamp(quick * 0.2 / long, 0, 3.4) * delta) % 1
+	if pace > 8 and not flying and before % 0.5 > state.phase % 0.5 then
+		body.sound.Volume, body.sound.PlaybackSpeed = 0.15 + 0.3 * state.run, 1.6 + math.random() * 0.3
 		body.sound:Play()
 	end
-	local wave, calm = math.sin(body.phase * 2 * math.pi), 1 - math.min(pace / 14, 1)
-	local lift = CFrame.new(0, math.sin(clock * 1.7) * 0.07 * calm + wave * 0.35 * run * (1 - body.air), 0) * CFrame.Angles(wave * 0.06 * run * (1 - body.air), 0, 0)
-	local flex = (wave * 0.16 * run) * (1 - body.air) - 0.1 * body.air
-	local front, back = lift * Beast.around(CHEST, CFrame.Angles(flex, 0, 0)), lift * Beast.around(WAIST, CFrame.Angles(-flex, 0, 0))
-	local neck = front * Beast.around(NECK, CFrame.Angles(-flex * 1.2 + math.sin(clock * 1.3) * 0.05 * calm, math.sin(clock * 0.8) * 0.16 * calm, 0))
-	local bite = model:GetAttribute("Bite") :: any
-	local gape = if type(bite) == "number" and workspace:GetServerTimeNow() - bite < 0.7 then 0.75 else 0.12 + 0.2 * run + math.sin(clock * 3) * 0.04
-	local jaw = neck * Beast.around(JAW, CFrame.Angles(-gape, 0, 0))
-	local legs: { { CFrame } } = {}
+	-- Лапы стоят на неровной земле, пока бежит не слишком быстро
+	local near = not flying and pace < 90 and (workspace.CurrentCamera.CFrame.Position - root.Position).Magnitude < 300
 	for leg = 1, 4 do
-		local foot = Beast.stand(leg) + Beast.step(leg, body.phase, stride, run) * (1 - calm * 0.999)
-		foot = foot:Lerp(Beast.leap(leg, math.clamp(velocity.Y / 90, -1, 1)), body.air)
-		legs[leg] = { Beast.leg(leg, foot, if leg <= 2 then front else back) }
-	end
-	local tails: { CFrame } = {}
-	local tail = back
-	for index = 1, 8 do
-		local joint = Vector3.new(0, 0.35, 3.9 + (index - 1) * 0.85)
-		tail *= Beast.around(joint, CFrame.Angles(-0.09 + wave * 0.05 * run, math.sin(clock * (2 + 4 * run) - index * 0.6) * 0.09, 0))
-		tails[index] = tail
-	end
-	for _, piece in body.pieces do
-		local role, at = piece.role, piece.at
-		if piece.leg > 0 then
-			local set = legs[piece.leg]
-			if role == "Thigh" then
-				at = set[1] * at
-			elseif role == "Shin" then
-				at = set[2] * at
-			elseif role == "Foot" then
-				at = set[3] * at
-			else
-				at = set[4] * at
-			end
-		elseif role == "Front" then
-			at = front * at
-		elseif role == "Back" then
-			at = back * at
-		elseif role == "Head" then
-			at = neck * at
-		elseif role == "Jaw" then
-			at = jaw * at
-		elseif role == "Tail" then
-			at = tails[piece.order] * at
-		else
-			at = lift * at
+		local offset = 0
+		if near then
+			local foot = root.CFrame:PointToWorldSpace(Beast.stand(leg) + state.half[leg] * 0.3)
+			local found = workspace:Raycast(foot + Vector3.new(0, 3.5, 0), Vector3.new(0, -7, 0), solid)
+			offset = if found then math.clamp(found.Position.Y - foot.Y, -1.5, 1.8) else 0
 		end
-		piece.hold.C0 = at
+		state.ground[leg] += (offset - state.ground[leg]) * math.min(delta * 12, 1)
+	end
+
+	-- Голова: в покое осматривается, у себя смотрит за камерой, в повороте забегает вперёд
+	local yaw, pitch = math.clamp(state.turn * 0.12, -0.5, 0.5) + math.sin(clock * 0.7) * math.sin(clock * 0.31) * 0.4 * state.calm, 0
+	if mine then
+		local look = root.CFrame:VectorToObjectSpace(workspace.CurrentCamera.CFrame.LookVector)
+		yaw += math.clamp(math.atan2(-look.X, -look.Z), -0.75, 0.75) * (if look.Z < 0.3 then 1 - state.run * 0.6 else 0)
+		pitch = math.clamp(look.Y, -0.5, 0.4) * 0.5
+	end
+	ease("yaw", math.clamp(yaw, -0.9, 0.9), 6)
+	ease("pitch", pitch, 6)
+	state.clock, state.strike, state.whip = clock, since(model, "Bite", 0.75), since(model, "Whip", 0.95)
+	if state.strike then
+		state.side = model:GetAttribute("Side") or 1
+	end
+	ease("gape", if state.strike and state.strike < 0.7 or state.whip and state.whip < 0.6 then 0.8 else 0.1 + 0.22 * state.run + math.sin(clock * 3) * 0.04, 16)
+
+	local pose = Beast.pose(state)
+	for _, piece in body.pieces do
+		local role = piece.role
+		piece.hold.C0 = if role == "Thigh" then pose.legs[piece.leg][1]
+			elseif role == "Shin" then pose.legs[piece.leg][2]
+			elseif role == "Foot" then pose.legs[piece.leg][3]
+			elseif role == "Knee" then pose.legs[piece.leg][4]
+			elseif role == "Front" then pose.front
+			elseif role == "Back" then pose.back
+			elseif role == "Head" then pose.head
+			elseif role == "Jaw" then pose.jaw
+			elseif role == "Tail" then pose.tails[piece.order]
+			else pose.middle
+	end
+
+	-- Следы: глаза, когти, хвост, пыль, а с 1000 - огонь
+	for _, trail in body.trails do
+		trail.Enabled = pace > 60
+	end
+	for leg, trail in body.claws do
+		trail.Enabled = state.strike ~= nil and state.strike > 0.3 and state.strike < 0.65 and leg == (if state.side > 0 then 1 else 2)
+	end
+	if body.blade then
+		body.blade.Enabled = state.whip ~= nil and state.whip > 0.12 and state.whip < 0.8
+	end
+	body.dust.Enabled, body.dust.Rate = pace > 30 and not flying, math.clamp(pace / 5, 6, 70)
+	body.fire.Enabled, body.fire.Rate = pace > 600, math.clamp(pace / 30, 20, 90)
+	local gear = if pace > 1000 then 2 elseif pace > Beast.DEADLY then 1 else 0
+	if gear > body.gear then
+		burst(root, velocity.Unit, gear == 2)
+		body.gear, body.beat = gear, clock
+	elseif gear < body.gear and clock - body.beat > 1.5 and pace < (if body.gear == 2 then 800 else 120) then
+		body.gear = gear
 	end
 end
 RunService.PreSimulation:Connect(function(delta)
@@ -374,8 +551,81 @@ RunService.PreSimulation:Connect(function(delta)
 		local character = other.Character
 		local model, root = character and character:FindFirstChild("Hound"), character and character:FindFirstChild("HumanoidRootPart")
 		if model and root and root:IsA("BasePart") then
+			scan()
 			animate(model, root, delta)
 		end
+	end
+	for model, body in bodies do
+		if not model:IsDescendantOf(workspace) then
+			bodies[model] = nil
+			body.spot:Destroy()
+			body.sound:Destroy()
+		end
+	end
+end)
+
+-- Скорость на своём экране: шире обзор, ветер и полосы от краёв к глазам. Ничего не мигает
+local screen = Instance.new("ScreenGui")
+screen.Name, screen.ResetOnSpawn, screen.IgnoreGuiInset, screen.DisplayOrder, screen.Enabled = "BeastSpeed", false, true, -5, false
+screen.Parent = player:WaitForChild("PlayerGui")
+local lines: { { item: Frame, angle: number, far: number, rate: number } } = {}
+for index = 1, 30 do
+	local item = Instance.new("Frame")
+	item.AnchorPoint, item.BorderSizePixel, item.BackgroundColor3 = Vector2.new(0.5, 0.5), 0, Color3.fromRGB(235, 240, 248)
+	local fade = Instance.new("UIGradient")
+	fade.Transparency, fade.Parent = NumberSequence.new(1, 0), item
+	item.Parent = screen
+	lines[index] = { item = item, angle = index * 2.39996, far = (index * 0.37) % 1, rate = 0.7 + (index * 0.61) % 0.6 }
+end
+local wind = Instance.new("Sound")
+wind.Name, wind.SoundId, wind.Looped, wind.Volume, wind.Parent = "BeastWind", "rbxassetid://9125742262", true, 0, screen
+local usual: number? = nil
+local force = 0
+RunService:BindToRenderStep("BeastScreen", Enum.RenderPriority.Camera.Value + 3, function(delta: number)
+	local camera = workspace.CurrentCamera
+	if not active or not camera then
+		if usual and camera then
+			camera.FieldOfView, usual, force = usual, nil, 0
+			screen.Enabled = false
+			wind:Stop()
+		end
+		return
+	end
+	if not usual then
+		usual = math.min(camera.FieldOfView, 90)
+		screen.Enabled = true
+		wind:Play()
+	end
+	-- 0 до 50, 1 на 10000, каждая ступень во столько же раз
+	local goal = math.clamp(math.log(math.max(flat.Magnitude, 1) / 50) / math.log(Beast.TOP / 50), 0, 1)
+	force += (goal - force) * (1 - math.exp(-4 * delta))
+	camera.FieldOfView = (usual :: number) + (114 - (usual :: number)) * force
+	wind.Volume, wind.PlaybackSpeed = force * 1.1, 0.8 + force * 1.1
+	local size = camera.ViewportSize
+	local wide, shown = size.Magnitude / 2, math.floor(#lines * math.clamp(force * 1.6, 0, 1))
+	notes.lines = shown
+	local hot = Color3.fromRGB(235, 240, 248):Lerp(Color3.fromRGB(255, 120, 84), math.clamp(force * 2 - 1, 0, 1))
+	for index, line in lines do
+		line.item.Visible = index <= shown
+		if index <= shown then
+			line.far += delta * line.rate * (0.8 + force * 2)
+			if line.far > 1 then
+				line.far -= 1
+				line.angle += 1.7
+			end
+			local reach = wide * (0.5 + 0.6 * line.far)
+			line.item.Position = UDim2.fromOffset(size.X / 2 + math.cos(line.angle) * reach, size.Y / 2 + math.sin(line.angle) * reach)
+			line.item.Size = UDim2.fromOffset(wide * (0.1 + 0.22 * force) * (0.5 + line.far), 1.5 + 1.5 * force)
+			line.item.Rotation, line.item.BackgroundColor3 = math.deg(line.angle), hot
+			line.item.BackgroundTransparency = 1 - math.sin(line.far * math.pi) * (0.18 + 0.3 * force)
+		end
+	end
+	local gui = player:FindFirstChild("PlayerGui")
+	local panel = gui and gui:FindFirstChild("BeastPanel")
+	local button = panel and panel:FindFirstChild("BeastHunt")
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if button and button:IsA("TextButton") and root and root:IsA("BasePart") then
+		button.Text = if prey then `СТОП\n{math.round((prey.root.Position - root.Position).Magnitude)}` else "НАВОДКА"
 	end
 end)
 
