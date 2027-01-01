@@ -228,9 +228,18 @@ local function setKept(name: string, code: string?)
 end
 
 local function runKept()
-	local ok, kept = pcall(function()
-		return store():GetAsync("kept")
-	end)
+	-- Roblox иногда отвечает «слишком много запросов». Без повтора сервер остался бы пустым: ни карты, ни монстров.
+	local ok, kept: any
+	for attempt = 1, 30 do
+		ok, kept = pcall(function()
+			return store():GetAsync("kept")
+		end)
+		if ok then
+			break
+		end
+		warn(`[Живое] сохранённое не прочитано, попытка {attempt}:`, kept)
+		task.wait(math.min(attempt * 2, 10))
+	end
 	if not ok or type(kept) ~= "table" then
 		return
 	end
