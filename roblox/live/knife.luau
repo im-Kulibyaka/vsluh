@@ -1,7 +1,8 @@
 -- «Нож» владельца: захват сзади, горло, бросок, метание ножа, катана и остановка времени. По мотивам Grab Knife V4
 -- (scriptblox.com/script/Universal-Script-Grab-knife-V4-Clinet-230004). Оригинал двигал тело только на устройстве хозяина
 -- и только у тел R6, поэтому приёмы написаны заново: попадания и захват считает сервер, их видят все, вместо клавиш кнопки.
--- Из оригинала взяты клинки и набор приёмов. Режим с непристойным содержанием не перенесён.
+-- Не предмет: включает кнопка «Нож» в меню (live/menu.luau), рукоятка висит на поясе, меню «Customize V4» - из оригинала.
+-- Из него же клинки и набор приёмов. Режим с непристойным содержанием не перенесён.
 local api = ...
 local Debris = game:GetService("Debris")
 local Lighting = game:GetService("Lighting")
@@ -9,7 +10,6 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
-local NAME = "Нож"
 local GRAB, SLASH, LUNGE, WAVE = 6.5, 8.5, 9, 26 -- дальность приёмов
 local KNIFE_SPEED, KNIFE_REACH = 150, 220
 local HOLD_TIME, FREEZE_TIME = 30, 20
@@ -20,6 +20,7 @@ local DARK, WHITE = Color3.fromRGB(99, 95, 98), Color3.fromRGB(248, 248, 248)
 
 -- Клинки оригинала вдоль +X рукоятки: вид, размер, место вдоль, сдвиг вбок и по толщине
 local PARTS = {
+	hilt = { { "ball", 0.3, 0, -0.35 }, { "ball", 0.3, 0, 0.35 } },
 	knife = { { "ball", 0.3, 0, -0.35 }, { "ball", 0.3, 0, 0.35 }, { "blade", 1.19, 0, 1.1 }, { "tip", 0.3, 0, 1.845 } },
 	katana = { { "guard", 0.1, 0, 0.6 }, { "blade", 1.17, 0, 1.25 }, { "blade", 1.17, -0.03, 2.39, 3 }, { "blade", 1.17, -0.12, 3.52, 6 }, { "blade", 0.7, -0.24, 4.43, 9 }, { "tip", 0.3, -0.33, 4.92, 9 } },
 }
@@ -41,6 +42,9 @@ local POSES = {
 	thrust = { RightShoulder = { 90, 8, 0 }, RightElbow = { 0, 0, 0 }, Waist = { -4, 25, 0 } },
 }
 
+local BELT = CFrame.new(1.1, 0.1, 0) * CFrame.Angles(0, math.pi / 2, 0) -- убран: рукоятка на поясе
+local red = Color3.fromRGB(117, 0, 0) -- цвет крови, меняется в меню
+
 local state = {} -- владелец -> что он сейчас делает
 local frozen = {} -- тело -> true, пока время стоит
 local stopped, tint = 0, nil
@@ -60,7 +64,7 @@ local function blood(part, offset, count, seconds)
 	spot.Position, spot.Parent = offset or Vector3.zero, part
 	local drops = Instance.new("ParticleEmitter")
 	drops.Texture = "rbxasset://textures/particles/smoke_main.dds"
-	drops.Color, drops.LightInfluence = ColorSequence.new(Color3.fromRGB(125, 6, 10)), 1
+	drops.Color, drops.LightInfluence = ColorSequence.new(red), 1
 	drops.Size = NumberSequence.new(0.35, 0.12)
 	drops.Lifetime, drops.Speed = NumberRange.new(0.35, 0.8), NumberRange.new(6, 15)
 	drops.SpreadAngle, drops.Acceleration = Vector2.new(50, 50), Vector3.new(0, -50, 0)
@@ -252,7 +256,7 @@ local function build(kind)
 	end
 	for _, item in weapon:GetChildren() do
 		if item ~= grip then
-			make("WeldConstraint", item, { Part0 = grip, Part1 = item })
+			make("Weld", item, { Part0 = grip, Part1 = item, C0 = item.CFrame }) -- рукоятка пока в начале координат
 		end
 	end
 	local low = make("Attachment", grip, { Position = Vector3.new(0.7, 0, 0) })
@@ -276,43 +280,47 @@ local function trail(info, on)
 	end
 end
 local function turnGrip(info, goal, seconds)
-	if info.weld then
+	if info.weld and info.drawn then
 		TweenService:Create(info.weld, TweenInfo.new(seconds, Enum.EasingStyle.Quad), { C0 = goal }):Play()
 	end
 end
--- Дать в руку нож или катану
+-- Дать в руку нож или катану; "hilt" - рукоятка на поясе
 local function arm(info, kind)
 	if info.weapon then
 		info.weapon:Destroy()
 		info.weapon, info.weld = nil, nil
 	end
 	local character = info.player.Character
-	local hand = character and character:FindFirstChild("RightHand")
-	if not hand or info.tool.Parent ~= character then
+	local part = character and character:FindFirstChild(if kind == "hilt" then "LowerTorso" else "RightHand")
+	if not part or not info.on or info.player:GetAttribute("IsMonster") then
 		return
 	end
-	info.kind = kind
+	local place = if kind == "hilt" then BELT else HELD
 	local weapon = build(kind)
-	weapon.Grip.CFrame = hand.CFrame * HELD
-	info.weapon, info.weld = weapon, make("Weld", weapon.Grip, { Part0 = hand, Part1 = weapon.Grip, C0 = HELD })
-	weapon.Parent = info.tool
-	sound(weapon.Grip, DRAW, 0.5)
+	weapon.Grip.CFrame = part.CFrame * place
+	info.weapon, info.weld = weapon, make("Weld", weapon.Grip, { Part0 = part, Part1 = weapon.Grip, C0 = place })
+	weapon.Parent = character
+	if kind ~= "hilt" then
+		info.kind = kind
+		sound(weapon.Grip, DRAW, 0.5)
+	end
 end
 
 local function refresh(info)
-	local tool, held = info.tool, info.held
-	info.gui.Enabled = tool ~= nil and tool.Parent == info.player.Character and info.player:GetAttribute("IsMonster") ~= true
+	local held, drawn = info.held, info.drawn
+	info.gui.Enabled = info.on and info.player:GetAttribute("IsMonster") ~= true
 	local knife = info.kind == "knife"
 	local show = {
-		KnifeGrab = knife and not held, KnifeThrow = knife and not held, KnifeKill = knife and held ~= nil,
+		KnifeGrab = drawn and knife and not held, KnifeThrow = drawn and knife and not held, KnifeKill = knife and held ~= nil,
 		KnifeToss = held ~= nil, KnifeFree = knife and held ~= nil,
-		KnifeSlash = not knife and not held, KnifeLunge = not knife and not held, KnifeFlurry = not knife and not held,
-		KnifeSwap = not held, KnifeWave = not held, KnifeTime = true,
+		KnifeSlash = drawn and not knife and not held, KnifeLunge = drawn and not knife and not held, KnifeFlurry = drawn and not knife and not held,
+		KnifeSwap = drawn and not held, KnifeWave = drawn and not held, KnifeTime = true, KnifeDraw = not held,
 	}
 	for name, on in show do
 		info.gui[name].Visible = on
 		info.gui[name].BackgroundTransparency = if info.busy then 0.8 else 0.5
 	end
+	info.gui.KnifeDraw.Text = if drawn then "УБРАТЬ" else "ДОСТАТЬ"
 	info.gui.KnifeSwap.Text = if knife then "КАТАНА" else "НОЖ"
 	info.gui.KnifeToss.Text = if knife then "БРОСИТЬ" else "СТРЯХНУТЬ"
 	info.gui.KnifeTime.Text = if stopped > 0 then "ВРЕМЯ\nПУСТИТЬ" else "ВРЕМЯ\nСТОП"
@@ -598,7 +606,9 @@ function moves.KnifeThrow(info, character, root)
 	task.wait(0.2)
 	pose(info, nil, 0.25)
 	task.wait(0.3)
-	arm(info, "knife") -- достаёт следующий
+	if info.drawn then
+		arm(info, "knife") -- достаёт следующий
+	end
 end
 function moves.KnifeSlash(info, character, root)
 	pose(info, "side", 0.12)
@@ -707,6 +717,36 @@ function moves.KnifeSwap(info)
 	task.wait(0.15)
 end
 
+-- Убрать оружие на пояс
+local function sheathe(info)
+	drop(info)
+	info.drawn = false
+	arm(info, "hilt")
+	if info.player.Character and not info.player:GetAttribute("IsMonster") then
+		api.pose(info.player.Character, nil)
+	end
+	refresh(info)
+end
+function moves.KnifeDraw(info, _, _, humanoid)
+	if info.drawn then
+		sheathe(info)
+	else
+		humanoid:UnequipTools() -- рука одна
+		info.drawn = true
+		arm(info, info.kind)
+	end
+	task.wait(0.15)
+end
+local function switch(info, on)
+	if not on then
+		go()
+		sheathe(info)
+	end
+	info.on = on
+	info.player:SetAttribute("KnifeOn", on) -- подсветка кнопки в меню
+	sheathe(info)
+end
+
 local function act(player, name)
 	local info = state[player]
 	local character = player.Character
@@ -714,13 +754,13 @@ local function act(player, name)
 	local root = rootOf(character)
 	if not info or not humanoid or not root or humanoid.Health <= 0 or player:GetAttribute("IsMonster") then
 		return
-	elseif not info.tool or info.tool.Parent ~= character then
+	elseif not info.on then
 		return
 	elseif name == "KnifeTime" then
 		freeze(info)
 		refresh(info)
 		return
-	elseif not moves[name] or not info.gui[name].Visible or info.busy or not info.weapon then
+	elseif not moves[name] or not info.gui[name].Visible or info.busy or not info.weapon then -- оружие в этот миг меняется
 		return
 	end
 	info.busy = true
@@ -741,12 +781,12 @@ local function panel()
 	local gui = make("ScreenGui", nil, { Name = "KnifePanel", ResetOnSpawn = false, Enabled = false })
 	-- Там же, где кнопки монстра: вместе их не бывает. Места повторяются, видна всегда одна из них
 	local A, B, C = UDim2.new(1, -104, 1, -62), UDim2.new(1, -186, 1, -62), UDim2.new(1, -256, 1, -62)
-	local D, F, G = UDim2.new(1, -190, 1, -132), UDim2.new(1, -118, 1, -146), UDim2.new(1, -44, 1, -142)
+	local D, E, F, G = UDim2.new(1, -190, 1, -132), UDim2.new(1, -252, 1, -132), UDim2.new(1, -118, 1, -146), UDim2.new(1, -44, 1, -142)
 	for name, item in {
 		KnifeGrab = { "СХВАТИТЬ", A, 74, 12 }, KnifeKill = { "ГОРЛО", A, 74, 14 }, KnifeSlash = { "УДАР", A, 74, 16 },
 		KnifeThrow = { "МЕТНУТЬ", B, 62, 11 }, KnifeToss = { "БРОСИТЬ", B, 62, 10 }, KnifeLunge = { "ВЫПАД", B, 62, 12 },
 		KnifeFree = { "ОТПУСТИТЬ", C, 62, 9 }, KnifeFlurry = { "ШКВАЛ", C, 62, 12 },
-		KnifeWave = { "ВОЛНА", D, 54, 11 }, KnifeSwap = { "КАТАНА", F, 54, 10 }, KnifeTime = { "ВРЕМЯ\nСТОП", G, 54, 9 },
+		KnifeWave = { "ВОЛНА", D, 54, 11 }, KnifeDraw = { "ДОСТАТЬ", E, 54, 9 }, KnifeSwap = { "КАТАНА", F, 54, 10 }, KnifeTime = { "ВРЕМЯ\nСТОП", G, 54, 9 },
 	} do
 		local button = Instance.new("TextButton")
 		button.Name, button.Text, button.Position, button.Size, button.TextSize = name, item[1], item[2], UDim2.fromOffset(item[3], item[3]), item[4]
@@ -758,69 +798,97 @@ local function panel()
 		make("UIStroke", button, { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = Color3.fromHex("#C9CBD1"), Thickness = 2, Transparency = 0.6 })
 		button.Parent = gui
 	end
+
+	-- Меню оригинала: полоса «Customize V4», под ней цвет крови. Здесь полоса сверху, потому что снизу у телефона набор предметов
+	local GREY, TEXT = Color3.fromHex("#3A3C42"), Color3.fromRGB(235, 236, 240)
+	local function round(item, radius)
+		make("UICorner", item, { CornerRadius = UDim.new(0, radius) })
+	end
+	local bar = make("TextButton", nil, {
+		Name = "KnifeMenu", Text = "Customize V4", Font = Enum.Font.GothamMedium, TextSize = 13, TextColor3 = TEXT, AutoButtonColor = false,
+		BackgroundColor3 = GREY, BackgroundTransparency = 0.35, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 110, 0, 6), Size = UDim2.fromOffset(230, 26),
+	})
+	bar:SetAttribute("Live", true)
+	round(bar, 8)
+	local card = make("Frame", bar, {
+		Name = "Card", Visible = false, Active = true, BackgroundColor3 = GREY, BackgroundTransparency = 0.35, BorderSizePixel = 0, Position = UDim2.new(0, 0, 1, 4), Size = UDim2.fromOffset(230, 132),
+	})
+	round(card, 8)
+	make("TextLabel", card, {
+		Name = "Label", Font = Enum.Font.Gotham, TextSize = 12, TextColor3 = TEXT, TextXAlignment = Enum.TextXAlignment.Left,
+		BackgroundTransparency = 1, Position = UDim2.fromOffset(10, 4), Size = UDim2.fromOffset(180, 20),
+	})
+	round(make("Frame", card, { Name = "Swatch", BackgroundColor3 = red, BorderSizePixel = 0, Position = UDim2.new(1, -28, 0, 6), Size = UDim2.fromOffset(18, 16) }), 4)
+	-- Поле оттенков: картинка оригинала, сверху сетка невидимых кнопок
+	local field = make("ImageLabel", card, { Name = "Field", Image = "rbxassetid://328298876", BackgroundTransparency = 1, Position = UDim2.fromOffset(10, 28), Size = UDim2.fromOffset(210, 66) })
+	for x = 0, 14 do
+		for y = 0, 4 do
+			local cell = make("TextButton", nil, {
+				Name = `KnifeHue_{x}_{y}`, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromScale(x / 15, y / 5), Size = UDim2.fromScale(1 / 15, 1 / 5),
+			})
+			cell:SetAttribute("Live", true)
+			cell.Parent = field
+		end
+	end
+	-- Яркость: ползунок тянет src/client/Sliders
+	local light = make("TextButton", nil, { Name = "KnifeLight", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(10, 98), Size = UDim2.fromOffset(210, 28) })
+	make("TextLabel", light, {
+		Name = "Amount", Font = Enum.Font.Gotham, TextSize = 11, TextColor3 = TEXT, BackgroundTransparency = 1, Position = UDim2.new(1, -34, 0, 0), Size = UDim2.new(0, 34, 1, 0),
+	})
+	local line = make("Frame", light, { Name = "Bar", BackgroundColor3 = Color3.fromRGB(25, 26, 30), BorderSizePixel = 0, Position = UDim2.new(0, 6, 0.5, -3), Size = UDim2.new(1, -52, 0, 6) })
+	round(line, 3)
+	round(make("Frame", line, { Name = "Fill", BackgroundColor3 = Color3.fromHex("#C9CBD1"), BorderSizePixel = 0, Size = UDim2.fromScale(0.5, 1) }), 3)
+	round(make("Frame", line, { Name = "Knob", BackgroundColor3 = TEXT, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(14, 14) }), 7)
+	light:SetAttribute("Slider", "KnifeLight")
+	light:SetAttribute("Value", 46)
+	light.Parent = card
+	bar.Parent = gui
 	return gui
 end
 
-local function give(info)
-	local player = info.player
-	local backpack = player:WaitForChild("Backpack", 10)
-	if not backpack or info.tool and info.tool.Parent then
-		return
-	end
-	local tool = Instance.new("Tool") -- без Handle: рука опущена, как в оригинале, и слушается поз
-	tool.Name, tool.ToolTip, tool.CanBeDropped = NAME, "Приёмы - на кнопках справа", false
-	tool.RequiresHandle, tool.ManualActivationOnly = false, true
-	info.tool, info.held, info.busy, info.kind = tool, nil, false, "knife"
-	tool.Equipped:Connect(function()
-		if player:GetAttribute("IsMonster") then
-			task.defer(function()
-				if tool.Parent == player.Character and player:FindFirstChild("Backpack") then
-					tool.Parent = player.Backpack
-				end
-			end)
-			return
-		end
-		arm(info, info.kind)
-		pose(info, nil, 0.1)
-		refresh(info)
-	end)
-	tool.Unequipped:Connect(function()
-		drop(info)
-		if info.weapon then
-			info.weapon:Destroy()
-			info.weapon, info.weld = nil, nil
-		end
-		if player.Character and not player:GetAttribute("IsMonster") then
-			api.pose(player.Character, nil)
-		end
-		refresh(info)
-	end)
-	api.add(tool, backpack)
+local function paint(info)
+	local hue, soft, bright = info.hue, info.soft, info.bright
+	red = Color3.fromHSV(hue, soft, bright)
+	local card = info.gui.KnifeMenu.Card
+	card.Swatch.BackgroundColor3 = red
+	card.Label.Text = `Blood Color: [{math.round(red.R * 255)}, {math.round(red.G * 255)}, {math.round(red.B * 255)}]`
 end
 
+local function wear(info, character)
+	info.held, info.busy, info.drawn = nil, false, false
+	character:WaitForChild("LowerTorso", 10)
+	character:WaitForChild("RightHand", 10)
+	if info.player.Character ~= character then
+		return
+	end
+	api.connect(character.ChildAdded, function(item) -- взят другой предмет: рука занята
+		if item:IsA("Tool") and info.drawn then
+			sheathe(info)
+		end
+	end)
+	sheathe(info)
+end
 api.eachPlayer(function(player)
 	if player.UserId ~= game.CreatorId then
 		return
 	end
-	local info: any = { player = player, gui = panel(), kind = "knife", busy = false }
+	local info: any = { player = player, gui = panel(), kind = "knife", on = false, drawn = false, busy = false, hue = 0, soft = 1, bright = 0.46 }
 	state[player] = info
+	paint(info)
 	api.add(info.gui, player:WaitForChild("PlayerGui"))
-	api.connect(player.CharacterAdded, function()
-		task.wait(0.8) -- после фонарика, меча и граплера
-		give(info)
+	api.connect(player.CharacterAdded, function(character)
+		wear(info, character)
 	end)
 	api.connect(player.CharacterRemoving, function()
 		drop(info)
 	end)
 	api.connect(player:GetAttributeChangedSignal("IsMonster"), function()
-		if player:GetAttribute("IsMonster") and info.tool and info.tool.Parent == player.Character and player:FindFirstChild("Backpack") then
-			info.tool.Parent = player.Backpack
-		end
-		refresh(info)
+		sheathe(info)
 	end)
 	if player.Character then
-		give(info)
+		wear(info, player.Character)
 	end
+	switch(info, player:GetAttribute("KnifeOn") == true) -- код могли обновить во время игры
 end)
 api.connect(Players.PlayerRemoving, function(player)
 	if state[player] then
@@ -830,13 +898,33 @@ api.connect(Players.PlayerRemoving, function(player)
 	end
 end)
 api.onInput(function(player, kind, value)
-	if kind == "button" and state[player] and value:sub(1, 5) == "Knife" then
+	local info = state[player]
+	if kind ~= "button" or not info or value:sub(1, 5) ~= "Knife" then
+		return
+	end
+	local x, y = value:match("^KnifeHue_(%d+)_(%d+)$")
+	local light = tonumber(value:match("^KnifeLight=(%d+)$"))
+	if value == "KnifeToggle" then
+		switch(info, not info.on)
+	elseif value == "KnifeMenu" then
+		info.gui.KnifeMenu.Card.Visible = not info.gui.KnifeMenu.Card.Visible
+	elseif x then -- в картинке оттенок идёт справа налево, насыщенность снизу вверх
+		info.hue, info.soft = 1 - (math.min(tonumber(x) or 0, 14) + 0.5) / 15, 1 - math.min(tonumber(y) or 0, 4) / 5
+		paint(info)
+	elseif light then
+		info.bright = math.clamp(light, 0, 100) / 100
+		info.gui.KnifeMenu.Card.KnifeLight:SetAttribute("Value", math.clamp(light, 0, 100))
+		paint(info)
+	else
 		act(player, value)
 	end
 end)
 api.onStop(function()
 	for _, info in state do
 		drop(info)
+		if info.weapon then
+			info.weapon:Destroy()
+		end
 		if info.player.Character and not info.player:GetAttribute("IsMonster") then
 			api.pose(info.player.Character, nil)
 		end
@@ -846,4 +934,4 @@ api.onStop(function()
 		tint:Destroy()
 	end
 end)
-return "Нож у владельца"
+return "Нож готов"
