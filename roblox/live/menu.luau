@@ -164,11 +164,15 @@ api.eachPlayer(function(player)
 		round(item, 9)
 	end
 	local reset = windows.MapReset
-	local yield = button(windows, "YieldToggle", { -- infinite.luau
-		Text = "Infinite Yield", TextSize = 13, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34),
-	})
-	cell(yield, 0, 1, 2)
-	round(yield, 9)
+	local scripts = {} -- infinite.luau
+	for index, info in { { "YieldToggle", "Infinite Yield", "YieldOn" }, { "FlyGuiToggle", "Fly GUI", "FlyGuiOn" } } do
+		local item = button(windows, info[1], {
+			Text = info[2], TextSize = 13, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34),
+		})
+		cell(item, index - 1, 2, 2)
+		round(item, 9)
+		scripts[item] = info[3]
+	end
 
 	-- Свёрнутый вид: одна кнопка с тремя полосками
 	local show = button(gui, "MenuShow", {
@@ -191,8 +195,10 @@ api.eachPlayer(function(player)
 		fog(workspace:GetAttribute("FogOn"))
 		day(workspace:GetAttribute("IsDay"))
 		aims(workspace:GetAttribute("TargetsOn"))
-		local running = player:GetAttribute("YieldOn") == true
-		yield.BackgroundColor3, yield.BackgroundTransparency, yield.TextColor3 = if running then LIGHT else DARK, if running then 0.15 else 0.5, if running then DARK else TEXT
+		for item, name in scripts do
+			local running = player:GetAttribute(name) == true
+			item.BackgroundColor3, item.BackgroundTransparency, item.TextColor3 = if running then LIGHT else DARK, if running then 0.15 else 0.5, if running then DARK else TEXT
+		end
 		power:SetAttribute("Value", workspace:GetAttribute("FogPower") or 74)
 		height:SetAttribute("Value", workspace:GetAttribute("FogHeight") or 60)
 		lamps:SetAttribute("Value", workspace:GetAttribute("LampClear") or 50)

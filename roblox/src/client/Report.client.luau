@@ -71,9 +71,11 @@ remote.OnClientEvent:Connect(function()
 		end
 	end
 	-- Запустился ли Infinite Yield: сколько команд готово и последняя ошибка
-	local host = gui:FindFirstChild("YieldHost")
-	local yield = host and host:FindFirstChild("InfiniteYield")
+	local host, flyHost = gui:FindFirstChild("YieldHost"), gui:FindFirstChild("FlyGuiHost")
+	local yield, fly = host and host:FindFirstChild("InfiniteYield"), flyHost and flyHost:FindFirstChild("FlyGui")
+	local flyWindow = gui:FindFirstChild("main")
 	remote:FireServer(HttpService:JSONEncode({
+		fly = fly and `готов {fly:GetAttribute("Ready")}, окно {flyWindow and (flyWindow :: ScreenGui).Enabled}, ошибка {fly:GetAttribute("Problem")}`,
 		yield = yield and `команд {yield:GetAttribute("Ready")}, показан {yield:GetAttribute("Shown")}, ошибка {yield:GetAttribute("Problem")}`,
 		ambient = ambient, said = Gait.said,
 		screen = if camera then `{camera.ViewportSize.X // 1}x{camera.ViewportSize.Y // 1}` else "",

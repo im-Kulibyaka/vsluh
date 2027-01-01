@@ -1,25 +1,30 @@
--- Infinite Yield по кнопке в меню владельца: первое нажатие запускает, дальше кнопка прячет и показывает окно.
--- Сам скрипт лежит в ServerStorage (src/vendor), поэтому другие игроки его не получают.
+-- Infinite Yield и Fly GUI по кнопкам в меню владельца: первое нажатие запускает, дальше кнопка прячет и показывает окно.
+-- Сами скрипты лежат в ServerStorage (src/vendor), поэтому другие игроки их не получают.
 local api = ...
-local source = game:GetService("ServerStorage"):FindFirstChild("InfiniteYield")
-if not source then
-	return "В этой версии игры нет Infinite Yield"
-end
+local ServerStorage = game:GetService("ServerStorage")
+local SCRIPTS = {
+	YieldToggle = { source = "InfiniteYield", host = "YieldHost", on = "YieldOn" },
+	FlyGuiToggle = { source = "FlyGui", host = "FlyGuiHost", on = "FlyGuiOn" },
+}
 api.onInput(function(player, kind, value)
-	if player.UserId ~= game.CreatorId or kind ~= "button" or value ~= "YieldToggle" then
+	local info = SCRIPTS[value]
+	if player.UserId ~= game.CreatorId or kind ~= "button" or not info then
 		return
 	end
-	local gui = player:FindFirstChildOfClass("PlayerGui")
-	local copy = gui and gui:FindFirstChild("YieldHost")
-	local on = player:GetAttribute("YieldOn") ~= true
-	player:SetAttribute("YieldOn", on)
-	if copy then
-		copy.InfiniteYield:SetAttribute("Shown", on)
-	elseif gui then
-		copy = Instance.new("ScreenGui") -- не сбрасывается при гибели, иначе скрипт запускался бы заново
-		copy.Name, copy.ResetOnSpawn = "YieldHost", false
-		source:Clone().Parent = copy
-		copy.Parent = gui
+	local source, gui = ServerStorage:FindFirstChild(info.source), player:FindFirstChildOfClass("PlayerGui")
+	if not source or not gui then -- старая версия игры
+		return
+	end
+	local host = gui:FindFirstChild(info.host)
+	local on = player:GetAttribute(info.on) ~= true
+	player:SetAttribute(info.on, on)
+	if host then
+		host[info.source]:SetAttribute("Shown", on)
+	else
+		host = Instance.new("ScreenGui") -- не сбрасывается при гибели, иначе скрипт запускался бы заново
+		host.Name, host.ResetOnSpawn = info.host, false
+		source:Clone().Parent = host
+		host.Parent = gui
 	end
 end)
-return "Кнопка Infinite Yield готова"
+return "Кнопки Infinite Yield и Fly GUI готовы"
