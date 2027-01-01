@@ -30,7 +30,6 @@ api.onStop(function()
 	workspace.GlobalWind = before.wind
 end)
 
-terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(38, 54, 28))
 base.Position = Vector3.new(0, BOTTOM - THIN - base.Size.Y / 2, 0)
 -- Непробиваемый слой: детали, а не рельеф, поэтому взрывы их не берут
 local shell = Instance.new("Folder")
@@ -152,7 +151,7 @@ local mud, leaves = Enum.Material.Mud, Enum.Material.LeafyGrass
 local function cover(x, z, high, slope)
 	local spot = math.noise(x / 26, 8, z / 26)
 	if fields() then
-		return if spot > 0.46 then leaves else grass
+		return grass -- на полях сплошная трава
 	end
 	if high < Land.WATER + 1.5 + spot * 3 then
 		return mud
@@ -193,7 +192,7 @@ local function build(cx, cz)
 	local wet = low < Land.WATER and not open
 	deepen(cx, cz, SHALLOW)
 	local caved = not open and math.abs(cx + SIDE / 2) <= SIDE and math.abs(cz + SIDE / 2) <= SIDE
-	local first = if caved then 0 else math.floor(low / CELL) -- ниже этого слоя сплошная земля
+	local first = if caved then 0 else math.floor(low / CELL) - 2 -- ниже этого слоя сплошная земля; запас, чтобы она не проступала сквозь траву в низинах
 	local layers = math.ceil(math.max(high, if wet then Land.WATER else high) / CELL) + 1 - first
 	if first > 0 then
 		terrain:FillBlock(CFrame.new(cx + SIDE / 2, first * CELL / 2, cz + SIDE / 2), Vector3.new(SIDE, first * CELL, SIDE), soil)
@@ -353,9 +352,10 @@ local function solid(point)
 	local material, amount = terrain:ReadVoxels(Region3.new(cell, cell + Vector3.new(4, 8, 4)), 4)
 	return material[1][1][1] ~= Enum.Material.Water and amount[1][1][1] > 0.95 and amount[1][2][1] > 0.95
 end
+local settled = false -- какая карта стоит, уже решено: до этого границ нет
 api.spawn(function()
 	while true do
-		for _, player in Players:GetPlayers() do
+		for _, player in if settled then Players:GetPlayers() else {} do
 			local character = player.Character
 			local root = character and character:FindFirstChild("HumanoidRootPart")
 			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -539,6 +539,8 @@ local function show(kind, seed)
 	if Land.refresh then
 		Land.refresh()
 	end
+	settled = true
+	terrain:SetMaterialColor(Enum.Material.Grass, if open then Color3.fromRGB(98, 160, 56) else Color3.fromRGB(38, 54, 28)) -- поля яркие, лес тёмный
 	shell.Parent, meadowShell.Parent = if open then nil else workspace, if open then workspace else nil
 	if open then
 		for _, item in workspace:GetChildren() do
