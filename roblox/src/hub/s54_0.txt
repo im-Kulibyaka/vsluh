@@ -261,7 +261,7 @@ uis.InputBegan:Connect(function(input, isTyping)
 end)
 
 -- Detectar comandos no chat
-chatService.OnMessageReceived = function(message, recipient)
+local _ = function(message, recipient)
     if message:lower() == "the sun is a deadly lease" then
         seguindo = true
         comandosAtivos = true

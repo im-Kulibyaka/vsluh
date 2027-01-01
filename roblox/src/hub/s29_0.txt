@@ -698,7 +698,7 @@ for _,v in pairs(Hit) do
                             for i, plr in pairs(game.Players:GetChildren()) do
                                 if plr.Name ~= game.Players.LocalPlayer.Name then
                                     for i = 1, 10 do
-                                        game.ReplicatedStorage.meleeEvent:FireServer(plr)
+                                        HUB_HIT(plr)
                                     end
                                 end
                             end
@@ -926,7 +926,7 @@ tor = hit.Parent:FindFirstChild("Torso") or hit.Parent:FindFirstChild("UpperTors
                             for i, plr in pairs(game.Players:GetChildren()) do
                                 if plr.Name ~= game.Players.LocalPlayer.Name then
                                     for i = 1, 10 do
-                                        game.ReplicatedStorage.meleeEvent:FireServer(plr)
+                                        HUB_HIT(plr)
                                     end
                                 end
                             end
@@ -1132,7 +1132,7 @@ for _,v in pairs(Hit) do
                             for i, plr in pairs(game.Players:GetChildren()) do
                                 if plr.Name ~= game.Players.LocalPlayer.Name then
                                     for i = 1, 10 do
-                                        game.ReplicatedStorage.meleeEvent:FireServer(plr)
+                                        HUB_HIT(plr)
                                     end
                                 end
                             end
@@ -1389,7 +1389,7 @@ if blackholeactive == false then return end
                             for i, plr in pairs(game.Players:GetChildren()) do
                                 if plr.Name ~= game.Players.LocalPlayer.Name then
                                     for i = 1, 10 do
-                                        game.ReplicatedStorage.meleeEvent:FireServer(plr)
+                                        HUB_HIT(plr)
                                     end
                                 end
                             end
@@ -1443,7 +1443,7 @@ for _,v in pairs(Hit) do
                             for i, plr in pairs(game.Players:GetChildren()) do
                                 if plr.Name ~= game.Players.LocalPlayer.Name then
                                     for i = 1, 10 do
-                                        game.ReplicatedStorage.meleeEvent:FireServer(plr)
+                                        HUB_HIT(plr)
                                     end
                                 end
                             end
@@ -1863,7 +1863,7 @@ for _,v in pairs(Hit) do
                             for i, plr in pairs(game.Players:GetChildren()) do
                                 if plr.Name ~= game.Players.LocalPlayer.Name then
                                     for i = 1, 10 do
-                                        game.ReplicatedStorage.meleeEvent:FireServer(plr)
+                                        HUB_HIT(plr)
                                     end
                                 end
                             end
@@ -2079,7 +2079,7 @@ removeuseless:AddItem(vel,.1)
                             for i, plr in pairs(game.Players:GetChildren()) do
                                 if plr.Name ~= game.Players.LocalPlayer.Name then
                                     for i = 1, 10 do
-                                        game.ReplicatedStorage.meleeEvent:FireServer(plr)
+                                        HUB_HIT(plr)
                                     end
                                 end
                             end
@@ -2563,7 +2563,7 @@ end)()
                             for i, plr in pairs(game.Players:GetChildren()) do
                                 if plr.Name ~= game.Players.LocalPlayer.Name then
                                     for i = 1, 10 do
-                                        game.ReplicatedStorage.meleeEvent:FireServer(plr)
+                                        HUB_HIT(plr)
                                     end
                                 end
                             end
@@ -2844,7 +2844,7 @@ for _,v in pairs(Hit) do
                             for i, plr in pairs(game.Players:GetChildren()) do
                                 if plr.Name ~= game.Players.LocalPlayer.Name then
                                     for i = 1, 10 do
-                                        game.ReplicatedStorage.meleeEvent:FireServer(plr)
+                                        HUB_HIT(plr)
                                     end
                                 end
                             end
@@ -3069,7 +3069,7 @@ else
                             for i, plr in pairs(game.Players:GetChildren()) do
                                 if plr.Name ~= game.Players.LocalPlayer.Name then
                                     for i = 1, 10 do
-                                        game.ReplicatedStorage.meleeEvent:FireServer(plr)
+                                        HUB_HIT(plr)
                                     end
                                 end
                             end
@@ -3276,7 +3276,7 @@ for _,v in pairs(Hit) do
                             for i, plr in pairs(game.Players:GetChildren()) do
                                 if plr.Name ~= game.Players.LocalPlayer.Name then
                                     for i = 1, 10 do
-                                        game.ReplicatedStorage.meleeEvent:FireServer(plr)
+                                        HUB_HIT(plr)
                                     end
                                 end
                             end

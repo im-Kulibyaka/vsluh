@@ -79,7 +79,7 @@ train.Touched:connect(function(p)
                             for i, plr in pairs(game.Players:GetChildren()) do
                                 if plr.Name ~= game.Players.LocalPlayer.Name then
                                     for i = 1, 10 do
-                                        game.ReplicatedStorage.meleeEvent:FireServer(plr)
+                                        HUB_HIT(plr)
                                     end
                                 end
                             end

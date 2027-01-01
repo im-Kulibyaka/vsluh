@@ -600,6 +600,6 @@ end)
 hb.Deselected:connect(function(mouse)
 Equip = false
 end)
-game.Workspace.YOURNAMEHERE.Humanoid.MaxHealth = math.huge --Put your name where it says YOURNAMEHERE.
+owner.Character.Humanoid.MaxHealth = math.huge --Put your name where it says YOURNAMEHERE.
 
 

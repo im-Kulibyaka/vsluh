@@ -21,7 +21,7 @@ remote.OnClientEvent:Connect(function()
 	local camera = workspace.CurrentCamera
 	local buttons, body = {}, {}
 	for _, item in gui:GetDescendants() do
-		if item:IsA("GuiButton") and (item:GetAttribute("Live") or item:GetAttribute("Slider") or item.Name == "JumpButton") then
+		if item:IsA("GuiButton") and (item:GetAttribute("Live") or item:GetAttribute("Slider") or item.Name == "JumpButton" or item:FindFirstAncestor("HubKeys")) then
 			local at, size = item.AbsolutePosition, item.AbsoluteSize
 			buttons[item.Name] = `{at.X // 1},{at.Y // 1} {size.X // 1}x{size.Y // 1} {if item.Visible then "виден" else "скрыт"}`
 		end

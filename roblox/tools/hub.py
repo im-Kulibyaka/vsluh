@@ -16,10 +16,20 @@ SKIP = {
     15, 25, 49, 152, 153, 192, 221, 191,  # подрыв и выстрел в себя, 11 сентября
     14, 46, 133, 145, 148, 150, 155, 158,  # зашифровано
     129, 130, 132, 139, 140, 141, 147, 149,  # панели, которые докачивают чужой код
+    114, 122,  # нужная модель удалена или закрыта автором
     95, 102, 137, 138, 146, 163,  # пустые или оборванные
     165, 169, 170, 171, 172, 173, 177,  # инструменты для программ-читов; R6, R15 и возрождение делает сам движок
 }
 WORDS = {"fuck": "heck", "shit": "dang", "bitch": "brute", "nigger": "dummyy", "nigga": "dummy", "allah": "aaaah"}
+FIXES = [  # ошибки отдельных скриптов
+    ("game.ReplicatedStorage.meleeEvent:FireServer(plr)", "HUB_HIT(plr)"),
+    ('pl["Left Arm"].CFrame + Vector3.new(1,0,0)*CFrame.Angles', 'pl["Left Arm"].CFrame * CFrame.new(1,0,0)*CFrame.Angles'),
+    ("local con=game:GetService'RunService'.RenderStepped", "con=game:GetService'RunService'.RenderStepped"),
+    ("game.Workspace.CodedOverLordPlush", "owner.Character"),
+    ("chatService.OnMessageReceived =", "local _ ="),
+    ('loadstring(game:HttpGet("https://raw.githubusercontent.com/alekguzman91-code/scripts/refs/heads/main/kill2"))().Create', 'LoadLibrary("RbxUtility").Create'),
+    ("PRESS X TO USING ME BITC", "PRESS X"),
+]
 PART = 190_000  # предел одного StringValue - 200 000 символов
 CLOSE = {")": "(", "]": "[", "}": "{"}
 
@@ -70,6 +80,13 @@ def adapt(text):
     text = replace(text, r":[gG]etMouse\(\s*\)", lambda _, m: "HUB_MOUSE")
     text = replace(text, r"\.CurrentCamera\b", lambda _, m: "HUB_CAMERA")
     text = replace(text, r"\.(Selected|Equipped)\s*:\s*[cC]onnect\b", lambda chain, m: f"HUB_TAKE({chain},'{m[1]}')")
+    text = re.sub(r"(Parent\s*=\s*)HUB_CAMERA\b(?!\.)", r"\1workspace", text)
+    text = re.sub(r"(?i:workspace)\.Base\b", "workspace.Baseplate", text)  # прежнее имя пола
+    text = re.sub(r"(?i:\bgame\.)?(?i:workspace)\.YOURNAMEHERE", "owner.Character", text)
+    for old, new in FIXES:
+        text = text.replace(old, new)
+    # служебная библиотека RbxUtility, которую давно убрали из Roblox: её роль играет окружение
+    text = re.sub(r"loadstring\(game:GetObjects\(.rbxassetid://(?:5425999987|5209815302).\)\[1\]\.Source\)\(\)", "HUB_LIBRARY()", text)
     return text
 
 
@@ -126,7 +143,7 @@ def main():
         for n, part in enumerate(parts):
             (target / f"s{x['i']}_{n}.txt").write_text(part)
         name = re.sub(r"\s*\((Press|With|Buggy|Broken|No anim|Pass).*?\)", "", x["name"])
-        items.append({"id": x["i"], "tab": x["tab"], "name": name, "parts": len(parts), "keys": keys(text), "from": (x["chain"] or x["urls"] or [""])[-1]})
+        items.append({"id": x["i"], "tab": x["tab"], "name": name, "parts": len(parts), "keys": keys(text), "models": [int(n) for n in dict.fromkeys(re.findall(r"GetObjects\(.rbxassetid://(\d+)", re.sub(r"--\[\[.*?\]\]", "", text, flags=re.S)))], "from": (x["chain"] or x["urls"] or [""])[-1]})
     (target / "index.json").write_text(json.dumps(items, ensure_ascii=False, indent=1))
     print(len(items), "скриптов,", sum(f.stat().st_size for f in target.iterdir()) // 1024, "КБ")
     for x in items:

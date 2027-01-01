@@ -395,7 +395,7 @@ end
 
 
 FELOADLIBRARY = {}
-loadstring(game:GetObjects("rbxassetid://5209815302")[1].Source)()
+HUB_LIBRARY()
 local Create = FELOADLIBRARY.Create
 
 CFuncs = {	
@@ -4990,4 +4990,5 @@ rem2.CFrame = rem.CFrame*CFrame.Angles(0,math.rad(90),0)
 rem3.CFrame = rem.CFrame*CFrame.Angles(0,math.rad(180),0)
 rem4.CFrame = rem.CFrame*CFrame.Angles(0,math.rad(270),0)
 orb_spawn_norm(rem.CFrame + rem.CFrame.lookVector*lookv,3,BrickColor.new("Royal purple"),power,25,75,10,power/5,7.5)
-orb_spawn_norm(rem2.CFrame + rem2.CFrame.lookVector*lookv,3,BrickColor.new("Royal p
+orb_spawn_norm(rem2.CFrame + rem2.CFrame.lookVector*lookv,3,BrickColor.new("Royal purple"),power,25,75,10,power/5,7.5)
+orb_spawn_norm(re

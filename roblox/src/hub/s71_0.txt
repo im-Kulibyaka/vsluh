@@ -97,7 +97,7 @@ function simulate(j,d,m,r,t)
                        local dir = (v[2].p-(joint.p+Vector3.new(0,0.2,0)+stiff)).unit
                        local dis = (v[2].p-(joint.p+Vector3.new(0,0.2,0)+stiff)).magnitude
                        local pos = joint.p+(dir*(d*0.5))
-                     --if v[1].CFrame.y<=workspace.Base.CFrame.y then pos = joint.p+(dir*(d*.5)) end
+                     --if v[1].CFrame.y<=workspace.Baseplate.CFrame.y then pos = joint.p+(dir*(d*.5)) end
                        local inv = v[1].Weld.Part0.CFrame
                        local rel1 = inv:inverse()*pos
                        local rel2 = inv:inverse()*(pos-(dir*dis))

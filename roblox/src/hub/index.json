@@ -54,6 +54,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/nicolasbarbosa323/crytasl/refs/heads/main/Krystal%20Dance%20V2.lua.txt"
  },
  {
@@ -83,6 +84,7 @@
     "Key Up"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/nicolasbarbosa323/good-cop-bad-coop/refs/heads/main/KwuminKa.txt"
  },
  {
@@ -100,6 +102,7 @@
     "Key Up"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/nicolasbarbosa323/ban-hammer/refs/heads/main/ban"
  },
  {
@@ -137,6 +140,7 @@
     "Neck Snap"
    ]
   ],
+  "models": [],
   "from": "https://pastebin.com/raw/j09BnGB3"
  },
  {
@@ -206,6 +210,7 @@
     "End GROUND"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/nicolasbarbosa323/SCPECTRUMGLITCHER/refs/heads/main/SpectrumG%20(1).txt"
  },
  {
@@ -259,6 +264,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-ravenger-claws-9234"
  },
  {
@@ -304,6 +310,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-dual-pink-guns-9235"
  },
  {
@@ -321,6 +328,7 @@
     "rapunch"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/Icalock/Server/refs/heads/main/Nightwing%20Plasma%20Cutters.txt"
  },
  {
@@ -342,6 +350,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/nicolasbarbosa323/rare/refs/heads/main/kitcher%20gun.lua"
  },
  {
@@ -419,6 +428,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/gitezgitgit/rare-scripts/refs/heads/main/Galaxy%20Titan.txt"
  },
  {
@@ -472,6 +482,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/Test4267/steve/refs/heads/main/rare"
  },
  {
@@ -517,6 +528,7 @@
     "Hand Sign"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/gitezgitgit/rare-scripts/refs/heads/main/MasterHand.txt"
  },
  {
@@ -582,6 +594,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/Icalock/Server/refs/heads/main/Xester%20FD.txt"
  },
  {
@@ -619,6 +632,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-Roblox-VEREUS-monster-script-3746"
  },
  {
@@ -684,6 +698,9 @@
     "Speech"
    ]
   ],
+  "models": [
+   10561777706
+  ],
   "from": "https://raw.githubusercontent.com/nicolasbarbosa323/crytasl/refs/heads/main/goner.lua.txt"
  },
  {
@@ -692,6 +709,9 @@
   "name": "Goner V2",
   "parts": 1,
   "keys": [],
+  "models": [
+   4513235536
+  ],
   "from": "https://raw.githubusercontent.com/gObl00x/My-Converts/refs/heads/main/Goner.lua"
  },
  {
@@ -705,6 +725,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/nicolasbarbosa323/crytasl/refs/heads/main/serveradmin.lua"
  },
  {
@@ -718,6 +739,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/gObl00x/Pendulum-Fixed-AND-Others-Scripts/refs/heads/main/Server%20Admin"
  },
  {
@@ -726,6 +748,7 @@
   "name": "Thomas The Dank Engine",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://raw.githubusercontent.com/Icalock/Server/refs/heads/main/Thomas%20The%20Dank%20Engine.txt"
  },
  {
@@ -747,6 +770,7 @@
     "Return Pose"
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/guKOtwvU/raw"
  },
  {
@@ -804,6 +828,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/RobloxScriptsBackups/Big-Smoke/refs/heads/main/meH2UqM2.txt"
  },
  {
@@ -845,6 +870,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/tEvSVCAm/raw"
  },
  {
@@ -918,6 +944,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastebin.com/raw/Tf8zhZ4w"
  },
  {
@@ -951,6 +978,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/ebiRyCkx/raw"
  },
  {
@@ -984,6 +1012,7 @@
     "Key Up"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/gitezgitgit/Sin-Unleashed/refs/heads/main/Sin%20Unleashed.lua.txt"
  },
  {
@@ -1041,6 +1070,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/Dnifbxu1/raw"
  },
  {
@@ -1062,6 +1092,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/3UegMw1j/raw"
  },
  {
@@ -1083,6 +1114,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-Cool-wings-38639"
  },
  {
@@ -1120,6 +1152,7 @@
     "rawr"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/gitezgitgit/Sin-Dragon/refs/heads/main/Sin%20Dragon.lua.txt"
  },
  {
@@ -1137,6 +1170,7 @@
     "Grab"
    ]
   ],
+  "models": [],
   "from": "https://rawscripts.net/raw/Client-Replication-John-doe-up-by-gojohdkaisenkt-34198"
  },
  {
@@ -1214,6 +1248,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/gitezgitgit/Project-2044033514/refs/heads/main/Project%2044033514.lua.txt"
  },
  {
@@ -1222,6 +1257,7 @@
   "name": "Time Blast",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://pastefy.app/ULKMFpKj/raw"
  },
  {
@@ -1239,6 +1275,7 @@
     "Disguise"
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/hhIgut1H/raw"
  },
  {
@@ -1272,6 +1309,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastebin.com/raw/KdVq9EHW"
  },
  {
@@ -1313,6 +1351,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/TEST19983/Assigment/refs/heads/main/Assignment"
  },
  {
@@ -1334,6 +1373,7 @@
     "explodir Sol"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/nicolasbarbosa323/the-sun/refs/heads/main/the%20sun"
  },
  {
@@ -1367,6 +1407,7 @@
     "Key Up"
    ]
   ],
+  "models": [],
   "from": "https://pastebin.com/raw/F9n5AJsx"
  },
  {
@@ -1408,6 +1449,7 @@
     "Taunt"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/nicolasbarbosa323/rare/refs/heads/main/killbot.lua"
  },
  {
@@ -1436,6 +1478,9 @@
     "e",
     "Teleport"
    ]
+  ],
+  "models": [
+   5276526474
   ],
   "from": "https://raw.githubusercontent.com/gObl00x/Pendulum-Fixed-AND-Others-Scripts/refs/heads/main/Killbot%20V2"
  },
@@ -1466,6 +1511,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/PxcNeOJF/raw"
  },
  {
@@ -1531,6 +1577,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastebin.com/raw/2NNDTLjL"
  },
  {
@@ -1560,6 +1607,7 @@
     "Holy Bomb"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/nicolasbarbosa323/the-angel/refs/heads/main/The%20Angel.txt"
  },
  {
@@ -1568,6 +1616,7 @@
   "name": "Pooping Dog",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://pastefy.app/FPGM2Nua/raw"
  },
  {
@@ -1576,6 +1625,7 @@
   "name": "Balloons",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://pastefy.app/ZQrbIwwH/raw"
  },
  {
@@ -1609,6 +1659,7 @@
     "Golden Hammer"
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/vRqkO9AV/raw"
  },
  {
@@ -1622,6 +1673,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/GPJX6jF1/raw"
  },
  {
@@ -1683,6 +1735,7 @@
     "gaster Blast"
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/RgjdiK5G/raw"
  },
  {
@@ -1700,6 +1753,7 @@
     "Stun Target"
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/Q9hy36Wc/raw"
  },
  {
@@ -1761,6 +1815,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/hV4x0sAZ/raw"
  },
  {
@@ -1830,6 +1885,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-TXT-saitama-43285"
  },
  {
@@ -1847,6 +1903,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/retpirato/Roblox-Scripts/refs/heads/master/Death%20Note.lua"
  },
  {
@@ -1888,6 +1945,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/gObl00x/Pendulum-Fixed-AND-Others-Scripts/refs/heads/main/Dual%20Ultima%20RB%20Swords"
  },
  {
@@ -1896,6 +1954,7 @@
   "name": "Baldi",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-TXT-Baldi-43318"
  },
  {
@@ -1921,6 +1980,7 @@
     "spin"
    ]
   ],
+  "models": [],
   "from": "https://pastebin.com/raw/XNVWznPH"
  },
  {
@@ -1954,6 +2014,7 @@
     "Taunt"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/retpirato/Roblox-Scripts/refs/heads/master/Banisher.lua"
  },
  {
@@ -1987,6 +2048,7 @@
     "Stop Music"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/gitezgitgit/rare-scripts/refs/heads/main/FreddyFazBear.txt"
  },
  {
@@ -2032,6 +2094,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastebin.com/raw/UQU0BB95"
  },
  {
@@ -2049,6 +2112,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/gObl00x/Pendulum-Fixed-AND-Others-Scripts/refs/heads/main/Psycho%20Chara"
  },
  {
@@ -2070,6 +2134,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/gObl00x/Pendulum-Fixed-AND-Others-Scripts/refs/heads/main/Ender"
  },
  {
@@ -2082,6 +2147,9 @@
     "m",
     ""
    ]
+  ],
+  "models": [
+   7972086233
   ],
   "from": "https://raw.githubusercontent.com/gObl00x/My-Converts/refs/heads/main/Soul%20Reaper.lua"
  },
@@ -2103,6 +2171,9 @@
     "v",
     "Hand Grenade"
    ]
+  ],
+  "models": [
+   6515226671
   ],
   "from": "https://raw.githubusercontent.com/gObl00x/My-Converts/refs/heads/main/Mr.Bye%20Bye.lua"
  },
@@ -2141,6 +2212,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-Txt-the-Sun-v2-44309"
  },
  {
@@ -2154,6 +2226,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-TXT-Dominador-Powers-43284"
  },
  {
@@ -2179,6 +2252,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-TXT-duck-man-43279"
  },
  {
@@ -2212,6 +2286,7 @@
     "Vanish"
    ]
   ],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-TXT-UNIVERSAL-GIANT-X-SWORD-43287"
  },
  {
@@ -2245,6 +2320,7 @@
     "Taunt"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/Jkrouz1/Fd/refs/heads/main/Pandora.txt"
  },
  {
@@ -2302,6 +2378,7 @@
     "changemusic"
    ]
   ],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-Sonic-Thingy-46142"
  },
  {
@@ -2339,6 +2416,7 @@
     "detonate"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/CADUCUS%20(FIXED)"
  },
  {
@@ -2376,6 +2454,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/yuNGjUR1/raw"
  },
  {
@@ -2413,6 +2492,7 @@
     "Wind Floor"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Omni%20God"
  },
  {
@@ -2442,6 +2522,7 @@
     "stomp"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Sutart"
  },
  {
@@ -2487,6 +2568,7 @@
     "update Appeara"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Noob%20Switcher%20V5"
  },
  {
@@ -2532,6 +2614,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/RUIN%20EX"
  },
  {
@@ -2540,6 +2623,9 @@
   "name": "Road Rogue",
   "parts": 1,
   "keys": [],
+  "models": [
+   7473216460
+  ],
   "from": "https://pastefy.app/sXyyVNUx/raw"
  },
  {
@@ -2581,6 +2667,9 @@
     "explode Part"
    ]
   ],
+  "models": [
+   10137339218
+  ],
   "from": "https://pastefy.app/avJ0kCc4/raw"
  },
  {
@@ -2610,6 +2699,9 @@
     "cooldown"
    ]
   ],
+  "models": [
+   3224813865
+  ],
   "from": "https://pastefy.app/r1zU3FPe/raw"
  },
  {
@@ -2631,6 +2723,9 @@
     ""
    ]
   ],
+  "models": [
+   2788748777
+  ],
   "from": "https://raw.githubusercontent.com/gObl00x/My-Scripts/refs/heads/main/Guest%20666.lua"
  },
  {
@@ -2639,6 +2734,7 @@
   "name": "Animation Man",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-Animation-Man-71967"
  },
  {
@@ -2652,6 +2748,7 @@
     "Yes Please"
    ]
   ],
+  "models": [],
   "from": "https://pastebin.com/raw/3SdFhz3m"
  },
  {
@@ -2681,6 +2778,7 @@
     "part"
    ]
   ],
+  "models": [],
   "from": "https://pastebin.com/raw/p415UXN4"
  },
  {
@@ -2718,6 +2816,7 @@
     "EMP"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Hacker%20X"
  },
  {
@@ -2731,68 +2830,8 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Shedletsky%20Rage"
- },
- {
-  "id": 114,
-  "tab": "Morphs",
-  "name": "Another Neko",
-  "parts": 1,
-  "keys": [
-   [
-    "f",
-    "Attack1"
-   ],
-   [
-    "r",
-    "angles"
-   ],
-   [
-    "z",
-    "Attack1"
-   ],
-   [
-    "x",
-    "Attack2"
-   ],
-   [
-    "c",
-    "Attack3"
-   ],
-   [
-    "v",
-    "Attack4"
-   ],
-   [
-    "y",
-    "joke"
-   ],
-   [
-    "t",
-    "Tuant"
-   ],
-   [
-    "g",
-    "getmousetarget"
-   ],
-   [
-    "p",
-    "Key Down F"
-   ],
-   [
-    "0",
-    ""
-   ],
-   [
-    "m",
-    ""
-   ],
-   [
-    "n",
-    ""
-   ]
-  ],
-  "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/neko"
  },
  {
   "id": 115,
@@ -2825,6 +2864,7 @@
     "angles"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/SCP-106"
  },
  {
@@ -2858,6 +2898,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/NepV"
  },
  {
@@ -2866,6 +2907,9 @@
   "name": "Polygoner",
   "parts": 1,
   "keys": [],
+  "models": [
+   6338277134
+  ],
   "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Polygoner"
  },
  {
@@ -2906,6 +2950,9 @@
     "m",
     ""
    ]
+  ],
+  "models": [
+   131356860683403
   ],
   "from": "https://rawscripts.net/raw/Universal-Script-Cleetus-Converted-77740"
  },
@@ -2992,6 +3039,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Shrike"
  },
  {
@@ -3025,6 +3073,9 @@
     ""
    ]
   ],
+  "models": [
+   5760009753
+  ],
   "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Split"
  },
  {
@@ -3042,72 +3093,8 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/fRqiSkje/raw"
- },
- {
-  "id": 122,
-  "tab": "Morphs",
-  "name": "Sponger",
-  "parts": 1,
-  "keys": [
-   [
-    "e",
-    ""
-   ],
-   [
-    "z",
-    "Execute"
-   ],
-   [
-    "x",
-    "Execute"
-   ],
-   [
-    "c",
-    "Execute"
-   ],
-   [
-    "v",
-    "Execute"
-   ],
-   [
-    "g",
-    "Shriek"
-   ],
-   [
-    "q",
-    ""
-   ],
-   [
-    "w",
-    ""
-   ],
-   [
-    "s",
-    ""
-   ],
-   [
-    "a",
-    ""
-   ],
-   [
-    "d",
-    ""
-   ],
-   [
-    "t",
-    "Speech"
-   ],
-   [
-    "y",
-    "Speech"
-   ],
-   [
-    "u",
-    "Speech"
-   ]
-  ],
-  "from": "https://pastefy.app/Mt071ABf/raw"
  },
  {
   "id": 123,
@@ -3136,6 +3123,7 @@
     "Pheonix Glare"
    ]
   ],
+  "models": [],
   "from": "https://pastebin.com/raw/2GqVKSMX"
  },
  {
@@ -3173,6 +3161,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastebin.com/raw/VH3PgimJ"
  },
  {
@@ -3202,6 +3191,7 @@
     "Question Mark"
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/kXtSd8D7/raw"
  },
  {
@@ -3243,6 +3233,9 @@
     ""
    ]
   ],
+  "models": [
+   5375399205
+  ],
   "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/hand"
  },
  {
@@ -3251,6 +3244,7 @@
   "name": "Jumpscare GUI",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://pastebin.com/raw/fYPpb7QS"
  },
  {
@@ -3259,6 +3253,7 @@
   "name": "Sheldoni",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-Sheldoni-gui-29377"
  },
  {
@@ -3267,6 +3262,7 @@
   "name": "Stummy Guns GUI",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://pastebin.com/raw/3XPaYv08"
  },
  {
@@ -3275,6 +3271,7 @@
   "name": "Meme Tools V2",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://gist.githubusercontent.com/Ahma174/056269185a91610f46674fb4aa701381/raw/eb7309a23170a6d5b8cc14199be6235c47c5494c/Meme%2520Tools%2520V2"
  },
  {
@@ -3283,6 +3280,7 @@
   "name": "Guitar",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://pastefy.app/exsw45VT/raw"
  },
  {
@@ -3300,6 +3298,7 @@
     "Turn To Page"
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/ozN3eBE6/raw"
  },
  {
@@ -3308,6 +3307,7 @@
   "name": "Scp 096 Tools",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://gist.githubusercontent.com/Ahma174/6c489ac6adafed5813790b448d6db73f/raw/be98498d1ff476229c151ddeafdbe1b7ec3d521e/gistfile1.txt"
  },
  {
@@ -3333,6 +3333,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/Eqaw0xOR/raw"
  },
  {
@@ -3341,6 +3342,7 @@
   "name": "MLG Particles",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-MLG-Particles-No-Fe-27588"
  },
  {
@@ -3394,6 +3396,7 @@
     "Glow Mesh"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/gitezgitgit/rare-scripts/refs/heads/main/Green%20Tank.txt"
  },
  {
@@ -3407,6 +3410,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/It1jITPx/raw"
  },
  {
@@ -3415,6 +3419,7 @@
   "name": "Hamster Ball",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://pastefy.app/lYT7SSx3/raw"
  },
  {
@@ -3432,6 +3437,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/8BUTnSOb/raw"
  },
  {
@@ -3453,6 +3459,9 @@
     "cannonfire"
    ]
   ],
+  "models": [
+   5860060462
+  ],
   "from": "https://pastefy.app/WrONx6j9/raw"
  },
  {
@@ -3461,6 +3470,7 @@
   "name": "AK-74",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-AK74-5621"
  },
  {
@@ -3469,6 +3479,7 @@
   "name": "AK-47",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://raw.githubusercontent.com/sinret/rbxscript.com-scripts-reuploads-/main/ak47"
  },
  {
@@ -3498,6 +3509,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/Nh7FVtvC/raw"
  },
  {
@@ -3527,6 +3539,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/retpirato/Roblox-Scripts/refs/heads/master/Grab%20Knife%20V2.lua"
  },
  {
@@ -3548,6 +3561,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/retpirato/Roblox-Scripts/refs/heads/master/Grab%20Knife%20V1.lua"
  },
  {
@@ -3573,6 +3587,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/QpPEFDpH/raw"
  },
  {
@@ -3594,6 +3609,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-Idk-script-6-30278"
  },
  {
@@ -3611,6 +3627,7 @@
     "reload"
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/Yfevlpx1/raw"
  },
  {
@@ -3619,6 +3636,7 @@
   "name": "Homing Missile",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://pastefy.app/7PpBgCPt/raw"
  },
  {
@@ -3627,6 +3645,7 @@
   "name": "AWP",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://pastefy.app/PNyjBOUG/raw"
  },
  {
@@ -3652,6 +3671,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/bpIeO2df/raw"
  },
  {
@@ -3664,6 +3684,9 @@
     "t",
     "Dance"
    ]
+  ],
+  "models": [
+   5457832019
   ],
   "from": "https://rawscripts.net/raw/Universal-Script-Shotgun-46144"
  },
@@ -3682,6 +3705,7 @@
     "Blow"
    ]
   ],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-TXT-FIRE-AXE-43272"
  },
  {
@@ -3695,6 +3719,7 @@
     "Spin"
    ]
   ],
+  "models": [],
   "from": "https://rawscripts.net/raw/Universal-Script-TXT-KNIFE-RED-BIG-43286"
  },
  {
@@ -3716,6 +3741,7 @@
     "slice"
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/OvOTgc26/raw"
  },
  {
@@ -3737,6 +3763,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/I1u1PeyE/raw"
  },
  {
@@ -3745,6 +3772,7 @@
   "name": "Laser Gun",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://pastebin.com/raw/DxCuMin9"
  },
  {
@@ -3778,6 +3806,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastebin.com/raw/gYt5K4k5"
  },
  {
@@ -3803,6 +3832,7 @@
     "on Selected"
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/kJtrMd58/raw"
  },
  {
@@ -3816,6 +3846,7 @@
     "weld"
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/gitezgitgit/rare-scripts/refs/heads/main/PipeBomb%20Launcher.txt"
  },
  {
@@ -3824,6 +3855,7 @@
   "name": "Coca Cola Nuke",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://raw.githubusercontent.com/nicolasbarbosa323/cocacola-espuma/refs/heads/main/coca"
  },
  {
@@ -3841,6 +3873,7 @@
     "Melee"
    ]
   ],
+  "models": [],
   "from": "https://gist.githubusercontent.com/zupersponge/8c39ed77f2817679294d70aff18d479d/raw/ed5e04b72c4fa77b8bf522d7275abf64ae585416/MLG%2520Gun%2520Script%2520ROBLOX"
  },
  {
@@ -3849,6 +3882,7 @@
   "name": "Plasma Shotgun",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://pastefy.app/t4u0aYYC/raw"
  },
  {
@@ -3870,6 +3904,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/Gg2MM90Z/raw"
  },
  {
@@ -3883,6 +3918,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/IXpcrpeB/raw"
  },
  {
@@ -3891,6 +3927,7 @@
   "name": "Glock-17",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://raw.githubusercontent.com/LuaGunsX/LuasLegacyScripts/refs/heads/main/%5BRecharacter%5D%20N3XUL's%20Glock-17"
  },
  {
@@ -3899,6 +3936,7 @@
   "name": "Flame Thrower",
   "parts": 1,
   "keys": [],
+  "models": [],
   "from": "https://pastefy.app/gSCHwLvn/raw"
  },
  {
@@ -3907,6 +3945,9 @@
   "name": "M4A1",
   "parts": 1,
   "keys": [],
+  "models": [
+   17324112790
+  ],
   "from": "https://pastefy.app/y0HpESwv/raw"
  },
  {
@@ -3928,6 +3969,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastebin.com/raw/J4ijx897"
  },
  {
@@ -3973,6 +4015,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastebin.com/raw/zLZ4Auqn"
  },
  {
@@ -3998,6 +4041,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://pastefy.app/1RhJtgDi/raw"
  },
  {
@@ -4015,6 +4059,7 @@
     ""
    ]
   ],
+  "models": [],
   "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/M41451"
  },
  {
@@ -4023,6 +4068,9 @@
   "name": "Sledgehammer",
   "parts": 1,
   "keys": [],
+  "models": [
+   8038037940
+  ],
   "from": "https://pastefy.app/7GOfHGXD/raw"
  }
 ]

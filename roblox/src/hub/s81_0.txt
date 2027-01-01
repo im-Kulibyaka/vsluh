@@ -8,7 +8,7 @@ game:GetService("StarterGui"):SetCore("SendNotification", {
 	Icon = "rbxthumb://type=Asset&id=126389658690593&w=150&h=150"})
 Duration = 15;
 
-loadstring(game:GetObjects("rbxassetid://5425999987")[1].Source)()
+HUB_LIBRARY()
 
 local FavIDs = {
 	340106355, --Nefl Crystals

@@ -128,7 +128,7 @@ local Plr = game.Players.LocalPlayer --LocalScript
 
 FloatPart = function()
 	local Part = Instance.new('Part',torso)
-	Part.CFrame = CFrame.new(torso.CFrame.X,workspace.Base.CFrame.Y+1,torso.CFrame.Z) * CFrame.fromEulerAnglesXYZ(86.4,0,87)
+	Part.CFrame = CFrame.new(torso.CFrame.X,workspace.Baseplate.CFrame.Y+1,torso.CFrame.Z) * CFrame.fromEulerAnglesXYZ(86.4,0,87)
 	Part.Anchored = true
 	Part.Material = 'Neon'
 	Part.CanCollide = false
@@ -149,7 +149,7 @@ end;
 
 DubPart = function()
 	local Part = Instance.new('Part',torso)
-	Part.CFrame = CFrame.new(torso.CFrame.X,workspace.Base.CFrame.Y+1,torso.CFrame.Z) * CFrame.fromEulerAnglesXYZ(86.4,0,87)
+	Part.CFrame = CFrame.new(torso.CFrame.X,workspace.Baseplate.CFrame.Y+1,torso.CFrame.Z) * CFrame.fromEulerAnglesXYZ(86.4,0,87)
 	Part.Anchored = true
 	Part.CanCollide = false
 	Part.Material = 'Neon'
@@ -356,7 +356,7 @@ s:Play()
   tool.CanBeDropped = false
   tool.RequiresHandle = false
   tool.ToolTip = "NANI BIG SMOKE??????"
-  tool.Name = "PRESS X TO USING ME BITC"
+  tool.Name = "PRESS X"
   tool.Parent = plr.Backpack
   modz = Instance.new("Model")
   modz.Name = "efx"

@@ -432,7 +432,7 @@ local hook=iPart{Gear,1,1,1,co='Black',an=true,cf=cn(ob1.Position,mouse.Hit.p)*c
 local rope=iPart{Gear,1,1,1,co='Black',an=true,cf=cf} local ropem=iNew{'CylinderMesh',rope}
 hook.CanCollide=false
 rope.CanCollide=false
-local con=game:GetService'RunService'.RenderStepped:connect(function()
+con=game:GetService'RunService'.RenderStepped:connect(function()
 local mag=(ob1.Position-hook.Position).magnitude
 ropem.Scale=v3(0.2,mag,0.2)
 rope.CFrame=cn(ob1.Position,hook.Position)*cn(0,0,-mag/2)*ca(90,0,0)

@@ -981,7 +981,7 @@ F3.Archivable = false
 
 local p = F3
 local me = game.Players.LocalPlayer.Character
- game.Workspace.CodedOverLordPlush.Humanoid.JumpPower = 400
+ owner.Character.Humanoid.JumpPower = 400
 
 
 p.Shape = "Ball"

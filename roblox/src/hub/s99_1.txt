@@ -1,4 +1,4 @@
-ath.random(-360,360)),math.rad(math.random(-360,360))),15,15,15,0,0,0,.08,"Sphere",3,2,"")
+),15,15,15,0,0,0,.08,"Sphere",3,2,"")
 local dec=CFrame.new(spik.Position,locc.Position)
 local hit,pos=rayCast(ha,dec.LookVector,12,chr)
 spik.CFrame=CFrame.new(pos)

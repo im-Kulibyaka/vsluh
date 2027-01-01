@@ -95,7 +95,15 @@ local function load(id) -- Roblox отдаёт только то, что ест�
 			return (AssetService :: any):LoadAssetAsync(id)
 		end)
 	end
-	return if ok then model else nil
+	if not ok then
+		return nil
+	end
+	for _, item in model:GetDescendants() do -- чужие скрипты из модели не запускаются, она нужна только как набор деталей
+		if item:IsA("BaseScript") then
+			item.Enabled = false
+		end
+	end
+	return model
 end
 
 local ALLOWED = {
@@ -176,25 +184,25 @@ local function environment(run)
 		return if name ~= key then mouse[name] else nil
 	end
 	setmetatable(mouse, { __index = loose })
-	local camera = { CFrame = CFrame.new(), CoordinateFrame = CFrame.new(), Focus = CFrame.new(), FieldOfView = 70, ViewportSize = Vector2.new(834, 411), CameraType = Enum.CameraType.Custom, Name = "Camera" }
+	-- Камера: настоящий объект, который повторяет камеру телефона. Сложенное в неё клиенты могут не увидеть, поэтому переезжает в мир
+	local camera = Instance.new("Camera")
+	camera.Name, camera.Parent = "HubCamera", workspace
 	run.camera = camera
-	function camera.ScreenPointToRay()
-		return Ray.new(camera.CFrame.Position, (mouse.Hit.Position - camera.CFrame.Position).Unit)
-	end
-	camera.ViewportPointToRay = camera.ScreenPointToRay
-	function camera.WorldToScreenPoint()
-		return Vector3.new(417, 205, 10), true
-	end
-	camera.WorldToViewportPoint = camera.WorldToScreenPoint
-	local view = setmetatable({}, {
-		__index = camera,
-		__newindex = function(_, key, value)
-			if key == "CameraSubject" and typeof(value) == "Instance" then
-				run.subject = true
-				remote:FireClient(player, "subject", value)
+	table.insert(run.made, camera)
+	camera.ChildAdded:Connect(function(item)
+		table.insert(run.made, item)
+		task.defer(function()
+			if item.Parent == camera then
+				item.Parent = workspace
 			end
-		end,
-	})
+		end)
+	end)
+	camera:GetPropertyChangedSignal("CameraSubject"):Connect(function()
+		if run.alive and camera.CameraSubject then
+			run.subject = true
+			remote:FireClient(player, "subject", camera.CameraSubject)
+		end
+	end)
 	local input = { TouchEnabled = false, KeyboardEnabled = true, MouseEnabled = true, GamepadEnabled = false, MouseBehavior = Enum.MouseBehavior.Default }
 	run.input = setmetatable(input, {
 		__index = function(_, key)
@@ -301,7 +309,7 @@ local function environment(run)
 			run.made = kept
 		end
 		table.insert(run.made, item)
-		if parent then
+		if typeof(parent) == "Instance" then
 			item.Parent = parent
 		end
 		return item
@@ -309,7 +317,7 @@ local function environment(run)
 	env.Instance = setmetatable({ new = create }, { __index = Instance })
 	env.game, env.Game, env.workspace, env.Workspace = world, world, workspace, workspace
 	env.script, env.owner, env.Owner = run.script, player, player
-	env.HUB_MOUSE, env.HUB_CAMERA = mouse, view
+	env.HUB_MOUSE, env.HUB_CAMERA = mouse, camera
 	env.HUB_TAKE = function(tool, event)
 		return function(callback)
 			if typeof(tool) == "Instance" and not tool:IsA("HopperBin") then -- HopperBin Roblox больше не выбирает: включаем сразу
@@ -336,7 +344,7 @@ local function environment(run)
 		local function build(class)
 			return function(data)
 				local item = create(class)
-				for key, value in data do
+				for key, value in data or {} do
 					if type(key) == "number" then
 						value.Parent = item
 					elseif type(key) == "string" and key ~= "Parent" then
@@ -345,7 +353,7 @@ local function environment(run)
 						end)
 					end
 				end
-				item.Parent = data.Parent
+				item.Parent = data and data.Parent
 				return item
 			end
 		end
@@ -374,6 +382,28 @@ local function environment(run)
 		end)
 	end
 	env.Delay, env.Wait = env.delay, env.wait
+	env.HUB_HIT = function(target) -- удар Xester в оригинале наносил отдельный серверный скрипт
+		local humanoid = target and target.Character and target.Character:FindFirstChildOfClass("Humanoid")
+		if humanoid and target ~= player then
+			humanoid:TakeDamage(10)
+		end
+	end
+	env.HUB_LIBRARY = function()
+		env.FELOADLIBRARY = env.LoadLibrary()
+	end
+	env.isfile, env.isfolder = function() -- файлы программ-читов: музыка оттуда молчит
+		return true
+	end, function()
+		return true
+	end
+	env.writefile, env.makefolder, env.delfile = function() end, function() end, function() end
+	env.readfile, env.getcustomasset, env.getsynasset = function()
+		return ""
+	end, function()
+		return ""
+	end, function()
+		return ""
+	end
 	env.print, env.warn = function() end, function() end
 	for _, name in { "NLS", "NewLocalScript", "NS" } do -- вложенный скрипт идёт в том же окружении
 		env[name] = function(code, parent)
@@ -392,7 +422,7 @@ end
 local looks = {}
 local function body(player, rig)
 	local old = player.Character
-	local root = old and (old:FindFirstChild("HumanoidRootPart") or old:FindFirstChild("Head"))
+	local root: any = old and (old:FindFirstChild("HumanoidRootPart") or old:FindFirstChild("Head"))
 	local place = if root then root.CFrame else CFrame.new(0, 10, 0)
 	looks[player] = looks[player] or Players:GetHumanoidDescriptionFromUserIdAsync(player.UserId)
 	local model = Players:CreateHumanoidModelFromDescriptionAsync(looks[player], rig)
@@ -407,6 +437,12 @@ local function body(player, rig)
 	player:SetAttribute("StayPut", true)
 	player.Character = model
 	model.Parent = workspace
+	if rig == R6 and not model:FindFirstChild("Health") then -- скрипты убирают его по имени
+		local health = Instance.new("Folder")
+		health.Name, health.Parent = "Health", model
+		local steps = Instance.new("Sound") -- на сервере звука шагов нет, а скрипты меняют его мелодию
+		steps.Name, steps.Parent = "Running", model.HumanoidRootPart
+	end
 	task.wait(0.3)
 	player:SetAttribute("StayPut", nil)
 	return model
@@ -492,6 +528,13 @@ local function start(player, item)
 	if player:GetAttribute("IsMonster") then
 		return "Сначала выключи монстра"
 	end
+	for _, id in item.models or {} do
+		local model = load(id)
+		if not model then
+			return `Нужна модель {id}`
+		end
+		model:Destroy()
+	end
 	halt(player, true)
 	if player:GetAttribute("KnifeOn") then -- нож живёт в своём теле R6
 		player:SetAttribute("KnifeOff", true)
@@ -576,7 +619,7 @@ local function aim(player, origin, hit, target)
 		return
 	end
 	local facing = CFrame.lookAt(origin, hit)
-	run.camera.CFrame, run.camera.CoordinateFrame = facing, facing
+	run.camera.CFrame, run.camera.Focus = facing, facing * CFrame.new(0, 0, -12)
 	run.mouse.Hit, run.mouse.Origin, run.mouse.Target = facing.Rotation + hit, facing, if typeof(target) == "Instance" and target:IsA("BasePart") then target else nil
 	run.mouse.UnitRay = Ray.new(origin, facing.LookVector)
 	run.mouse.Move.fire()

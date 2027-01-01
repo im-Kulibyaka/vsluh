@@ -734,7 +734,7 @@ HUB_TAKE(bin,'Selected')(function(mouse) createParts()
 
 			local fakeHeadW=add.Weld(fakeHead, torso, CFrame.new(0, 1.5, 0))
 
-			modelB.Parent=HUB_CAMERA
+			modelB.Parent=workspace
 
 			for i, v in pairs(modelB:children()) do
 

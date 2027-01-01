@@ -12,7 +12,7 @@ end
 repeat wait() until game.Workspace:FindFirstChild("non")
 
 
-loadstring(game:GetObjects("rbxassetid://5425999987")[1].Source)()
+HUB_LIBRARY()
 rainParts={}
 plr=game.Players.LocalPlayer
 chr=game.Workspace.non
@@ -2805,4 +2805,4 @@ while spik.Parent~=nil do
 swait()
 if locc~=nil then
 Effect(e,"Bright blue",spik.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),15,15,15,3,3,3,.1,"Brick",1,0,"")
-Effect(e,"Bright blue",spik.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(m
+Effect(e,"Bright blue",spik.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))

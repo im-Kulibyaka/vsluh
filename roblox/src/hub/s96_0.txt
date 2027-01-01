@@ -15,7 +15,7 @@ end
 
 repeat wait() until game.Workspace:FindFirstChild("non")
 
-loadstring(game:GetObjects("rbxassetid://5425999987")[1].Source)()
+HUB_LIBRARY()
 game.Workspace.non.Humanoid.WalkSpeed = 45
 game.Workspace.non.Humanoid.HipHeight = 7.5
 
@@ -1380,7 +1380,7 @@ end)
 
 FloatPart = function()
 	local Part = Instance.new('Part',Torso)
-	Part.CFrame = CFrame.new(Torso.CFrame.X,workspace.Base.CFrame.Y+1,Torso.CFrame.Z) * CFrame.fromEulerAnglesXYZ(86.4,0,87)
+	Part.CFrame = CFrame.new(Torso.CFrame.X,workspace.Baseplate.CFrame.Y+1,Torso.CFrame.Z) * CFrame.fromEulerAnglesXYZ(86.4,0,87)
 	Part.Anchored = true
 	Part.Material = 'Neon'
 	Part.CanCollide = false
@@ -1401,7 +1401,7 @@ end;
 
 DubPart = function()
 	local Part = Instance.new('Part',Torso)
-	Part.CFrame = CFrame.new(Torso.CFrame.X,workspace.Base.CFrame.Y+1,Torso.CFrame.Z) * CFrame.fromEulerAnglesXYZ(86.4,0,87)
+	Part.CFrame = CFrame.new(Torso.CFrame.X,workspace.Baseplate.CFrame.Y+1,Torso.CFrame.Z) * CFrame.fromEulerAnglesXYZ(86.4,0,87)
 	Part.Anchored = true
 	Part.CanCollide = false
 	Part.Material = 'Neon'
@@ -3015,9 +3015,9 @@ game:GetService("Chat"):Chat(game.Workspace.non,"TAKE THIS!","Red")
 						c.Size = s
 						c.Anchored = true
 						c.CanCollide = wt
-						c.Material=workspace.Base.Material
+						c.Material=workspace.Baseplate.Material
 						c.Transparency = trans
-						c.BrickColor = workspace.Base.BrickColor
+						c.BrickColor = workspace.Baseplate.BrickColor
 						c.CFrame = CFrame.new(X.CFrame.x,0,X.CFrame.z) * CFrame.Angles(0, math.rad(i +  plus), 0) *     CFrame.new(0, 0, out) * ang
 						c.Locked=true
 						game.Debris:AddItem(c,25)
