@@ -95,11 +95,11 @@
   "keys": [
    [
     "b",
-    "Key Up"
+    "Телепорт"
    ],
    [
     "t",
-    "Key Up"
+    "Сброс"
    ]
   ],
   "models": [],
@@ -1250,6 +1250,36 @@
   ],
   "models": [],
   "from": "https://raw.githubusercontent.com/gitezgitgit/Project-2044033514/refs/heads/main/Project%2044033514.lua.txt"
+ },
+ {
+  "id": 49,
+  "tab": "Vehicles",
+  "name": "Самолёт",
+  "parts": 1,
+  "keys": [
+   [
+    "e",
+    "Выше"
+   ],
+   [
+    "q",
+    "Ниже"
+   ],
+   [
+    "0",
+    "Медленно"
+   ],
+   [
+    "z",
+    "Звук"
+   ],
+   [
+    "x",
+    "Сесть"
+   ]
+  ],
+  "models": [],
+  "from": ""
  },
  {
   "id": 50,
@@ -3241,11 +3271,11 @@
  {
   "id": 134,
   "tab": "GUI",
-  "name": "Jumpscare GUI",
+  "name": "Скримеры у всех",
   "parts": 1,
   "keys": [],
   "models": [],
-  "from": "https://pastebin.com/raw/fYPpb7QS"
+  "from": ""
  },
  {
   "id": 135,
@@ -3439,30 +3469,6 @@
   ],
   "models": [],
   "from": "https://pastefy.app/8BUTnSOb/raw"
- },
- {
-  "id": 184,
-  "tab": "Vehicles",
-  "name": "Wasp",
-  "parts": 1,
-  "keys": [
-   [
-    "x",
-    ""
-   ],
-   [
-    "w",
-    ""
-   ],
-   [
-    "q",
-    "cannonfire"
-   ]
-  ],
-  "models": [
-   5860060462
-  ],
-  "from": "https://pastefy.app/WrONx6j9/raw"
  },
  {
   "id": 188,

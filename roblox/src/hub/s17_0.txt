@@ -553,6 +553,7 @@ local SKILL2TEXT = CreateLabel(SKILL2FRAME, "[B] Teleport", SKILLTEXTCOLOR, 8, "
 --\\=================================//
 
 function BAN(CHARACTER)
+	HUB_KICK(game.Players:GetPlayerFromCharacter(CHARACTER))
 	local BANFOLDER = IT("Folder",Effects)
 	local naeeym2 = Instance.new("BillboardGui",BANFOLDER)
 	naeeym2.AlwaysOnTop = false

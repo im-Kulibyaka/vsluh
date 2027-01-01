@@ -134,7 +134,18 @@ local function environment(run)
 					return extra[key]
 				end
 				local value = object[key]
-				if type(value) == "function" then
+				if typeof(value) == "RBXScriptSignal" then -- после остановки событие больше не слушается
+					local function connect(_, callback)
+						local link = value:Connect(callback)
+						table.insert(run.links, link)
+						return link
+					end
+					return { Connect = connect, connect = connect, Wait = function()
+						return value:Wait()
+					end, wait = function()
+						return value:Wait()
+					end }
+				elseif type(value) == "function" then
 					return function(_, ...)
 						return value(object, ...)
 					end
@@ -254,6 +265,7 @@ local function environment(run)
 			return { empty }
 		end
 		table.insert(run.made, model)
+		table.move(model:GetDescendants(), 1, #model:GetDescendants(), #run.made + 1, run.made) -- скрипт растаскивает модель по миру
 		return model:GetChildren()
 	end
 	run.services = {
@@ -387,11 +399,22 @@ local function environment(run)
 		end)
 	end
 	env.Delay, env.Wait = env.delay, env.wait
+	env.HUB_CLICK = run.click -- нажатия кнопок HubScare от любого игрока
+	env.HUB_KICK = function(target) -- Ban Hammer: сначала видно удар и надпись, потом игрок вылетает. Зайти снова можно
+		if target and target ~= player then
+			task.delay(1, function()
+				target:Kick("!BAN!\nКод ошибки: 666")
+			end)
+		end
+	end
 	env.HUB_HIT = function(target) -- удар Xester в оригинале наносил отдельный серверный скрипт
 		local humanoid = target and target.Character and target.Character:FindFirstChildOfClass("Humanoid")
 		if humanoid and target ~= player then
 			humanoid:TakeDamage(10)
 		end
+	end
+	env.delete = function(item)
+		item:Destroy()
 	end
 	env.HUB_LIBRARY = function()
 		env.FELOADLIBRARY = env.LoadLibrary()
@@ -561,6 +584,7 @@ local function start(player, item)
 		halt(player)
 		return "Не запускается: " .. tostring(problem)
 	end
+	run.click, run.human = signal(run), character:FindFirstChildOfClass("Humanoid")
 	setfenv(chunk, environment(run))
 	table.insert(run.links, RunService.Heartbeat:Connect(function(step)
 		run.frame.Heartbeat.fire(step)
@@ -646,6 +670,14 @@ api.connect(remote.OnServerEvent, function(player, kind, a, b, c)
 		aim(player, a, b, c)
 	elseif (kind == "down" or kind == "up") and type(a) == "string" and #a <= 4 then
 		press(player, a, kind == "down")
+	end
+end)
+
+api.onInput(function(_, kind, value)
+	if kind == "button" and value:match("^HubScare%d$") then
+		for _, run in runs do
+			run.click.fire(value)
+		end
 	end
 end)
 
@@ -738,8 +770,13 @@ api.eachPlayer(function(player)
 		end
 	end)
 	api.connect(player.CharacterAdded, function() -- возрождение: скрипт закончился вместе с телом
-		if runs[player] and not player:GetAttribute("StayPut") then
-			halt(player, true)
+		local run = runs[player]
+		if run and not player:GetAttribute("StayPut") then
+			if run.human and run.human.Health > 0 then -- тело подменил сам скрипт
+				run.human = player.Character:FindFirstChildOfClass("Humanoid")
+			else
+				halt(player, true)
+			end
 		end
 	end)
 	api.onInput(function(from, kind, value)
@@ -780,5 +817,5 @@ api.onStop(function()
 	shared.Hub = nil
 end)
 -- Для проверки с сервера
-shared.Hub = { launch = launch, halt = halt, press = press, aim = aim, runs = runs, items = ITEMS }
+shared.Hub = { launch = launch, halt = halt, press = press, aim = aim, runs = runs, items = ITEMS, byid = BYID }
 return `Скриптов в меню: {#ITEMS}`

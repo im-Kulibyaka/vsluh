@@ -13,10 +13,10 @@ import sys
 # Не переносятся: нельзя по правилам Roblox, текст зашифрован и его не проверить, панели для взлома, пустышки
 SKIP = {
     136, 210, 168, 157,  # сексуальное
-    15, 25, 49, 152, 153, 192, 221, 191,  # подрыв и выстрел в себя, 11 сентября
+    15, 25, 152, 153, 192, 221, 191,  # подрыв и выстрел в себя
     14, 46, 133, 145, 148, 150, 155, 158,  # зашифровано
     129, 130, 132, 139, 140, 141, 147, 149,  # панели, которые докачивают чужой код
-    114, 122,  # нужная модель удалена или закрыта автором
+    114, 122, 184,  # нужная модель удалена или закрыта автором
     95, 102, 137, 138, 146, 163,  # пустые или оборванные
     165, 169, 170, 171, 172, 173, 177,  # инструменты для программ-читов; R6, R15 и возрождение делает сам движок
 }
@@ -29,7 +29,11 @@ FIXES = [  # ошибки отдельных скриптов
     ("chatService.OnMessageReceived =", "local _ ="),
     ('loadstring(game:HttpGet("https://raw.githubusercontent.com/alekguzman91-code/scripts/refs/heads/main/kill2"))().Create', 'LoadLibrary("RbxUtility").Create'),
     ("PRESS X TO USING ME BITC", "PRESS X"),
+    ("function BAN(CHARACTER)\n", "function BAN(CHARACTER)\n\tHUB_KICK(game.Players:GetPlayerFromCharacter(CHARACTER))\n"),
 ]
+OWN = pathlib.Path(__file__).parent / "hub_own"
+RENAME = {49: ("Vehicles", "Самолёт"), 134: ("GUI", "Скримеры у всех")}
+KEYS = {49: [["e", "Выше"], ["q", "Ниже"], ["0", "Медленно"], ["z", "Звук"], ["x", "Сесть"]], 17: [["b", "Телепорт"], ["t", "Сброс"]]}
 PART = 190_000  # предел одного StringValue - 200 000 символов
 CLOSE = {")": "(", "]": "[", "}": "{"}
 
@@ -138,12 +142,15 @@ def main():
     for x in json.loads((source / "scan.json").read_text()):
         if x["i"] in SKIP:
             continue
-        text = adapt(pathlib.Path(x["final"]).read_text(encoding="utf8", errors="replace").lstrip("\ufeff"))
+        own = OWN / f"{x['i']}.lua"  # наша версия вместо оригинала
+        text = adapt((own if own.exists() else pathlib.Path(x["final"])).read_text(encoding="utf8", errors="replace").lstrip("\ufeff"))
         parts = [text[i:i + PART] for i in range(0, len(text), PART)]
         for n, part in enumerate(parts):
             (target / f"s{x['i']}_{n}.txt").write_text(part)
         name = re.sub(r"\s*\((Press|With|Buggy|Broken|No anim|Pass).*?\)", "", x["name"])
-        items.append({"id": x["i"], "tab": x["tab"], "name": name, "parts": len(parts), "keys": keys(text), "models": [int(n) for n in dict.fromkeys(re.findall(r"GetObjects\(.rbxassetid://(\d+)", re.sub(r"--\[\[.*?\]\]", "", text, flags=re.S)))], "from": (x["chain"] or x["urls"] or [""])[-1]})
+        tab, name = RENAME.get(x["i"], (x["tab"], name))
+        buttons = KEYS.get(x["i"]) or keys(text)
+        items.append({"id": x["i"], "tab": tab, "name": name, "parts": len(parts), "keys": buttons, "models": [int(n) for n in dict.fromkeys(re.findall(r"GetObjects\(.rbxassetid://(\d+)", re.sub(r"--\[\[.*?\]\]", "", text, flags=re.S)))], "from": "" if own.exists() else (x["chain"] or x["urls"] or [""])[-1]})
     (target / "index.json").write_text(json.dumps(items, ensure_ascii=False, indent=1))
     print(len(items), "скриптов,", sum(f.stat().st_size for f in target.iterdir()) // 1024, "КБ")
     for x in items:
