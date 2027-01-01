@@ -152,26 +152,27 @@ api.eachPlayer(function(player)
 		round(item, 9)
 		lights[item] = info[3] or ""
 	end
-	-- Окна: voice.luau, catalog.luau, exit.luau, kick.luau, scare.luau; MapReset - действие, его выполняет grass.luau
+	-- Окна: voice, catalog, exit, kick, scare, hub; скрипты: infinite, knife; действия: MapReset (grass), ServerClean и ServerRestart (restart)
 	local windows = group(11, "Windows", 112)
+	local scripts, actions = {}, {}
 	for index, info in {
-		{ "ChatToggle", "Чат" }, { "CatalogToggle", "Гиры" }, { "CaveToggle", "Пещера" }, { "KickToggle", "Кик" }, { "ScareToggle", "Скримеры" }, { "MapReset", "Сброс карты" },
+		{ "ChatToggle", "Чат" }, { "CatalogToggle", "Гиры" }, { "CaveToggle", "Пещера" }, { "KickToggle", "Кик" },
+		{ "ScareToggle", "Скримеры" }, { "HubToggle", "Скрипты", "HubName" }, { "KnifeToggle", "Нож", "KnifeOn" }, { "FlyGuiToggle", "Fly GUI", "FlyGuiOn" },
+		{ "YieldToggle", "Infinite Yield", "YieldOn" }, { "MapReset", "Сброс карты" }, { "ServerClean", "Очистка" }, { "ServerRestart", "Перезапуск" },
 	} do
 		local item = button(windows, info[1], {
-			Text = info[2], TextSize = 13, TextWrapped = true, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34),
+			Text = info[2], TextScaled = true, TextWrapped = true, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34),
 		})
-		cell(item, (index - 1) % 3, 3, (index - 1) // 3)
+		make("UITextSizeConstraint", item, { MaxTextSize = 13 })
+		local pad = UDim.new(0, 4)
+		make("UIPadding", item, { PaddingLeft = pad, PaddingRight = pad, PaddingTop = pad, PaddingBottom = pad })
+		cell(item, (index - 1) % 4, 4, (index - 1) // 4)
 		round(item, 9)
-	end
-	local reset = windows.MapReset
-	local scripts = {} -- infinite.luau, knife.luau, hub.luau
-	for index, info in { { "YieldToggle", "Infinite Yield", "YieldOn" }, { "FlyGuiToggle", "Fly GUI", "FlyGuiOn" }, { "KnifeToggle", "Нож", "KnifeOn" }, { "HubToggle", "Скрипты", "HubName" } } do
-		local item = button(windows, info[1], {
-			Text = info[2], TextSize = 12, TextWrapped = true, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34),
-		})
-		cell(item, index - 1, 4, 2)
-		round(item, 9)
-		scripts[item] = info[3]
+		if info[3] then
+			scripts[item] = info[3]
+		elseif index > 9 then
+			actions[item] = info[2]
+		end
 	end
 
 	-- Свёрнутый вид: одна кнопка с тремя полосками
@@ -191,7 +192,9 @@ api.eachPlayer(function(player)
 	local function refresh()
 		card.Visible, show.Visible = open[player], not open[player]
 		player:SetAttribute("MenuOpen", open[player]) -- при открытом меню head и monster убирают джойстики головы
-		reset.Text = workspace:GetAttribute("MapReset") or "Сброс карты"
+		for item, usual in actions do -- «Точно?», «Убираю…» и другие ответы
+			item.Text = workspace:GetAttribute(item.Name) or usual
+		end
 		fog(workspace:GetAttribute("FogOn"))
 		day(workspace:GetAttribute("IsDay"))
 		aims(workspace:GetAttribute("TargetsOn"))

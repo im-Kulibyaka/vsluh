@@ -91,5 +91,6 @@ api.onInput(function(player, kind, value)
 		end
 	end
 end)
+api.connect(workspace:GetAttributeChangedSignal("CleanAt"), clear) -- общая очистка: restart.luau
 api.onStop(clear)
 return "Кнопка мишеней готова"
