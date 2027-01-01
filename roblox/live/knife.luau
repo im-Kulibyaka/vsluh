@@ -14,7 +14,11 @@ local GRAB, SLASH, LUNGE, WAVE = 6.5, 8.5, 9, 26 -- дальность приё�
 local KNIFE_SPEED, KNIFE_REACH = 150, 220
 local HOLD_TIME, FREEZE_TIME = 30, 20
 local MONSTER = 0.05 -- чудовища теряют долю здоровья, их не схватить и не разрубить
-local SPLAT = { "rbxassetid://88105098975797", "rbxassetid://82260638071101" } -- те же, что в monster.luau
+-- Звуки и картинки оригинала. Три записи (музыка, голос, остановка времени) Roblox больше не отдаёт
+local CUTS = { "rbxassetid://444667844", "rbxassetid://444667824", "rbxassetid://444667859" }
+local BODY, WET, DRIP, CHOKE = "rbxassetid://150315649", "rbxassetid://162194585", "rbxassetid://685857471", "rbxassetid://2801263"
+local THUNDER, HUM = "rbxassetid://358498516", "rbxassetid://138677306"
+local DROP, CLOUD = "rbxassetid://867743272", "rbxassetid://244221440"
 local SWISH, DRAW = "rbxasset://sounds/swordslash.wav", "rbxasset://sounds/unsheath.wav"
 local DARK, WHITE = Color3.fromRGB(99, 95, 98), Color3.fromRGB(248, 248, 248)
 
@@ -58,27 +62,90 @@ local function sound(parent, id, volume, speed)
 	Debris:AddItem(item, 4)
 end
 
--- Кровь: сразу count капель, а если задано seconds, ещё и струя
+local function make(class, parent, properties)
+	local item = Instance.new(class)
+	for name, value in properties do
+		item[name] = value
+	end
+	item.Parent = parent
+	return item
+end
+
+-- Лужа под раной: капли рядом её увеличивают, потом она высыхает
+local puddles = {} -- лужа -> когда капнуло
+local function drip(place)
+	local params = RaycastParams.new()
+	local skip = {}
+	for _, model in workspace:GetChildren() do
+		if model:IsA("Model") and model:FindFirstChildOfClass("Humanoid") then
+			table.insert(skip, model)
+		end
+	end
+	params.FilterDescendantsInstances = skip
+	local hit = workspace:Raycast(place, Vector3.new(0, -14, 0), params)
+	if not hit then
+		return
+	end
+	for puddle in puddles do
+		if (puddle.Position - hit.Position).Magnitude < math.max(0.7, puddle.Size.Z / 2) then
+			puddles[puddle] = os.clock()
+			if puddle.Size.Z < 5 then
+				local size = puddle.Size.Z + 0.35
+				TweenService:Create(puddle, TweenInfo.new(0.3), { Size = Vector3.new(0.06, size, size) }):Play()
+			end
+			return
+		end
+	end
+	local puddle = make("Part", workspace, {
+		Name = "BloodPuddle", Shape = Enum.PartType.Cylinder, Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false, CastShadow = false,
+		Color = red, Material = Enum.Material.SmoothPlastic, Reflectance = 0.06, Transparency = 0.1, Size = Vector3.new(0.06, 0.6, 0.6),
+		CFrame = CFrame.lookAlong(hit.Position + hit.Normal * 0.03, hit.Normal) * CFrame.Angles(0, math.pi / 2, 0),
+	})
+	puddles[puddle] = os.clock()
+	sound(puddle, DRIP, 0.25)
+	task.spawn(function()
+		while puddle.Parent and os.clock() - puddles[puddle] < 9 do
+			task.wait(1)
+		end
+		TweenService:Create(puddle, TweenInfo.new(3), { Transparency = 1 }):Play()
+		task.wait(3)
+		puddles[puddle] = nil
+		puddle:Destroy()
+	end)
+end
+-- Кровь: брызги, а если задано seconds, ещё струя и лужи под ней
 local function blood(part, offset, count, seconds)
-	local spot = Instance.new("Attachment")
-	spot.Position, spot.Parent = offset or Vector3.zero, part
-	local drops = Instance.new("ParticleEmitter")
-	drops.Texture = "rbxasset://textures/particles/smoke_main.dds"
-	drops.Color, drops.LightInfluence = ColorSequence.new(red), 1
-	drops.Size = NumberSequence.new(0.35, 0.12)
-	drops.Lifetime, drops.Speed = NumberRange.new(0.35, 0.8), NumberRange.new(6, 15)
-	drops.SpreadAngle, drops.Acceleration = Vector2.new(50, 50), Vector3.new(0, -50, 0)
-	drops.Rate, drops.Enabled, drops.Parent = 45, seconds ~= nil, spot
-	drops:Emit(count)
-	if seconds then
-		task.delay(seconds, function()
+	local spot = make("Attachment", part, { Position = offset or Vector3.zero })
+	local function spray(rate, time, speed)
+		local drops = make("ParticleEmitter", spot, {
+			Texture = DROP, Color = ColorSequence.new(red), LightInfluence = 1, Size = NumberSequence.new(0.3, 0.12), Transparency = NumberSequence.new(0),
+			Lifetime = NumberRange.new(0.4, 0.9), Speed = speed, SpreadAngle = Vector2.new(55, 55), Acceleration = Vector3.new(0, -50, 0), Rate = rate,
+		})
+		task.delay(time, function()
 			drops.Enabled = false
+		end)
+	end
+	spray(count / 0.15, 0.15, NumberRange.new(6, 16))
+	if seconds then
+		spray(70, seconds, NumberRange.new(3, 8))
+		task.spawn(function()
+			local limit = os.clock() + seconds
+			while os.clock() < limit and spot:IsDescendantOf(workspace) do
+				drip(spot.WorldPosition + Vector3.new(math.random() - 0.5, 0.5, math.random() - 0.5))
+				task.wait(0.25)
+			end
+		end)
+	else
+		task.delay(0.3, function()
+			if spot:IsDescendantOf(workspace) then
+				drip(spot.WorldPosition)
+			end
 		end)
 	end
 	Debris:AddItem(spot, (seconds or 0) + 2)
 end
 local function splat(part)
-	sound(part, SPLAT[math.random(#SPLAT)], 1)
+	sound(part, CUTS[math.random(#CUTS)], 1.2)
 end
 
 local function rootOf(model)
@@ -156,6 +223,8 @@ local function cut(model, name)
 	item:Destroy()
 	limb.CanCollide = true
 	blood(base, base.CFrame:PointToObjectSpace(limb.Position):Min(base.Size / 2):Max(-base.Size / 2), 45, 4)
+	blood(limb, limb.CFrame:PointToObjectSpace(base.Position):Min(limb.Size / 2):Max(-limb.Size / 2), 25, 3)
+	sound(base, WET, 1)
 	limb.AssemblyLinearVelocity = base.AssemblyLinearVelocity + Vector3.new(math.random(-9, 9), 16, math.random(-9, 9))
 	limb.AssemblyAngularVelocity = Vector3.new(math.random(-8, 8), math.random(-8, 8), math.random(-8, 8))
 	return true
@@ -213,14 +282,6 @@ local function thaw(target)
 	end
 end
 
-local function make(class, parent, properties)
-	local item = Instance.new(class)
-	for name, value in properties do
-		item[name] = value
-	end
-	item.Parent = parent
-	return item
-end
 -- Оружие из частей оригинала. Рукоятка - Grip, всё остальное держится на ней
 local function build(kind)
 	local weapon = Instance.new("Model")
@@ -262,8 +323,8 @@ local function build(kind)
 	local low = make("Attachment", grip, { Position = Vector3.new(0.7, 0, 0) })
 	local tip = make("Attachment", grip, { Position = Vector3.new(reach, 0, 0) })
 	make("Trail", grip, {
-		Name = "Trail", Attachment0 = low, Attachment1 = tip, Lifetime = 0.16, Enabled = false,
-		Transparency = NumberSequence.new(0.6, 1), Color = ColorSequence.new(Color3.fromRGB(225, 230, 240)),
+		Name = "Trail", Attachment0 = low, Attachment1 = tip, Lifetime = 0.2, Enabled = false, LightEmission = 0.4,
+		Transparency = NumberSequence.new(0.25, 1), Color = ColorSequence.new(Color3.fromRGB(225, 230, 240)),
 	})
 	return weapon
 end
@@ -284,10 +345,61 @@ local function turnGrip(info, goal, seconds)
 		TweenService:Create(info.weld, TweenInfo.new(seconds, Enum.EasingStyle.Quad), { C0 = goal }):Play()
 	end
 end
+-- Клинок вырастает из рукоятки в искрах, как в оригинале
+local function grow(weapon)
+	local grip = weapon.Grip
+	for _, item in weapon:GetChildren() do
+		local weld = item:FindFirstChildOfClass("Weld")
+		if item == grip or not weld then
+			continue
+		end
+		local size, place = item.Size, weld.C0
+		local wedge = item:IsA("WedgePart")
+		item.Size = if wedge then Vector3.new(size.X, 0.05, size.Z) else Vector3.new(0.05, size.Y, size.Z)
+		weld.C0 = CFrame.new(0.5, 0, 0) * place.Rotation
+		local time = TweenInfo.new(0.1 + place.X * 0.05, Enum.EasingStyle.Quad)
+		TweenService:Create(item, time, { Size = size }):Play()
+		TweenService:Create(weld, time, { C0 = place }):Play()
+		local sparks = make("ParticleEmitter", item, {
+			LightEmission = 1, LightInfluence = 0, Rate = 45, Speed = NumberRange.new(0, 1.5), SpreadAngle = Vector2.new(90, 90), RotSpeed = NumberRange.new(300),
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(42, 0, 255)), ColorSequenceKeypoint.new(0.1, Color3.fromRGB(248, 153, 0)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 0)),
+			}),
+			Size = NumberSequence.new(0.8, 0), Lifetime = NumberRange.new(0.15, 0.7),
+		})
+		task.delay(0.35, function()
+			sparks.Enabled = false
+		end)
+	end
+end
+-- Клинок растворяется дымкой
+local function dissolve(weapon)
+	for _, item in weapon:GetChildren() do
+		if item.Name ~= "Grip" and item:IsDescendantOf(workspace) then
+			local puff = make("Part", workspace, {
+				Name = "KnifePuff", Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false, CastShadow = false, Transparency = 1, Size = item.Size, CFrame = item.CFrame,
+			})
+			local cloud = make("ParticleEmitter", puff, {
+				Texture = CLOUD, Rate = 150, Speed = NumberRange.new(0.5), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.yAxis, Lifetime = NumberRange.new(0.25, 0.5),
+				RotSpeed = NumberRange.new(-30, 30), Rotation = NumberRange.new(0, 360), Size = NumberSequence.new(0.5, 0.9), Transparency = NumberSequence.new(0.6, 1), ZOffset = 1,
+			})
+			task.delay(0.2, function()
+				cloud.Enabled = false
+			end)
+			Debris:AddItem(puff, 1)
+		end
+	end
+	weapon:Destroy()
+end
+
 -- Дать в руку нож или катану; "hilt" - рукоятка на поясе
 local function arm(info, kind)
 	if info.weapon then
-		info.weapon:Destroy()
+		if info.weapon.Name == "hilt" then
+			info.weapon:Destroy()
+		else
+			dissolve(info.weapon)
+		end
 		info.weapon, info.weld = nil, nil
 	end
 	local character = info.player.Character
@@ -302,6 +414,7 @@ local function arm(info, kind)
 	weapon.Parent = character
 	if kind ~= "hilt" then
 		info.kind = kind
+		grow(weapon)
 		sound(weapon.Grip, DRAW, 0.5)
 	end
 end
@@ -496,6 +609,21 @@ local function freeze(info)
 	tint = make("ColorCorrectionEffect", Lighting, { Name = "KnifeTime" })
 	TweenService:Create(tint, TweenInfo.new(1), { Saturation = -1, Contrast = 0.25, TintColor = Color3.fromRGB(205, 200, 255) }):Play()
 	local own = info.player.Character
+	local root = rootOf(own)
+	if root then
+		sound(root, THUNDER, 1, 0.6)
+		for index = 1, 2 do
+			local ball = make("Part", workspace, {
+				Name = "KnifeWave", Shape = Enum.PartType.Ball, Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false, CastShadow = false,
+				Color = WHITE, Material = Enum.Material.ForceField, Transparency = 0, Size = Vector3.one, Position = root.Position,
+			})
+			if index == 2 then
+				ball.Material, ball.Transparency = Enum.Material.SmoothPlastic, 0.6
+			end
+			TweenService:Create(ball, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = Vector3.one * 220, Transparency = 1 }):Play()
+			Debris:AddItem(ball, 1.2)
+		end
+	end
 	task.spawn(function()
 		while stopped == mark do
 			for _, model in workspace:GetChildren() do
@@ -514,8 +642,20 @@ end
 
 -- Приёмы. Пока идёт один, другие ждут
 local moves = {}
+local function spin(info)
+	local weld = info.weld
+	task.spawn(function()
+		for index = 1, 3 do
+			if info.weld == weld then
+				turnGrip(info, HELD * CFrame.Angles(0, index * math.pi * 2 / 3, 0), 0.06)
+				task.wait(0.06)
+			end
+		end
+	end)
+end
 function moves.KnifeGrab(info, character, root)
 	pose(info, "open", 0.14)
+	spin(info)
 	trail(info, true)
 	sound(info.weapon.Grip, SWISH, 0.6)
 	task.wait(0.16)
@@ -529,7 +669,8 @@ function moves.KnifeGrab(info, character, root)
 	pose(info, "hold", 0.14)
 	trail(info, false)
 	if target then
-		turnGrip(info, THROAT, 0.14)
+		task.wait(0.03)
+		turnGrip(info, THROAT, 0.12)
 		seize(info, target, CFrame.new(0, -0.35, -1.15), 0.14) -- добыча спиной к нам
 		task.wait(0.2)
 	else
@@ -544,8 +685,9 @@ function moves.KnifeKill(info, character, root)
 	pose(info, "slit", 0.09)
 	local held = info.held
 	if held then
-		sound(held.root, SWISH, 0.7)
-		splat(held.root)
+		sound(held.root, BODY, 1, 0.9 + math.random() * 0.3)
+		sound(held.root, WET, 1, 1.1)
+		sound(held.root, CHOKE, 1.5, 1.2)
 		local head = held.model:FindFirstChild("Head")
 		blood(head or held.root, if head then Vector3.new(0, -head.Size.Y / 2, -head.Size.Z * 0.4) else nil, 70, 5)
 		held.humanoid:TakeDamage(20)
@@ -691,13 +833,14 @@ function moves.KnifeWave(info, character, root)
 	pose(info, "side", 0.2)
 	task.wait(0.28)
 	pose(info, "across", 0.08)
-	sound(root, SWISH, 1, 0.6)
+	sound(root, THUNDER, 1)
 	local way = ahead(root, 1, 0)
 	local ring = make("Part", workspace, {
 		Name = "KnifeWave", Shape = Enum.PartType.Cylinder, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false,
 		Material = Enum.Material.Neon, Color = Color3.fromRGB(180, 210, 255), Transparency = 0.75, Size = Vector3.new(0.5, 2, 2),
 		CFrame = CFrame.lookAlong(root.Position + way * 2, way) * CFrame.Angles(0, math.pi / 2, 0),
 	})
+	sound(ring, HUM, 1)
 	Debris:AddItem(ring, 1)
 	TweenService:Create(ring, TweenInfo.new(0.55, Enum.EasingStyle.Linear), { Size = Vector3.new(0.5, 18, 18), Transparency = 1, CFrame = ring.CFrame + way * WAVE }):Play()
 	task.wait(0.15)
@@ -734,6 +877,10 @@ function moves.KnifeDraw(info, _, _, humanoid)
 		humanoid:UnequipTools() -- рука одна
 		info.drawn = true
 		arm(info, info.kind)
+		task.wait(0.25)
+		if info.kind == "knife" then
+			spin(info)
+		end
 	end
 	task.wait(0.15)
 end
@@ -932,6 +1079,9 @@ api.onStop(function()
 	go()
 	if tint then
 		tint:Destroy()
+	end
+	for puddle in puddles do
+		puddle:Destroy()
 	end
 end)
 return "Нож готов"
