@@ -1,5 +1,5 @@
--- Окно владельца «Карты»: какая карта стоит. Меняется сразу, без перезапуска, и помнится для новых серверов.
--- Саму землю строит grass.luau: сюда только кнопки. Новая карта = строка в MAPS и её вид в Land и grass.
+-- Окно владельца «Карты»: какая карта стоит. Выбор запоминается, и серверы перезапускаются (restart.luau): новый
+-- сервер строит уже выбранную карту. Саму землю строит grass.luau: сюда только кнопки. Новая карта = строка в MAPS и её вид в Land и grass.
 local api = ...
 local TEXT, DARK, LIGHT = Color3.fromHex("#F0F1F4"), Color3.fromHex("#282A2F"), Color3.fromHex("#DEE0E5")
 
@@ -69,11 +69,16 @@ local function current()
 	return workspace:GetAttribute("Map") or "forest"
 end
 local function choose(kind, seed)
-	workspace:SetAttribute("MapAsk", if kind == "fields" then `fields {seed}` else kind)
-	local ok, problem = pcall(memory.SetAsync, memory, "map", { kind = kind, seed = seed })
-	if not ok then
+	for attempt = 1, 3 do
+		local ok, problem = pcall(memory.SetAsync, memory, "map", { kind = kind, seed = seed })
+		if ok then
+			workspace:SetAttribute("RestartAsk", os.clock())
+			return true
+		end
 		warn("[Карты] не запомнилось:", problem)
+		task.wait(attempt)
 	end
+	return false -- без записи новый сервер поднял бы прежнюю карту, поэтому не перезапускаем
 end
 api.eachPlayer(function(owner)
 	if owner.UserId ~= game.CreatorId then
@@ -88,7 +93,8 @@ api.eachPlayer(function(owner)
 		rows[info[1]] = line("MapPick_" .. info[1], info[2], index - 1)
 	end
 	local fresh = line("MapFresh", "СОЗДАТЬ НОВЫЕ ПОЛЯ", #MAPS)
-	local sure, asked = nil, 0 -- смена карты переносит всех, поэтому нужно второе нажатие
+	local note, busy = nil, false
+	local sure, asked = nil, 0 -- перезапуск касается всех, поэтому нужно второе нажатие
 	local function refresh()
 		local waiting = os.clock() - asked < 4
 		for kind, item in rows do
@@ -96,10 +102,10 @@ api.eachPlayer(function(owner)
 			item.BackgroundColor3, item.BackgroundTransparency, item.TextColor3 = if on then LIGHT else DARK, if on then 0.1 else 0.5, if on then DARK else TEXT
 		end
 		fresh.Visible = current() == "fields"
-		card.Status.Text = if workspace:GetAttribute("MapBusy") then "Строю…" elseif waiting and sure then "Всех перенесёт. Ещё раз?" else ""
+		card.Status.Text = if note then note elseif waiting and sure then "Перезапуск. Точно?" else ""
 	end
 	api.onInput(function(player, kind, value)
-		if player ~= owner or kind ~= "button" or workspace:GetAttribute("MapBusy") then
+		if player ~= owner or kind ~= "button" or busy then
 			return
 		end
 		local pick = if value == "MapFresh" then "fields" else value:match("^MapPick_(%a+)$")
@@ -114,11 +120,21 @@ api.eachPlayer(function(owner)
 		elseif os.clock() - asked < 0.3 then
 			return
 		end
-		sure = nil
+		sure, note, busy = nil, "Перезапускаю…", true
 		refresh()
-		choose(pick, math.random(1, 996))
+		if not choose(pick, math.random(1, 996)) then
+			note = "Не запомнилось"
+			refresh()
+		else
+			task.wait(36) -- остались на месте: перезапуск не удался
+			note = "Не получилось"
+			refresh()
+		end
+		task.wait(4)
+		note, busy = nil, false
+		refresh()
 	end)
-	for _, name in { "Map", "MapSeed", "MapBusy" } do
+	for _, name in { "Map", "MapSeed" } do
 		api.connect(workspace:GetAttributeChangedSignal(name), refresh)
 	end
 	refresh()

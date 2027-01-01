@@ -165,6 +165,16 @@ api.spawn(function()
 	end
 end)
 
+-- Другая карта (maps.luau): выбор уже записан, новый сервер построит её
+api.connect(workspace:GetAttributeChangedSignal("RestartAsk"), function()
+	if workspace:GetAttribute("RestartAsk") then
+		workspace:SetAttribute("RestartAsk", nil)
+		local at = os.time()
+		pcall(MessagingService.PublishAsync, MessagingService, TOPIC, tostring(at))
+		leave(at)
+	end
+end)
+
 local sure, busy = {}, false
 local ACTIONS = {
 	ServerClean = function()
