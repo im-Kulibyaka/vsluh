@@ -153,7 +153,7 @@ api.eachPlayer(function(player)
 		lights[item] = info[3] or ""
 	end
 	-- Окна: voice, catalog, exit, kick, scare, hub; скрипты: infinite, knife; действия: MapReset (grass), ServerClean и ServerRestart (restart)
-	local windows = group(11, "Windows", 112)
+	local windows = group(11, "Windows", 151)
 	local scripts, actions = {}, {}
 	for index, info in {
 		{ "ChatToggle", "Чат" }, { "CatalogToggle", "Гиры" }, { "CaveToggle", "Пещера" }, { "KickToggle", "Кик" },
@@ -175,6 +175,11 @@ api.eachPlayer(function(player)
 		end
 	end
 
+	-- Какая карта стоит и выбор другой: maps.luau
+	local map = button(windows, "MapsToggle", { Text = "", TextSize = 13, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34) })
+	cell(map, 0, 1, 3)
+	round(map, 9)
+
 	-- Свёрнутый вид: одна кнопка с тремя полосками
 	local show = button(gui, "MenuShow", {
 		Text = "", Position = UDim2.fromOffset(12, 12), Size = UDim2.fromOffset(36, 36),
@@ -195,6 +200,7 @@ api.eachPlayer(function(player)
 		for item, usual in actions do -- «Точно?», «Убираю…» и другие ответы
 			item.Text = workspace:GetAttribute(item.Name) or usual
 		end
+		map.Text = `Карты: {if workspace:GetAttribute("Map") == "fields" then "бесконечные поля" else "лес и пещера"}`
 		fog(workspace:GetAttribute("FogOn"))
 		day(workspace:GetAttribute("IsDay"))
 		aims(workspace:GetAttribute("TargetsOn"))

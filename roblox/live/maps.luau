@@ -1,0 +1,128 @@
+-- Окно владельца «Карты»: какая карта стоит. Меняется сразу, без перезапуска, и помнится для новых серверов.
+-- Саму землю строит grass.luau: сюда только кнопки. Новая карта = строка в MAPS и её вид в Land и grass.
+local api = ...
+local TEXT, DARK, LIGHT = Color3.fromHex("#F0F1F4"), Color3.fromHex("#282A2F"), Color3.fromHex("#DEE0E5")
+
+local function make(class, parent, properties)
+	local item = Instance.new(class)
+	for name, value in properties do
+		item[name] = value
+	end
+	item.Parent = parent
+	return item
+end
+local function round(parent, radius)
+	make("UICorner", parent, { CornerRadius = UDim.new(0, radius) })
+end
+local function button(parent, name, properties)
+	local item = make("TextButton", nil, { Name = name, Font = Enum.Font.GothamBold, TextColor3 = TEXT, TextSize = 11, BackgroundColor3 = DARK, BackgroundTransparency = 0.5 })
+	for key, value in properties do
+		item[key] = value
+	end
+	item:SetAttribute("Live", true)
+	round(item, 8)
+	item.Parent = parent
+	return item
+end
+-- Серая карточка с заголовком, крестиком и строкой состояния; перетаскивает её src/client/Drag
+local function window(name, title, size)
+	local gui = make("ScreenGui", nil, { Name = name, ResetOnSpawn = false, DisplayOrder = 5 })
+	local card = make("Frame", gui, {
+		Name = "Card", Position = UDim2.fromOffset(292, 8), Size = size, BackgroundColor3 = Color3.fromHex("#5E6169"), BackgroundTransparency = 0.25, Active = true, Visible = false,
+	})
+	card:SetAttribute("Drag", "-")
+	round(card, 14)
+	make("UIStroke", card, { Color = Color3.fromHex("#D6D8DE"), Transparency = 0.65 })
+	make("TextLabel", card, {
+		Text = title, Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = TEXT, BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left,
+		Position = UDim2.fromOffset(12, 4), Size = UDim2.fromOffset(120, 26),
+	})
+	make("TextLabel", card, {
+		Name = "Status", Text = "", Font = Enum.Font.GothamMedium, TextSize = 11, TextColor3 = LIGHT, BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Right,
+		TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.fromOffset(134, 4), Size = UDim2.new(1, -176, 0, 26),
+	})
+	button(card, name .. "Close", { Text = "×", TextSize = 18, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 4), Size = UDim2.fromOffset(30, 26) })
+	return gui, card
+end
+local function panel(owner, card, name, toggle)
+	local function show()
+		card.Visible = owner:GetAttribute("Panel") == name and owner:GetAttribute("MenuOpen") == true
+	end
+	api.connect(owner:GetAttributeChangedSignal("Panel"), show)
+	api.connect(owner:GetAttributeChangedSignal("MenuOpen"), show)
+	api.onInput(function(player, kind, value)
+		if player == owner and kind == "button" and (value == toggle or value == card.Parent.Name .. "Close") then
+			local open = value == toggle and owner:GetAttribute("Panel") ~= name
+			owner:SetAttribute("Panel", if open then name else nil)
+			if open then
+				owner:SetAttribute("PossessMenu", false)
+			end
+		end
+	end)
+	show()
+end
+
+
+local MAPS = { { "forest", "ЛЕС И ПЕЩЕРА" }, { "fields", "БЕСКОНЕЧНЫЕ ПОЛЯ" } }
+local memory = game:GetService("DataStoreService"):GetDataStore("Live_v1")
+local function current()
+	return workspace:GetAttribute("Map") or "forest"
+end
+local function choose(kind, seed)
+	workspace:SetAttribute("MapAsk", if kind == "fields" then `fields {seed}` else kind)
+	local ok, problem = pcall(memory.SetAsync, memory, "map", { kind = kind, seed = seed })
+	if not ok then
+		warn("[Карты] не запомнилось:", problem)
+	end
+end
+api.eachPlayer(function(owner)
+	if owner.UserId ~= game.CreatorId then
+		return
+	end
+	local gui, card = window("Maps", "КАРТЫ", UDim2.fromOffset(250, 146))
+	local function line(name, text, order)
+		return button(card, name, { Text = text, TextSize = 12, Position = UDim2.fromOffset(8, 34 + order * 36), Size = UDim2.new(1, -16, 0, 32) })
+	end
+	local rows = {}
+	for index, info in MAPS do
+		rows[info[1]] = line("MapPick_" .. info[1], info[2], index - 1)
+	end
+	local fresh = line("MapFresh", "СОЗДАТЬ НОВЫЕ ПОЛЯ", #MAPS)
+	local sure, asked = nil, 0 -- смена карты переносит всех, поэтому нужно второе нажатие
+	local function refresh()
+		local waiting = os.clock() - asked < 4
+		for kind, item in rows do
+			local on = current() == kind
+			item.BackgroundColor3, item.BackgroundTransparency, item.TextColor3 = if on then LIGHT else DARK, if on then 0.1 else 0.5, if on then DARK else TEXT
+		end
+		fresh.Visible = current() == "fields"
+		card.Status.Text = if workspace:GetAttribute("MapBusy") then "Строю…" elseif waiting and sure then "Всех перенесёт. Ещё раз?" else ""
+	end
+	api.onInput(function(player, kind, value)
+		if player ~= owner or kind ~= "button" or workspace:GetAttribute("MapBusy") then
+			return
+		end
+		local pick = if value == "MapFresh" then "fields" else value:match("^MapPick_(%a+)$")
+		if not pick or not rows[pick] or value ~= "MapFresh" and pick == current() then
+			return
+		end
+		if sure ~= value or os.clock() - asked > 4 then
+			sure, asked = value, os.clock()
+			refresh()
+			task.delay(4.1, refresh)
+			return
+		elseif os.clock() - asked < 0.3 then
+			return
+		end
+		sure = nil
+		refresh()
+		choose(pick, math.random(1, 996))
+	end)
+	for _, name in { "Map", "MapSeed", "MapBusy" } do
+		api.connect(workspace:GetAttributeChangedSignal(name), refresh)
+	end
+	refresh()
+	panel(owner, card, "maps", "MapsToggle")
+	api.add(gui, owner:WaitForChild("PlayerGui"))
+end)
+return "Окно карт готово"

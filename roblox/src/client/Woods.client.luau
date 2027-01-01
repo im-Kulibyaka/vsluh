@@ -124,6 +124,9 @@ end
 local function reach(): (number, number)
 	local limit = (kit and kit:GetAttribute("Reach") or Vector2.new(260, 900)) :: any
 	local fog = workspace:GetAttribute("FogNear")
+	if Land.fields() then
+		return -math.huge, -math.huge -- на полях леса нет: он ждёт вне мира
+	end
 	local hidden = math.huge
 	local clearing = if type(fog) == "number" then fog + (70 + fog * 1.2) * Land.lamp(workspace:GetAttribute("LampClear")) else 0
 	if clearing > 0 and (workspace:GetAttribute("FogAmount") or 0) :: any >= 1 and Lighting.FogEnd < clearing + 20 then
@@ -221,7 +224,7 @@ local checked, looked, shown = 0, 0, 0
 RunService.Heartbeat:Connect(function()
 	local character = Players.LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if #queue > 0 then
+	if #queue > 0 and not Land.fields() then
 		if root and (root.Position - from).Magnitude > 500 then
 			sort(root.Position) -- игрока перенесли далеко: сначала сажаем там
 		end
@@ -250,9 +253,12 @@ RunService.Heartbeat:Connect(function()
 			show(item, change.level)
 		end
 	end
+	Report.woods = `стоит {total} из {parts} деталей, на виду {shown}, ждёт {#queue}, посажен за {math.round(took)} с, память {math.round(Stats:GetTotalMemoryUsageMb())} МБ`
 	if root and os.clock() - checked > 1.5 and workspace:GetAttribute("CaveReady") then
 		checked = os.clock()
+		if Land.fields() then
+			return
+		end
 		undermined(root.Position)
 	end
-	Report.woods = `стоит {total} из {parts} деталей, на виду {shown}, ждёт {#queue}, посажен за {math.round(took)} с, память {math.round(Stats:GetTotalMemoryUsageMb())} МБ`
 end)

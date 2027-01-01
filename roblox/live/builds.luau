@@ -12,6 +12,7 @@ local PARTS = {
 local function standing(info)
 	for _, item in workspace:GetChildren() do
 		if item.ClassName == (info.class or "Part") and item.Size == info.size and (item.Position - info.at).Magnitude < 0.05 then
+			item:SetAttribute("Forest", true) -- стоит только на карте с лесом: grass.luau
 			return true
 		end
 	end
@@ -36,6 +37,7 @@ for _, info in PARTS do
 			end
 			light.Parent = part
 		end
+		part:SetAttribute("Forest", true)
 		api.add(part, workspace)
 		made += 1
 	end

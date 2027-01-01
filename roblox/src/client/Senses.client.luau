@@ -28,10 +28,20 @@ local clear = 0 -- 0 в гуще тумана .. 1 над ним, см. ниже
 local lit = 0 -- 1, когда игрок светит фонарём туда, куда смотрит: свет раздвигает туман
 
 local CLEAR_VIEW = 9000
+-- Поля строятся вокруг игроков, поэтому даль на них всегда уходит в дымку: края построенного не видно
+local HAZE = 1250
+local function hazy(): boolean
+	return Land.fields() and (workspace:GetAttribute("FogAmount") or 0) :: any <= 0
+end
 local function apply(name: string)
 	local value = if wanted[name] ~= nil then wanted[name] else shared[name]
 	if name == "FogEnd" and clear > 0 and value < CLEAR_VIEW then
 		value *= (CLEAR_VIEW / value) ^ clear
+	end
+	if name == "FogEnd" and Land.fields() then
+		value = math.min(value, HAZE)
+	elseif name == "FogColor" and wanted.FogColor == nil and hazy() then
+		value = if workspace:GetAttribute("IsDay") then Color3.fromRGB(150, 156, 164) else Color3.fromRGB(38, 41, 49)
 	end
 	if name == "FogEnd" and lit > 0 then
 		value += (70 + value * 1.2) * lit * Land.lamp(workspace:GetAttribute("LampClear"))
@@ -52,11 +62,24 @@ for name in ALLOWED do
 	Lighting:GetPropertyChangedSignal(name):Connect(function()
 		if not applying and lighting[name] ~= placed[name] then
 			shared[name] = lighting[name]
-			if wanted[name] ~= nil or name == "FogEnd" and (clear > 0 or lit > 0) or deep > 0 then
+			if wanted[name] ~= nil or name == "FogEnd" and (clear > 0 or lit > 0) or deep > 0 or Land.fields() then
 				apply(name)
 			end
 		end
 	end)
+end
+
+for _, name in { "Map", "MapSeed", "FogAmount", "IsDay" } do
+	workspace:GetAttributeChangedSignal(name):Connect(function()
+		Land.refresh()
+		for _, item in { "FogEnd", "FogColor" } do
+			apply(item)
+		end
+	end)
+end
+if Land.fields() then
+	apply("FogEnd")
+	apply("FogColor")
 end
 
 local function particles(item: Instance)
@@ -112,6 +135,8 @@ local function sheet()
 				part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
 				part.Material, part.Transparency = Enum.Material.Neon, 1
 				part.Size, part.Position = Vector3.new(2048, 0.2, 2048), Vector3.new(x, 0, z)
+				part:SetAttribute("X", x)
+				part:SetAttribute("Z", z)
 				part.Parent = folder
 				table.insert(parts, part)
 			end
@@ -150,6 +175,25 @@ local function burrow(at: Vector3)
 		part.Position, part.Transparency, part.Color = at + part:GetAttribute("Side") :: any, 1 - deep, Lighting.FogColor
 	end
 	Report.deep = math.round(deep * 100) / 100
+end
+-- Коробка тумана и его слои стоят вокруг начала карты, а поля бесконечные: там они едут за камерой
+local homes: { [BasePart]: Vector3 } = {}
+local shift, moved = Vector3.zero, nil :: Instance?
+local function follow(eye: Vector3)
+	local now = if Land.fields() then Vector3.new(math.round(eye.X / 512), 0, math.round(eye.Z / 512)) * 512 else Vector3.zero
+	local shell = workspace:FindFirstChild("FogShell")
+	if now == shift and shell == moved then
+		return
+	end
+	if shell ~= moved then
+		table.clear(homes)
+	end
+	shift, moved = now, shell
+	for _, part in if shell then shell:GetChildren() else {} do
+		local side = part :: BasePart
+		homes[side] = homes[side] or side.Position
+		side.Position = homes[side] + shift
+	end
 end
 -- Фонарь в руках включён - туман впереди редеет, а клубы вокруг игрока тают. Вдоль узкого луча видно
 -- дальше, чем в стороне от него; фонарь, который светит во все стороны, действует везде одинаково. Чужой фонарь рядом помогает слабее. Под землёй не действует.
@@ -206,6 +250,7 @@ RunService:BindToRenderStep("FogHeight", Enum.RenderPriority.Camera.Value + 5, f
 	local high = eye.Y
 	burrow(eye)
 	lamp(delta)
+	follow(eye)
 	local now = if type(top) == "number" and amount > 0 then smooth((high / top - 0.25) / 0.85) else 0
 	if now == 0 and clear == 0 then
 		return
@@ -223,7 +268,7 @@ RunService:BindToRenderStep("FogHeight", Enum.RenderPriority.Camera.Value + 5, f
 		local shown = 1 - math.min(item.thick * force, 0.9) * smooth((high - level) / math.max((top or 0) * 0.35, 6))
 		for _, part in item.parts do
 			part.Transparency, part.Color = shown, color
-			part.Position = Vector3.new(part.Position.X, level, part.Position.Z)
+			part.Position = Vector3.new(part:GetAttribute("X") :: any + shift.X, level, part:GetAttribute("Z") :: any + shift.Z)
 		end
 	end
 	-- Коробка-пелена вокруг карты сверху не нужна: открывает небо

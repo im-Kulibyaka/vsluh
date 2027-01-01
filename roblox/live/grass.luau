@@ -1,4 +1,6 @@
--- Земля: 6144 x 6144: тёмный лес, поляны, горы, озёра, реки и пещера на месте появления (костёр в ней ставит cave.luau).
+-- Карт две: лес с пещерой и бесконечные поля; переключает их владелец в окне «Карты» (maps.luau), выбор помнится.
+-- Поля строятся кусками вокруг игроков, далёкие куски убираются; какие там холмы, решает число MapSeed.
+-- Лес: 6144 x 6144: тёмный лес, поляны, горы, озёра, реки и пещера на месте появления (костёр в ней ставит cave.luau).
 -- Стебельки включены в файле игры (Terrain.Decoration), их качает ветер.
 -- Форма земли в src/shared/Land. Вглубь порода идёт до отметки BOTTOM, под ней и по краям тонкий камень, который
 -- ничем не пробить, а ещё ниже плита с сеткой. Взрывы копают землю везде, кроме пещеры.
@@ -11,6 +13,14 @@ local before = { base = base.Position, color = terrain:GetMaterialColor(Enum.Mat
 local GROUND, CAVE, HALF, BOTTOM = Land.GROUND, Land.CAVE, Land.HALF, Land.BOTTOM
 local heightAt, hollow = Land.height, Land.hollow
 local THIN = 4 -- толщина каменного слоя
+local FOREVER = 100000 -- дальше этого движок теряет точность: край полей
+local function fields()
+	return Land.fields ~= nil and Land.fields()
+end
+if fields() then -- карту обновляют на ходу: стены леса ниже считаются по лесу
+	workspace:SetAttribute("Map", nil)
+	Land.refresh()
+end
 
 api.onStop(function()
 	terrain:Clear()
@@ -25,13 +35,14 @@ base.Position = Vector3.new(0, BOTTOM - THIN - base.Size.Y / 2, 0)
 -- Непробиваемый слой: детали, а не рельеф, поэтому взрывы их не берут
 local shell = Instance.new("Folder")
 shell.Name = "Bedrock"
-local function slab(size, position)
+local function slab(size, position, home)
 	local item = Instance.new("Part")
 	item.Name, item.Anchored, item.Locked, item.CastShadow = "Bedrock", true, true, false
 	item.Material, item.Color = Enum.Material.Slate, Color3.fromRGB(58, 58, 64)
 	item.TopSurface, item.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 	item.Size, item.Position = size, position
-	item.Parent = shell
+	item.Parent = home or shell
+	return item
 end
 local TILE = HALF / 2 -- деталь не бывает длиннее 2048
 for x = -1.5, 1.5 do
@@ -57,8 +68,10 @@ for along = -HALF + WIDE / 2, HALF, WIDE do
 		end
 	end
 end
-shell.Parent = workspace
 api.add(shell)
+local meadowShell = Instance.new("Folder") -- такой же слой под полями: по плите на кусок
+meadowShell.Name = "Bedrock"
+api.add(meadowShell)
 -- Невидимая твёрдая опора вровень с землёй: появившийся игрок стоит, пока телефон загружает карту
 spawn.Transparency, spawn.CanCollide = 1, true
 spawn.Position = Vector3.new(0, GROUND + 2 - spawn.Size.Y / 2, 0)
@@ -94,6 +107,9 @@ local function deepen(cx, cz, goal)
 	end
 end
 local function piece(x, z)
+	if fields() then
+		return x // SIDE * SIDE, z // SIDE * SIDE
+	end
 	return math.clamp(x // SIDE * SIDE, -HALF, HALF - SIDE), math.clamp(z // SIDE * SIDE, -HALF, HALF - SIDE)
 end
 local function digging(at, margin) -- земли под этим местом должно хватать с запасом
@@ -135,6 +151,9 @@ end
 local mud, leaves = Enum.Material.Mud, Enum.Material.LeafyGrass
 local function cover(x, z, high, slope)
 	local spot = math.noise(x / 26, 8, z / 26)
+	if fields() then
+		return if spot > 0.46 then leaves else grass
+	end
 	if high < Land.WATER + 1.5 + spot * 3 then
 		return mud
 	elseif slope > 1.15 + spot * 0.5 or high > 175 + spot * 50 then
@@ -170,9 +189,10 @@ local function build(cx, cz)
 			covers[i][k] = cover(cx + (i - 0.5) * CELL, cz + (k - 0.5) * CELL, h, math.sqrt((a - h) ^ 2 + (b - h) ^ 2) / CELL)
 		end
 	end
-	local wet = low < Land.WATER
+	local open = fields()
+	local wet = low < Land.WATER and not open
 	deepen(cx, cz, SHALLOW)
-	local caved = math.abs(cx + SIDE / 2) <= SIDE and math.abs(cz + SIDE / 2) <= SIDE
+	local caved = not open and math.abs(cx + SIDE / 2) <= SIDE and math.abs(cz + SIDE / 2) <= SIDE
 	local first = if caved then 0 else math.floor(low / CELL) -- ниже этого слоя сплошная земля
 	local layers = math.ceil(math.max(high, if wet then Land.WATER else high) / CELL) + 1 - first
 	if first > 0 then
@@ -341,11 +361,13 @@ api.spawn(function()
 			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 			if root and humanoid and root:IsDescendantOf(workspace) and root.AssemblyRootPart == root then
 				local at = root.Position
-				local x, z = math.clamp(at.X, 20 - HALF, HALF - 20), math.clamp(at.Z, 20 - HALF, HALF - 20)
+				local open = fields()
+				local edge = if open then FOREVER else HALF - 20
+				local x, z = math.clamp(at.X, -edge, edge), math.clamp(at.Z, -edge, edge)
 				digging(at, AHEAD)
 				local cx, cz = piece(x, z)
 				local floor = bottoms[Vector3.new(cx, 0, cz)]
-				local buried = floor and at.Y < floor or at.Y < 400 and solid(at)
+				local buried = floor and at.Y < floor or open and not floor and at.Y < heightAt(x, z) or at.Y < 400 and solid(at)
 				if buried or x ~= at.X or z ~= at.Z then
 					local cave = x * x + z * z < CAVE * CAVE and hollow(x, GROUND + 4, z) < 0
 					local feet = at.Y - root.Size.Y / 2 - humanoid.HipHeight
@@ -363,16 +385,217 @@ local dug = game:GetService("ServerStorage"):FindFirstChild("DigZones")
 if dug then -- земля снова целая
 	dug:ClearAllChildren()
 end
-local began, slice = os.clock(), os.clock()
-for index, corner in order do
-	build(corner.X, corner.Y)
-	if index == 4 then
-		workspace:SetAttribute("CaveReady", os.clock()) -- пещеру можно обставлять (cave.luau)
+local stage = 0 -- растёт при каждой смене карты: прежняя стройка останавливается
+local function forest()
+	local mine, began, slice = stage, os.clock(), os.clock()
+	top = 0
+	for index, corner in order do
+		build(corner.X, corner.Y)
+		if index == 4 then
+			workspace:SetAttribute("CaveReady", workspace:GetAttribute("CaveReady") or os.clock()) -- пещеру можно обставлять (cave.luau)
+			workspace:SetAttribute("MapAt", os.clock()) -- и переносить на карту игроков
+		end
+		if os.clock() - slice > 0.015 then
+			task.wait()
+			if stage ~= mine then
+				return 0
+			end
+			slice = os.clock()
+		end
 	end
-	if os.clock() - slice > 0.015 then
-		task.wait()
-		slice = os.clock()
+	return os.clock() - began
+end
+
+-- Поля
+local AROUND = 6 -- на сколько кусков во все стороны от игрока стоит земля
+local plates = {}
+local function lay(key)
+	build(key.X, key.Z)
+	plates[key] = slab(Vector3.new(SIDE, THIN, SIDE), Vector3.new(key.X + SIDE / 2, BOTTOM - THIN / 2, key.Z + SIDE / 2), meadowShell)
+end
+local function lift(key)
+	local low = bottoms[key]
+	terrain:FillBlock(CFrame.new(key.X + SIDE / 2, (low + 128) / 2, key.Z + SIDE / 2), Vector3.new(SIDE, 128 - low, SIDE), air)
+	bottoms[key], dirty[key] = nil, nil
+	if plates[key] then
+		plates[key]:Destroy()
+		plates[key] = nil
+	end
+	local zones = ServerStorage:FindFirstChild("DigZones")
+	for _, zone in if zones then zones:GetChildren() else {} do
+		local at = zone:GetAttribute("At")
+		if at and at.X // SIDE * SIDE == key.X and at.Z // SIDE * SIDE == key.Z then
+			zone:Destroy() -- вернётся сюда кто-нибудь - земля будет целая
+		end
 	end
 end
+local function centers() -- { место, радиус в кусках }: начало карты, игроки и то, куда они летят
+	local list = { { Vector3.zero, 1 } }
+	for _, player in Players:GetPlayers() do
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root then
+			table.insert(list, { root.Position, AROUND })
+			local way = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+			if way.Magnitude > 60 then
+				table.insert(list, { root.Position + way * 3, 2 })
+			end
+		end
+	end
+	return list
+end
+local function away(key, list, spare) -- во сколько раз кусок дальше, чем нужно: до 1 - нужен
+	local least = math.huge
+	for _, info in list do
+		local gap = (Vector3.new(key.X + SIDE / 2, 0, key.Z + SIDE / 2) - info[1] * Vector3.new(1, 0, 1)).Magnitude / SIDE
+		least = math.min(least, gap / (info[2] + 0.5 + spare))
+	end
+	return least
+end
+local function roam()
+	local mine = stage
+	while stage == mine do
+		local list, missing, seen = centers(), {}, {}
+		for _, info in list do
+			local cx, cz = info[1].X // SIDE * SIDE, info[1].Z // SIDE * SIDE
+			for x = -info[2], info[2] do
+				for z = -info[2], info[2] do
+					local key = Vector3.new(cx + x * SIDE, 0, cz + z * SIDE)
+					if not seen[key] and not bottoms[key] and math.abs(key.X) <= FOREVER + SIDE and math.abs(key.Z) <= FOREVER + SIDE then
+						seen[key] = true
+						local far = away(key, list, 0)
+						if far <= 1 then
+							table.insert(missing, { key = key, far = far })
+						end
+					end
+				end
+			end
+		end
+		table.sort(missing, function(a, b)
+			return a.far < b.far
+		end)
+		local started = os.clock()
+		for _, item in missing do -- по куску за кадр; раз в полсекунды смотрим заново, куда все ушли
+			lay(item.key)
+			task.wait()
+			if stage ~= mine then
+				return
+			elseif os.clock() - started > 0.5 then
+				break
+			end
+		end
+		if #missing == 0 then
+			for key in table.clone(bottoms) do
+				if away(key, list, 2) > 1 then
+					lift(key)
+					task.wait()
+					if stage ~= mine then
+						return
+					end
+				end
+			end
+			task.wait(0.25)
+		end
+	end
+end
+
+-- Чего на полях нет: пещера и постройки в лесу ждут вне мира
+local aside = Instance.new("Folder")
+aside.Name = "ForestAside"
+aside.Parent = ServerStorage
+local FOREST = { CaveDecor = true, CaveInterior = true, CaveGate = true, Campfire = true }
+local function tidy(item)
+	if fields() and item.Parent == workspace and (FOREST[item.Name] or item:GetAttribute("Forest")) then
+		item.Parent = aside
+	end
+end
+local function unpack()
+	for _, item in aside:GetChildren() do
+		item.Parent = workspace
+	end
+end
+api.onStop(function()
+	stage += 1
+	unpack()
+	aside:Destroy()
+end)
+api.connect(workspace.ChildAdded, function(item)
+	task.defer(tidy, item) -- остальные части игры запускаются позже карты
+end)
+
+local function show(kind, seed)
+	stage += 1
+	terrain:Clear()
+	table.clear(bottoms)
+	table.clear(dirty)
+	table.clear(plates)
+	meadowShell:ClearAllChildren()
+	local zones = ServerStorage:FindFirstChild("DigZones")
+	if zones then
+		zones:ClearAllChildren()
+	end
+	local open = kind == "fields" and Land.fields ~= nil
+	workspace:SetAttribute("MapSeed", if open then seed else nil)
+	workspace:SetAttribute("Map", if open then "fields" else nil)
+	if Land.refresh then
+		Land.refresh()
+	end
+	shell.Parent, meadowShell.Parent = if open then nil else workspace, if open then workspace else nil
+	if open then
+		for _, item in workspace:GetChildren() do
+			tidy(item)
+		end
+		for _, x in { -SIDE, 0 } do
+			for _, z in { -SIDE, 0 } do
+				lay(Vector3.new(x, 0, z))
+			end
+		end
+		spawn.Position = Vector3.new(0, heightAt(0, 0) + 1 - spawn.Size.Y / 2, 0)
+		workspace:SetAttribute("MapAt", os.clock())
+		api.spawn(roam)
+		return 0
+	end
+	unpack()
+	spawn.Position = Vector3.new(0, GROUND + 2 - spawn.Size.Y / 2, 0)
+	return forest()
+end
+
+-- Какую карту владелец оставил в прошлый раз
+local memory = game:GetService("DataStoreService"):GetDataStore("Live_v1")
+local chosen
+for attempt = 1, 4 do
+	local ok, last = pcall(memory.GetAsync, memory, "map")
+	if ok then
+		chosen = type(last) == "table" and last or nil
+		break
+	end
+	task.wait(attempt)
+end
+-- Выбор в окне «Карты»: MapAsk = "fields 123" или "forest" (maps.luau)
+api.connect(workspace:GetAttributeChangedSignal("MapAsk"), function()
+	local ask = workspace:GetAttribute("MapAsk")
+	if not ask then
+		return
+	end
+	while busy do -- идёт сброс карты
+		task.wait(0.1)
+	end
+	workspace:SetAttribute("MapAsk", nil)
+	local kind, seed = ask:match("^(%a+) ?(%d*)$")
+	workspace:SetAttribute("MapBusy", true)
+	local ok, problem = pcall(show, kind, tonumber(seed) or 1)
+	if not ok then
+		warn("[Живое] карта:", problem)
+	end
+	workspace:SetAttribute("MapBusy", nil)
+	ready = true
+end)
+api.onStop(function()
+	workspace:SetAttribute("MapBusy", nil)
+	workspace:SetAttribute("MapAt", nil)
+end)
+local took = show(if chosen then chosen.kind else "forest", if chosen then chosen.seed or 1 else 1)
 ready = true
-return `Карта {HALF * 2} x {HALF * 2}, вглубь {GROUND - BOTTOM}, самый высокий холм {math.round(top - GROUND)}, построена за {math.round((os.clock() - began) * 10) / 10} с`
+if fields() then
+	return `Бесконечные поля, число {workspace:GetAttribute("MapSeed")}`
+end
+return `Карта {HALF * 2} x {HALF * 2}, вглубь {GROUND - BOTTOM}, самый высокий холм {math.round(top - GROUND)}, построена за {math.round(took * 10) / 10} с`

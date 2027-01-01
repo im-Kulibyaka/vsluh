@@ -254,6 +254,9 @@ local function look(player)
 	})
 end
 local function inside(point)
+	if workspace:GetAttribute("Map") then
+		return false -- на полях пещеры нет
+	end
 	if point.Y > FLOOR + 45 or point.Y < FLOOR - 5 then
 		return false
 	end
@@ -320,6 +323,15 @@ local function arrive(player, character)
 	task.wait()
 	local stand = humanoid.HipHeight + root.Size.Y / 2
 	local place = Vector3.new(random:NextNumber(-5, 5), FLOOR + stand + 0.2, random:NextNumber(-3, 5))
+	if workspace:GetAttribute("Map") then -- поля: просто на траву
+		local x, z = random:NextNumber(-9, 9), random:NextNumber(-9, 9)
+		local rays = RaycastParams.new()
+		rays.FilterType, rays.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
+		local hit = workspace:Raycast(Vector3.new(x, 120, z), Vector3.new(0, -160, 0), rays)
+		character:PivotTo(CFrame.lookAlong(Vector3.new(x, (if hit then hit.Position.Y else workspace.SpawnLocation.Position.Y + 0.5) + stand + 0.3, z), -Vector3.zAxis))
+		setLevel(player, 0)
+		return
+	end
 	if workspace:GetAttribute("CaveClosed") then -- вход закрыт (exit.luau): появляется снаружи
 		character:PivotTo(CFrame.lookAlong(Vector3.new(random:NextNumber(-16, 16), FLOOR + stand + 1.5, random:NextNumber(-130, -108)), -Vector3.zAxis))
 		setLevel(player, 0)
@@ -331,6 +343,19 @@ end
 api.eachPlayer(function(player)
 	api.connect(player.CharacterAdded, function(character)
 		if not player:GetAttribute("StayPut") and not character:FindFirstChild("DogServer") then -- тело из модуля ставит на место monster.luau
+			arrive(player, character)
+		end
+	end)
+	-- Владелец сменил карту (grass.luau): все переносятся на её начало
+	api.connect(workspace:GetAttributeChangedSignal("MapAt"), function()
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid and workspace:GetAttribute("MapAt") then
+			humanoid.Sit = false
+			local root = character:FindFirstChild("HumanoidRootPart")
+			if root then
+				root.AssemblyLinearVelocity = Vector3.zero
+			end
 			arrive(player, character)
 		end
 	end)

@@ -1,5 +1,7 @@
 -- Форма земли: одна на сервер (live/grass.luau строит по ней рельеф) и на телефон (Senses узнаёт, под землёй ли камера).
 -- Холмы считаются по шуму с постоянным числом SEED, поэтому карта везде одинаковая.
+-- Карт две, какая стоит, видно в атрибуте workspace.Map: пусто - лес с пещерой, "fields" - бесконечные поля без них
+-- (какие именно холмы на полях, решает число workspace.MapSeed).
 local Land = {}
 
 local SEED, HEIGHT = 41.7, 92
@@ -16,7 +18,33 @@ function Land.smooth(value: number): number
 end
 local smooth = Land.smooth
 
+local seed: number? = nil -- число полей, пока стоят они
+function Land.refresh()
+	local chosen = if workspace:GetAttribute("Map") == "fields" then workspace:GetAttribute("MapSeed") else nil
+	seed = if type(chosen) == "number" then chosen % 997 + 0.37 else nil
+end
+function Land.fields(): boolean
+	return seed ~= nil
+end
+if typeof(workspace) == "Instance" then
+	Land.refresh()
+	workspace:GetAttributeChangedSignal("Map"):Connect(Land.refresh)
+	workspace:GetAttributeChangedSignal("MapSeed"):Connect(Land.refresh)
+end
+
+-- Поля: пологие волны и мелкие кочки, перепад до трёх десятков. Место появления ровное
+local LEVEL = GROUND + 6
+local function meadow(x: number, z: number, mark: number): number
+	local wide = math.noise(x / 610, z / 610, mark + 40.1) * 15
+	local hills = smooth((math.noise(x / 210, z / 210, mark) + 0.35) / 0.9) * 17
+	local bumps = math.noise(x / 62, z / 62, mark + 80.7) * 3
+	return LEVEL + math.max(wide + hills + bumps, -5) * smooth((math.sqrt(x * x + z * z) - 14) / 120)
+end
+
 function Land.height(x: number, z: number): number
+	if seed then
+		return meadow(x, z, seed)
+	end
 	local far = math.sqrt(x * x + z * z)
 	local bumps = (math.noise(x / 75, z / 75, SEED + 9) + 0.5) * 4
 	if far < CAVE then
@@ -43,11 +71,17 @@ end
 
 -- Густота леса: 0 поляна .. 1 чаща; второе число: больше 0 - хвойный, меньше - лиственный
 function Land.forest(x: number, z: number): (number, number)
+	if seed then
+		return 0, 0
+	end
 	return smooth((math.noise(x / 430, z / 430, SEED + 90) + 0.3) / 0.22), math.noise(x / 600, z / 600, SEED + 110) + 0.14
 end
 
 -- Расстояние до пустоты пещеры: меньше нуля внутри. Зал и ход в сторону -Z, высотой под монстра.
 function Land.hollow(x: number, y: number, z: number): number
+	if seed then
+		return 1000 -- пещеры нет
+	end
 	local up = y - GROUND
 	local hall = (math.sqrt((x / 36) ^ 2 + ((up - 4) / 27) ^ 2 + (z / 36) ^ 2) - 1) * 27
 	local tunnel = math.huge
