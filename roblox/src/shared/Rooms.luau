@@ -7,8 +7,9 @@ local Rooms = {}
 local CELL, COUNT = 26, 5
 Rooms.CELL, Rooms.COUNT = CELL, COUNT
 Rooms.SIDE = CELL * COUNT -- сторона куска
-Rooms.FLOOR, Rooms.HEIGHT = 16.1, 20 -- верх ковра и высота потолка над ним
-local THICK, GAP, DOOR = 1, 11, 15 -- толщина стен, ширина и высота проёма
+Rooms.FLOOR, Rooms.HEIGHT = 16.1, 18 -- верх ковра и высота потолка над ним
+local THICK, GAP, DOOR = 1, 11, 13.5 -- толщина стен, ширина и высота проёма
+local NICHE = 18 -- длина куска стены с нишей
 
 -- Случайное 0..1 по целым числам; всегда одно и то же
 local function roll(x: number, z: number, salt: number): number
@@ -69,6 +70,13 @@ function Rooms.dark(x: number, z: number, seed: number): number
 	local part = math.clamp((field(x / CELL, z / CELL, 11, seed + 3) - 0.66) / 0.1, 0, 1) * math.clamp((far - 3) / 2, 0, 1)
 	return part * part * (3 - 2 * part)
 end
+-- Какие обои в клетке: 1..4, редко 5 - красные комнаты
+function Rooms.skin(x: number, z: number, seed: number): number
+	if field(x, z, 8, seed + 4) > 0.84 and math.max(math.abs(x), math.abs(z)) > 4 then
+		return 5
+	end
+	return math.min(1 + field(x, z, 6, seed + 5) * 4.6 // 1, 4)
+end
 -- Середина ближайшей клетки
 function Rooms.free(x: number, z: number): (number, number)
 	return math.round(x / CELL) * CELL, math.round(z / CELL) * CELL
@@ -102,22 +110,26 @@ local function edge(x: number, z: number, way: number, seed: number): number
 end
 Rooms.edge = edge
 
-export type Block = { size: Vector3, at: Vector3, kind: string }
+export type Block = { size: Vector3, at: Vector3, kind: string, skin: number, luck: number }
+-- Вещь: у стены ("wall", at - точка на стене у пола, way - куда смотрит), на полу ("floor") или под потолком ("roof"); какая именно, решает luck
+export type Prop = { at: Vector3, way: Vector3, kind: string, luck: number }
 export type Lamp = { at: Vector3, state: string }
--- Кусок cx, cz: стены и колонны ("wall"), плинтусы ("trim"), лампы
-function Rooms.chunk(cx: number, cz: number, seed: number): ({ Block }, { Lamp })
-	local blocks: { Block }, lamps: { Lamp } = {}, {}
+-- Кусок cx, cz: стены ("wall"), стены с нишей ("niche"), колонны ("pillar"), плинтусы ("trim"), лампы и вещи
+function Rooms.chunk(cx: number, cz: number, seed: number): ({ Block }, { Lamp }, { Prop })
+	local blocks: { Block }, lamps: { Lamp }, props: { Prop } = {}, {}, {}
 	local low, high = Rooms.FLOOR, Rooms.HEIGHT
 	local function put(along: number, from: number, to: number, line: number, bottom: number, top: number, trim: boolean)
 		local long, middle = to - from, (from + to) / 2
+		local i, k = math.round((if along == 1 then middle else line) / CELL), math.round((if along == 1 then line else middle) / CELL)
+		local skin, luck = Rooms.skin(i, k, seed), roll(i * 2 + along, k, seed + 60)
 		local function add(thick: number, a: number, b: number, kind: string)
 			local y = low + (a + b) / 2
 			table.insert(blocks, {
 				size = if along == 1 then Vector3.new(long, b - a, thick) else Vector3.new(thick, b - a, long),
-				at = if along == 1 then Vector3.new(middle, y, line) else Vector3.new(line, y, middle), kind = kind,
+				at = if along == 1 then Vector3.new(middle, y, line) else Vector3.new(line, y, middle), kind = kind, skin = skin, luck = luck,
 			})
 		end
-		add(THICK, bottom, top, "wall")
+		add(THICK, bottom, top, if long == NICHE then "niche" else "wall")
 		if trim then
 			add(THICK + 0.3, 0, 0.9, "trim")
 		end
@@ -147,6 +159,8 @@ function Rooms.chunk(cx: number, cz: number, seed: number): ({ Block }, { Lamp }
 					close(a)
 					put(axis, a, b, wall, DOOR, high, false)
 					open = b
+				elseif kind == 3 and not open and roll(x, z, seed + 70 + way) < 0.45 then
+					put(axis, from, from + NICHE, wall, 0, high, false)
 				elseif kind == 3 then
 					open = open or from
 					close(from + CELL * 0.45)
@@ -173,10 +187,32 @@ function Rooms.chunk(cx: number, cz: number, seed: number): ({ Block }, { Lamp }
 			local c, d = reach(edge(x, z, 1, seed), true), reach(edge(x, z + 1, 1, seed), false)
 			local at = Vector3.new((x + 0.5) * CELL, low + high / 2, (z + 0.5) * CELL)
 			if (a ~= b) and (c ~= d) then -- две стены сходятся углом
-				table.insert(blocks, { size = Vector3.new(THICK + 0.1, high, THICK + 0.1), at = at, kind = "wall" })
+				table.insert(blocks, { size = Vector3.new(THICK + 0.1, high, THICK + 0.1), at = at, kind = "wall", skin = Rooms.skin(x, z, seed), luck = 1 })
 			elseif not (a or b or c or d) and roll(x, z, seed + 40) < (if place(x, z, seed) == "hall" then 0.85 else 0.25) and math.max(math.abs(x + 0.5), math.abs(z + 0.5)) > 1 then
-				table.insert(blocks, { size = Vector3.new(3, high, 3), at = at, kind = "wall" })
-				table.insert(blocks, { size = Vector3.new(3.3, 0.9, 3.3), at = Vector3.new(at.X, low + 0.45, at.Z), kind = "trim" })
+				table.insert(blocks, { size = Vector3.new(2.9, high, 2.9), at = at, kind = "pillar", skin = Rooms.skin(x, z, seed), luck = roll(x, z, seed + 80) })
+			end
+			-- Вещи: у одной из глухих стен клетки, на полу в стороне от середины, под потолком
+			local from = Vector3.new(x * CELL, low, z * CELL)
+			if math.max(math.abs(x), math.abs(z)) > 1 then
+				local sides: { Vector3 } = {}
+				for _, info in { { edge(x, z, 1, seed), Vector3.xAxis }, { edge(x - 1, z, 1, seed), -Vector3.xAxis }, { edge(x, z, 2, seed), Vector3.zAxis }, { edge(x, z - 1, 2, seed), -Vector3.zAxis } } :: { any } do
+					if info[1] == 1 then
+						table.insert(sides, info[2])
+					end
+				end
+				if #sides > 0 and roll(x, z, seed + 90) < 0.42 then
+					local side = sides[1 + roll(x, z, seed + 91) * #sides // 1]
+					local slide = side:Cross(Vector3.yAxis) * (roll(x, z, seed + 92) - 0.5) * 9
+					table.insert(props, { at = from + side * (CELL - THICK) / 2 + slide, way = -side, kind = "wall", luck = roll(x, z, seed + 93) })
+				end
+				if roll(x, z, seed + 94) < 0.13 then
+					local turn = roll(x, z, seed + 95) * 2 * math.pi
+					local way = Vector3.new(math.cos(turn), 0, math.sin(turn))
+					table.insert(props, { at = from + way * 6, way = Vector3.new(-way.Z, 0, way.X), kind = "floor", luck = roll(x, z, seed + 96) })
+				end
+				if roll(x, z, seed + 97) < 0.12 then
+					table.insert(props, { at = from + Vector3.new(CELL / 4, high, CELL / 4), way = Vector3.zAxis, kind = "roof", luck = roll(x, z, seed + 98) })
+				end
 			end
 			local luck = roll(x, z, seed + 50)
 			local gloom = Rooms.dark(x * CELL, z * CELL, seed)
@@ -186,7 +222,7 @@ function Rooms.chunk(cx: number, cz: number, seed: number): ({ Block }, { Lamp }
 			})
 		end
 	end
-	return blocks, lamps
+	return blocks, lamps, props
 end
 
 return Rooms

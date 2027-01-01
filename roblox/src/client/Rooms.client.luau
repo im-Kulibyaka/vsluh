@@ -1,10 +1,10 @@
 --!strict
 -- Бэкрумс на устройстве: строит комнаты вокруг камеры и убирает далёкие. Где что стоит, решает src/shared/Rooms по числу карты,
 -- поэтому у всех одно и то же, а сервер ничего не присылает (для своих расчётов он держит те же стены: live/rooms.luau).
+-- Части готовые, из моделей Creator Store: сервер приводит их к размеру и кладёт в ReplicatedStorage.RoomsKit, здесь они копируются.
 -- Настоящий свет есть только у ближних ламп: сотню источников телефон не потянет.
 local ContentProvider = game:GetService("ContentProvider")
 local Lighting = game:GetService("Lighting")
-local MaterialService = game:GetService("MaterialService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -15,13 +15,38 @@ local Rooms = require(ReplicatedStorage:WaitForChild("Rooms")) :: any
 local SIDE, FLOOR, HEIGHT, CELL = Rooms.SIDE, Rooms.FLOOR, Rooms.HEIGHT, Rooms.CELL
 local AROUND = 2.85 -- радиус построенного в кусках: чуть дальше, чем видно сквозь дымку
 local LIGHTS, REACH = 12, 105 -- сколько источников света и как далеко от камеры
-local WARM, GREY = Color3.fromRGB(255, 249, 224), Color3.fromRGB(120, 116, 98)
-local LOOK: { [string]: { any } } = { -- материал из файла игры (MaterialService), основа, оттенок
-	wall = { "RoomWall", Enum.Material.Plaster, Color3.fromRGB(255, 238, 190) },
+local WARM, GREY = Color3.fromRGB(254, 255, 228), Color3.fromRGB(120, 116, 98)
+local LOOK: { [string]: { any } } = { -- вариант материала, материал, цвет; обои надевает dress
+	wall = { "", Enum.Material.Plaster, Color3.fromRGB(215, 211, 162) },
 	trim = { "", Enum.Material.SmoothPlastic, Color3.fromRGB(150, 132, 78) },
-	carpet = { "RoomCarpet", Enum.Material.Carpet, Color3.fromRGB(255, 240, 205) },
-	ceiling = { "RoomCeiling", Enum.Material.Plaster, Color3.fromRGB(232, 220, 178) },
+	carpet = { "", Enum.Material.Carpet, Color3.fromRGB(156, 147, 88) },
+	ceiling = { "", Enum.Material.Plaster, Color3.fromRGB(186, 178, 142) },
 }
+-- Набор частей: Skins (обои), Pillars, Niches, Floor, Ceiling, Wall, Ground, Roof (вещи). Пока он не приехал, стены простые
+local kit: Instance? = nil
+local shelves: { [string]: { Instance } } = {}
+local function load(found: Instance)
+	table.clear(shelves)
+	for _, shelf in found:GetChildren() do
+		local list = {}
+		for _, item in shelf:GetChildren() do
+			for _ = 1, (item:GetAttribute("Weight") or 1) :: any do -- частые вещи стоят в списке несколько раз
+				table.insert(list, item)
+			end
+		end
+		table.sort(list, function(a, b)
+			return a.Name < b.Name
+		end)
+		shelves[shelf.Name] = list
+	end
+	kit = found
+end
+local function choose(shelf: string, luck: number): Instance?
+	local list = shelves[shelf]
+	return if list and #list > 0 then list[1 + math.min(luck * #list // 1, #list - 1)] else nil
+end
+local WIDE = { Enum.NormalId.Front, Enum.NormalId.Back }
+local DEEP = { Enum.NormalId.Left, Enum.NormalId.Right }
 type Lamp = { part: BasePart, state: string, lit: boolean, wait: number }
 type Chunk = { model: Model, lamps: { Lamp }, at: Vector3 }
 local chunks: { [Vector3]: Chunk } = {}
@@ -41,23 +66,70 @@ local function make(kind: string, size: Vector3, at: Vector3, parent: Instance):
 	part.Parent = parent
 	return part
 end
+local function dress(part: Part, source: Instance?, faces: { Enum.NormalId }, dirty: boolean)
+	if not source then
+		return
+	end
+	local look = source :: Part
+	part.Material, part.MaterialVariant, part.Color = look.Material, look.MaterialVariant, look.Color
+	for _, item in look:GetChildren() do
+		for _, face in if item.Name ~= "Dirt" or dirty then faces else {} :: { Enum.NormalId } do
+			local copy = item:Clone() :: Texture
+			copy.Face = face
+			copy.Parent = part
+		end
+	end
+end
+local function put(source: Instance?, at: CFrame, parent: Instance): boolean
+	if not source then
+		return false
+	end
+	local copy = source:Clone() :: Model
+	copy:PivotTo(at)
+	copy.Parent = parent
+	return true
+end
 local function build(key: Vector3, seed: number)
-	local blocks, lamps = Rooms.chunk(key.X, key.Z, seed)
+	local blocks, lamps, props = Rooms.chunk(key.X, key.Z, seed)
 	local model = Instance.new("Model")
 	model.Name = `{key.X} {key.Z}`
 	-- Кусок держит клетки от -0.5 до COUNT - 0.5
 	local at = Vector3.new((key.X + 0.5) * SIDE - CELL / 2, 0, (key.Z + 0.5) * SIDE - CELL / 2)
-	make("carpet", Vector3.new(SIDE, 1, SIDE), at + Vector3.new(0, FLOOR - 0.5, 0), model)
-	make("ceiling", Vector3.new(SIDE, 1, SIDE), at + Vector3.new(0, FLOOR + HEIGHT + 0.5, 0), model)
+	local carpet = make("carpet", Vector3.new(SIDE, 1, SIDE), at + Vector3.new(0, FLOOR - 0.5, 0), model)
+	local ceiling = make("ceiling", Vector3.new(SIDE, 1, SIDE), at + Vector3.new(0, FLOOR + HEIGHT + 0.5, 0), model)
+	dress(carpet, choose("Floor", 0), {}, false)
+	dress(ceiling, choose("Ceiling", 0), { Enum.NormalId.Bottom }, false)
 	for _, block in blocks do
-		make(block.kind, block.size, block.at, model)
+		local flat = block.size.X > block.size.Z -- тянется вдоль X
+		local low = block.at - Vector3.new(0, block.size.Y / 2, 0)
+		if block.kind == "pillar" and put(choose("Pillars", block.luck), CFrame.new(low), model)
+			or block.kind == "niche" and put(choose("Niches", block.luck), CFrame.new(low) * CFrame.Angles(0, if flat then 0 else math.pi / 2, 0), model) then
+			continue
+		end
+		local skins = shelves.Skins
+		local source = skins and skins[block.skin]
+		local part = make(if block.kind == "trim" then "trim" else "wall", block.size, block.at, model)
+		if block.kind == "trim" then
+			part.Color = (source and source:GetAttribute("Trim") or part.Color) :: any
+		else
+			dress(part, source, if block.size.X == block.size.Z then { WIDE[1], WIDE[2], DEEP[1], DEEP[2] } elseif flat then WIDE else DEEP, block.luck < 0.14)
+		end
+	end
+	for _, prop in props do
+		local source = choose(if prop.kind == "wall" then "Wall" elseif prop.kind == "floor" then "Ground" else "Roof", prop.luck)
+		if source then -- лицом от стены, вплотную к ней
+			local deep = (source:GetAttribute("Deep") :: any or 0) / 2
+			local lift = if prop.kind == "roof" then -(source:GetAttribute("Tall") :: any or 0) else source:GetAttribute("Lift") :: any or 0
+			local out = if prop.kind == "wall" then prop.way * deep else Vector3.zero
+			put(source, CFrame.lookAlong(prop.at + out + Vector3.new(0, lift, 0), prop.way), model)
+		end
 	end
 	local list: { Lamp } = {}
 	for _, lamp in lamps do
 		local part = Instance.new("Part") :: BasePart
 		part.Name, part.Anchored, part.Locked, part.CastShadow = "lamp", true, true, false
 		part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
-		part.Size, part.Position = Vector3.new(4.3, 0.3, 8.6), lamp.at
+		part.Size, part.Position = Vector3.new(5, 0.2, 10.6), lamp.at
 		local lit = lamp.state ~= "off"
 		part.Material, part.Color = if lit then Enum.Material.Neon else Enum.Material.SmoothPlastic, if lit then WARM else GREY
 		part.Parent = model
@@ -106,10 +178,18 @@ end
 local function gap(key: Vector3, eye: Vector3): number -- в кусках, до середины
 	return Vector2.new((key.X + 0.5) * SIDE - CELL / 2 - eye.X, (key.Z + 0.5) * SIDE - CELL / 2 - eye.Z).Magnitude / SIDE
 end
-local function pictures(): string -- загрузились ли обои, ковёр и потолок
-	local text = ""
-	for name, id in { RoomWall = 9717554258, RoomCarpet = 120656604575603, RoomCeiling = 70876728424057 } do -- сам ColorMap скриптам не виден
-		text ..= `{if MaterialService:FindFirstChild(name, true) then "" else "нет материала "}{ContentProvider:GetAssetFetchStatus(`rbxassetid://{id}`).Name} `
+local function pictures(): string -- загрузились ли обои и потолок
+	local text, seen = "", {}
+	for _, name in { "Skins", "Ceiling" } do
+		for _, item in shelves[name] or {} :: { Instance } do
+			for _, image in item:GetChildren() do
+				local id = (image :: Texture).Texture
+				if not seen[id] then
+					seen[id] = true
+					text ..= ContentProvider:GetAssetFetchStatus(id).Name:sub(1, 4) .. " "
+				end
+			end
+		end
 	end
 	return text
 end
@@ -117,9 +197,18 @@ local looked, count, missing, total, said = 0, 0, 0, 0, 0
 local near: { Lamp } = {}
 RunService:BindToRenderStep("Rooms", Enum.RenderPriority.Camera.Value + 4, function(delta: number)
 	local seed = Land.rooms()
-	if seed ~= current then
+	local found = ReplicatedStorage:FindFirstChild("RoomsKit")
+	if found and found ~= kit and #found:GetDescendants() < (found:GetAttribute("Ready") or math.huge) :: any then
+		found = nil -- ещё не весь приехал
+	end
+	if seed ~= current or found ~= kit then
 		clear()
 		current = seed
+		kit = nil
+		table.clear(shelves)
+		if found then
+			load(found)
+		end
 	end
 	if not seed then
 		return
@@ -209,5 +298,5 @@ RunService:BindToRenderStep("Rooms", Enum.RenderPriority.Camera.Value + 4, funct
 	end
 	said = os.clock()
 	local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	Gait.rooms = `кусков {count}, ждёт {missing}, деталей {total}, светит {shining}, темнота {math.round(Gait.gloom * 100)}%, место {Rooms.place(math.round(eye.X / CELL), math.round(eye.Z / CELL), seed)}, дымка {math.round(Lighting.FogEnd)}, серверных {workspace:FindFirstChild("RoomsServer") and #(workspace:FindFirstChild("RoomsServer") :: Instance):GetDescendants() or "нет"}, картинки {pictures()}, над полом {root and math.round((root.Position.Y - FLOOR) * 10) / 10}`
+	Gait.rooms = `кусков {count}, ждёт {missing}, деталей {total}, светит {shining}, темнота {math.round(Gait.gloom * 100)}%, место {Rooms.place(math.round(eye.X / CELL), math.round(eye.Z / CELL), seed)}, дымка {math.round(Lighting.FogEnd)}, серверных {workspace:FindFirstChild("RoomsServer") and #(workspace:FindFirstChild("RoomsServer") :: Instance):GetDescendants() or "нет"}, набор {kit ~= nil}, картинки {pictures()}, над полом {root and math.round((root.Position.Y - FLOOR) * 10) / 10}`
 end)

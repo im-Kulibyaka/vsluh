@@ -174,7 +174,7 @@ local top = 0
 local function build(cx, cz)
 	if rooms() then
 		bottoms[Vector3.new(cx, 0, cz)] = 0
-		terrain:FillBlock(CFrame.new(cx + SIDE / 2, (GROUND + 8) / 2, cz + SIDE / 2), Vector3.new(SIDE, GROUND + 8, SIDE), Enum.Material.Sand)
+		terrain:FillBlock(CFrame.new(cx + SIDE / 2, (GROUND + 6) / 2, cz + SIDE / 2), Vector3.new(SIDE, GROUND + 6, SIDE), Enum.Material.Sand)
 		return
 	end
 	local heights, low, high = {}, math.huge, 0
