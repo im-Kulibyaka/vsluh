@@ -1,5 +1,5 @@
 -- Меню владельца «Чат за игрока»: текст появляется в чате и облачком над выбранным персонажем.
--- Реплика всегда помечена 🎭 (src/client/Forms), чтобы её не приняли за слова самого игрока.
+-- Реплика всегда помечена «(роль)» (src/client/Forms), чтобы её не приняли за слова самого игрока.
 local api = ...
 local TextService = game:GetService("TextService")
 local Players = game:GetService("Players")

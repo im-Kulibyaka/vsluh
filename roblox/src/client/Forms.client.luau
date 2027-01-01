@@ -77,12 +77,12 @@ local function listen(remote: Instance)
 		local channels = TextChatService:FindFirstChild("TextChannels")
 		local general = channels and channels:FindFirstChild("RBXGeneral")
 		if general then
-			local shown = (general :: TextChannel):DisplaySystemMessage(`<font color="#E8E9ED">🎭 <b>{escape(speaker.DisplayName)}:</b> {escape(text)}</font>`)
+			local shown = (general :: TextChannel):DisplaySystemMessage(`<font color="#E8E9ED"><b>{escape(speaker.DisplayName)}</b> <font color="#A9ACB4">(роль)</font><b>:</b> {escape(text)}</font>`)
 			Gait.said = `{shown.Status.Name}: {shown.Text}`
 		end
 		local head = speaker.Character and speaker.Character:FindFirstChild("Head")
 		if head then
-			TextChatService:DisplayBubble(head :: BasePart, `🎭 {text}`)
+			TextChatService:DisplayBubble(head :: BasePart, `{text} (роль)`)
 		end
 	end)
 end

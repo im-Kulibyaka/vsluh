@@ -95,16 +95,6 @@ local function send(players, data, reserve)
 	end
 	return false
 end
-local function curtain(player) -- чтобы было понятно, почему всё пропало
-	local gui = Instance.new("ScreenGui")
-	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder = "RestartScreen", true, false, 200
-	local text = Instance.new("TextLabel")
-	text.Size, text.BackgroundColor3, text.BackgroundTransparency = UDim2.fromScale(1, 1), Color3.fromHex("#4A4D54"), 0.15
-	text.Font, text.TextSize, text.TextColor3 = Enum.Font.GothamBold, 20, Color3.fromHex("#F0F1F4")
-	text.Text = "Сервер перезапускается…\nЭто займёт около минуты, выходить не нужно"
-	text.Parent = gui
-	api.add(gui, player:WaitForChild("PlayerGui"))
-end
 local leaving = nil -- время перезапуска, пока этот сервер пустеет
 local function leave(at)
 	if private or leaving or at <= born then
@@ -112,21 +102,11 @@ local function leave(at)
 	end
 	leaving = at
 	label("ServerRestart", "Перезапускаю…")
-	for _, player in Players:GetPlayers() do
-		task.spawn(curtain, player)
-	end
 	local ok = send(Players:GetPlayers(), { restart = at, tries = 1 }, true)
 	task.wait(if ok then 40 else 0)
 	-- Если кто-то остался, переход не удался
 	leaving = nil
 	flash("ServerRestart", "Не получилось")
-	for _, player in Players:GetPlayers() do
-		local gui = player:FindFirstChildOfClass("PlayerGui")
-		local screen = gui and gui:FindFirstChild("RestartScreen")
-		if screen then
-			screen:Destroy()
-		end
-	end
 end
 local opened = os.clock()
 api.eachPlayer(function(player)
@@ -134,7 +114,6 @@ api.eachPlayer(function(player)
 	local at = type(data) == "table" and tonumber(data.restart)
 	local tries = type(data) == "table" and tonumber(data.tries) or 0
 	if private and at then -- закрытый сервер: ждём, пока публичные закроются, и возвращаемся
-		curtain(player)
 		task.wait(math.max(PAUSE - (os.clock() - opened), 3))
 		if not workspace:GetAttribute("RestartBack") then
 			workspace:SetAttribute("RestartBack", true)
@@ -150,7 +129,6 @@ api.eachPlayer(function(player)
 	elseif leaving then -- зашёл на сервер, который как раз закрывается
 		send({ player }, { restart = leaving, tries = 1 }, true)
 	elseif not private and at and born < at and tries < 3 then -- вернуло на старый сервер: ещё раз
-		curtain(player)
 		task.wait(3)
 		send({ player }, { restart = at, tries = tries + 1 }, true)
 	end
