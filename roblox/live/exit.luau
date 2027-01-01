@@ -132,6 +132,9 @@ local function lead(player, center) -- поставить снаружи, спи
 	if center then
 		x, z = center.X + x, center.Z + (spot // 5 % 3 - 1) * 9
 	end
+	if Land.rooms and Land.rooms() then -- середина клетки: там никогда нет стены
+		x, z = math.round(x / 26) * 26 + math.random(-4, 4), math.round(z / 26) * 26 + math.random(-4, 4)
+	end
 	local hit = workspace:Raycast(Vector3.new(x, 420, z), Vector3.new(0, -520, 0), ground)
 	local y = (if hit then hit.Position.Y elseif Land.fields and Land.fields() then Land.height(x, z) + 2 else FLOOR) + humanoid.HipHeight + root.Size.Y / 2 + 0.5
 	root.AssemblyLinearVelocity = Vector3.zero

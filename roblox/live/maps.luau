@@ -63,7 +63,7 @@ local function panel(owner, card, name, toggle)
 end
 
 
-local MAPS = { { "forest", "ЛЕС И ПЕЩЕРА" }, { "fields", "БЕСКОНЕЧНЫЕ ПОЛЯ" } }
+local MAPS = { { "forest", "ЛЕС И ПЕЩЕРА" }, { "fields", "БЕСКОНЕЧНЫЕ ПОЛЯ" }, { "rooms", "БЭКРУМС" } }
 local memory = game:GetService("DataStoreService"):GetDataStore("Live_v1")
 local function current()
 	return workspace:GetAttribute("Map") or "forest"
@@ -84,7 +84,7 @@ api.eachPlayer(function(owner)
 	if owner.UserId ~= game.CreatorId then
 		return
 	end
-	local gui, card = window("Maps", "КАРТЫ", UDim2.fromOffset(250, 146))
+	local gui, card = window("Maps", "КАРТЫ", UDim2.fromOffset(250, 182))
 	local function line(name, text, order)
 		return button(card, name, { Text = text, TextSize = 12, Position = UDim2.fromOffset(8, 34 + order * 36), Size = UDim2.new(1, -16, 0, 32) })
 	end
@@ -101,14 +101,15 @@ api.eachPlayer(function(owner)
 			local on = current() == kind
 			item.BackgroundColor3, item.BackgroundTransparency, item.TextColor3 = if on then LIGHT else DARK, if on then 0.1 else 0.5, if on then DARK else TEXT
 		end
-		fresh.Visible = current() == "fields"
+		fresh.Visible = current() ~= "forest"
+		fresh.Text = if current() == "rooms" then "НОВЫЙ ЛАБИРИНТ" else "СОЗДАТЬ НОВЫЕ ПОЛЯ"
 		card.Status.Text = if note then note elseif waiting and sure then "Перезапуск. Точно?" else ""
 	end
 	api.onInput(function(player, kind, value)
 		if player ~= owner or kind ~= "button" or busy then
 			return
 		end
-		local pick = if value == "MapFresh" then "fields" else value:match("^MapPick_(%a+)$")
+		local pick = if value == "MapFresh" then current() else value:match("^MapPick_(%a+)$")
 		if not pick or not rows[pick] or value ~= "MapFresh" and pick == current() then
 			return
 		end

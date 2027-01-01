@@ -224,7 +224,7 @@ api.eachPlayer(function(player)
 		for item, usual in actions do -- «Точно?», «Убираю…» и другие ответы
 			item.Text = workspace:GetAttribute(item.Name) or usual
 		end
-		map.Text = `Карты: {if workspace:GetAttribute("Map") == "fields" then "поля" else "лес и пещера"}`
+		map.Text = `Карты: {({ fields = "поля", rooms = "бэкрумс" })[workspace:GetAttribute("Map")] or "лес и пещера"}`
 		fog(workspace:GetAttribute("FogOn"))
 		dayRow.Text = `{workspace:GetAttribute("DayPhase") or "День"}  ›`
 		aims(workspace:GetAttribute("TargetsOn"))

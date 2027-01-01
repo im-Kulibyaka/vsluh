@@ -72,7 +72,7 @@ local function scan()
 	walls.FilterDescendantsInstances = more
 end
 local function open(at: Vector3): boolean -- формула земли верна: поля или лес в стороне от пещеры
-	return Land.fields() or at.X * at.X + at.Z * at.Z > (Land.CAVE + 30) ^ 2
+	return not Land.rooms() and (Land.fields() or at.X * at.X + at.Z * at.Z > (Land.CAVE + 30) ^ 2)
 end
 -- Высота земли под точкой и её наклон
 local function ground(at: Vector3, from: number, fast: boolean): (number?, Vector3)
@@ -258,7 +258,7 @@ RunService:BindToRenderStep("Beast", Enum.RenderPriority.Camera.Value + 2, funct
 	end
 	local fast = flat.Magnitude > FAST and open(at)
 	if flat.Magnitude > FAST and not fast then
-		flat = flat.Unit * FAST -- у пещеры тесно
+		flat = flat.Unit * FAST -- у пещеры и в комнатах тесно
 	end
 	ram(at, flat, delta)
 	flat = sweep(at, flat, delta, fast)

@@ -5,13 +5,17 @@ local api = ...
 local KEEP = { ["Фонарик"] = true, ["Барьер"] = true, ["Крюкомёт"] = true }
 local USUAL = { ["Building Tools"] = true, ["Лопата"] = true, ["Меч"] = true, ["Граплер"] = true, ["Камера"] = true }
 local function extra(item, player)
+	if workspace:GetAttribute("Map") == "rooms" then -- в бэкрумс нечего копать
+		return item.Name == "Лопата" and not item:GetAttribute("Given")
+	end
 	return item:IsA("Tool") and not KEEP[item.Name] and not item:GetAttribute("Given") and (player.UserId ~= game.CreatorId or USUAL[item.Name])
 end
 local function strip(player)
-	if workspace:GetAttribute("Map") ~= "fields" then
+	local map = workspace:GetAttribute("Map")
+	if map ~= "fields" and map ~= "rooms" then
 		return
 	end
-	player:SetAttribute("ThirdPerson", nil) -- вид включался забранной «Камерой»
+	player:SetAttribute("ThirdPerson", if map == "fields" then nil else player:GetAttribute("ThirdPerson")) -- вид включался забранной «Камерой»
 	for _, place in { player:FindFirstChildOfClass("Backpack") or false, player.Character or false } do
 		for _, item in if place then place:GetChildren() else {} do
 			if extra(item, player) then

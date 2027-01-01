@@ -1,7 +1,8 @@
 -- Форма земли: одна на сервер (live/grass.luau строит по ней рельеф) и на телефон (Senses узнаёт, под землёй ли камера).
 -- Холмы считаются по шуму с постоянным числом SEED, поэтому карта везде одинаковая.
 -- Карт две, какая стоит, видно в атрибуте workspace.Map: пусто - лес с пещерой, "fields" - бесконечные поля без них
--- (какие именно холмы на полях, решает число workspace.MapSeed).
+-- (какие именно холмы на полях, решает число workspace.MapSeed), "rooms" - бэкрумс: ровный пол под бесконечными комнатами (Rooms).
+-- Land.fields() верно для обеих бесконечных карт: ни леса, ни пещеры, ни края; Land.rooms() - только для комнат.
 local Land = {}
 
 local SEED, HEIGHT = 41.7, 92
@@ -19,12 +20,18 @@ end
 local smooth = Land.smooth
 
 local seed: number? = nil -- число полей, пока стоят они
+local maze: number? = nil -- число комнат
 function Land.refresh()
-	local chosen = if workspace:GetAttribute("Map") == "fields" then workspace:GetAttribute("MapSeed") else nil
+	local kind = workspace:GetAttribute("Map")
+	local chosen = if kind == "fields" or kind == "rooms" then workspace:GetAttribute("MapSeed") else nil
 	seed = if type(chosen) == "number" then chosen % 997 + 0.37 else nil
+	maze = if kind == "rooms" and type(chosen) == "number" then chosen % 997 * 64 else nil
 end
 function Land.fields(): boolean
 	return seed ~= nil
+end
+function Land.rooms(): number?
+	return maze
 end
 if typeof(workspace) == "Instance" then
 	Land.refresh()
@@ -42,7 +49,9 @@ local function meadow(x: number, z: number, mark: number): number
 end
 
 function Land.height(x: number, z: number): number
-	if seed then
+	if maze then
+		return LEVEL -- видимый пол на 2 выше, как и везде
+	elseif seed then
 		return meadow(x, z, seed)
 	end
 	local far = math.sqrt(x * x + z * z)
@@ -93,6 +102,9 @@ end
 
 -- 0 на поверхности и в пещере .. 1 под землёй
 function Land.deep(point: Vector3): number
+	if maze then
+		return 0
+	end
 	local under = smooth((Land.height(point.X, point.Z) - 2 - point.Y) / 8)
 	if under > 0 and point.X ^ 2 + point.Z ^ 2 < CAVE ^ 2 and point.Y > GROUND - 6 then
 		under *= smooth((Land.hollow(point.X, math.max(point.Y, GROUND + 4), point.Z) - 4) / 6)

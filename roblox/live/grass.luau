@@ -1,4 +1,4 @@
--- Карт две: лес с пещерой и бесконечные поля; владелец выбирает в окне «Карты» (maps.luau), после перезапуска сервер строит выбранную.
+-- Карт три: лес с пещерой, бесконечные поля и бэкрумс (здесь только ровный пол под ковром, комнаты строят rooms.luau и src/client/Rooms); владелец выбирает в окне «Карты» (maps.luau), после перезапуска сервер строит выбранную.
 -- Поля строятся кусками вокруг игроков, далёкие куски убираются; какие там холмы, решает число MapSeed.
 -- Лес: 6144 x 6144: тёмный лес, поляны, горы, озёра, реки и пещера на месте появления (костёр в ней ставит cave.luau).
 -- Стебельки включены в файле игры (Terrain.Decoration), их качает ветер.
@@ -16,6 +16,9 @@ local THIN = 4 -- толщина каменного слоя
 local FOREVER = 100000 -- дальше этого движок теряет точность: край полей
 local function fields()
 	return Land.fields ~= nil and Land.fields()
+end
+local function rooms()
+	return Land.rooms ~= nil and Land.rooms() ~= nil
 end
 if fields() then -- карту обновляют на ходу: стены леса ниже считаются по лесу
 	workspace:SetAttribute("Map", nil)
@@ -169,6 +172,11 @@ end
 local top = 0
 
 local function build(cx, cz)
+	if rooms() then
+		bottoms[Vector3.new(cx, 0, cz)] = 0
+		terrain:FillBlock(CFrame.new(cx + SIDE / 2, (GROUND + 8) / 2, cz + SIDE / 2), Vector3.new(SIDE, GROUND + 8, SIDE), Enum.Material.Sand)
+		return
+	end
 	local heights, low, high = {}, math.huge, 0
 	for i = 1, CHUNK do
 		heights[i] = {}
@@ -455,6 +463,9 @@ end
 local function lay(key)
 	rough[key] = nil
 	build(key.X, key.Z)
+	if rooms() then
+		return
+	end
 	plates[key] = slab(Vector3.new(SIDE, THIN, SIDE), Vector3.new(key.X + SIDE / 2, BOTTOM - THIN / 2, key.Z + SIDE / 2), meadowShell)
 end
 local function lift(key)
@@ -585,9 +596,9 @@ local function show(kind, seed)
 	if zones then
 		zones:ClearAllChildren()
 	end
-	local open = kind == "fields" and Land.fields ~= nil
+	local open = kind == "fields" and Land.fields ~= nil or kind == "rooms" and Land.rooms ~= nil
 	workspace:SetAttribute("MapSeed", if open then seed else nil)
-	workspace:SetAttribute("Map", if open then "fields" else nil)
+	workspace:SetAttribute("Map", if open then kind else nil)
 	if Land.refresh then
 		Land.refresh()
 	end
@@ -649,7 +660,9 @@ api.onStop(function()
 end)
 local took = show(if chosen then chosen.kind else "forest", if chosen then chosen.seed or 1 else 1)
 ready = true
-if fields() then
+if rooms() then
+	return `Бэкрумс, число {workspace:GetAttribute("MapSeed")}`
+elseif fields() then
 	return `Бесконечные поля, число {workspace:GetAttribute("MapSeed")}`
 end
 return `Карта {HALF * 2} x {HALF * 2}, вглубь {GROUND - BOTTOM}, самый высокий холм {math.round(top - GROUND)}, построена за {math.round(took * 10) / 10} с`

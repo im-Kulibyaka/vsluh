@@ -33,14 +33,25 @@ local HAZE = 1250
 local function hazy(): boolean
 	return Land.fields() and (workspace:GetAttribute("FogAmount") or 0) :: any <= 0
 end
+-- В комнатах ни солнца, ни неба: ровный желтоватый свет и дымка вдали. Где лампы не горят, темно (Rooms.client считает gloom)
+local INDOOR = {
+	Brightness = { 0, 0 }, ExposureCompensation = { 0, 0 }, Ambient = { Color3.fromRGB(128, 120, 92), Color3.fromRGB(15, 14, 11) },
+	OutdoorAmbient = { Color3.fromRGB(128, 120, 92), Color3.fromRGB(15, 14, 11) }, FogColor = { Color3.fromRGB(146, 135, 82), Color3.fromRGB(9, 8, 6) },
+}
+local ROOM_VIEW = 250
+local gloom = 0
 local function apply(name: string)
 	local value = if wanted[name] ~= nil then wanted[name] else shared[name]
+	if Land.rooms() and wanted[name] == nil and INDOOR[name] then
+		local lights, dim = INDOOR[name][1], INDOOR[name][2]
+		value = if typeof(lights) == "Color3" then lights:Lerp(dim, gloom) else lights
+	end
 	if name == "FogEnd" and clear > 0 and value < CLEAR_VIEW then
 		value *= (CLEAR_VIEW / value) ^ clear
 	end
 	if name == "FogEnd" and Land.fields() then
-		value = math.min(value, HAZE)
-	elseif name == "FogColor" and wanted.FogColor == nil and hazy() then
+		value = math.min(value, if Land.rooms() then ROOM_VIEW else HAZE)
+	elseif name == "FogColor" and wanted.FogColor == nil and hazy() and not Land.rooms() then
 		value = workspace:GetAttribute("FogTint") or if workspace:GetAttribute("IsDay") then Color3.fromRGB(150, 156, 164) else Color3.fromRGB(38, 41, 49)
 	end
 	if name == "FogEnd" and lit > 0 then
@@ -72,14 +83,15 @@ end
 for _, name in { "Map", "MapSeed", "FogAmount", "IsDay", "FogTint" } do
 	workspace:GetAttributeChangedSignal(name):Connect(function()
 		Land.refresh()
-		for _, item in { "FogEnd", "FogColor" } do
+		for item in ALLOWED do
 			apply(item)
 		end
 	end)
 end
 if Land.fields() then
-	apply("FogEnd")
-	apply("FogColor")
+	for item in ALLOWED do
+		apply(item)
+	end
 end
 
 local function particles(item: Instance)
@@ -246,13 +258,22 @@ local function lamp(delta: number)
 end
 RunService:BindToRenderStep("FogHeight", Enum.RenderPriority.Camera.Value + 5, function(delta)
 	Report.veil = math.max((workspace:GetAttribute("FogAmount") or 0) :: any * (1 - clear), deep) -- закрыто ли небо: Sky
+	if Land.rooms() then
+		Report.veil = 1
+		if math.abs((Report.gloom or 0) - gloom) > 0.004 then
+			gloom = Report.gloom
+			for item in INDOOR do
+				apply(item)
+			end
+		end
+	end
 	local top, amount = workspace:GetAttribute("FogTop"), workspace:GetAttribute("FogAmount") or 0
 	local eye = (workspace.CurrentCamera :: Camera).CFrame.Position
 	local high = eye.Y
 	burrow(eye)
 	lamp(delta)
 	follow(eye)
-	local now = if type(top) == "number" and amount > 0 then smooth((high / top - 0.25) / 0.85) else 0
+	local now = if type(top) == "number" and amount > 0 and not Land.rooms() then smooth((high / top - 0.25) / 0.85) else 0
 	if now == 0 and clear == 0 then
 		return
 	end

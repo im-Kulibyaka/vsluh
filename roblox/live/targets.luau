@@ -7,6 +7,9 @@ local STANDING, WALKING = 7, 5
 local threads, models = {}, {} -- пока мишени стоят
 
 local function ground(x, z)
+	if workspace:GetAttribute("Map") == "rooms" then -- в середину клетки, не в стену
+		x, z = math.round(x / 26) * 26, math.round(z / 26) * 26
+	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { workspace.Terrain, workspace.Baseplate }
