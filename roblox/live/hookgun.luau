@@ -1,4 +1,4 @@
--- «Крюкомёт» у игроков на полях: выстрел сам наводится на гончую не дальше RANGE. Крюк вонзается в тело, и стрелка волочит
+-- «Крюкомёт» у всех на полях: выстрел сам наводится на гончую не дальше RANGE. Крюк вонзается в тело, и стрелка волочит
 -- за ней на жёсткой штанге длины LENGTH: она не тянется и не провисает. Гончая постоянно теряет здоровье, пока не разгонится
 -- до SHAKE: тогда всех срывает и раскидывает. Отпустить самому - коснуться ещё раз, прыгнуть или убрать предмет.
 -- Штанга - это Motor6D HookPole между телом гончей и стрелком (одно целое, поэтому на всех экранах длина одна), а как стрелок
@@ -267,7 +267,7 @@ shared.HookGun = {
 local function give(player)
 	local backpack = player:WaitForChild("Backpack", 10)
 	local character = player.Character
-	if not backpack or workspace:GetAttribute("Map") ~= "fields" or player.UserId == game.CreatorId and not player:GetAttribute("HookTest")
+	if not backpack or workspace:GetAttribute("Map") ~= "fields" -- всем, владельцу тоже
 		or backpack:FindFirstChild(NAME) or character and character:FindFirstChild(NAME) then
 		return
 	end
@@ -284,9 +284,6 @@ api.eachPlayer(function(player)
 	api.connect(player.CharacterAdded, function()
 		loose(player)
 		task.wait(0.6)
-		give(player)
-	end)
-	api.connect(player:GetAttributeChangedSignal("HookTest"), function()
 		give(player)
 	end)
 	api.connect(workspace:GetAttributeChangedSignal("Map"), function()
