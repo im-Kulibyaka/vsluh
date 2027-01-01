@@ -120,6 +120,9 @@ api.eachPlayer(function(owner)
 	send:SetAttribute("Submit", "Words")
 	local chosen = owner.UserId
 	local function list()
+		if not card:FindFirstChild("Status") then
+			return -- владелец вышел, окна уже нет
+		end
 		for _, item in names:GetChildren() do
 			if item:IsA("TextButton") then
 				item:Destroy()

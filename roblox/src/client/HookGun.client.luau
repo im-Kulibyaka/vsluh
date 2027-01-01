@@ -14,6 +14,7 @@ local FLAT = Vector3.new(1, 0, 1)
 local motor: LinearVelocity? = nil
 local grip: Attachment? = nil
 local steady: AlignOrientation? = nil -- держит ровно: лежит головой к гончей и не вертится
+local heading = Vector3.zAxis -- куда лежит головой
 local since, down = 0, 0 -- когда натянулся; до какого времени лежит после срыва
 local floor = RaycastParams.new()
 floor.RespectCanCollide, floor.IgnoreWater = true, true
@@ -92,6 +93,7 @@ RunService.PreSimulation:Connect(function(delta: number)
 			turn.MaxTorque, turn.MaxAngularVelocity, turn.Responsiveness = math.huge, math.huge, 40
 			turn.CFrame, turn.Parent = root.CFrame.Rotation, root
 			root.AssemblyAngularVelocity = Vector3.zero
+			heading = gap.Unit
 			motor, grip, steady, since = pull, hold, turn, os.clock()
 			humanoid.Sit, humanoid.PlatformStand = false, true
 		end
@@ -105,15 +107,19 @@ RunService.PreSimulation:Connect(function(delta: number)
 	local way = if gap.Magnitude > 0.1 then gap.Unit else Vector3.zAxis
 	local extra = gap.Magnitude - LENGTH
 	-- Догоняет плавно: сначала рывок, потом держится на длине троса
-	local flat = (pace * FLAT) * (if extra > -1 then 1 else 0.7) + way * math.clamp(extra * 5, -60, 380)
+	local flat = (pace * FLAT) * math.clamp(1 + extra * 0.02, 0.6, 1) + way * math.clamp(extra * 5, -60, 380)
 	floor.FilterDescendantsInstances = { character :: Instance, body.Parent :: Instance }
 	local ahead = root.Position + flat * delta
 	local hit = workspace:Raycast(Vector3.new(ahead.X, math.max(root.Position.Y, body.Position.Y) + 60, ahead.Z), Vector3.new(0, -400, 0), floor)
 	local low = if hit then hit.Position.Y + 1.6 else body.Position.Y - 3
 	local goal = math.max(low + math.abs(math.sin(os.clock() * 9)) * math.min(flat.Magnitude / 130, 1.5), body.Position.Y - LENGTH) -- подпрыгивает на кочках; в прыжке гончей поднимает
 	local up = math.clamp((goal - root.Position.Y) * 14, -260, 400)
-	if steady and gap.Magnitude > 6 then -- рядом с гончей направление скачет, там остаётся прежнее
-		steady.CFrame = CFrame.lookAlong(Vector3.zero, way) * CFrame.Angles(-1.35, 0, 0)
+	-- Лежит по ходу движения; пока гончая стоит - головой к ней. Поворачивается плавно, рядом с ней не дёргается
+	local course = if (pace * FLAT).Magnitude > 25 then (pace * FLAT).Unit elseif gap.Magnitude > 8 then way else heading
+	local turned = heading:Lerp(course, 1 - math.exp(-delta * 5)) * FLAT
+	heading = if turned.Magnitude > 0.05 then turned.Unit else course
+	if steady then
+		steady.CFrame = CFrame.lookAlong(Vector3.zero, heading) * CFrame.Angles(-1.35, 0, 0)
 	end
 	local pull = motor :: LinearVelocity
 	pull.VectorVelocity = (pull.VectorVelocity * FLAT):Lerp(flat, math.min(delta * 14, 1)) + Vector3.new(0, up, 0)
@@ -122,7 +128,7 @@ RunService.PreSimulation:Connect(function(delta: number)
 			part.CanCollide = false
 		end
 	end
-	Gait.hook = `тащит, трос {math.round(gap.Magnitude)}, скорость {math.round((root.AssemblyLinearVelocity * FLAT).Magnitude)} из {math.round((pace * FLAT).Magnitude)}, вращение {math.round(root.AssemblyAngularVelocity.Magnitude * 10) / 10}, наклон {math.round(math.deg(math.acos(math.clamp(root.CFrame.UpVector:Dot(way), -1, 1))))}, над землёй {math.round((root.Position.Y - low + 1.6) * 10) / 10}`
+	Gait.hook = `тащит, трос {math.round(gap.Magnitude)}, скорость {math.round((root.AssemblyLinearVelocity * FLAT).Magnitude)} из {math.round((pace * FLAT).Magnitude)}, вращение {math.round(root.AssemblyAngularVelocity.Magnitude * 10) / 10}, наклон {math.round(math.deg(math.acos(math.clamp(root.CFrame.UpVector:Dot(heading), -1, 1))))}, над землёй {math.round((root.Position.Y - low + 1.6) * 10) / 10}`
 end)
 player:GetAttributeChangedSignal("HookToss"):Connect(function()
 	local speed = player:GetAttribute("HookToss")

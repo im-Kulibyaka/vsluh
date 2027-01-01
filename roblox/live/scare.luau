@@ -120,6 +120,9 @@ api.eachPlayer(function(owner)
 	button(card, "ScareSend", { Text = "НАПУГАТЬ", BackgroundColor3 = Color3.fromHex("#8C2F2F"), BackgroundTransparency = 0.2, Position = UDim2.new(1, -92, 0, 69), Size = UDim2.fromOffset(84, 28) })
 	local chosen, look = 0, FACES[1]
 	local function list()
+		if not card:FindFirstChild("Status") then
+			return -- владелец вышел, окна уже нет
+		end
 		for _, item in names:GetChildren() do
 			if item:IsA("TextButton") then
 				item:Destroy()
