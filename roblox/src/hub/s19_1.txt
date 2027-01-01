@@ -1,0 +1,2085 @@
+urple"),power,25,75,10,power/5,7.5)
+orb_spawn_norm(rem3.CFrame + rem3.CFrame.lookVector*lookv,3,BrickColor.new("Royal purple"),power,25,75,10,power/5,7.5)
+orb_spawn_norm(rem4.CFrame + rem4.CFrame.lookVector*lookv,3,BrickColor.new("Royal purple"),power,25,75,10,power/5,7.5)
+end
+end))
+attack = false
+end
+function yinyangi()
+attack = true
+for i = 0, 2, 0.1 do
+swait()
+RH.C0=clerp(RH.C0,cf(1,-0.25,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-20)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(20)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.5,0.5 + 0.1 * math.cos(sine / 28))*angles(math.rad(75),math.rad(0),math.rad(0)),.2)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-20),math.rad(0),math.rad(0)),.2)
+RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*angles(math.rad(0),math.rad(0),math.rad(90)),.2)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*angles(math.rad(0),math.rad(0),math.rad(-90)),.2)
+end
+local bv = Instance.new("BodyVelocity")
+bv.maxForce = Vector3.new(1e9, 1e9, 1e9)
+bv.velocity = root.CFrame.lookVector*175
+bv.Parent = root
+for Rotations = 0, 9 do
+for i = 0, 1, 0.5 do
+swait()
+bv.velocity = root.CFrame.lookVector*175
+RH.C0=clerp(RH.C0,cf(1,-0.25,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-20)),.5)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(20)),.5)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.5,0.5 + 0.1 * math.cos(sine / 28))*angles(math.rad(90),math.rad(0),math.rad(90)),.5)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-20),math.rad(0),math.rad(0)),.5)
+RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*angles(math.rad(0),math.rad(0),math.rad(90)),.5)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*angles(math.rad(0),math.rad(0),math.rad(-90)),.5)
+end
+orb_spawn(rarm.CFrame*CFrame.new(0,-1,0),2.5)
+for i = 0, 1, 0.5 do
+swait()
+bv.velocity = root.CFrame.lookVector*175
+RH.C0=clerp(RH.C0,cf(1,-0.25,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-20)),.5)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(20)),.5)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.5,0.5 + 0.1 * math.cos(sine / 28))*angles(math.rad(90),math.rad(0),math.rad(180)),.5)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-20),math.rad(0),math.rad(0)),.5)
+RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*angles(math.rad(0),math.rad(0),math.rad(90)),.5)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*angles(math.rad(0),math.rad(0),math.rad(-90)),.5)
+end
+orb_spawn(rarm.CFrame*CFrame.new(0,-1,0),2.5)
+for i = 0, 1, 0.5 do
+swait()
+bv.velocity = root.CFrame.lookVector*175
+RH.C0=clerp(RH.C0,cf(1,-0.25,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-20)),.5)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(20)),.5)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.5,0.5 + 0.1 * math.cos(sine / 28))*angles(math.rad(90),math.rad(0),math.rad(270)),.5)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-20),math.rad(0),math.rad(0)),.5)
+RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*angles(math.rad(0),math.rad(0),math.rad(90)),.5)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*angles(math.rad(0),math.rad(0),math.rad(-90)),.5)
+end
+orb_spawn(rarm.CFrame*CFrame.new(0,-1,0),2.5)
+for i = 0, 1, 0.5 do
+swait()
+bv.velocity = root.CFrame.lookVector*175
+RH.C0=clerp(RH.C0,cf(1,-0.25,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-20)),.5)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(20)),.5)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.5,0.5 + 0.1 * math.cos(sine / 28))*angles(math.rad(90),math.rad(0),math.rad(360)),.5)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-20),math.rad(0),math.rad(0)),.5)
+RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*angles(math.rad(0),math.rad(0),math.rad(90)),.5)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*angles(math.rad(0),math.rad(0),math.rad(-90)),.5)
+end
+orb_spawn(rarm.CFrame*CFrame.new(0,-1,0),2.5)
+end
+bv:Destroy()
+attack = false
+end
+
+function createBGCircle(size,parent,color)
+local bgui = Instance.new("BillboardGui",parent)
+bgui.Size = UDim2.new(size, 0, size, 0)
+local imgc = Instance.new("ImageLabel",bgui)
+imgc.BackgroundTransparency = 1
+imgc.ImageTransparency = 0
+imgc.Size = UDim2.new(1,0,1,0)
+imgc.Image = "rbxassetid://997291547" --997291547,521073910
+imgc.ImageColor3 = color
+return bgui,imgc
+end
+
+function symbolizeBlink(guipar,size,img,color,bonussize,vol,pit,soundid,spar,rotationenabled,rotsp,delay)
+local bgui,imgc = createBGCircle(size,guipar,color)
+bgui.AlwaysOnTop = true
+imgc.Image = "rbxassetid://" ..img
+local rrot = math.random(1,2)
+CFuncs["Sound"].Create("rbxassetid://" ..soundid, spar, vol,pit)
+coroutine.resume(coroutine.create(function()
+for i = 0, 24*delay do
+swait()
+if rotationenabled == true then
+if rrot == 1 then
+imgc.Rotation = imgc.Rotation + rotsp
+elseif rrot == 2 then
+imgc.Rotation = imgc.Rotation - rotsp
+end
+end
+bgui.Size = bgui.Size + UDim2.new(1*bonussize/delay,0,1*bonussize/delay,0)
+imgc.ImageTransparency = imgc.ImageTransparency + 0.04/delay
+end
+bgui:Destroy()
+end))
+end
+function RecolorThing(one,two,three,four,five,exonetran,exone,extwotran,extwo,secondaryenabled)
+for i, v in pairs(mw2:GetChildren()) do
+if v:IsA("Part") then
+v.BrickColor = one
+v.Material = "Neon"
+end
+end
+CFuncs["EchoSound"].Create("rbxassetid://847061203", root, 1, 1,0,10,0.25,0.25,1)
+symbolizeBlink(root,0,2092248396,one.Color,5,3,1,847061203,root,true,10,1)
+symbolizeBlink(root,0,2092248396,one.Color,4,0,0,0,root,true,-5,1)
+tr1.Color = ColorSequence.new(one.Color)
+tr2.Color = ColorSequence.new(one.Color)
+tr3.Color = ColorSequence.new(one.Color)
+for i, v in pairs(mw1:GetChildren()) do
+if v:IsA("Part") then
+if secondaryenabled == false then
+v.Transparency = 1
+elseif secondaryenabled == true then
+v.Transparency = 0
+end
+v.BrickColor = two
+v.Material = "Neon"
+end
+end
+if secondaryenabled == false then
+tl1.Enabled = false
+tl2.Enabled = false
+tl3.Enabled = false
+elseif secondaryenabled == true then
+tl1.Enabled = true
+tl2.Enabled = true
+tl3.Enabled = true
+end
+tl1.Color = ColorSequence.new(two.Color)
+tl2.Color = ColorSequence.new(two.Color)
+tl3.Color = ColorSequence.new(two.Color)
+for i, v in pairs(m:GetChildren()) do
+if v:IsA("Part") then
+v.BrickColor = three
+v.Material = "Ice"
+end
+end
+for i, v in pairs(m2:GetChildren()) do
+if v:IsA("Part") then
+v.BrickColor = four
+v.Material = "Ice"
+end
+end
+for i, v in pairs(m3:GetChildren()) do
+if v:IsA("Part") then
+v.BrickColor = five
+v.Material = "Neon"
+end
+end
+for i, v in pairs(extrawingmod1:GetChildren()) do
+if v:IsA("Part") then
+v.Transparency = exonetran
+v.BrickColor = exone
+v.Material = "Neon"
+end
+end
+for i, v in pairs(extrawingmod2:GetChildren()) do
+if v:IsA("Part") then
+v.Transparency = extwotran
+v.BrickColor = extwo
+v.Material = "Neon"
+end
+end
+end
+
+
+function normalmog()
+attack = true
+hum.WalkSpeed = 0
+CFuncs["Sound"].Create("rbxassetid://136007472", root, 5, 1.25)
+for i = 0,6,0.1 do
+swait()
+sphereMK(2.5,-1.5,"Add",root.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),3.5,3.5,45,-0.035,MAINRUINCOLOR,100)
+slash(math.random(30,60)/10,5,true,"Round","Add","In",root.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.5,0.01,0.5),-0.5,MAINRUINCOLOR)
+RH.C0=clerp(RH.C0,cf(1,-1 - 0.05 * math.cos(sine / 28),0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(30)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.05 * math.cos(sine / 28),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-30)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.3,-0.15)*angles(math.rad(30),math.rad(0),math.rad(0)),.2)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(30),math.rad(0),math.rad(0 - 5 * math.cos(sine / 0.2))),.2)
+RW.C0=clerp(RW.C0,cf(1.05,0.4,-0.5)*angles(math.rad(140),math.rad(0),math.rad(-50)),.2)
+LW.C0=clerp(LW.C0,cf(-1.05,0.4,-0.5)*angles(math.rad(140),math.rad(0),math.rad(50)),.2)
+end
+CFuncs["Sound"].Create("rbxassetid://206082327", root, 7.5,1)
+CFuncs["Sound"].Create("rbxassetid://847061203", root, 10,1)
+CFuncs["Sound"].Create("rbxassetid://239000203", root, 7.5,1)
+CFuncs["Sound"].Create("rbxassetid://579687077", root, 7.5,0.75)
+CFuncs["Sound"].Create("rbxassetid://1368637781", root, 10,1)
+CFuncs["Sound"].Create("rbxassetid://763718160", root, 7.5, 1.1)
+CFuncs["Sound"].Create("rbxassetid://782353443", root, 7.5, 1)
+rainbowmode = false
+chaosmode = false
+ModeOfGlitch = 1
+storehumanoidWS = 16
+newTheme("rbxassetid://614032233",48.6,1,1.25)
+RecolorTextAndRename("LOUCO",Color3.new(0.25,0,0),Color3.new(1,0,0),"Antique")
+CameraEnshaking(5,2.5)
+MAINRUINCOLOR = BrickColor.new("Really red")
+sphere(2.5,"Add",root.CFrame,vt(0,0,0),1,MAINRUINCOLOR)
+for i = 0, 49 do
+PixelBlock(1,math.random(1,20),"Add",root.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),2,2,2,0.04,MAINRUINCOLOR,0)
+end
+for i = 0, 24 do
+sphere2(2,"Add",tors.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(1,1,1),-0.01,7,-0.01,MAINRUINCOLOR)
+slash(math.random(10,30)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.01,0.01,0.01),math.random(150,350)/250,BrickColor.new("White"))
+end
+for i = 0,3,0.1 do
+sphereMK(2.5,-1,"Add",root.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),2.5,2.5,25,-0.025,MAINRUINCOLOR,0)
+end
+RecolorThing(MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,1,MAINRUINCOLOR,1,MAINRUINCOLOR,false)
+for i = 0,2,0.1 do
+swait()
+RH.C0=clerp(RH.C0,cf(1,-1 - 0.05 * math.cos(sine / 28),0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-30)),.5)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.05 * math.cos(sine / 28),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(30)),.5)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0.3,-0.15)*angles(math.rad(-30),math.rad(0),math.rad(0)),.5)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-30),math.rad(0),math.rad(0 - 2.5 * math.cos(sine / 0.2))),.5)
+RW.C0=clerp(RW.C0,cf(1.45,0.4,0)*angles(math.rad(-20),math.rad(0 - 2 * math.cos(sine / 0.2)),math.rad(80 + 2 * math.cos(sine / 0.2))),.5)
+LW.C0=clerp(LW.C0,cf(-1.45,0.4,0)*angles(math.rad(-20),math.rad(0 + 2 * math.cos(sine / 0.2)),math.rad(-80 - 2 * math.cos(sine / 0.2))),.5)
+end
+hum.WalkSpeed = storehumanoidWS
+attack = false
+end
+
+function attackone()
+	attack = true
+local keptcolor = MAINRUINCOLOR
+	for i = 0,1,0.1 do
+		swait()
+            RootJoint.C0 = clerp(RootJoint.C0,RootCF*cf(0,0,0)* angles(math.rad(0),math.rad(-10),math.rad(-20)),0.3)
+Torso.Neck.C0 = clerp(Torso.Neck.C0,necko *angles(math.rad(20),math.rad(10),math.rad(20)),.3)
+RW.C0 = clerp(RW.C0, CFrame.new(1.5, 0.5, 0) * angles(math.rad(30), math.rad(0), math.rad(30)), 0.3)
+LW.C0 = clerp(LW.C0, CFrame.new(-1.5, 0.5, 0) * angles(math.rad(10), math.rad(0), math.rad(-20)), 0.3)
+RH.C0=clerp(RH.C0,cf(1,-1 - 0.05 * math.cos(sine / 25),0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-15),math.rad(0),math.rad(0)),.3)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.05 * math.cos(sine / 25),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(2.5),math.rad(0),math.rad(0)),.3)
+	end
+local distlook = 5
+coroutine.resume(coroutine.create(function()
+for i = 0, 4 do
+swait(2)
+CameraEnshaking(2,3)
+local hite = Instance.new("Part", char)
+        hite.Anchored = true
+        hite.CanCollide = false
+        hite.FormFactor = 3
+        hite.Name = "Ring"
+        hite.Material = "Neon"
+        hite.Size = Vector3.new(1, 1, 1)
+        hite.Transparency = 1
+        hite.TopSurface = 0
+        hite.BottomSurface = 0
+hite.CFrame = root.CFrame*CFrame.new(0,-3,-distlook)
+sphere2(4,"Add",hite.CFrame*CFrame.Angles(math.rad(0),math.rad(0),math.rad(0)),vt(0,1,0),0.2,0.001,0.2,keptcolor)
+sphere2(4,"Add",hite.CFrame*CFrame.Angles(math.rad(-20),math.rad(0),math.rad(0)),vt(8,1,8),-0.045,0.15,-0.045,keptcolor)
+sphere2(4,"Add",hite.CFrame*CFrame.Angles(math.rad(-20),math.rad(0),math.rad(0)),vt(4,1,4),-0.025,0.25,-0.025,keptcolor)
+sphere2(4,"Add",hite.CFrame*CFrame.Angles(math.rad(-20),math.rad(0),math.rad(0)),vt(2,1,2),-0.015,0.35,-0.015,keptcolor)
+MagniDamage(hite, 9, 10,25, 0, "Normal")
+for i = 0, 14 do
+local rsiz = math.random(5,20)
+sphereMK(math.random(1,3),0.25,"Add",hite.CFrame*CFrame.new(math.random(-20,20)/50,math.random(-20,20)/50,math.random(-20,20)/50)*CFrame.Angles(math.rad(90 + math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),rsiz/10,rsiz/10,rsiz/10,0,keptcolor,0)
+end
+CFuncs["Sound"].Create("rbxassetid://178452221", hite, 1, 1)
+CFuncs["Sound"].Create("rbxassetid://1042722746", hite, 0.5, 1)
+game:GetService("Debris"):AddItem(hite, 5)
+distlook = distlook + 10
+end
+end))
+	for i = 0,1,0.1 do
+		swait()
+            RootJoint.C0 = clerp(RootJoint.C0,RootCF*cf(0,0,0)* angles(math.rad(0),math.rad(5),math.rad(90)),0.5)
+Torso.Neck.C0 = clerp(Torso.Neck.C0,necko *angles(math.rad(5),math.rad(0),math.rad(-90)),.5)
+RW.C0 = clerp(RW.C0, CFrame.new(1.5, 0.5, 0) * angles(math.rad(0), math.rad(0), math.rad(120)), 0.5)
+LW.C0 = clerp(LW.C0, CFrame.new(-1.5, 0.5, 0) * angles(math.rad(10), math.rad(0), math.rad(-20)), 0.5)
+RH.C0=clerp(RH.C0,cf(1,-1 - 0.05 * math.cos(sine / 25),0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-0.5),math.rad(0),math.rad(-10)),.5)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.05 * math.cos(sine / 25),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-10)),.5)
+	end
+	attack = false
+end
+
+function attacktwo()
+	attack = true
+hum.WalkSpeed = 2
+local keptcolor = MAINRUINCOLOR
+CFuncs["Sound"].Create("rbxassetid://847061203", root, 2, 1)
+sphere2(5,"Add",rarm.CFrame*CFrame.new(0,-2,0)*CFrame.Angles(math.rad(90),0,0),vt(1,1,1),0.1,0.1,0.1,keptcolor,keptcolor.Color)
+sphere2(5,"Add",rarm.CFrame*CFrame.new(0,-2,0)*CFrame.Angles(math.rad(90),0,0),vt(1,1,1),0.2,0.2,0.2,keptcolor,keptcolor.Color)
+for i = 0, 14 do
+end
+for i = 0,1,0.1 do
+swait()
+sphere2(8,"Add",larm.CFrame*CFrame.new(0,-2,0)*CFrame.Angles(math.rad(90),0,0),vt(2.25,0.1,2.25),0.01,0.01,0.01,keptcolor,keptcolor.Color)
+RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-5)),.3)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(30),math.rad(0)),.3)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(60)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(-30)),.3)
+RW.C0=clerp(RW.C0,cf(1.15,0.5,-0.5)*angles(math.rad(90),math.rad(0),math.rad(-60)),.3)
+LW.C0=clerp(LW.C0,cf(-1.15,0.5,0)*angles(math.rad(-20),math.rad(0),math.rad(-10)),.3)
+end
+for i = 0, 1 do
+CFuncs["Sound"].Create("rbxassetid://763755889", root, 3,1.1)
+for i = 0,1,0.6 do
+swait()
+sphere2(8,"Add",rarm.CFrame*CFrame.new(0,-2,0)*CFrame.Angles(math.rad(90),0,0),vt(2.25,0.1,2.25),0.01,0.01,0.01,keptcolor,keptcolor.Color)
+RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-5)),.6)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(30),math.rad(0)),.6)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(0)),.6)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(-30)),.6)
+RW.C0=clerp(RW.C0,cf(1.15,0.5,-0.5)*angles(math.rad(90),math.rad(0),math.rad(-60)),.6)
+LW.C0=clerp(LW.C0,cf(-1.15,0.5,0)*angles(math.rad(-20),math.rad(0),math.rad(-10)),.6)
+end
+for i = 0,1,0.6 do
+swait()
+sphere2(8,"Add",rarm.CFrame*CFrame.new(0,-2,0)*CFrame.Angles(math.rad(90),0,0),vt(2.25,0.1,2.25),0.01,0.01,0.01,keptcolor,keptcolor.Color)
+RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-5)),.6)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(30),math.rad(0)),.6)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(-90)),.6)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(-30)),.6)
+RW.C0=clerp(RW.C0,cf(1.15,0.5,-0.5)*angles(math.rad(90),math.rad(0),math.rad(-60)),.6)
+LW.C0=clerp(LW.C0,cf(-1.15,0.5,0)*angles(math.rad(-20),math.rad(0),math.rad(-10)),.6)
+end
+for i = 0,1,0.6 do
+swait()
+sphere2(8,"Add",rarm.CFrame*CFrame.new(0,-2,0)*CFrame.Angles(math.rad(90),0,0),vt(2.25,0.1,2.25),0.01,0.01,0.01,keptcolor,keptcolor.Color)
+RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-5)),.6)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(30),math.rad(0)),.6)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(-180)),.6)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(-30)),.6)
+RW.C0=clerp(RW.C0,cf(1.15,0.5,-0.5)*angles(math.rad(90),math.rad(0),math.rad(-60)),.6)
+LW.C0=clerp(LW.C0,cf(-1.15,0.5,0)*angles(math.rad(-20),math.rad(0),math.rad(-10)),.6)
+end
+for i = 0,1,0.6 do
+swait()
+sphere2(8,"Add",rarm.CFrame*CFrame.new(0,-2,0)*CFrame.Angles(math.rad(90),0,0),vt(2.25,0.1,2.25),0.01,0.01,0.01,keptcolor,keptcolor.Color)
+RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-5)),.6)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(30),math.rad(0)),.6)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(-270)),.6)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(-30)),.6)
+RW.C0=clerp(RW.C0,cf(1.15,0.5,-0.5)*angles(math.rad(90),math.rad(0),math.rad(-60)),.6)
+LW.C0=clerp(LW.C0,cf(-1.15,0.5,0)*angles(math.rad(-20),math.rad(0),math.rad(-10)),.6)
+end
+local rot = 0
+local dis = CreateParta(char,0.5,1,"Neon",keptcolor)
+CFuncs["EchoSound"].Create("rbxassetid://763718160", dis, 3, 1.1,0,10,0.15,0.5,1)
+dis.CFrame = root.CFrame*CFrame.new(0,2,-3)
+CreateMesh(dis,"Sphere",10,1,10)
+local at1 = Instance.new("Attachment",dis)
+at1.Position = vt(-5,0,0)
+local at2 = Instance.new("Attachment",dis)
+at2.Position = vt(5,0,0)
+local trl = Instance.new('Trail',wed)
+trl.Attachment0 = at1
+trl.Attachment1 = at2
+trl.Texture = "rbxassetid://1049219073"
+trl.LightEmission = 1
+trl.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0),NumberSequenceKeypoint.new(1, 1)})
+trl.Color = ColorSequence.new(dis.Color)
+trl.Lifetime = 0.6
+local a = Instance.new("Part",workspace)
+	a.Name = "Direction"	
+	a.Anchored = true
+	a.BrickColor = bc("Bright red")
+a.Material = "Neon"
+a.Transparency = 1
+	a.CanCollide = false
+	local ray = Ray.new(
+	    dis.CFrame.p,                           -- origin
+	    (Mouse.Hit.p - dis.CFrame.p).unit * 500 -- direction
+	) 
+	local ignore = dis
+	local hit, position, normal = workspace:FindPartOnRay(ray, ignore)
+	a.BottomSurface = 10
+	a.TopSurface = 10
+	local distance = (dis.CFrame.p - position).magnitude
+	a.Size = Vector3.new(0.1, 0.1, 0.1)
+	a.CFrame = CFrame.new(dis.CFrame.p, position) * CFrame.new(0, 0, 0)
+dis.CFrame = a.CFrame
+dis.CFrame = dis.CFrame*CFrame.Angles(0,math.rad(rot),0)
+a:Destroy()
+local bv = Instance.new("BodyVelocity")
+bv.maxForce = Vector3.new(1e9, 1e9, 1e9)
+bv.velocity = dis.CFrame.lookVector*250
+bv.Parent = dis
+game:GetService("Debris"):AddItem(dis, 5)
+local hitted = false
+coroutine.resume(coroutine.create(function()
+dis.Touched:connect(function(hit) 
+	if hitted == false and hit.Parent ~= char then
+	hitted = true
+	CFuncs["EchoSound"].Create("rbxassetid://782200047", dis, 7, 1.1,0,10,0.15,0.5,1)
+	MagniDamage(dis, 30, 33,56, 0, "Normal")
+	sphere2(8,"Add",dis.CFrame,vt(10,1,10),1,0.1,1,keptcolor,keptcolor.Color)
+	sphere2(4,"Add",dis.CFrame,vt(1,1,1),0.5,0.5,0.5,keptcolor,keptcolor.Color)
+	sphere2(3,"Add",dis.CFrame,vt(1,1,1),0.5,0.5,0.5,keptcolor,keptcolor.Color)
+	coroutine.resume(coroutine.create(function()
+		for i = 0, 9 do
+local disr = CreateParta(char,1,1,"Neon",keptcolor)
+disr.CFrame = dis.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360)))
+local at1 = Instance.new("Attachment",disr)
+at1.Position = vt(-5,0,0)
+local at2 = Instance.new("Attachment",disr)
+at2.Position = vt(5,0,0)
+local trl = Instance.new('Trail',disr)
+trl.Attachment0 = at1
+trl.FaceCamera = true
+trl.Attachment1 = at2
+trl.Texture = "rbxassetid://2342682798"
+trl.LightEmission = 1
+trl.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0),NumberSequenceKeypoint.new(1, 1)})
+trl.Color = ColorSequence.new(keptcolor.Color)
+trl.Lifetime = 0.5
+local bv = Instance.new("BodyVelocity")
+bv.maxForce = Vector3.new(1e9, 1e9, 1e9)
+bv.velocity = disr.CFrame.lookVector*math.random(50,200)
+bv.Parent = disr
+local val = 0
+coroutine.resume(coroutine.create(function()
+	swait(30)
+	for i = 0, 9 do
+		swait()
+		val = val + 0.1
+		trl.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, val),NumberSequenceKeypoint.new(1, 1)})
+	end
+game:GetService("Debris"):AddItem(disr, 3)
+end))
+end
+local eff = Instance.new("ParticleEmitter",dis)
+eff.Texture = "rbxassetid://2273224484"
+eff.LightEmission = 1
+eff.Color = ColorSequence.new(keptcolor.Color)
+eff.Rate = 50
+eff.Lifetime = NumberRange.new(0.5,2)
+eff.Size = NumberSequence.new({NumberSequenceKeypoint.new(0,20,0),NumberSequenceKeypoint.new(0.2,2,0),NumberSequenceKeypoint.new(0.8,2,0),NumberSequenceKeypoint.new(1,0,0)})
+eff.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(0.1,0,0),NumberSequenceKeypoint.new(0.8,0,0),NumberSequenceKeypoint.new(1,1,0)})
+eff.Speed = NumberRange.new(20,250)
+eff.Drag = 5
+eff.Rotation = NumberRange.new(-500,500)
+eff.VelocitySpread = 9000
+eff.RotSpeed = NumberRange.new(-50,50)
+wait(0.25)
+eff.Enabled = false
+end))
+	for i = 0, 9 do
+			end
+for i = 0, 19 do
+end
+coroutine.resume(coroutine.create(function()
+for i = 0, 19 do
+swait()
+hum.CameraOffset = vt(math.random(-10,10)/70,math.random(-10,10)/70,math.random(-10,10)/70)
+end
+hum.CameraOffset = vt(0,0,0)
+end))
+dis.Anchored = true
+dis.Transparency = 1
+wait(8)
+dis:Destroy()
+end
+end)
+end))
+rot = rot - 15
+end
+for i = 0,2,0.1 do
+swait()
+RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(-30),math.rad(0)),.3)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(5)),.3)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(-60)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(10),math.rad(0),math.rad(50)),.3)
+RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*angles(math.rad(90),math.rad(0),math.rad(60)),.3)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*angles(math.rad(-20),math.rad(0),math.rad(-10)),.3)
+end
+attack = false
+hum.WalkSpeed = storehumanoidWS
+end
+
+function attackthree()
+attack = true
+local keptcolor = MAINRUINCOLOR
+CFuncs["Sound"].Create("rbxassetid://136007472", root, 2, 1.5)
+	for i = 0,2,0.1 do
+		swait()
+		sphere2(5,"Add",larm.CFrame*CFrame.new(0,-1.5,0),vt(1,1,1),0.025,0.025,0.025,MAINRUINCOLOR,MAINRUINCOLOR.Color)
+RootJoint.C0 = clerp(RootJoint.C0,RootCF*cf(0,0,0)* angles(math.rad(10),math.rad(0),math.rad(50)),0.3)
+Torso.Neck.C0 = clerp(Torso.Neck.C0,necko *angles(math.rad(5),math.rad(0),math.rad(-50)),.3)
+RW.C0 = clerp(RW.C0, CFrame.new(1.5, 0.5, 0) * angles(math.rad(80), math.rad(10), math.rad(60)), 0.3)
+LW.C0 = clerp(LW.C0, CFrame.new(-1.5, 0.5, 0) * angles(math.rad(140), math.rad(0), math.rad(-70)), 0.3)
+RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-1.5),math.rad(-50),math.rad(-10)),.3)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(40)),.3)
+	end
+CFuncs["Sound"].Create("rbxassetid://763716870", root, 3,1)
+CFuncs["Sound"].Create("rbxassetid://782353443", root, 5,0.9)
+CFuncs["Sound"].Create("rbxassetid://782225570", root, 4,0.5)
+CFuncs["Sound"].Create("rbxassetid://763717569", root, 3,1)
+sphere2(5,"Add",root.CFrame,vt(1,1,1),1,1,1,MAINRUINCOLOR)
+sphere2(5,"Add",root.CFrame,vt(1,1,1),0.5,0.5,0.5,MAINRUINCOLOR)
+for i = 0, 24 do
+	end
+for i = 0,4,0.1 do
+		swait()
+		root.CFrame = root.CFrame + root.CFrame.lookVector*5
+		local dis = CreateParta(char,0.25,1,"Neon",MAINRUINCOLOR)
+CreateMesh(dis,"Sphere",1,1,1)
+dis.Anchored = true
+dis.CFrame = larm.CFrame*CFrame.new(0,-3,0)
+sphere2(5,"Add",dis.CFrame,vt(1,1,1),0.1,0.1,0.1,dis.BrickColor,dis.Color)
+coroutine.resume(coroutine.create(function()
+	swait(30)
+	dis.Transparency = 1
+coroutine.resume(coroutine.create(function()
+for i = 0, 19 do
+swait()
+hum.CameraOffset = vt(math.random(-10,10)/40,math.random(-10,10)/40,math.random(-10,10)/40)
+end
+hum.CameraOffset = vt(0,0,0)
+end))
+coroutine.resume(coroutine.create(function()
+local eff = Instance.new("ParticleEmitter",dis)
+eff.Texture = "rbxassetid://2273224484"
+eff.LightEmission = 1
+eff.Color = ColorSequence.new(dis.Color)
+eff.Rate = 500000
+eff.Lifetime = NumberRange.new(0.5,2)
+eff.Size = NumberSequence.new({NumberSequenceKeypoint.new(0,20,0),NumberSequenceKeypoint.new(0.2,2,0),NumberSequenceKeypoint.new(0.8,2,0),NumberSequenceKeypoint.new(1,0,0)})
+eff.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(0.1,0,0),NumberSequenceKeypoint.new(0.8,0,0),NumberSequenceKeypoint.new(1,1,0)})
+eff.Speed = NumberRange.new(50,450)
+eff.Drag = 5
+eff.Rotation = NumberRange.new(-500,500)
+eff.VelocitySpread = 9000
+eff.RotSpeed = NumberRange.new(-50,50)
+wait(0.125)
+eff.Enabled = false
+end))
+MagniDamage(dis, 30, 45,50, 0, "Normal")
+    for i = 0, 2 do
+		slash(math.random(10,80)/10,5,true,"Round","Add","Out",dis.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.01,0.01,0.01),math.random(50,150)/250,dis.BrickColor)
+	end
+	CFuncs["Sound"].Create("rbxassetid://782353117", dis, 1,1)
+	CFuncs["Sound"].Create("rbxassetid://1666361078", dis, 1,1.5)
+	CFuncs["Sound"].Create("rbxassetid://782353443", dis, 2,1.65)
+	sphere2(3,"Add",dis.CFrame,vt(1,1,1),0.4,0.4,0.4,dis.BrickColor,dis.Color)
+end))
+game:GetService("Debris"):AddItem(dis, 5)
+RootJoint.C0 = clerp(RootJoint.C0,RootCF*cf(0,0,0)* angles(math.rad(89),math.rad(-8),math.rad(-5)),0.5)
+Torso.Neck.C0 = clerp(Torso.Neck.C0,necko *angles(math.rad(-30),math.rad(0),math.rad(8)),.5)
+RW.C0 = clerp(RW.C0, CFrame.new(1.5, 0.5, 0) * angles(math.rad(-14), math.rad(1), math.rad(17)), 0.5)
+LW.C0 = clerp(LW.C0, CFrame.new(-1.5, 0.85, 0) * angles(math.rad(180), math.rad(0), math.rad(-8)), 0.5)
+RH.C0=clerp(RH.C0,cf(1,-0.5,-0.6)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-8),math.rad(0),math.rad(-20)),.5)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(9),math.rad(0),math.rad(20)),.5)
+	end
+attack = false
+end
+----------------------------------- Abilities
+
+function ExtinctiveHeartbreak()
+local targetted = nil
+if Mouse.Target.Parent ~= Character and Mouse.Target.Parent.Parent ~= Character and Mouse.Target.Parent:FindFirstChildOfClass("Humanoid") ~= nil then
+targetted = Mouse.Target.Parent
+end
+if targetted ~= nil then
+attack = true
+CFuncs["Sound"].Create("rbxassetid://847061203", root, 2.5,1)
+for i = 0, 9 do
+sphereMK(3,0.25,"Add",root.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),1,1,10,-0.01,BrickColor.new("Really red"),0)
+end
+for i = 0, 24 do
+--
+end
+sphere(3,"Add",root.CFrame,vt(0,0,0),0.25,BrickColor.new("Really red"))
+local originalpos = root.CFrame
+RootPart.CFrame = targetted.Head.CFrame * CFrame.new(0,-2,2)
+for i = 0, 9 do
+sphereMK(3,0.25,"Add",root.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),1,1,10,-0.01,BrickColor.new("Really red"),0)
+end
+for i = 0, 24 do
+end
+hum.WalkSpeed = 0
+sphere(3,"Add",root.CFrame,vt(0,0,0),0.25,BrickColor.new("Really red"))
+local radm = math.random(1,3)
+if radm == 1 then
+bosschatfunc("VOÇE NAO SERA NECCESARIO.",MAINRUINCOLOR.Color,2)
+elseif radm == 2 then
+bosschatfunc("SUA EXISTENCIA JA ERAAA.",MAINRUINCOLOR.Color,2)
+elseif radm == 3 then
+bosschatfunc("SOFRA!",MAINRUINCOLOR.Color,2)
+end
+for i = 0,2,0.1 do
+swait()
+RH.C0=clerp(RH.C0,cf(1,-1 - 0.05 * math.cos(sine / 28),0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(-10),math.rad(0)),.4)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.05 * math.cos(sine / 28),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(0)),.4)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0 + 0.05 * math.cos(sine / 28))*angles(math.rad(0),math.rad(0),math.rad(80)),.4)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(10)),.8)
+RW.C0=clerp(RW.C0,cf(1.5,0.5 + 0.1 * math.cos(sine / 28),0)*angles(math.rad(20),math.rad(0),math.rad(10)),.4)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5 + 0.1 * math.cos(sine / 28),0)*angles(math.rad(90),math.rad(0),math.rad(60)),.4)
+end
+CFuncs["Sound"].Create("rbxassetid://153092227", root, 5,1)
+CFuncs["EchoSound"].Create("rbxassetid://153092227", root, 10, 1,0,10,0.25,0.5,1)
+for i = 0,2,0.1 do
+swait()
+coroutine.resume(coroutine.create(function()
+targetted.Head.CFrame = larm.CFrame*CFrame.new(0,-1,0)*CFrame.Angles(math.rad(-90),0,0)
+for i,v in pairs(targetted:GetChildren()) do
+if v:IsA("Part") or v:IsA("MeshPart") then
+v.Velocity = vt(0,0,0)
+end
+end
+end))
+RH.C0=clerp(RH.C0,cf(1,-1 - 0.05 * math.cos(sine / 28),0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(0)),.8)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.05 * math.cos(sine / 28),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(10),math.rad(0)),.8)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0.25,0 + 0.05 * math.cos(sine / 28))*angles(math.rad(0),math.rad(0),math.rad(-80)),.8)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(80)),.8)
+RW.C0=clerp(RW.C0,cf(1.5,0.5 + 0.1 * math.cos(sine / 28),0)*angles(math.rad(20),math.rad(0),math.rad(10)),.8)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5 + 0.1 * math.cos(sine / 28),0)*angles(math.rad(90),math.rad(0),math.rad(-80)),.8)
+end
+CFuncs["EchoSound"].Create("rbxassetid://824687369", char, 1.5, 1,0,10,0.25,0.5,1)
+CFuncs["EchoSound"].Create("rbxassetid://153092227", char, 1.5, 0.9,0,10,0.25,0.5,1)
+for i = 0, 1 do
+CFuncs["EchoSound"].Create("rbxassetid://1690476035", char, 1.5, 1,0.1,10,0.15,0.5,1)
+end
+CFuncs["EchoSound"].Create("rbxassetid://1690476035", root, 10, 1,0.1,10,0.15,0.5,1)
+chatfunc("RRRRROOAGHH!",Color3.new(1,0,0),"Inverted","Antique",0.75)
+for i = 0,4,0.1 do
+swait()
+coroutine.resume(coroutine.create(function()
+local dis = CreateParta(char,1,1,"Neon",MAINRUINCOLOR)
+dis.CFrame = targetted.Head.CFrame*CFrame.new(math.random(-5,5),math.random(-5,5),math.random(-5,5))*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360)))
+local at1 = Instance.new("Attachment",dis)
+at1.Position = vt(-25000,0,0)
+local at2 = Instance.new("Attachment",dis)
+at2.Position = vt(25000,0,0)
+local trl = Instance.new('Trail',dis)
+trl.Attachment0 = at1
+trl.FaceCamera = true
+trl.Attachment1 = at2
+trl.Texture = "rbxassetid://1049219073"
+trl.LightEmission = 1
+trl.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0),NumberSequenceKeypoint.new(1, 1)})
+trl.Color = ColorSequence.new(Color3.new(1,0,0))
+trl.Lifetime = 5
+local bv = Instance.new("BodyVelocity")
+bv.maxForce = Vector3.new(1e9, 1e9, 1e9)
+bv.velocity = dis.CFrame.lookVector*math.random(500,2500)
+bv.Parent = dis
+game:GetService("Debris"):AddItem(dis, 5)
+targetted.Head.CFrame = larm.CFrame*CFrame.new(0,-1,0)*CFrame.Angles(math.rad(-90),0,0)
+CFuncs["Sound"].Create("rbxassetid://782353443", targetted.Head, 4,1)
+CFuncs["Sound"].Create("rbxassetid://824687369", targetted.Head, 6, 1)
+CFuncs["Sound"].Create("rbxassetid://153092227", targetted.Head,6,math.random(75,150)/150)
+CFuncs["Sound"].Create("rbxassetid://163680447", targetted.Head, 3,math.random(75,150)/150)
+CFuncs["Sound"].Create("rbxassetid://782354021", targetted.Head, 2.5,0.75)
+sphere2(5,"Add",targetted.Head.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(3,3,3),-0.03,15,-0.03,MAINRUINCOLOR)
+targetted:FindFirstChildOfClass("Humanoid").CameraOffset = vt(math.random(-10,10)/5,math.random(-10,10)/5,math.random(-10,10)/5)
+for i = 0, 2 do
+slash(5,5,true,"Round","Add","Out",targetted.Head.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.01,0.01,0.01),math.random(50,350)/250,BrickColor.new("Crimson"))
+end
+symbolizeBlink(targetted.Head,0,2092248396,Color3.new(1,0,0),math.random(3,35),0,0,0,targetted.Head,true,math.random(3,9),0.25)
+for i,v in pairs(targetted:GetChildren()) do
+if v:IsA("Part") or v:IsA("MeshPart") then
+v.Velocity = vt(0,0,0)
+end
+end
+end))
+hum.CameraOffset = vt(math.random(-10,10)/25,math.random(-10,10)/25,math.random(-10,10)/25)
+RH.C0=clerp(RH.C0,cf(1,-1 - 0.05 * math.cos(sine / 28),0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(0)),.8)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.05 * math.cos(sine / 28),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(10),math.rad(0)),.8)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0.25,0 + 0.05 * math.cos(sine / 28))*angles(math.rad(0),math.rad(0),math.rad(-80)),.8)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-10),math.rad(0),math.rad(80)),.8)
+RW.C0=clerp(RW.C0,cf(1.5,0.5 + 0.1 * math.cos(sine / 28),0)*angles(math.rad(20),math.rad(0),math.rad(40)),.8)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5 + 0.1 * math.cos(sine / 28),0)*angles(math.rad(170),math.rad(0),math.rad(-30)),.8)
+end
+hum.CameraOffset = vt(0,0,0)
+for i = 0, 49 do
+local dis = CreateParta(char,1,1,"Neon",MAINRUINCOLOR)
+dis.CFrame = targetted.Head.CFrame*CFrame.new(math.random(-5,5),math.random(-5,5),math.random(-5,5))*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360)))
+local at1 = Instance.new("Attachment",dis)
+at1.Position = vt(-50000,0,0)
+local at2 = Instance.new("Attachment",dis)
+at2.Position = vt(50000,0,0)
+local trl = Instance.new('Trail',dis)
+trl.Attachment0 = at1
+trl.FaceCamera = true
+trl.Attachment1 = at2
+trl.Texture = "rbxassetid://1049219073"
+trl.LightEmission = 1
+trl.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0),NumberSequenceKeypoint.new(1, 1)})
+trl.Color = ColorSequence.new(Color3.new(1,0.1,0.1))
+trl.Lifetime = 5
+local bv = Instance.new("BodyVelocity")
+bv.maxForce = Vector3.new(1e9, 1e9, 1e9)
+bv.velocity = dis.CFrame.lookVector*math.random(500,2500)
+bv.Parent = dis
+game:GetService("Debris"):AddItem(dis, 5)
+end
+for i = 0, 49 do
+sphere2(math.random(10,75)/10,"Add",targetted.Head.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(5,5,5),-0.05,50,-0.05,MAINRUINCOLOR)
+slash(math.random(10,30)/15,5,true,"Round","Add","Out",targetted.Head.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.01,0.01,0.01),math.random(40,500)/250,BrickColor.new("Really red"))
+end
+CFuncs["EchoSound"].Create("rbxassetid://824687369", char, 2, 0.9,0,10,0.25,0.5,1)
+for i = 0, 1 do
+CFuncs["Sound"].Create("rbxassetid://221920821", targetted.Head, 5,0.9)
+CFuncs["Sound"].Create("rbxassetid://221920821", targetted.Head, 7.5,0.75)
+end
+for i = 0, 4 do
+CFuncs["Sound"].Create("rbxassetid://824687369", targetted.Head, 10, 1)
+end
+symbolizeBlink(targetted.Head,0,2109052855,Color3.new(1,0,0),30,0,0,0,root,false,0,1)
+symbolizeBlink(targetted.Head,0,2109052855,Color3.new(1,0,0),30,0,0,0,root,false,0,2)
+symbolizeBlink(targetted.Head,0,2109052855,Color3.new(1,0,0),30,0,0,0,root,false,0,4)
+dmg(targetted)
+CFuncs["Sound"].Create("rbxassetid://847061203", root, 2.5,1)
+for i = 0, 9 do
+sphereMK(3,0.25,"Add",root.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),1,1,10,-0.01,BrickColor.new("Really red"),0)
+end
+for i = 0, 24 do
+end
+sphere(3,"Add",root.CFrame,vt(0,0,0),0.25,BrickColor.new("Really red"))
+root.CFrame = originalpos
+for i = 0, 9 do
+sphereMK(3,0.25,"Add",root.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),1,1,10,-0.01,BrickColor.new("Really red"),0)
+end
+for i = 0, 24 do
+end
+sphere(3,"Add",root.CFrame,vt(0,0,0),0.25,BrickColor.new("Really red"))
+attack = false
+hum.WalkSpeed = storehumanoidWS
+end
+end
+
+function CorruptionEvent()
+attack = true
+hum.WalkSpeed = 0
+CFuncs["Sound"].Create("rbxassetid://838392947", root, 10, 1)
+CFuncs["Sound"].Create("rbxassetid://1368598393", root, 10, 1)
+local keptcolor = MAINRUINCOLOR
+for i = 0,4,0.1 do
+swait()
+hum.CameraOffset = vt(math.random(-10,10)/100,math.random(-10,10)/100,math.random(-10,10)/100)
+block(10,"Add",rleg.CFrame*CFrame.new(0,-1,0),vt(1,1,1),0.01,0.01,0.01,MAINRUINCOLOR,MAINRUINCOLOR.Color)
+RH.C0=clerp(RH.C0,cf(1,-0.15,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(-5),math.rad(-20)),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(1),math.rad(20)),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0.25,-0.05)*angles(math.rad(-20),math.rad(0),math.rad(10)),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(-10)),.1)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(-5),math.rad(-10),math.rad(20)),.1)
+LW.C0=clerp(LW.C0,cf(-1.4,0.5,0.1)*angles(math.rad(-5),math.rad(10),math.rad(-20)),.1)
+end
+symbolizeBlink(root,0,2109052855,MAINRUINCOLOR.Color,25,0,0,0,root,false,0,1)
+symbolizeBlink(root,0,2109052855,MAINRUINCOLOR.Color,25,0,0,0,root,false,0,1.5)
+symbolizeBlink(root,0,2109052855,MAINRUINCOLOR.Color,25,0,0,0,root,false,0,3)
+CFuncs["Sound"].Create("rbxassetid://1368637781", root, 3,1)
+CFuncs["Sound"].Create("rbxassetid://763718160", root, 4, 1.1)
+CFuncs["Sound"].Create("rbxassetid://782353443", root, 6, 1)
+CFuncs["EchoSound"].Create("rbxassetid://824687369", root, 10, 1.1,0,10,0.25,0.5,1)
+CFuncs["EchoSound"].Create("rbxassetid://824687369", char, 1.5, 1.1,0,10,0.25,0.5,1)
+hum.CameraOffset = vt(0,0,0)
+sphere2(5,"Add",root.CFrame*CFrame.new(0,-3,0),vt(10,1,10),1,0.01,1,MAINRUINCOLOR,MAINRUINCOLOR.Color)
+sphere2(5,"Add",root.CFrame*CFrame.new(0,-3,0),vt(10,1,10),2,0.01,2,MAINRUINCOLOR,MAINRUINCOLOR.Color)
+for i = 0, 24 do
+slash(math.random(15,50)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-5,5)),math.rad(math.random(-5,5))),vt(0.01,0.01,0.01),math.random(200,500)/250,BrickColor.new("Really black"))
+end
+local rrot = 0
+coroutine.resume(coroutine.create(function()
+for i = 0, 4 do
+rrot = rrot + 45
+local xa = CreateParta(char,1,1,"SmoothPlastic",BrickColor.random())
+xa.Anchored = true
+local xb = CreateParta(char,1,1,"SmoothPlastic",BrickColor.random())
+xb.Anchored = true
+local xc = CreateParta(char,1,1,"SmoothPlastic",BrickColor.random())
+xc.Anchored = true
+local xd = CreateParta(char,1,1,"SmoothPlastic",BrickColor.random())
+xd.Anchored = true
+CFuncs["Sound"].Create("rbxassetid://824687369", xa, 1,0.75)
+CFuncs["Sound"].Create("rbxassetid://822968467", xa, 2,0.95)
+CFuncs["Sound"].Create("rbxassetid://822969951", xa, 3,1)
+CFuncs["Sound"].Create("rbxassetid://824687369", xb, 1,0.75)
+CFuncs["Sound"].Create("rbxassetid://822968467", xb, 2,0.95)
+CFuncs["Sound"].Create("rbxassetid://822969951", xb, 3,1)
+CFuncs["Sound"].Create("rbxassetid://824687369", xc, 1,0.75)
+CFuncs["Sound"].Create("rbxassetid://822968467", xc, 2,0.95)
+CFuncs["Sound"].Create("rbxassetid://822969951", xc, 3,1)
+CFuncs["Sound"].Create("rbxassetid://824687369", xd, 1,0.75)
+CFuncs["Sound"].Create("rbxassetid://822968467", xd, 2,0.95)
+CFuncs["Sound"].Create("rbxassetid://822969951", xd, 3,1)
+xa.CFrame = root.CFrame*CFrame.Angles(0,math.rad(rrot),0)*CFrame.new(0,-3,-rrot/1.75)
+xb.CFrame = root.CFrame*CFrame.Angles(0,math.rad(rrot),0)*CFrame.new(0,-3,rrot/1.75)
+xc.CFrame = root.CFrame*CFrame.Angles(0,math.rad(rrot),0)*CFrame.new(-rrot/1.75,-3,0)
+xd.CFrame = root.CFrame*CFrame.Angles(0,math.rad(rrot),0)*CFrame.new(rrot/1.75,-3,0)
+MagniDamage(xa, 30, 39*rrot/5,65*rrot/2.5, 0, "Normal")
+MagniDamage(xb, 30, 39*rrot/5,65*rrot/2.5, 0, "Normal")
+MagniDamage(xc, 30, 39*rrot/5,65*rrot/2.5, 0, "Normal")
+MagniDamage(xd, 30, 39*rrot/5,65*rrot/2.5, 0, "Normal")
+block(1.5,"Add",xa.CFrame*CFrame.new(0,-10,0),vt(30,30,30),0.3,0.3,0.3,keptcolor,keptcolor.Color)
+block(1.5,"Add",xb.CFrame*CFrame.new(0,-10,0),vt(30,30,30),0.3,0.3,0.3,keptcolor,keptcolor.Color)
+block(1.5,"Add",xc.CFrame*CFrame.new(0,-10,0),vt(30,30,30),0.3,0.3,0.3,keptcolor,keptcolor.Color)
+block(1.5,"Add",xd.CFrame*CFrame.new(0,-10,0),vt(30,30,30),0.3,0.3,0.3,keptcolor,keptcolor.Color)
+sphere2(2,"Add",xa.CFrame*CFrame.Angles(math.rad(math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),vt(25,1,25),0.05,1.5,0.05,keptcolor,keptcolor.Color)
+sphere2(2,"Add",xb.CFrame*CFrame.Angles(math.rad(math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),vt(25,1,25),0.05,1.5,0.05,keptcolor,keptcolor.Color)
+sphere2(2,"Add",xc.CFrame*CFrame.Angles(math.rad(math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),vt(25,1,25),0.05,1.5,0.05,keptcolor,keptcolor.Color)
+sphere2(2,"Add",xd.CFrame*CFrame.Angles(math.rad(math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),vt(25,1,25),0.05,1.5,0.05,keptcolor,keptcolor.Color)
+sphere2(4,"Add",xa.CFrame*CFrame.Angles(math.rad(math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),vt(30,1,30),0.05,1.5,0.05,BrickColor.new("Really black"),Color3.new(0,0,0))
+sphere2(4,"Add",xb.CFrame*CFrame.Angles(math.rad(math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),vt(30,1,30),0.05,1.5,0.05,BrickColor.new("Really black"),Color3.new(0,0,0))
+sphere2(4,"Add",xc.CFrame*CFrame.Angles(math.rad(math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),vt(30,1,30),0.05,1.5,0.05,BrickColor.new("Really black"),Color3.new(0,0,0))
+sphere2(4,"Add",xd.CFrame*CFrame.Angles(math.rad(math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),vt(30,1,30),0.05,1.5,0.05,BrickColor.new("Really black"),Color3.new(0,0,0))
+game:GetService("Debris"):AddItem(xa, 5)
+game:GetService("Debris"):AddItem(xb, 5)
+game:GetService("Debris"):AddItem(xc, 5)
+game:GetService("Debris"):AddItem(xd, 5)
+coroutine.resume(coroutine.create(function()
+for i = 0, 19 do
+swait()
+hum.CameraOffset = vt(math.random(-10,10)/50,math.random(-10,10)/50,math.random(-10,10)/50)
+end
+hum.CameraOffset = vt(0,0,0)
+end))
+swait(9)
+end
+end))
+for i = 0,2,0.1 do
+swait()
+RH.C0=clerp(RH.C0,cf(1,-1,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(10)),.8)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(1),math.rad(10)),.8)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.25,-0.05)*angles(math.rad(10),math.rad(0),math.rad(0)),.8)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(40),math.rad(0),math.rad(0)),.8)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(-35),math.rad(-10),math.rad(60)),.8)
+LW.C0=clerp(LW.C0,cf(-1.4,0.5,0.1)*angles(math.rad(-35),math.rad(10),math.rad(-50)),.8)
+end
+attack = false
+hum.WalkSpeed = storehumanoidWS
+end
+
+function EndGROUND()
+	attack = true
+hum.WalkSpeed = 0
+bosschatfunc("ISSO E ISSO",MAINRUINCOLOR.Color,1)
+CFuncs["Sound"].Create("rbxassetid://838392947", root, 10, 1)
+CFuncs["Sound"].Create("rbxassetid://1368598393", root, 10, 1)
+CFuncs["EchoSound"].Create("rbxassetid://1690475123", char, 1.5, 1,0,10,0.15,0.5,1)
+CFuncs["EchoSound"].Create("rbxassetid://1690475123", root, 10, 1,0,10,0.15,0.5,1)
+local keptcolor = MAINRUINCOLOR
+for i = 0,4,0.1 do
+swait()
+hum.CameraOffset = vt(math.random(-10,10)/100,math.random(-10,10)/100,math.random(-10,10)/100)
+block(10,"Add",rarm.CFrame*CFrame.new(0,-6,0),vt(4,4,4),0.05,0.05,0.05,MAINRUINCOLOR,MAINRUINCOLOR.Color)
+slash(math.random(25,50)/10,5,true,"Round","Add","Out",rarm.CFrame*CFrame.new(0,-6,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.1,0.01,0.1),-0.1,BrickColor.new("Really black"))
+RH.C0=clerp(RH.C0,cf(1,-0.15,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(-15),math.rad(-20)),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(1),math.rad(20)),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0.25,-0.05)*angles(math.rad(-20),math.rad(0),math.rad(30)),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(-30)),.1)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(170),math.rad(-5),math.rad(10)),.1)
+LW.C0=clerp(LW.C0,cf(-1.4,0.5,0.1)*angles(math.rad(-5),math.rad(10),math.rad(-20)),.1)
+end
+symbolizeBlink(root,0,2109052855,MAINRUINCOLOR.Color,25,0,0,0,root,false,0,1)
+CFuncs["Sound"].Create("rbxassetid://1368637781", root, 3,1)
+CFuncs["Sound"].Create("rbxassetid://763718160", root, 4, 1.1)
+CFuncs["Sound"].Create("rbxassetid://782353443", root, 6, 1)
+CFuncs["EchoSound"].Create("rbxassetid://824687369", root, 10, 1,0,10,0.25,0.5,1)
+CFuncs["EchoSound"].Create("rbxassetid://824687369", char, 2, 1,0,10,0.25,0.5,1)
+coroutine.resume(coroutine.create(function()
+	local shval = 10
+	for i = 0, 99 do
+		swait()
+		shval = shval - 0.1
+		hum.CameraOffset = vt(math.random(-shval,shval)/15,math.random(-shval,shval)/15,math.random(-shval,shval)/15)
+	end
+	hum.CameraOffset = vt(0,0,0)
+end))
+sphere2(5,"Add",root.CFrame*CFrame.new(0,-3,0),vt(10,1,10),1,0.01,1,MAINRUINCOLOR,MAINRUINCOLOR.Color)
+sphere2(5,"Add",root.CFrame*CFrame.new(0,-3,0),vt(10,1,10),2,0.01,2,MAINRUINCOLOR,MAINRUINCOLOR.Color)
+for i = 0, 24 do
+slash(math.random(15,50)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-5,5)),math.rad(math.random(-5,5))),vt(0.01,0.01,0.01),math.random(200,500)/250,BrickColor.new("Really black"))
+end
+local rrot = 0
+local xam = 1
+coroutine.resume(coroutine.create(function()
+for i = 0, 14 do
+--swait()
+rrot = rrot + 40*xam
+xam = xam + 0.25
+local bonus = xam
+local xa = CreateParta(char,0.5,1,"Neon",BrickColor.random())
+xa.Anchored = true
+xa.Color = Color3.new(0,0,0)
+xa.CFrame = root.CFrame*CFrame.new(0,-3,-rrot/1.75)
+CreateMesh(xa,"Sphere",30*bonus,1,30*bonus)
+local xc = 0
+coroutine.resume(coroutine.create(function()
+for i = 0, 99 do
+	swait()
+	xc = xc + 0.01
+	xa.Color = Color3.new(xc,0,0)
+end
+xa.Transparency = 1
+CFuncs["Sound"].Create("rbxassetid://331666100", xa, 5,0.75)
+MagniDamage(xa, 30*bonus, 78*bonus,99*bonus, 0, "Normal")
+for i = 0, 9 do
+slash(math.random(15,50)/10,5,true,"Round","Add","Out",xa.CFrame*CFrame.Angles(math.rad(math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),vt(0.01*bonus,0.01,0.01*bonus),math.random(50,125)/250*bonus,BrickColor.new("Really black"))
+end
+block(1.5,"Add",xa.CFrame*CFrame.new(0,-10,0),vt(30*bonus,30*bonus,30*bonus),0.3,0.3,0.3,keptcolor,keptcolor.Color)
+sphere2(2,"Add",xa.CFrame*CFrame.Angles(math.rad(math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),vt(25*bonus,1,25*bonus),0.05*bonus,1.5*bonus,0.05*bonus,keptcolor,keptcolor.Color)
+sphere2(4,"Add",xa.CFrame*CFrame.Angles(math.rad(math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),vt(30*bonus,1,30*bonus),0.05*bonus,1.5*bonus,0.05*bonus,BrickColor.new("Really black"),Color3.new(0,0,0))
+game:GetService("Debris"):AddItem(xa, 5)
+coroutine.resume(coroutine.create(function()
+for i = 0, 19 do
+swait()
+hum.CameraOffset = vt(math.random(-10,10)/50,math.random(-10,10)/50,math.random(-10,10)/50)
+end
+hum.CameraOffset = vt(0,0,0)
+end))
+end))
+end
+end))
+for i = 0,2,0.1 do
+swait()
+RH.C0=clerp(RH.C0,cf(1,-0.5,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(-25),math.rad(30)),.8)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(1),math.rad(20)),.8)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.25,-0.5)*angles(math.rad(30),math.rad(0),math.rad(50)),.8)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(-50)),.8)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(35),math.rad(-10),math.rad(30)),.8)
+LW.C0=clerp(LW.C0,cf(-1.4,0.5,0.1)*angles(math.rad(-35),math.rad(10),math.rad(-50)),.8)
+end
+attack = false
+hum.WalkSpeed = storehumanoidWS
+end
+
+function HeavenlyDisk()
+attack = true
+hum.WalkSpeed = 2
+local keptcolor = MAINRUINCOLOR
+local radm = math.random(1,3)
+if radm == 1 then
+bosschatfunc("Don'AHAHHAAHAHA .",MAINRUINCOLOR.Color,1)
+elseif radm == 2 then
+bosschatfunc("DISCOS DA ETERNIDADE",MAINRUINCOLOR.Color,1)
+elseif radm == 3 then
+bosschatfunc("PEGUE ISTO!",MAINRUINCOLOR.Color,1)
+end
+CFuncs["Sound"].Create("rbxassetid://847061203", root, 2, 1)
+CFuncs["EchoSound"].Create("rbxassetid://1625448638", root, 4, 1,0,10,0.15,0.5,1)
+for i = 0, 14 do
+--
+end
+for i = 0,2,0.1 do
+swait()
+sphere2(8,"Add",larm.CFrame*CFrame.new(0,-2,0)*CFrame.Angles(math.rad(90),0,0),vt(2.25,0.1,2.25),0.01,0.01,0.01,keptcolor,keptcolor.Color)
+RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-5)),.3)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(30),math.rad(0)),.3)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(-60)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(30)),.3)
+RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*angles(math.rad(-20),math.rad(0),math.rad(10)),.3)
+LW.C0=clerp(LW.C0,cf(-1.15,0.5,-0.5)*angles(math.rad(90),math.rad(0),math.rad(60)),.3)
+end
+CFuncs["Sound"].Create("rbxassetid://763755889", root, 2.5,1.1)
+for i = 0,1,0.6 do
+swait()
+sphere2(8,"Add",larm.CFrame*CFrame.new(0,-2,0)*CFrame.Angles(math.rad(90),0,0),vt(2.25,0.1,2.25),0.01,0.01,0.01,keptcolor,keptcolor.Color)
+slash(math.random(15,30)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-5,5)),math.rad(math.random(-5,5))),vt(0.05,0.01,0.05),math.random(25,75)/250,BrickColor.new("White"))
+RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-5)),.6)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(30),math.rad(0)),.6)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(0)),.6)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(30)),.6)
+RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*angles(math.rad(-20),math.rad(0),math.rad(10)),.6)
+LW.C0=clerp(LW.C0,cf(-1.15,0.5,-0.5)*angles(math.rad(90),math.rad(0),math.rad(60)),.6)
+end
+for i = 0,1,0.6 do
+swait()
+sphere2(8,"Add",larm.CFrame*CFrame.new(0,-2,0)*CFrame.Angles(math.rad(90),0,0),vt(2.25,0.1,2.25),0.01,0.01,0.01,keptcolor,keptcolor.Color)
+slash(math.random(15,30)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-5,5)),math.rad(math.random(-5,5))),vt(0.05,0.01,0.05),math.random(25,75)/250,BrickColor.new("White"))
+RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-5)),.6)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(30),math.rad(0)),.6)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(90)),.6)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(30)),.6)
+RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*angles(math.rad(-20),math.rad(0),math.rad(10)),.6)
+LW.C0=clerp(LW.C0,cf(-1.15,0.5,-0.5)*angles(math.rad(90),math.rad(0),math.rad(60)),.6)
+end
+for i = 0,1,0.6 do
+swait()
+sphere2(8,"Add",larm.CFrame*CFrame.new(0,-2,0)*CFrame.Angles(math.rad(90),0,0),vt(2.25,0.1,2.25),0.01,0.01,0.01,keptcolor,keptcolor.Color)
+slash(math.random(15,30)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-5,5)),math.rad(math.random(-5,5))),vt(0.05,0.01,0.05),math.random(25,75)/250,BrickColor.new("White"))
+RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-5)),.6)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(30),math.rad(0)),.6)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(180)),.6)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(30)),.6)
+RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*angles(math.rad(-20),math.rad(0),math.rad(10)),.6)
+LW.C0=clerp(LW.C0,cf(-1.15,0.5,-0.5)*angles(math.rad(90),math.rad(0),math.rad(60)),.6)
+end
+for i = 0,1,0.6 do
+swait()
+sphere2(8,"Add",larm.CFrame*CFrame.new(0,-2,0)*CFrame.Angles(math.rad(90),0,0),vt(2.25,0.1,2.25),0.01,0.01,0.01,keptcolor,keptcolor.Color)
+slash(math.random(15,30)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-5,5)),math.rad(math.random(-5,5))),vt(0.05,0.01,0.05),math.random(25,75)/250,BrickColor.new("White"))
+RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(-5)),.6)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(30),math.rad(0)),.6)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(270)),.6)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(30)),.6)
+RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*angles(math.rad(-20),math.rad(0),math.rad(10)),.6)
+LW.C0=clerp(LW.C0,cf(-1.15,0.5,-0.5)*angles(math.rad(90),math.rad(0),math.rad(60)),.6)
+end
+local rot = 15
+for i = 0, 2 do
+local dis = CreateParta(char,0.5,1,"Neon",BrickColor.new("Toothpaste"))
+CFuncs["EchoSound"].Create("rbxassetid://763718160", dis, 3, 1.1,0,10,0.15,0.5,1)
+dis.CFrame = root.CFrame*CFrame.new(0,2,-3)
+CreateMesh(dis,"Sphere",10,1,10)
+local at1 = Instance.new("Attachment",dis)
+at1.Position = vt(-5,0,0)
+local at2 = Instance.new("Attachment",dis)
+at2.Position = vt(5,0,0)
+local trl = Instance.new('Trail',wed)
+trl.Attachment0 = at1
+trl.Attachment1 = at2
+trl.Texture = "rbxassetid://1049219073"
+trl.LightEmission = 1
+trl.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0),NumberSequenceKeypoint.new(1, 1)})
+trl.Color = ColorSequence.new(dis.Color)
+trl.Lifetime = 0.6
+local a = Instance.new("Part",workspace)
+	a.Name = "Direction"	
+	a.Anchored = true
+	a.BrickColor = bc("Bright red")
+a.Material = "Neon"
+a.Transparency = 1
+	a.CanCollide = false
+	local ray = Ray.new(
+	    dis.CFrame.p,                           -- origin
+	    (Mouse.Hit.p - dis.CFrame.p).unit * 500 -- direction
+	) 
+	local ignore = dis
+	local hit, position, normal = workspace:FindPartOnRay(ray, ignore)
+	a.BottomSurface = 10
+	a.TopSurface = 10
+	local distance = (dis.CFrame.p - position).magnitude
+	a.Size = Vector3.new(0.1, 0.1, 0.1)
+	a.CFrame = CFrame.new(dis.CFrame.p, position) * CFrame.new(0, 0, 0)
+dis.CFrame = a.CFrame
+dis.CFrame = dis.CFrame*CFrame.Angles(0,math.rad(rot),0)
+a:Destroy()
+local bv = Instance.new("BodyVelocity")
+bv.maxForce = Vector3.new(1e9, 1e9, 1e9)
+bv.velocity = dis.CFrame.lookVector*250
+bv.Parent = dis
+game:GetService("Debris"):AddItem(dis, 5)
+local hitted = false
+coroutine.resume(coroutine.create(function()
+dis.Touched:connect(function(hit) 
+	if hitted == false and hit.Parent ~= char then
+	hitted = true
+	CFuncs["EchoSound"].Create("rbxassetid://782200047", dis, 7, 1.1,0,10,0.15,0.5,1)
+	MagniDamage(dis, 30, 82,34575, 0, "Normal")
+	sphere2(8,"Add",dis.CFrame,vt(10,1,10),1,0.1,1,keptcolor,keptcolor.Color)
+	sphere2(4,"Add",dis.CFrame,vt(1,1,1),0.5,0.5,0.5,keptcolor,keptcolor.Color)
+	sphere2(3,"Add",dis.CFrame,vt(1,1,1),0.5,0.5,0.5,BrickColor.new("White"),Color3.new(1,1,1))
+	coroutine.resume(coroutine.create(function()
+		for i = 0, 9 do
+local disr = CreateParta(char,1,1,"Neon",keptcolor)
+disr.CFrame = dis.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360)))
+local at1 = Instance.new("Attachment",disr)
+at1.Position = vt(-2,0,0)
+local at2 = Instance.new("Attachment",disr)
+at2.Position = vt(2,0,0)
+local trl = Instance.new('Trail',disr)
+trl.Attachment0 = at1
+trl.FaceCamera = true
+trl.Attachment1 = at2
+trl.Texture = "rbxassetid://2342682798"
+trl.LightEmission = 1
+trl.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0),NumberSequenceKeypoint.new(1, 1)})
+trl.Color = ColorSequence.new(Color3.new(0.3,1,1))
+trl.Lifetime = 0.5
+local bv = Instance.new("BodyVelocity")
+bv.maxForce = Vector3.new(1e9, 1e9, 1e9)
+bv.velocity = disr.CFrame.lookVector*math.random(50,200)
+bv.Parent = disr
+local val = 0
+coroutine.resume(coroutine.create(function()
+	swait(30)
+	for i = 0, 9 do
+		swait()
+		val = val + 0.1
+		trl.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, val),NumberSequenceKeypoint.new(1, 1)})
+	end
+game:GetService("Debris"):AddItem(disr, 3)
+end))
+end
+local eff = Instance.new("ParticleEmitter",dis)
+eff.Texture = "rbxassetid://2273224484"
+eff.LightEmission = 1
+eff.Color = ColorSequence.new(Color3.new(0.3,1,1))
+eff.Rate = 500000
+eff.Lifetime = NumberRange.new(0.5,2)
+eff.Size = NumberSequence.new({NumberSequenceKeypoint.new(0,20,0),NumberSequenceKeypoint.new(0.2,2,0),NumberSequenceKeypoint.new(0.8,2,0),NumberSequenceKeypoint.new(1,0,0)})
+eff.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(0.1,0,0),NumberSequenceKeypoint.new(0.8,0,0),NumberSequenceKeypoint.new(1,1,0)})
+eff.Speed = NumberRange.new(20,250)
+eff.Drag = 5
+eff.Rotation = NumberRange.new(-500,500)
+eff.VelocitySpread = 9000
+eff.RotSpeed = NumberRange.new(-50,50)
+wait(0.25)
+eff.Enabled = false
+end))
+	for i = 0, 9 do
+		slash(math.random(10,20)/10,5,true,"Round","Add","Out",dis.CFrame*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-5,5)),math.rad(math.random(-5,5))),vt(0.01,0.01,0.01),math.random(100,200)/250,BrickColor.new("White"))
+	end
+for i = 0, 19 do
+--
+end
+coroutine.resume(coroutine.create(function()
+for i = 0, 19 do
+swait()
+hum.CameraOffset = vt(math.random(-10,10)/70,math.random(-10,10)/70,math.random(-10,10)/70)
+end
+hum.CameraOffset = vt(0,0,0)
+end))
+dis.Anchored = true
+dis.Transparency = 1
+wait(8)
+dis:Destroy()
+end
+end)
+end))
+rot = rot - 15
+end
+for i = 0,2,0.1 do
+swait()
+RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-2.5),math.rad(-30),math.rad(0)),.3)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2.5),math.rad(0),math.rad(5)),.3)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(60)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(10),math.rad(0),math.rad(-50)),.3)
+RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*angles(math.rad(-20),math.rad(0),math.rad(10)),.3)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*angles(math.rad(90),math.rad(0),math.rad(-60)),.3)
+end
+attack = false
+hum.WalkSpeed = storehumanoidWS
+end
+
+function RapidBurst()
+attack = true
+hum.WalkSpeed = 0
+CFuncs["Sound"].Create("rbxassetid://1368598393", char, 2.5, 0.5)
+CFuncs["Sound"].Create("rbxassetid://1368598393", root, 10, 0.5)
+CFuncs["EchoSound"].Create("rbxassetid://1718412034", char, 4, 1,0,10,0.15,0.5,1)
+bosschatfunc("MORRAAA!",MAINRUINCOLOR.Color,2)
+local keptcolor = MAINRUINCOLOR
+for i = 0,8,0.1 do
+swait()
+hum.CameraOffset = vt(math.random(-10,10)/100,math.random(-10,10)/100,math.random(-10,10)/100)
+slash(math.random(25,50)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,25,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(2,0.01,2),-2,BrickColor.random())
+block(10,"Add",root.CFrame*CFrame.new(0,25,0),vt(0,0,0),0.5,0.5,0.5,BrickColor.random(),BrickColor.random().Color)
+RH.C0=clerp(RH.C0,cf(1,-1 - 0.05 * math.cos(sine / 32),0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(-15 - 2 * math.cos(sine / 32))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.05 * math.cos(sine / 32),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(15 + 2 * math.cos(sine / 32))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0.15 + 0.02 * math.cos(sine / 32),-0.1 + 0.05 * math.cos(sine / 32))*angles(math.rad(-15 - 2 * math.cos(sine / 32)),math.rad(0),math.rad(0)),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-25 - 2 * math.cos(sine / 37)),math.rad(0 + 1 * math.cos(sine / 58)),math.rad(0 + 2 * math.cos(sine / 53))),.1)
+RW.C0=clerp(RW.C0,cf(1.35,1 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(165 + 5 * math.cos(sine / 74)),math.rad(1 - 3 * math.cos(sine / 53)),math.rad(-10 + 3 * math.cos(sine / 45))),.1)
+LW.C0=clerp(LW.C0,cf(-1.35,1 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(165 - 3 * math.cos(sine / 73)),math.rad(2 - 1 * math.cos(sine / 55)),math.rad(13 - 3 * math.cos(sine / 45))),.1)
+end
+for i = 0, 99 do
+local dis = CreateParta(char,1,1,"Neon",MAINRUINCOLOR)
+dis.CFrame = root.CFrame*CFrame.new(math.random(-5,5),math.random(-5,5),math.random(-5,5))*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360)))
+local at1 = Instance.new("Attachment",dis)
+at1.Position = vt(-25000,0,0)
+local at2 = Instance.new("Attachment",dis)
+at2.Position = vt(25000,0,0)
+local trl = Instance.new('Trail',dis)
+trl.Attachment0 = at1
+trl.FaceCamera = true
+trl.Attachment1 = at2
+trl.Texture = "rbxassetid://1049219073"
+trl.LightEmission = 1
+trl.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0),NumberSequenceKeypoint.new(1, 1)})
+trl.Color = ColorSequence.new(BrickColor.random().Color)
+trl.Lifetime = 5
+local bv = Instance.new("BodyVelocity")
+bv.maxForce = Vector3.new(1e9, 1e9, 1e9)
+bv.velocity = dis.CFrame.lookVector*math.random(500,2500)
+bv.Parent = dis
+game:GetService("Debris"):AddItem(dis, 5)
+end
+symbolizeBlink(root,0,2109052855,MAINRUINCOLOR.Color,125,0,0,0,root,false,0,1)
+symbolizeBlink(root,0,2109052855,MAINRUINCOLOR.Color,125,0,0,0,root,false,0,1.5)
+symbolizeBlink(root,0,2109052855,MAINRUINCOLOR.Color,125,0,0,0,root,false,0,3)
+sphere2(2,"Add",root.CFrame,vt(1,1,1),1,1,1,BrickColor.random(),BrickColor.random().Color)
+sphere2(2,"Add",root.CFrame,vt(1,1,1),2,2,2,BrickColor.random(),BrickColor.random().Color)
+sphere2(2,"Add",root.CFrame,vt(1,1,1),4,4,4,BrickColor.random(),BrickColor.random().Color)
+sphere2(2,"Add",root.CFrame,vt(1,1,1),8,8,8,BrickColor.random(),BrickColor.random().Color)
+CFuncs["Sound"].Create("rbxassetid://1841058541", root, 10,1)
+CFuncs["Sound"].Create("rbxassetid://2095993595", char, 5,0.8)
+CFuncs["Sound"].Create("rbxassetid://1841058541", char, 5,1)
+hum.CameraOffset = vt(0,0,0)
+for i = 0, 24 do
+slash(math.random(10,30)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.01,0.01,0.01),math.random(500,1500)/250,BrickColor.random())
+end
+local distam = 0
+coroutine.resume(coroutine.create(function()
+for i = 0, 99 do
+	wait()
+distam = distam + 1
+local xa = CreateParta(char,1,1,"SmoothPlastic",BrickColor.random())
+xa.Anchored = true
+xa.CFrame = root.CFrame*CFrame.new(math.random(-distam,distam),math.random(-distam,distam),math.random(-distam,distam))
+game:GetService("Debris"):AddItem(xa, 5)
+for i = 0, 4 do
+slash(math.random(25,50)/10,5,true,"Round","Add","Out",xa.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.01,0.01,0.01),math.random(200,500)/250,BrickColor.random())
+end
+coroutine.resume(coroutine.create(function()
+local eff = Instance.new("ParticleEmitter",xa)
+eff.Texture = "rbxassetid://2273224484"
+eff.LightEmission = 1
+eff.Color = ColorSequence.new(BrickColor.random().Color)
+eff.Rate = 500000
+eff.Lifetime = NumberRange.new(1,3)
+eff.Size = NumberSequence.new({NumberSequenceKeypoint.new(0,30,0),NumberSequenceKeypoint.new(0.2,5,0),NumberSequenceKeypoint.new(0.8,5,0),NumberSequenceKeypoint.new(1,0,0)})
+eff.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(0.1,0,0),NumberSequenceKeypoint.new(0.8,0,0),NumberSequenceKeypoint.new(1,1,0)})
+eff.Speed = NumberRange.new(50,500)
+eff.Drag = 5
+eff.Rotation = NumberRange.new(-500,500)
+eff.VelocitySpread = 9000
+eff.RotSpeed = NumberRange.new(-50,50)
+wait(0.25)
+eff.Enabled = false
+end))
+coroutine.resume(coroutine.create(function()
+for i = 0, 19 do
+swait()
+hum.CameraOffset = vt(math.random(-10,10)/10,math.random(-10,10)/10,math.random(-10,10)/10)
+end
+hum.CameraOffset = vt(0,0,0)
+end))
+CFuncs["Sound"].Create("rbxassetid://675172759", xa, 7,math.random(100,200)/200)
+sphere2(5,"Add",xa.CFrame,vt(1,1,1),1,1,1,BrickColor.random(),BrickColor.random().Color)
+sphere2(5,"Add",xa.CFrame,vt(1,1,1),2,2,2,BrickColor.random(),BrickColor.random().Color)
+MagniDamage(xa, 60, 9999,99999, 0, "Normal")
+end
+end))
+attack = false
+hum.WalkSpeed = storehumanoidWS
+end
+
+
+function FallenOrbs()
+attack = true
+hum.WalkSpeed = 2
+local keptcolor = MAINRUINCOLOR
+CFuncs["EchoSound"].Create("rbxassetid://1448033299", char, 1.5, 1,0,10,0.15,0.5,1)
+CFuncs["EchoSound"].Create("rbxassetid://1448033299", root, 10, 1,0,10,0.15,0.5,1)
+local radm = math.random(1,3)
+if radm == 1 then
+bosschatfunc("ThISSO NAO VAI SER FACIL PRA VOÇE HAHAHAAHAHA.",MAINRUINCOLOR.Color,1)
+elseif radm == 2 then
+bosschatfunc("esqueceu disso??",MAINRUINCOLOR.Color,1)
+elseif radm == 3 then
+bosschatfunc("AVISO!",MAINRUINCOLOR.Color,1)
+end
+coroutine.resume(coroutine.create(function()
+for i = 0, 29 do
+swait(2)
+local dis = CreateParta(char,0.5,1,"Neon",MAINRUINCOLOR)
+dis.Anchored = true
+CFuncs["Sound"].Create("rbxassetid://137463716", dis, 2.5,1.5)
+dis.CFrame = root.CFrame*CFrame.new(math.random(-35,35),math.random(5,35),math.random(-35,35))
+CreateMesh(dis,"Sphere",2,2,2)
+sphere2(5,"Add",dis.CFrame,vt(1,1,1),0.1,0.1,0.1,keptcolor,keptcolor.Color)
+slash(math.random(10,20)/10,5,true,"Round","Add","Out",dis.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.01,0.01,0.01),math.random(10,50)/250,BrickColor.new("White"))
+coroutine.resume(coroutine.create(function()
+wait(0.5)
+dis.Anchored = false
+CFuncs["EchoSound"].Create("rbxassetid://1602800656", dis, 5, 1,0,2,0.15,0.1,1)
+local at1 = Instance.new("Attachment",dis)
+at1.Position = vt(-1,0,0)
+local at2 = Instance.new("Attachment",dis)
+at2.Position = vt(1,0,0)
+local trl = Instance.new('Trail',dis)
+trl.Attachment0 = at1
+trl.FaceCamera = true
+trl.Attachment1 = at2
+trl.Texture = "rbxassetid://1049219073"
+trl.LightEmission = 1
+trl.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0),NumberSequenceKeypoint.new(1, 1)})
+trl.Color = ColorSequence.new(dis.Color)
+trl.Lifetime = 0.6
+local a = Instance.new("Part",workspace)
+	a.Name = "Direction"	
+	a.Anchored = true
+	a.BrickColor = bc("Bright red")
+a.Material = "Neon"
+a.Transparency = 1
+	a.CanCollide = false
+	local ray = Ray.new(
+	    dis.CFrame.p,                           -- origin
+	    (Mouse.Hit.p - dis.CFrame.p).unit * 500 -- direction
+	) 
+	local ignore = dis
+	local hit, position, normal = workspace:FindPartOnRay(ray, ignore)
+	a.BottomSurface = 10
+	a.TopSurface = 10
+	local distance = (dis.CFrame.p - position).magnitude
+	a.Size = Vector3.new(0.1, 0.1, 0.1)
+	a.CFrame = CFrame.new(dis.CFrame.p, position) * CFrame.new(0, 0, 0)
+dis.CFrame = a.CFrame
+a:Destroy()
+local bv = Instance.new("BodyVelocity")
+bv.maxForce = Vector3.new(1e9, 1e9, 1e9)
+bv.velocity = dis.CFrame.lookVector*500
+bv.Parent = dis
+game:GetService("Debris"):AddItem(dis, 5)
+local hitted = false
+coroutine.resume(coroutine.create(function()
+dis.Touched:connect(function(hit) 
+	if hitted == false and hit.Parent ~= char then
+	hitted = true
+	CFuncs["EchoSound"].Create("rbxassetid://675172759", dis, 2.5, 0.8,0,10,0.15,0.5,1)
+	MagniDamage(dis, 60, 25456,124672, 0, "Normal")
+	sphere2(1,"Add",dis.CFrame,vt(1,1,1),1,1,1,keptcolor,keptcolor.Color)
+	sphere2(8,"Add",dis.CFrame,vt(1,1,1),1.25,1.25,1.25,BrickColor.new("White"),Color3.new(1,1,1))
+	coroutine.resume(coroutine.create(function()
+for i = 0, 4 do
+local disr = CreateParta(char,1,1,"Neon",keptcolor)
+disr.CFrame = dis.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360)))
+local at1 = Instance.new("Attachment",disr)
+at1.Position = vt(-10,0,0)
+local at2 = Instance.new("Attachment",disr)
+at2.Position = vt(10,0,0)
+local trl = Instance.new('Trail',disr)
+trl.Attachment0 = at1
+trl.FaceCamera = true
+trl.Attachment1 = at2
+trl.Texture = "rbxassetid://2342682798"
+trl.LightEmission = 1
+trl.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0),NumberSequenceKeypoint.new(1, 1)})
+trl.Color = ColorSequence.new(disr.Color)
+trl.Lifetime = 0.5
+local bv = Instance.new("BodyVelocity")
+bv.maxForce = Vector3.new(1e9, 1e9, 1e9)
+bv.velocity = disr.CFrame.lookVector*math.random(125,250)
+bv.Parent = disr
+local val = 0
+coroutine.resume(coroutine.create(function()
+	swait(30)
+	for i = 0, 9 do
+		swait()
+		val = val + 0.1
+		trl.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, val),NumberSequenceKeypoint.new(1, 1)})
+	end
+game:GetService("Debris"):AddItem(disr, 3)
+end))
+end
+local eff = Instance.new("ParticleEmitter",dis)
+eff.Texture = "rbxassetid://2273224484"
+eff.LightEmission = 1
+eff.Color = ColorSequence.new(dis.Color)
+eff.Rate = 500000
+eff.Lifetime = NumberRange.new(0.5,2)
+eff.Size = NumberSequence.new({NumberSequenceKeypoint.new(0,20,0),NumberSequenceKeypoint.new(0.2,2,0),NumberSequenceKeypoint.new(0.8,2,0),NumberSequenceKeypoint.new(1,0,0)})
+eff.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(0.1,0,0),NumberSequenceKeypoint.new(0.8,0,0),NumberSequenceKeypoint.new(1,1,0)})
+eff.Speed = NumberRange.new(20,250)
+eff.Drag = 5
+eff.Rotation = NumberRange.new(-500,500)
+eff.VelocitySpread = 9000
+eff.RotSpeed = NumberRange.new(-50,50)
+wait(0.5)
+eff.Enabled = false
+end))
+	for i = 0, 4 do
+		slash(math.random(20,50)/10,5,true,"Round","Add","Out",dis.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.01,0.01,0.01),math.random(100,200)/250,BrickColor.new("White"))
+	end
+coroutine.resume(coroutine.create(function()
+for i = 0, 19 do
+swait()
+hum.CameraOffset = vt(math.random(-10,10)/70,math.random(-10,10)/70,math.random(-10,10)/70)
+end
+hum.CameraOffset = vt(0,0,0)
+end))
+dis.Anchored = true
+dis.Transparency = 1
+wait(8)
+dis:Destroy()
+end
+end)
+end))
+end))
+end
+end))
+for i = 0,9,0.1 do
+swait()
+sphere2(8,"Add",rarm.CFrame*CFrame.new(0,-1,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(1,1,1),-0.01,0.05,-0.01,MAINRUINCOLOR,MAINRUINCOLOR.Color)
+RH.C0=clerp(RH.C0,cf(1,-0.4,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(-10 - 2 * math.cos(sine / 32))),.3)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(10 + 2 * math.cos(sine / 32))),.3)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0 + 0.02 * math.cos(sine / 32),1 + 0.15 * math.cos(sine / 32))*angles(math.rad(0 - 2 * math.cos(sine / 32)),math.rad(0),math.rad(90)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(15 - 2 * math.cos(sine / 37)),math.rad(-15 + 1 * math.cos(sine / 58)),math.rad(-90 + 2 * math.cos(sine / 53))),.3)
+RW.C0=clerp(RW.C0,cf(1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(90 + 6 * math.cos(sine / 72)),math.rad(3 - 2 * math.cos(sine / 58)),math.rad(90 + 2 * math.cos(sine / 45))),.3)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(8 - 7 * math.cos(sine / 66)),math.rad(4 - 3 * math.cos(sine / 59)),math.rad(-9 - 4 * math.cos(sine / 45))),.3)
+end
+attack = false
+hum.WalkSpeed = storehumanoidWS
+end
+
+function EquinoxOrbs()
+hum.WalkSpeed = 0
+attack = true
+for i = 0,1,0.1 do
+swait()
+	RH.C0=clerp(RH.C0,cf(1,-0.5,-0.6)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(1.5),math.rad(0),math.rad(-20)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(1),math.rad(0),math.rad(20)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.5,0.5)*angles(math.rad(90),math.rad(0),math.rad(0)),.2)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-17),math.rad(0),math.rad(0)),.2)
+RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*angles(math.rad(0),math.rad(5),math.rad(40)),.3)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*angles(math.rad(0),math.rad(-5),math.rad(-40)),.3)
+end
+sphere2(5,"Add",root.CFrame,vt(1,1,1),1.5,1.5,1.5,MAINRUINCOLOR)
+sphere2(5,"Add",root.CFrame,vt(1,1,1),1,1,1,MAINRUINCOLOR)
+for i = 0, 24 do
+		slash(math.random(10,50)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.Angles(math.rad(90),math.rad(math.random(-360,360)),math.rad(0)),vt(0.01,0.01,0.01),math.random(100,400)/250,BrickColor.new("White"))
+end
+CFuncs["Sound"].Create("rbxassetid://763716870", root, 8,1)
+CFuncs["Sound"].Create("rbxassetid://782353443", root, 10,0.8)
+CFuncs["Sound"].Create("rbxassetid://782225570", root, 9,0.5)
+CFuncs["Sound"].Create("rbxassetid://763717569", root, 8,0.9)
+for i = 0,4,0.1 do
+swait()
+root.CFrame = root.CFrame + root.CFrame.lookVector*7.5
+local dis = CreateParta(char,0.25,1,"Neon",MAINRUINCOLOR)
+CreateMesh(dis,"Sphere",1,1,1)
+dis.Anchored = true
+dis.CFrame = larm.CFrame*CFrame.new(0,-3,0)
+local dis2 = CreateParta(char,0.25,1,"Neon",BrickColor.new("Really black"))
+CreateMesh(dis2,"Sphere",1,1,1)
+dis2.Anchored = true
+dis2.CFrame = rarm.CFrame*CFrame.new(0,-3,0)
+sphere2(5,"Add",dis.CFrame,vt(1,1,1),0.1,0.1,0.1,dis.BrickColor,dis.Color)
+sphere2(5,"Add",dis2.CFrame,vt(1,1,1),0.1,0.1,0.1,dis2.BrickColor,dis2.Color)
+coroutine.resume(coroutine.create(function()
+	swait(60)
+	dis.Transparency = 1
+	dis2.Transparency = 1
+coroutine.resume(coroutine.create(function()
+for i = 0, 19 do
+swait()
+hum.CameraOffset = vt(math.random(-10,10)/40,math.random(-10,10)/40,math.random(-10,10)/40)
+end
+hum.CameraOffset = vt(0,0,0)
+end))
+coroutine.resume(coroutine.create(function()
+local eff = Instance.new("ParticleEmitter",dis)
+eff.Texture = "rbxassetid://2273224484"
+eff.LightEmission = 1
+eff.Color = ColorSequence.new(dis.Color)
+eff.Rate = 500000
+eff.Lifetime = NumberRange.new(0.5,2)
+eff.Size = NumberSequence.new({NumberSequenceKeypoint.new(0,20,0),NumberSequenceKeypoint.new(0.2,2,0),NumberSequenceKeypoint.new(0.8,2,0),NumberSequenceKeypoint.new(1,0,0)})
+eff.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0,1,0),NumberSequenceKeypoint.new(0.1,0,0),NumberSequenceKeypoint.new(0.8,0,0),NumberSequenceKeypoint.new(1,1,0)})
+eff.Speed = NumberRange.new(50,450)
+eff.Drag = 5
+eff.Rotation = NumberRange.new(-500,500)
+eff.VelocitySpread = 9000
+eff.RotSpeed = NumberRange.new(-50,50)
+local eff2 = eff:Clone()
+eff2.Parent = dis2
+eff2.LightEmission = 0
+eff2.Color = ColorSequence.new(dis2.Color)
+wait(0.25)
+eff.Enabled = false
+eff2.Enabled = false
+end))
+MagniDamage(dis, 55, 89,219788936, 0, "Normal")
+MagniDamage(dis2, 55, 89,219788936, 0, "Normal")
+	CFuncs["Sound"].Create("rbxassetid://782353117", dis, 1,0.75)
+	CFuncs["Sound"].Create("rbxassetid://782353117", dis2, 1,0.75)
+	CFuncs["Sound"].Create("rbxassetid://1666361078", dis, 1,1.25)
+	CFuncs["Sound"].Create("rbxassetid://1666361078", dis2, 1,1.25)
+	CFuncs["Sound"].Create("rbxassetid://782353443", dis, 2,1.15)
+	CFuncs["Sound"].Create("rbxassetid://782353443", dis2, 2,1.15)
+	sphere2(3,"Add",dis.CFrame,vt(1,1,1),0.8,0.8,0.8,dis.BrickColor,dis.Color)
+	sphere2(3,"Add",dis2.CFrame,vt(1,1,1),0.8,0.8,0.8,dis2.BrickColor,dis2.Color)
+end))
+game:GetService("Debris"):AddItem(dis, 5)
+game:GetService("Debris"):AddItem(dis2, 5)
+RH.C0=clerp(RH.C0,cf(1,-0.5,-0.6)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(1.5),math.rad(0),math.rad(-20)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(1),math.rad(0),math.rad(20)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.5,0.5)*angles(math.rad(90),math.rad(0),math.rad(0)),.2)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-17),math.rad(0),math.rad(0)),.2)
+RW.C0=clerp(RW.C0,cf(1.4,1.5,0)*angles(math.rad(0),math.rad(5),math.rad(210)),.1)
+LW.C0=clerp(LW.C0,cf(-1.4,1.5,0)*angles(math.rad(0),math.rad(-5),math.rad(-210)),.1)
+end
+attack = false
+hum.WalkSpeed = storehumanoidWS
+end
+function FallenDEMISE()
+attack = true
+hum.WalkSpeed = 0
+local keptcolor = MAINRUINCOLOR
+bosschatfunc("TODA SUA EXISTENCIA JA ERA.",MAINRUINCOLOR.Color,3)
+CFuncs["Sound"].Create("rbxassetid://289315275", char, 2.5,0.75)
+CFuncs["Sound"].Create("rbxassetid://136007472", char, 2,0.5)
+for i = 0, 15, 0.1 do
+swait()
+local dis = CreateParta(char,1,1,"Neon",MAINRUINCOLOR)
+dis.CFrame = root.CFrame*CFrame.new(math.random(-5,5),math.random(-5,5),math.random(-5,5))*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360)))
+local at1 = Instance.new("Attachment",dis)
+at1.Position = vt(-25000,0,0)
+local at2 = Instance.new("Attachment",dis)
+at2.Position = vt(25000,0,0)
+local trl = Instance.new('Trail',dis)
+trl.Attachment0 = at1
+trl.FaceCamera = true
+trl.Attachment1 = at2
+trl.Texture = "rbxassetid://1049219073"
+trl.LightEmission = 1
+trl.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0),NumberSequenceKeypoint.new(1, 1)})
+trl.Color = ColorSequence.new(dis.Color)
+trl.Lifetime = 5
+local bv = Instance.new("BodyVelocity")
+bv.maxForce = Vector3.new(1e9, 1e9, 1e9)
+bv.velocity = dis.CFrame.lookVector*math.random(500,2500)
+bv.Parent = dis
+game:GetService("Debris"):AddItem(dis, 1)
+sphere2(15,"Add",root.CFrame,vt(8,8,8),2,2,2,MAINRUINCOLOR)
+slash(math.random(30,150)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-360,360)),math.rad(math.random(-5,5))),vt(1,0.01,1),math.random(100,500)/250,BrickColor.new("Toothpaste"))
+slash(math.random(30,150)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-360,360)),math.rad(math.random(-5,5))),vt(1,0.01,1),math.random(100,500)/250,BrickColor.new("Deep orange"))
+RH.C0=clerp(RH.C0,cf(1,-0.35,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-1),math.rad(0),math.rad(-35)),.1)
+LH.C0=clerp(LH.C0,cf(-1,-0.45,-0.5)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-1),math.rad(0),math.rad(35)),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(5),math.rad(0),math.rad(0)),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(55),math.rad(0),math.rad(0)),.1)
+RW.C0=clerp(RW.C0,cf(1.15,0.5,-0.5)*angles(math.rad(92),math.rad(0),math.rad(-67)),.1)
+LW.C0=clerp(LW.C0,cf(-1.15,0.5,-0.5)*angles(math.rad(90),math.rad(0),math.rad(68)),.1)
+end
+CFuncs["Sound"].Create("rbxassetid://294188875", char, 10,1)
+for i = 0, 30, 0.1 do
+swait()
+coroutine.resume(coroutine.create(function()
+for i, v in pairs(FindNearestHead(root.CFrame.p, 10000000)) do
+if v:FindFirstChild('Head') then
+dmg(v)
+end
+end
+end))
+local dis = CreateParta(char,1,1,"Neon",MAINRUINCOLOR)
+dis.CFrame = root.CFrame*CFrame.new(math.random(-5,5),math.random(-5,5),math.random(-5,5))*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360)))
+local at1 = Instance.new("Attachment",dis)
+at1.Position = vt(-50000,0,0)
+local at2 = Instance.new("Attachment",dis)
+at2.Position = vt(50000,0,0)
+local trl = Instance.new('Trail',dis)
+trl.Attachment0 = at1
+trl.FaceCamera = true
+trl.Attachment1 = at2
+trl.Texture = "rbxassetid://1049219073"
+trl.LightEmission = 1
+trl.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0),NumberSequenceKeypoint.new(1, 1)})
+trl.Color = ColorSequence.new(dis.Color)
+trl.Lifetime = 10
+local bv = Instance.new("BodyVelocity")
+bv.maxForce = Vector3.new(1e9, 1e9, 1e9)
+bv.velocity = dis.CFrame.lookVector*math.random(1500,10000)
+bv.Parent = dis
+game:GetService("Debris"):AddItem(dis, math.random(1,4))
+sphere2(15,"Add",root.CFrame,vt(8,80000,8),5,1,5,MAINRUINCOLOR)
+sphere2(15,"Add",root.CFrame,vt(8,8,8),8,8,8,MAINRUINCOLOR)
+sphere2(2,"Add",root.CFrame*CFrame.new(math.random(-2000,2000),math.random(-2000,2000),math.random(-2000,2000)),vt(0,0,0),5,5,5,BrickColor.new("Deep orange"))
+sphere2(2,"Add",root.CFrame*CFrame.new(math.random(-2000,2000),math.random(-2000,2000),math.random(-2000,2000)),vt(0,0,0),5,5,5,BrickColor.new("Toothpaste"))
+slash(math.random(50,100)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(5,0.01,5),math.random(500,5000)/250,BrickColor.new("Deep orange"))
+slash(math.random(50,100)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(5,0.01,5),math.random(500,5000)/250,BrickColor.new("Toothpaste"))
+for i = 0, 2 do
+slash(math.random(50,100)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,math.random(-3,1000),0)*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-360,360)),math.rad(math.random(-5,5))),vt(2,0.01,2),math.random(250,750)/250,MAINRUINCOLOR)
+end
+RH.C0=clerp(RH.C0,cf(1,-0.35,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-1),math.rad(0),math.rad(-35)),.1)
+LH.C0=clerp(LH.C0,cf(-1,-0.45,-0.5)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-1),math.rad(0),math.rad(35)),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(5),math.rad(0),math.rad(0)),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(55),math.rad(0),math.rad(0)),.1)
+RW.C0=clerp(RW.C0,cf(1.15,0.5,-0.5)*angles(math.rad(92),math.rad(0),math.rad(-67)),.1)
+LW.C0=clerp(LW.C0,cf(-1.15,0.5,-0.5)*angles(math.rad(90),math.rad(0),math.rad(68)),.1)
+end
+attack = false
+hum.WalkSpeed = storehumanoidWS
+end
+-------------------------------------
+
+Humanoid.Animator.Parent = nil
+
+-------------------------------------
+
+local attacktype = 1
+Mouse.Button1Down:connect(function()
+  if attack == false and attacktype == 1 then
+    attacktype = 2
+    attackone()
+  elseif attack == false and attacktype == 2 then
+    attacktype = 3
+    attacktwo()
+  elseif attack == false and attacktype == 3 then
+    attacktype = 1
+    attackthree()
+  elseif attack == false and attacktype == 4 then
+    attacktype = 1
+    --attackfour()
+  end
+end)
+Mouse.KeyDown:connect(function(k)
+if k == "q" and attack == false and ModeOfGlitch ~= 1 then
+normalmog()
+ModeOfGlitch = 1
+storehumanoidWS = 16
+hum.WalkSpeed = 16
+rainbowmode = false
+chaosmode = false
+newTheme("rbxassetid://614032233",48.6,1,1.25)
+RecolorTextAndRename("LOUCO",Color3.new(0.25,0,0),Color3.new(1,0,0),"Antique")
+MAINRUINCOLOR = BrickColor.new("Really red")
+RecolorThing(MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,1,MAINRUINCOLOR,1,MAINRUINCOLOR,false)
+end
+if k == "e" and attack == false and ModeOfGlitch ~= 2 then
+ModeOfGlitch = 2
+storehumanoidWS = 16
+hum.WalkSpeed = 16
+rainbowmode = false
+chaosmode = false
+RecolorTextAndRename("PURIDADE",Color3.new(0,1,1),Color3.new(1,1,1),"Code")
+newTheme("rbxassetid://1539245059",0,1,1.25)
+MAINRUINCOLOR = BrickColor.new("Toothpaste")
+RecolorThing(MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,1,MAINRUINCOLOR,1,MAINRUINCOLOR,true)
+end
+if k == "r" and attack == false and ModeOfGlitch ~= 3 then
+               ModeOfGlitch = 3
+storehumanoidWS = 16
+hum.WalkSpeed = 16
+rainbowmode = false
+chaosmode = false
+RecolorTextAndRename("CORRUPÇAO",Color3.new(0,0,0),Color3.new(0.35,0,1),"Antique")
+newTheme("rbxassetid://1283869370",58.15,0.98,1.25)
+MAINRUINCOLOR = BrickColor.new("Royal purple")
+RecolorThing(MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,1,MAINRUINCOLOR,1,MAINRUINCOLOR,true)
+end
+if k == "t" and attack == false and ModeOfGlitch ~= 4 then
+               ModeOfGlitch = 4
+storehumanoidWS = 16
+hum.WalkSpeed = 16
+rainbowmode = false
+chaosmode = true
+RecolorTextAndRename("CHAOS",Color3.new(0,0,0),Color3.new(1,1,1),"Arcade")
+newTheme("rbxassetid://1369263130",0,1.01,1.25)
+MAINRUINCOLOR = BrickColor.new("Black")
+RecolorThing(MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,1,MAINRUINCOLOR,1,MAINRUINCOLOR,true)
+end
+if k == "y" and attack == false and ModeOfGlitch ~= 5 then
+               ModeOfGlitch = 5
+storehumanoidWS = 16
+hum.WalkSpeed = 16
+rainbowmode = false
+chaosmode = false
+RecolorTextAndRename("DIVINDADE",Color3.new(1,1,1),Color3.new(1,1,0.5),"SciFi")
+newTheme("rbxassetid://661079869",0,1.02,1.25)
+MAINRUINCOLOR = BrickColor.new("Bright yellow")
+RecolorThing(MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,1,MAINRUINCOLOR,1,MAINRUINCOLOR,true)
+end
+if k == "u" and attack == false and ModeOfGlitch ~= 6 then
+               ModeOfGlitch = 6
+storehumanoidWS = 100
+hum.WalkSpeed = 100
+rainbowmode = false
+chaosmode = false
+RecolorTextAndRename("ESCURIDAO",Color3.new(0,0,0),Color3.new(1,1,1),"Fantasy")
+newTheme("rbxassetid://1347011178",0,1.01,1.25)
+MAINRUINCOLOR = BrickColor.new("White")
+RecolorThing(MAINRUINCOLOR,BrickColor.new("Really black"),MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,1,MAINRUINCOLOR,1,MAINRUINCOLOR,true)
+end
+if k == "8" and attack == false and ModeOfGlitch ~= 8 then
+               ModeOfGlitch = 8
+storehumanoidWS = 140
+hum.WalkSpeed = 140
+rainbowmode = false
+chaosmode = false
+RecolorTextAndRename("DESTINY",Color3.new(1,1,1),BrickColor.new("Alder").Color,"Code")
+newTheme("rbxassetid://1495032271",0,1.01,1.25)
+MAINRUINCOLOR = BrickColor.new("Alder")
+RecolorThing(MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,1,MAINRUINCOLOR,1,MAINRUINCOLOR,true)
+end
+if k == "g" and attack == false and ModeOfGlitch ~= 9 then
+               ModeOfGlitch = 9
+storehumanoidWS = 150
+hum.WalkSpeed = 150
+rainbowmode = false
+chaosmode = false
+RecolorTextAndRename("PANDEMIA",Color3.new(0,1,0),Color3.new(0.8,1,0.5),"Bodoni")
+newTheme("rbxassetid://708334127",0,1.01,1.25)
+MAINRUINCOLOR = BrickColor.new("Br. yellowish green")
+RecolorThing(MAINRUINCOLOR,BrickColor.new("Lime green"),MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,1,MAINRUINCOLOR,1,MAINRUINCOLOR,true)
+end
+if k == "m" and attack == false and ModeOfGlitch == 8 and ModeOfGlitch ~= 8889 then
+               ModeOfGlitch = 8889
+storehumanoidWS = 180
+hum.WalkSpeed = 180
+rainbowmode = false
+chaosmode = false
+RecolorTextAndRename("ESPAÇO TEMPO",BrickColor.new("Alder").Color,BrickColor.new("Lilac").Color,"Antique")
+newTheme("rbxassetid://1359036559",0,1.01,1.25)
+MAINRUINCOLOR = BrickColor.new("Lilac")
+RecolorThing(MAINRUINCOLOR,BrickColor.new("Alder"),MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,1,MAINRUINCOLOR,1,MAINRUINCOLOR,true)
+end
+if k == "n" and attack == false and ModeOfGlitch == 1 and ModeOfGlitch ~= 55469696922 then
+               ModeOfGlitch = 55469696922
+storehumanoidWS = 275
+hum.WalkSpeed = 275
+rainbowmode = false
+chaosmode = false
+RecolorTextAndRename("VIROSE",Color3.new(0.25,0,0.1),BrickColor.new("Hot pink").Color,"Antique")
+newTheme("rbxassetid://582020393",0,1.005,1.25)
+MAINRUINCOLOR = BrickColor.new("Hot pink")
+RecolorThing(MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,1,MAINRUINCOLOR,1,MAINRUINCOLOR,true)
+end
+if k == "n" and attack == false and ModeOfGlitch == 2 and ModeOfGlitch ~= 4367677813 then
+               ModeOfGlitch = 4367677813
+storehumanoidWS = 225
+hum.WalkSpeed = 225
+rainbowmode = false
+chaosmode = false
+RecolorTextAndRename("LUZ",Color3.new(0.75,0.9,1),BrickColor.new("Pink").Color,"Arcade")
+newTheme("rbxassetid://363284685",0,1.01,1.25)
+MAINRUINCOLOR = BrickColor.new("Baby blue")
+RecolorThing(MAINRUINCOLOR,BrickColor.new("Pink"),MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,1,MAINRUINCOLOR,1,MAINRUINCOLOR,true)
+end
+if k == "n" and attack == false and ModeOfGlitch == 8 and ModeOfGlitch ~= 9999999921111 then
+               ModeOfGlitch = 9999999921111
+storehumanoidWS = 300
+hum.WalkSpeed = 300
+rainbowmode = false
+chaosmode = false
+RecolorTextAndRename("DESTRUIÇAO",BrickColor.new("Really black").Color,BrickColor.new("Bright bluish green").Color,"SciFi")
+newTheme("rbxassetid://643309199",0,1.01,1.25)
+MAINRUINCOLOR = BrickColor.new("Bright bluish green")
+RecolorThing(MAINRUINCOLOR,BrickColor.new("Really black"),MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,1,MAINRUINCOLOR,1,MAINRUINCOLOR,true)
+end
+if k == "n" and attack == false and ModeOfGlitch == 4 and ModeOfGlitch ~= 999999999556 then
+               ModeOfGlitch = 999999999556
+storehumanoidWS = 500
+hum.WalkSpeed = 500
+rainbowmode = false
+chaosmode = false
+RecolorTextAndRename("LOUCASO",BrickColor.new("Really black").Color,BrickColor.new("Navy blue").Color,"Code")
+newTheme("rbxassetid://719008519",0,1.02,1.25)
+MAINRUINCOLOR = BrickColor.new("Navy blue")
+RecolorThing(MAINRUINCOLOR,BrickColor.new("Really black"),MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,1,MAINRUINCOLOR,1,MAINRUINCOLOR,true)
+end
+if k == "n" and attack == false and ModeOfGlitch == 5 and ModeOfGlitch ~= 1264532489 then
+               ModeOfGlitch = 1264532489
+storehumanoidWS = 250
+hum.WalkSpeed = 250
+rainbowmode = false
+chaosmode = false
+RecolorTextAndRename("HEROI CAIDO",Color3.new(0.5,1,1),BrickColor.new("Deep orange").Color,"Antique")
+newTheme("rbxassetid://1505487022",0,1.01,1.25)
+MAINRUINCOLOR = BrickColor.new("Pastel green")
+RecolorThing(MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,MAINRUINCOLOR,1,MAINRUINCOLOR,1,MAINRUINCOLOR,true)
+end
+if k == "l" and mutedtog == false then
+mutedtog = true
+kan.Volume = 0
+elseif k == "l" and mutedtog == true then
+mutedtog = false
+kan.Volume = 1.25
+end
+if k == "p" and toggleTag == false then
+toggleTag = true
+modet.TextTransparency = 0
+modet.TextStrokeTransparency = 0
+elseif k == "p" and toggleTag == true then
+toggleTag = false
+modet.TextTransparency = 1
+modet.TextStrokeTransparency = 1
+end
+if k == "z" and attack == false and ModeOfGlitch == 1 then
+ExtinctiveHeartbreak()
+elseif k == "z" and attack == false and ModeOfGlitch == 2 then
+HeavenlyDisk()
+elseif k == "z" and attack == false and ModeOfGlitch == 3 then
+CorruptionEvent()
+elseif k == "z" and attack == false and ModeOfGlitch == 4 then
+RapidBurst()
+elseif k == "z" and attack == false and ModeOfGlitch == 5 then
+DivineLights()
+elseif k == "z" and attack == false and ModeOfGlitch == 6 then
+EquinoxOrbs()
+elseif k == "z" and attack == false and ModeOfGlitch == 1264532489 then
+FallenOrbs()
+end
+if k == "v" and attack == false and ModeOfGlitch == 1264532489 then
+FallenDEMISE()
+end
+if k == "x" and attack == false and ModeOfGlitch == 1 then
+EndGROUND()
+end
+end)
+
+--[[coroutine.resume(coroutine.create(function()
+while true do
+swait(2)
+if chaosmode == true then
+tl1.Color = ColorSequence.new(BrickColor.random().Color)
+tl2.Color = ColorSequence.new(BrickColor.random().Color)
+tl3.Color = ColorSequence.new(BrickColor.random().Color)
+RecolorTextAndRename("CHAOS",Color3.new(0,0,0),BrickColor.random().Color,"Fantasy")
+for i, v in pairs(mw1:GetChildren()) do
+if v:IsA("Part") then
+v.Transparency = 0.75
+v.BrickColor = BrickColor.random()
+v.Material = "Neon"
+end
+end
+for i, v in pairs(m2:GetChildren()) do
+if v:IsA("Part") then
+v.BrickColor = BrickColor.random()
+v.Material = "Neon"
+end
+end
+end
+end
+end))]]--
+Humanoid.Name = "STARGLITCHER"
+Humanoid.MaxHealth = math.huge
+Humanoid.Health = math.huge
+Instance.new("ForceField",char).Visible = false
+
+local bguis = Instance.new("BillboardGui",tors)
+bguis.Size = UDim2.new(25, 0, 25, 0)
+local imgca = Instance.new("ImageLabel",bguis)
+imgca.BackgroundTransparency = 1
+imgca.ImageTransparency = 1
+imgca.Size = UDim2.new(1,0,1,0)
+imgca.Image = "rbxassetid://2312119891" --997291547,521073910,2312119891
+imgca.ImageColor3 = Color3.new(0,0,0)
+
+idleanim=.4
+while true do
+if mutedtog == false then
+kan.Volume = currentVol
+elseif mutedtog == true then
+kan.Volume = 0
+end
+kan:Resume()
+if ModeOfGlitch ~= 1264532489 and ModeOfGlitch ~= 55469696922 and ModeOfGlitch ~= 4367677813 and ModeOfGlitch ~= 9999999921111 and ModeOfGlitch ~= 999999999556 then
+imgca.ImageTransparency = 1
+elseif ModeOfGlitch == 1264532489 or ModeOfGlitch == 55469696922 or ModeOfGlitch == 4367677813 or ModeOfGlitch == 9999999921111 or ModeOfGlitch == 999999999556 then
+imgca.ImageColor3 = MAINRUINCOLOR.Color
+imgca.ImageTransparency = 0 + 0.25 * math.cos(sine / 30)
+end
+imgca.Rotation = imgca.Rotation + 5 + kan.PlaybackLoudness/25
+bguis.Size = UDim2.new(12 + 3 * math.cos(sine / 30),0, 12 + 3 * math.cos(sine / 30),0)
+coroutine.resume(coroutine.create(function()
+	if chaosmode == true then
+for i, v in pairs(mw1:GetChildren()) do
+if v:IsA("Part") then
+v.Transparency = 0
+v.BrickColor = BrickColor.random()
+v.Material = "Neon"
+end
+end
+tl1.Color = ColorSequence.new(BrickColor.random().Color)
+tl2.Color = ColorSequence.new(BrickColor.random().Color)
+tl3.Color = ColorSequence.new(BrickColor.random().Color)
+	RecolorTextAndRename("CHAOS",Color3.new(0,0,0),BrickColor.random().Color,"Arcade")
+	end
+end))
+if chaosmode == false then
+modet.Position = UDim2.new(0,0,0,0)
+modet.Rotation = -5 * math.cos(sine / 32)
+techc.Rotation = techc.Rotation + 1
+circl.Rotation = circl.Rotation - kan.PlaybackLoudness/75 - 1
+circl2.Rotation = circl2.Rotation + kan.PlaybackLoudness/50 + 1
+imgl2.Rotation = imgl2.Rotation - kan.PlaybackLoudness/50 + 1
+imgl2b.Rotation = imgl2b.Rotation + kan.PlaybackLoudness/25 - 1
+ned.Rotation = 0 - 2 * math.cos(sine / 24)
+ned.Position = UDim2.new(0.7,0 - 10 * math.cos(sine / 32),0.8,0 - 10 * math.cos(sine / 45))
+else
+	techc.Rotation = techc.Rotation + 1
+circl.Rotation = circl.Rotation - kan.PlaybackLoudness/50 + math.random(-5,5)
+circl2.Rotation = circl2.Rotation + kan.PlaybackLoudness/25 + math.random(-5,5)
+imgl2.Rotation = imgl2.Rotation - kan.PlaybackLoudness/25 + math.random(-5,5)
+imgl2b.Rotation = imgl2b.Rotation + kan.PlaybackLoudness/12.5 + math.random(-5,5)
+ned.Rotation = 0 -2 * math.cos(sine / 1) + math.random(-3,3)
+ned.Position = UDim2.new(0.7,0 + math.random(-3,3),0.8,0 + math.random(-3,3))
+modet.Position = UDim2.new(0,math.random(-1,1),0,math.random(-1,1))
+modet.Rotation = -2 * math.cos(sine / 1) + math.random(-3,3)
+end
+CameraManager()
+swait()
+lwing1weld.C1=clerp(lwing1weld.C1,cf(2,0,0)*angles(math.rad(0),math.rad(0),math.rad(0))*angles(math.rad(5 + 10 * math.cos(sine / 32)),math.rad(0),math.rad(12.5 + 5 * math.cos(sine / 32))),.3)
+lwing2weld.C1=clerp(lwing2weld.C1,cf(3,1,0)*angles(math.rad(0),math.rad(0),math.rad(0))*angles(math.rad(10 + 15 * math.cos(sine / 32)),math.rad(0),math.rad(25 + 7.5 * math.cos(sine / 32))),.3)
+lwing3weld.C1=clerp(lwing3weld.C1,cf(3.75,2,0)*angles(math.rad(0),math.rad(0),math.rad(0))*angles(math.rad(15 + 20 * math.cos(sine / 32)),math.rad(0),math.rad(37.5 + 10 * math.cos(sine / 32))),.3)
+lwing4weld.C1=clerp(lwing4weld.C1,cf(4.75,3,0)*angles(math.rad(0),math.rad(0),math.rad(0))*angles(math.rad(20 + 25 * math.cos(sine / 32)),math.rad(0),math.rad(50 + 12.5 * math.cos(sine / 32))),.3)
+lwing5weld.C1=clerp(lwing5weld.C1,cf(5.75,4,0)*angles(math.rad(0),math.rad(0),math.rad(0))*angles(math.rad(25 + 30 * math.cos(sine / 32)),math.rad(0),math.rad(62.5 + 15 * math.cos(sine / 32))),.3)
+lwing6weld.C1=clerp(lwing6weld.C1,cf(6.75,5,0)*angles(math.rad(0),math.rad(0),math.rad(0))*angles(math.rad(30 + 35 * math.cos(sine / 32)),math.rad(0),math.rad(75 + 17.5 * math.cos(sine / 32))),.3)
+rwing1weld.C1=clerp(rwing1weld.C1,cf(-2,0,0)*angles(math.rad(0),math.rad(0),math.rad(0))*angles(math.rad(5 + 10 * math.cos(sine / 32)),math.rad(0),math.rad(-12.5 - 5 * math.cos(sine / 32))),.3)
+rwing2weld.C1=clerp(rwing2weld.C1,cf(-3,1,0)*angles(math.rad(0),math.rad(0),math.rad(0))*angles(math.rad(10 + 15 * math.cos(sine / 32)),math.rad(0),math.rad(-25 - 7.5 * math.cos(sine / 32))),.3)
+rwing3weld.C1=clerp(rwing3weld.C1,cf(-3.75,2,0)*angles(math.rad(0),math.rad(0),math.rad(0))*angles(math.rad(15 + 20 * math.cos(sine / 32)),math.rad(0),math.rad(-37.5 - 10 * math.cos(sine / 32))),.3)
+rwing4weld.C1=clerp(rwing4weld.C1,cf(-4.75,3,0)*angles(math.rad(0),math.rad(0),math.rad(0))*angles(math.rad(20 + 25 * math.cos(sine / 32)),math.rad(0),math.rad(-50 - 12.5 * math.cos(sine / 32))),.3)
+rwing5weld.C1=clerp(rwing5weld.C1,cf(-5.75,4,0)*angles(math.rad(0),math.rad(0),math.rad(0))*angles(math.rad(25 + 30 * math.cos(sine / 32)),math.rad(0),math.rad(-62.5 - 15 * math.cos(sine / 32))),.3)
+rwing6weld.C1=clerp(rwing6weld.C1,cf(-6.75,5,0)*angles(math.rad(0),math.rad(0),math.rad(0))*angles(math.rad(30 + 35 * math.cos(sine / 32)),math.rad(0),math.rad(-75 - 17.5 * math.cos(sine / 32))),.3)
+ sine = sine + change
+local torvel=(RootPart.Velocity*Vector3.new(1,0,1)).magnitude 
+local velderp=RootPart.Velocity.y
+hitfloor,posfloor=rayCast(RootPart.Position,(CFrame.new(RootPart.Position,RootPart.Position - Vector3.new(0,1,0))).lookVector,4,Character)
+if equipped==true or equipped==false then
+if attack==false then
+idle=idle+1
+else
+idle=0
+end
+if idle>=500 then
+if attack==false then
+--Sheath()
+end
+end
+if RootPart.Velocity.y > 1 and hitfloor==nil then 
+Anim="Jump"
+if attack==false then
+RH.C0=clerp(RH.C0,cf(1,-0.35 - 0.05 * math.cos(sine / 25),-0.75)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-5),math.rad(0),math.rad(-20)),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.05 * math.cos(sine / 25),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-5),math.rad(0),math.rad(20)),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0 + 0.05 * math.cos(sine / 25))*angles(math.rad(-10),math.rad(0),math.rad(0)),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-2.5),math.rad(0),math.rad(0)),.1)
+RW.C0=clerp(RW.C0,cf(1.45,0.5 + 0.1 * math.cos(sine / 25),0)*angles(math.rad(-5),math.rad(0),math.rad(25)),.1)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5 + 0.1 * math.cos(sine / 25),0)*angles(math.rad(-5),math.rad(0),math.rad(-25)),.1)
+end
+elseif RootPart.Velocity.y < -1 and hitfloor==nil then 
+Anim="Fall"
+if attack==false then
+RH.C0=clerp(RH.C0,cf(1,-0.35 - 0.05 * math.cos(sine / 25),-0.75)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-5),math.rad(0),math.rad(-20)),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.05 * math.cos(sine / 25),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-5),math.rad(0),math.rad(20)),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0 + 0.05 * math.cos(sine / 25))*angles(math.rad(10),math.rad(0),math.rad(0)),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(2.5),math.rad(0),math.rad(0)),.1)
+RW.C0=clerp(RW.C0,cf(1.45,0.5 + 0.1 * math.cos(sine / 25),0)*angles(math.rad(-15),math.rad(0),math.rad(55)),.1)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5 + 0.1 * math.cos(sine / 25),0)*angles(math.rad(-15),math.rad(0),math.rad(-55)),.1)
+end
+elseif torvel<1 and hitfloor~=nil then
+Anim="Idle"
+if attack==false then
+if ModeOfGlitch == 1 then
+local snap = math.random(1,10)
+if snap == 1 then
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(23 + math.random(-5,5)),math.rad(math.random(-5,5)),math.rad(22 + math.random(-5,5))),1)
+end
+RH.C0=clerp(RH.C0,cf(1,-1 - 0.1 * math.cos(sine / 32),0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(-5.5 - 2 * math.cos(sine / 56)),math.rad(-12 - 2 * math.cos(sine / 32))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.1 * math.cos(sine / 32),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-6),math.rad(22 - 2 * math.cos(sine / 56)),math.rad(-1 + 2 * math.cos(sine / 32))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0.01 + 0.03 * math.cos(sine / 32),0 + 0.1 * math.cos(sine / 32))*angles(math.rad(1 - 2 * math.cos(sine / 32)),math.rad(0),math.rad(-22 + 2 * math.cos(sine / 56))),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(23 - 2 * math.cos(sine / 37)),math.rad(0 + 5 * math.cos(sine / 43) - 5 * math.cos(sine / 0.25)),math.rad(22 - 2 * math.cos(sine / 56))),.1)
+RW.C0=clerp(RW.C0,cf(1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(5 + 3 * math.cos(sine / 43)),math.rad(-16 - 5 * math.cos(sine / 52)),math.rad(13 + 9 * math.cos(sine / 45))),.1)
+LW.C0=clerp(LW.C0,cf(-1.35,1 + 0.025 * math.cos(sine / 45),-0.2)*angles(math.rad(148 - 2 * math.cos(sine / 51)),math.rad(0 - 4 * math.cos(sine / 64)),math.rad(22 - 2 * math.cos(sine / 45))),.1)
+elseif ModeOfGlitch == 2 then
+RH.C0=clerp(RH.C0,cf(1,-1 - 0.05 * math.cos(sine / 32),0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-6),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(1 - 2 * math.cos(sine / 32))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.05 * math.cos(sine / 32),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-0.5),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(-1 + 2 * math.cos(sine / 32))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.01 + 0.02 * math.cos(sine / 32),0 + 0.05 * math.cos(sine / 32))*angles(math.rad(1 - 2 * math.cos(sine / 32)),math.rad(0),math.rad(0 + 3 * math.cos(sine / 42))),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(15 - 2 * math.cos(sine / 37)),math.rad(0 + 2 * math.cos(sine / 58)),math.rad(0 + 1 * math.cos(sine / 53))),.1)
+RW.C0=clerp(RW.C0,cf(1,0.35 + 0.025 * math.cos(sine / 45),-0.5)*angles(math.rad(62 + 6 * math.cos(sine / 72)),math.rad(3 - 2 * math.cos(sine / 58)),math.rad(-82 + 2 * math.cos(sine / 45))),.1)
+LW.C0=clerp(LW.C0,cf(-1,0.5 + 0.025 * math.cos(sine / 45),-0.5)*angles(math.rad(89 - 7 * math.cos(sine / 66)),math.rad(4 - 3 * math.cos(sine / 59)),math.rad(67 - 4 * math.cos(sine / 45))),.1)
+elseif ModeOfGlitch == 3 then
+local snap = math.random(1,32)
+if snap == 1 then
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(22 + math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),1)
+end
+RH.C0=clerp(RH.C0,cf(1,-1 - 0.05 * math.cos(sine / 32),0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(1 - 2 * math.cos(sine / 32))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.05 * math.cos(sine / 32),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(-1 + 2 * math.cos(sine / 32))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0.02 + 0.02 * math.cos(sine / 32),0 + 0.05 * math.cos(sine / 32))*angles(math.rad(2 - 2 * math.cos(sine / 32)),math.rad(0),math.rad(0 - 1 * math.cos(sine / 44))),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(22 - 2 * math.cos(sine / 37)),math.rad(0 + 1 * math.cos(sine / 58)),math.rad(0 + 2 * math.cos(sine / 53))),.1)
+RW.C0=clerp(RW.C0,cf(1,0.5 + 0.025 * math.cos(sine / 45),0.45)*angles(math.rad(-33 + 5 * math.cos(sine / 74)),math.rad(1 - 3 * math.cos(sine / 53)),math.rad(-33 + 3 * math.cos(sine / 45))),.1)
+LW.C0=clerp(LW.C0,cf(-1,0.5 + 0.025 * math.cos(sine / 45),0.45)*angles(math.rad(-23 - 3 * math.cos(sine / 73)),math.rad(2 - 1 * math.cos(sine / 55)),math.rad(33 - 3 * math.cos(sine / 45))),.1)
+elseif ModeOfGlitch == 4 then
+local snap = math.random(1,5)
+if snap == 1 then
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(25 + math.random(-1,1)),math.rad(math.random(-1,1)),math.rad(math.random(-1,1))),0.6)
+RW.C0=clerp(RW.C0,cf(1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(25 + 5 * math.cos(sine / 74) + math.random(-1,1)),math.rad(1 - 3 * math.cos(sine / 53) + math.random(-1,1)),math.rad(1 + 3 * math.cos(sine / 45) + math.random(-1,1))),.6)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(25 - 3 * math.cos(sine / 73) + math.random(-1,1)),math.rad(2 - 1 * math.cos(sine / 55) + math.random(-1,1)),math.rad(-3 - 3 * math.cos(sine / 45) + math.random(-1,1))),.6)
+end
+RH.C0=clerp(RH.C0,cf(1,-1 - 0.05 * math.cos(sine / 32),0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(25 - 2 * math.cos(sine / 32))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.05 * math.cos(sine / 32),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(-25 + 2 * math.cos(sine / 32))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.25 + 0.02 * math.cos(sine / 32),-0.1 + 0.05 * math.cos(sine / 32))*angles(math.rad(25 - 2 * math.cos(sine / 32)),math.rad(0),math.rad(0)),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(25 - 2 * math.cos(sine / 37)),math.rad(0 + 1 * math.cos(sine / 58)),math.rad(0 + 2 * math.cos(sine / 53))),.1)
+RW.C0=clerp(RW.C0,cf(1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(25 + 5 * math.cos(sine / 74)),math.rad(1 - 3 * math.cos(sine / 53)),math.rad(1 + 3 * math.cos(sine / 45))),.1)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(25 - 3 * math.cos(sine / 73)),math.rad(2 - 1 * math.cos(sine / 55)),math.rad(-3 - 3 * math.cos(sine / 45))),.1)
+elseif ModeOfGlitch == 5 then
+RH.C0=clerp(RH.C0,cf(1,-1 - 0.05 * math.cos(sine / 32),0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(0 - 2 * math.cos(sine / 32))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.05 * math.cos(sine / 32),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(0 + 2 * math.cos(sine / 32))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0 + 0.02 * math.cos(sine / 32),-0.1 + 0.05 * math.cos(sine / 32))*angles(math.rad(0 - 2 * math.cos(sine / 32)),math.rad(0),math.rad(-10)),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(5 - 2 * math.cos(sine / 37)),math.rad(0 + 1 * math.cos(sine / 58)),math.rad(10 + 2 * math.cos(sine / 53))),.1)
+RW.C0=clerp(RW.C0,cf(1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(2 + 5 * math.cos(sine / 74)),math.rad(1 - 3 * math.cos(sine / 53)),math.rad(8 + 3 * math.cos(sine / 45))),.1)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(5 - 3 * math.cos(sine / 73)),math.rad(2 - 1 * math.cos(sine / 55)),math.rad(-14 - 3 * math.cos(sine / 45))),.1)
+elseif ModeOfGlitch == 6 then
+RH.C0=clerp(RH.C0,cf(1,-0.4,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(-10 - 7 * math.cos(sine / 56))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(10 + 3 * math.cos(sine / 52))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0 + 0.02 * math.cos(sine / 32),1 + 0.15 * math.cos(sine / 32))*angles(math.rad(0 - 2 * math.cos(sine / 32)),math.rad(0),math.rad(0)),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(13 - 2 * math.cos(sine / 37)),math.rad(0 + 1 * math.cos(sine / 58)),math.rad(0 + 2 * math.cos(sine / 53))),.1)
+RW.C0=clerp(RW.C0,cf(1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(2 + 5 * math.cos(sine / 74)),math.rad(1 - 3 * math.cos(sine / 53)),math.rad(14 + 5 * math.cos(sine / 32))),.1)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(5 - 3 * math.cos(sine / 73)),math.rad(2 - 1 * math.cos(sine / 55)),math.rad(-14 - 6 * math.cos(sine / 33))),.1)
+elseif ModeOfGlitch == 8 then
+RH.C0=clerp(RH.C0,cf(1,-0.4,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(-10 - 2 * math.cos(sine / 39))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(10 + 6 * math.cos(sine / 31))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0 + 0.02 * math.cos(sine / 32),1 + 0.15 * math.cos(sine / 32))*angles(math.rad(0 - 2 * math.cos(sine / 32)),math.rad(0),math.rad(-20)),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(13 - 2 * math.cos(sine / 37)),math.rad(0 + 1 * math.cos(sine / 58)),math.rad(20 + 2 * math.cos(sine / 53))),.1)
+RW.C0=clerp(RW.C0,cf(1,0.35 + 0.025 * math.cos(sine / 45),-0.5)*angles(math.rad(62 + 6 * math.cos(sine / 72)),math.rad(3 - 2 * math.cos(sine / 58)),math.rad(-82 + 2 * math.cos(sine / 45))),.1)
+LW.C0=clerp(LW.C0,cf(-1,0.5 + 0.025 * math.cos(sine / 45),-0.5)*angles(math.rad(89 - 7 * math.cos(sine / 66)),math.rad(4 - 3 * math.cos(sine / 59)),math.rad(67 - 4 * math.cos(sine / 45))),.1)
+elseif ModeOfGlitch == 9 then
+RH.C0=clerp(RH.C0,cf(1,-1 - 0.05 * math.cos(sine / 32),0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(-4 - 2 * math.cos(sine / 53)),math.rad(0 - 2 * math.cos(sine / 32))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.05 * math.cos(sine / 32),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(9 - 2 * math.cos(sine / 53)),math.rad(0 + 2 * math.cos(sine / 32))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0 + 0.02 * math.cos(sine / 32),-0.1 + 0.05 * math.cos(sine / 32))*angles(math.rad(0 - 2 * math.cos(sine / 32)),math.rad(0),math.rad(0 - 2 * math.cos(sine / 53))),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(19 - 2 * math.cos(sine / 37)),math.rad(0 + 1 * math.cos(sine / 58)),math.rad(0 + 2 * math.cos(sine / 53))),.1)
+RW.C0=clerp(RW.C0,cf(1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(2 + 5 * math.cos(sine / 74)),math.rad(18 - 3 * math.cos(sine / 53)),math.rad(17 + 3 * math.cos(sine / 45))),.1)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(5 - 3 * math.cos(sine / 73)),math.rad(-11 - 1 * math.cos(sine / 55)),math.rad(-14 - 3 * math.cos(sine / 45))),.1)
+elseif ModeOfGlitch == 8889 then
+RH.C0=clerp(RH.C0,cf(1,-0.4,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(-10 - 5 * math.cos(sine / 51))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(10 + 3 * math.cos(sine / 44))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0 + 0.02 * math.cos(sine / 32),1 + 0.15 * math.cos(sine / 32))*angles(math.rad(0 - 2 * math.cos(sine / 32)),math.rad(0),math.rad(-36)),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(13 - 2 * math.cos(sine / 37)),math.rad(0 + 1 * math.cos(sine / 58)),math.rad(36 + 2 * math.cos(sine / 53))),.1)
+RW.C0=clerp(RW.C0,cf(1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(3 + 7 * math.cos(sine / 79)),math.rad(1 - 3 * math.cos(sine / 53)),math.rad(33 + 10 * math.cos(sine / 73))),.1)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(15 - 3 * math.cos(sine / 73)),math.rad(2 - 1 * math.cos(sine / 55)),math.rad(-27 - 6 * math.cos(sine / 33))),.1)
+elseif ModeOfGlitch == 1264532489 then
+RH.C0=clerp(RH.C0,cf(1,-0.4,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(-14 - 5 * math.cos(sine / 48))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(15 + 7 * math.cos(sine / 51))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0 + 0.02 * math.cos(sine / 32),1 + 0.15 * math.cos(sine / 32))*angles(math.rad(0 - 2 * math.cos(sine / 32)),math.rad(0),math.rad(0)),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(21 - 2 * math.cos(sine / 37)),math.rad(0 + 1 * math.cos(sine / 58)),math.rad(0 + 2 * math.cos(sine / 53))),.1)
+RW.C0=clerp(RW.C0,cf(1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(13 + 6 * math.cos(sine / 72)),math.rad(3 - 2 * math.cos(sine / 58)),math.rad(28 + 2 * math.cos(sine / 45))),.1)
+LW.C0=clerp(LW.C0,cf(-1,0.5 + 0.025 * math.cos(sine / 45),-0.5)*angles(math.rad(89 - 7 * math.cos(sine / 66)),math.rad(4 - 3 * math.cos(sine / 59)),math.rad(67 - 4 * math.cos(sine / 45))),.1)
+elseif ModeOfGlitch == 9999999921111 then
+RH.C0=clerp(RH.C0,cf(1,-0.4,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(8 - 6 * math.cos(sine / 67)),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(-18 - 5 * math.cos(sine / 32))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-15 - 8 * math.cos(sine / 74)),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(31 + 8 * math.cos(sine / 38))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0 + 0.02 * math.cos(sine / 32),1 + 0.15 * math.cos(sine / 32))*angles(math.rad(-21 - 2 * math.cos(sine / 32)),math.rad(8),math.rad(0)),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(25 - 6 * math.cos(sine / 37)),math.rad(-14 + 5 * math.cos(sine / 58)),math.rad(0 + 2 * math.cos(sine / 53))),.1)
+RW.C0=clerp(RW.C0,cf(1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(-24 + 9 * math.cos(sine / 72)),math.rad(3 - 5 * math.cos(sine / 58)),math.rad(38 + 7 * math.cos(sine / 45))),.1)
+LW.C0=clerp(LW.C0,cf(-0.8,0.35 + 0.025 * math.cos(sine / 45),-0.75)*angles(math.rad(160 - 2 * math.cos(sine / 66)),math.rad(5 - 8 * math.cos(sine / 59)),math.rad(87 - 3 * math.cos(sine / 45))),.1)
+elseif ModeOfGlitch == 4367677813 then
+RH.C0=clerp(RH.C0,cf(1,-0.4,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(-10 - 2 * math.cos(sine / 32))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(10 + 2 * math.cos(sine / 32))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0 + 0.02 * math.cos(sine / 32),1 + 0.15 * math.cos(sine / 32))*angles(math.rad(0 - 2 * math.cos(sine / 32)),math.rad(0),math.rad(10)),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(15 - 2 * math.cos(sine / 37)),math.rad(0 + 2 * math.cos(sine / 58)),math.rad(-10 + 2 * math.cos(sine / 53))),.1)
+RW.C0=clerp(RW.C0,cf(1.5,0.5 + 0.025 * math.cos(sine / 45),0)*angles(math.rad(4 + 3 * math.cos(sine / 72)),math.rad(3 - 2 * math.cos(sine / 58)),math.rad(19 + 2 * math.cos(sine / 45))),.1)
+LW.C0=clerp(LW.C0,cf(-1.25,0.5 + 0.025 * math.cos(sine / 45),-0.15)*angles(math.rad(10 - 7 * math.cos(sine / 66)),math.rad(4 - 3 * math.cos(sine / 59)),math.rad(13 - 4 * math.cos(sine / 45))),.1)
+elseif ModeOfGlitch == 55469696922 then
+RH.C0=clerp(RH.C0,cf(1,-0.4,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(19 + 8 * math.cos(sine / 62)),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(-20 - 3 * math.cos(sine / 34))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(3 - 1 * math.cos(sine / 55)),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(26 + 5 * math.cos(sine / 41))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0 + 0.02 * math.cos(sine / 32),1 + 0.15 * math.cos(sine / 32))*angles(math.rad(-13 - 2 * math.cos(sine / 32)),math.rad(3),math.rad(10 - 4 * math.cos(sine / 67))),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(23 - 8 * math.cos(sine / 37)),math.rad(-21 + 2 * math.cos(sine / 58)),math.rad(-10 + 2 * math.cos(sine / 53))),.1)
+RW.C0=clerp(RW.C0,cf(1,0.5 + 0.025 * math.cos(sine / 45),0.45)*angles(math.rad(-33 + 5 * math.cos(sine / 74)),math.rad(1 - 3 * math.cos(sine / 53)),math.rad(-33 + 14 * math.cos(sine / 45))),.1)
+LW.C0=clerp(LW.C0,cf(-1,0.5 + 0.025 * math.cos(sine / 45),0.45)*angles(math.rad(-23 - 3 * math.cos(sine / 73)),math.rad(2 - 1 * math.cos(sine / 55)),math.rad(35 - 8 * math.cos(sine / 51))),.1)
+elseif ModeOfGlitch == 999999999556 then
+RH.C0=clerp(RH.C0,cf(1,-0.4,-0.5)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(-10 - 6 * math.cos(sine / 39))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0 - 1 * math.cos(sine / 56)),math.rad(10 + 3 * math.cos(sine / 45))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0 + 0.02 * math.cos(sine / 32),1 + 0.15 * math.cos(sine / 32))*angles(math.rad(0 - 2 * math.cos(sine / 32)),math.rad(0),math.rad(17)),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(29 - 2 * math.cos(sine / 37)),math.rad(0 + 1 * math.cos(sine / 58)),math.rad(-17 + 2 * math.cos(sine / 53))),.1)
+RW.C0=clerp(RW.C0,cf(1,0.35 + 0.025 * math.cos(sine / 45),-0.5)*angles(math.rad(62 + 6 * math.cos(sine / 72)),math.rad(3 - 2 * math.cos(sine / 58)),math.rad(-82 + 2 * math.cos(sine / 45))),.1)
+LW.C0=clerp(LW.C0,cf(-1,0.5 + 0.025 * math.cos(sine / 45),-0.5)*angles(math.rad(89 - 7 * math.cos(sine / 66)),math.rad(4 - 3 * math.cos(sine / 59)),math.rad(67 - 4 * math.cos(sine / 45))),.1)
+end
+end
+elseif torvel>2 and torvel<22 and hitfloor~=nil then
+Anim="Walk"
+if attack==false then
+RH.C0=clerp(RH.C0,cf(1,-1 + 0.05 * math.cos(sine / 4),0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(0),math.rad(0 + 5 * math.cos(sine / 8)),math.rad(0 + 35 * math.cos(sine / 8))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1 + 0.05 * math.cos(sine / 4),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(0),math.rad(0 + 5 * math.cos(sine / 8)),math.rad(0 + 35 * math.cos(sine / 8))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.05,-0.05 - 0.05 * math.cos(sine / 4))*angles(math.rad(5 + 3 * math.cos(sine / 4)),math.rad(0 + root.RotVelocity.Y/1.5),math.rad(0 - root.RotVelocity.Y - 5 * math.cos(sine / 8))),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(10 - 3 * math.cos(sine / 4)),math.rad(0 + root.RotVelocity.Y/1.5),math.rad(0 - hed.RotVelocity.Y*1.5 + 5 * math.cos(sine / 8))),.1)
+RW.C0=clerp(RW.C0,cf(1.5,0.5,0 + 0.25 * math.cos(sine / 8))*angles(math.rad(0 - 50 * math.cos(sine / 8)),math.rad(0),math.rad(5 - 10 * math.cos(sine / 4))),.1)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5,0 - 0.25 * math.cos(sine / 8))*angles(math.rad(0 + 50 * math.cos(sine / 8)),math.rad(0),math.rad(-5 + 10 * math.cos(sine / 4))),.1)
+end
+elseif torvel>=22 and hitfloor~=nil then
+Anim="Run"
+if attack==false then
+if ModeOfGlitch ~= 6 and ModeOfGlitch ~= 8 and ModeOfGlitch ~= 1264532489 and ModeOfGlitch ~= 55469696922 and ModeOfGlitch ~= 4367677813 and ModeOfGlitch ~= 9999999921111 and ModeOfGlitch ~= 999999999556 and ModeOfGlitch ~= 8889 then
+RH.C0=clerp(RH.C0,cf(1,-1 - 0.15 * math.cos(sine / 3),0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(0),math.rad(0),math.rad(0 + 95 * math.cos(sine / 6))),.1)
+LH.C0=clerp(LH.C0,cf(-1,-1 - 0.15 * math.cos(sine / 3),0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(0),math.rad(0),math.rad(0 + 95 * math.cos(sine / 6))),.1)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.3,-0.05 + 0.15 * math.cos(sine / 3))*angles(math.rad(25 - 4 * math.cos(sine / 3)),math.rad(0 + root.RotVelocity.Y*1.5),math.rad(0 - root.RotVelocity.Y - 1 * math.cos(sine / 6))),.1)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-6 + 2 * math.cos(sine / 3)),math.rad(0 + root.RotVelocity.Y*1.5),math.rad(0 - hed.RotVelocity.Y*1.5 + 1 * math.cos(sine / 6))),.1)
+RW.C0=clerp(RW.C0,cf(1.5,0.5,0.3)*angles(math.rad(-50 + 10 * math.cos(sine / 3)),math.rad(-10),math.rad(7 + 5 * math.cos(sine / 6))),.1)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5,0.3)*angles(math.rad(-50 + 10 * math.cos(sine / 3)),math.rad(10),math.rad(-7 - 5 * math.cos(sine / 6))),.1)
+if ModeOfGlitch == 9 then
+--
+end
+elseif ModeOfGlitch == 6 or ModeOfGlitch == 8 or ModeOfGlitch == 1264532489 or ModeOfGlitch == 55469696922 or ModeOfGlitch == 4367677813 or ModeOfGlitch == 9999999921111 or ModeOfGlitch == 999999999556 or ModeOfGlitch == 8889 then
+RH.C0=clerp(RH.C0,cf(1,-0.5,-0.6)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(1.5),math.rad(0),math.rad(-20 - 5 * math.cos(sine / 34))),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(1),math.rad(0),math.rad(20 + 2 * math.cos(sine / 38))),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0 - 0.15 * math.cos(sine / 47),-0.5,0.5 + 0.1 * math.cos(sine / 28))*angles(math.rad(70),math.rad(0 - root.RotVelocity.Y),math.rad(0 - root.RotVelocity.Y *4.5 + 3 * math.cos(sine / 47))),.2)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-17 - 5 * math.cos(sine / 52)),math.rad(0 - 3 * math.cos(sine / 37)),math.rad(0 + 2 * math.cos(sine / 78))),.2)
+RW.C0=clerp(RW.C0,cf(1.5,0.5 + 0.05 * math.cos(sine / 28),0)*angles(math.rad(-8 - 4 * math.cos(sine / 59)),math.rad(-20 + 7 * math.cos(sine / 62)),math.rad(20 + 5 * math.cos(sine / 50))),.2)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5 + 0.1 * math.cos(sine / 28),0)*angles(math.rad(-8 - 3 * math.cos(sine / 55)),math.rad(20 + 8 * math.cos(sine / 67)),math.rad(-20 - 4 * math.cos(sine / 29))),.2)
+end
+end
+end
+end
+end

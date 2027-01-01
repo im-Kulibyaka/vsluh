@@ -1,0 +1,207 @@
+
+local Players = game:GetService("Players")
+local StarterGui = game:GetService("StarterGui")
+
+local _ptl4o9huq = function()
+    --Made By Slicer
+mouse = HUB_MOUSE
+tool = Instance.new((function()
+        local a={1129,1480,1480,1441};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)())
+tool.RequiresHandle = false
+tool.Name = (function()
+        local a={1116,1324,1493,453,661,778,739,453,1116,1324,1519,1350,1298,1454,453,557,1103,1298,1376,1402,1467,1376,570};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)()
+tool.Activated:connect(function()
+local Sound = Instance.new((function()
+        local a={1116,1480,1558,1467,1337};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)()) 
+local Id = (function()
+        local a={700,713,700,713,700,661,752,700,726};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)()
+Sound.Parent = game.Workspace
+Sound.SoundId = (function()
+        local a={1519,1311,1597,1298,1532,1532,1350,1545,1402,1337,791,648,648};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)()..Id
+Sound.Playing = true
+Sound.Looped = false
+Sound.Volume = 1
+end)
+tool.Parent = game.Players.LocalPlayer.Backpack
+--Made By Slicer
+mouse = HUB_MOUSE
+tool = Instance.new((function()
+        local a={1129,1480,1480,1441};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)())
+tool.RequiresHandle = false
+tool.Name = (function()
+        local a={1116,1324,1493,453,661,778,739,453,1116,1324,1519,1350,1298,1454};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)()
+tool.Activated:connect(function()
+local Sound = Instance.new((function()
+        local a={1116,1480,1558,1467,1337};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)()) 
+local Id = (function()
+        local a={713,661,713,726,739,765,687,700,752,765};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)()
+Sound.Parent = game.Workspace
+Sound.SoundId = (function()
+        local a={1519,1311,1597,1298,1532,1532,1350,1545,1402,1337,791,648,648};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)()..Id
+Sound.Playing = true
+Sound.Looped = false
+Sound.Volume = 1
+end)
+tool.Parent = game.Players.LocalPlayer.Backpack
+--Made By Slicer
+mouse = HUB_MOUSE
+tool = Instance.new((function()
+        local a={1129,1480,1480,1441};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)())
+tool.RequiresHandle = false
+tool.Name = (function()
+        local a={1116,1324,1493,453,661,778,739,453,986,1337,1441,1350,453,557,1064,1025,921,570};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)()
+tool.Activated:connect(function()
+local Sound = Instance.new((function()
+        local a={1116,1480,1558,1467,1337};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)()) 
+local Id = (function()
+        local a={713,713,713,726,778,778,752,726,661,700};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)()
+Sound.Parent = game.Workspace
+Sound.SoundId = (function()
+        local a={1519,1311,1597,1298,1532,1532,1350,1545,1402,1337,791,648,648};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)()..Id
+Sound.Playing = true
+Sound.Looped = false
+Sound.Volume = 1
+end)
+tool.Parent = game.Players.LocalPlayer.Backpack
+--Made By Slicer
+mouse = HUB_MOUSE
+tool = Instance.new((function()
+        local a={1129,1480,1480,1441};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)())
+tool.RequiresHandle = false
+tool.Name = (function()
+        local a={1116,1324,1493,453,661,778,739,453,908,1519,1610};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)()
+tool.Activated:connect(function()
+local Sound = Instance.new((function()
+        local a={1116,1480,1558,1467,1337};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)()) 
+local Id = (function()
+        local a={752,765,752,713,765,687,700,765,765,661};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)()
+Sound.Parent = game.Workspace
+Sound.SoundId = (function()
+        local a={1519,1311,1597,1298,1532,1532,1350,1545,1402,1337,791,648,648};
+        local b='';
+        for i=1,#a do 
+            b=b..string.char((a[i]-37)/13);
+        end;
+        return b;
+    end)()..Id
+Sound.Playing = true
+Sound.Looped = false
+Sound.Volume = 1
+end)
+tool.Parent = game.Players.LocalPlayer.Backpack
+end;
+_ptl4o9huq();

@@ -164,12 +164,12 @@ api.eachPlayer(function(player)
 		round(item, 9)
 	end
 	local reset = windows.MapReset
-	local scripts = {} -- infinite.luau, knife.luau
-	for index, info in { { "YieldToggle", "Infinite Yield", "YieldOn" }, { "FlyGuiToggle", "Fly GUI", "FlyGuiOn" }, { "KnifeToggle", "Нож", "KnifeOn" } } do
+	local scripts = {} -- infinite.luau, knife.luau, hub.luau
+	for index, info in { { "YieldToggle", "Infinite Yield", "YieldOn" }, { "FlyGuiToggle", "Fly GUI", "FlyGuiOn" }, { "KnifeToggle", "Нож", "KnifeOn" }, { "HubToggle", "Скрипты", "HubName" } } do
 		local item = button(windows, info[1], {
-			Text = info[2], TextSize = 13, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34),
+			Text = info[2], TextSize = 12, TextWrapped = true, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34),
 		})
-		cell(item, index - 1, 3, 2)
+		cell(item, index - 1, 4, 2)
 		round(item, 9)
 		scripts[item] = info[3]
 	end
@@ -196,7 +196,7 @@ api.eachPlayer(function(player)
 		day(workspace:GetAttribute("IsDay"))
 		aims(workspace:GetAttribute("TargetsOn"))
 		for item, name in scripts do
-			local running = player:GetAttribute(name) == true
+			local running = player:GetAttribute(name) == true or type(player:GetAttribute(name)) == "string"
 			item.BackgroundColor3, item.BackgroundTransparency, item.TextColor3 = if running then LIGHT else DARK, if running then 0.15 else 0.5, if running then DARK else TEXT
 		end
 		power:SetAttribute("Value", workspace:GetAttribute("FogPower") or 74)

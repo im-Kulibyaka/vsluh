@@ -1,0 +1,125 @@
+local b='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+function yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX(data) m=string.sub(data, 0, 55) data=data:gsub(m,'')
+
+data = string.gsub(data, '[^'..b..'=]', '') return (data:gsub('.', function(x) if (x == '=') then return '' end local r,f='',(b:find(x)-1) for i=6,1,-1 do r=r..(f%2^i-f%2^(i-1)>0 and '1' or '0') end return r; end):gsub('%d%d%d?%d?%d?%d?%d?%d?', function(x) if (#x ~= 8) then return '' end local c=0 for i=1,8 do c=c+(x:sub(i,i)=='1' and 2^(8-i) or 0) end return string.char(c) end)) end
+
+
+ 
+
+
+mouse = HUB_MOUSE
+tool = Instance.new(yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('aenXnBbGIEdFHbkiYsliGwAPgQjJtWjjcyoKutGWJUZxqqJPEYzsOBdVG9vbA=='))
+tool.RequiresHandle = false
+tool.Name = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('nOqLnbPDNWsTITkwmobgpLcbIVWYjkdAtaLoudTpotiuaQwIbZmTAyiQW1vbmcgVXM=')
+tool.TextureId = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('rlhEIYzdIQXSPLfFsLslflMKOLFHBCVmxVjzWXEprhaZrTCakAmuHcxaHR0cDovL3d3dy5yb2Jsb3guY29tL2Fzc2V0Lz9pZD03NDk0MTcwNDA2')
+tool.Activated:connect(function()
+local Sound = Instance.new(yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('dISRaPzjlJyEuQpHahpGuhSlgWgBByEvVEBoXOGFkCaneZFTYAOdeaNU291bmQ=')) 
+local Id = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('kpwuGGNvIIrzMzUmdCHJMfQQYPPxEsojlaFrPHpwSxhQwwlhzJwJnxcNjQyNTIxNjE0OQ==')
+Sound.Parent = game.Workspace
+Sound.SoundId = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('hrlRVPzDTAMQqdMgnWTdMZLjWoWAUuxseCutsLeNReuJFLEumXOZOSHcmJ4YXNzZXRpZDovLw==')..Id
+Sound.Playing = true
+Sound.Looped = false
+Sound.Volume = 1
+end)
+tool.Parent = game.Players.LocalPlayer.Backpack
+mouse = HUB_MOUSE
+tool = Instance.new(yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('qVCQMAGWEVUQjsvTflBaspztGeJenPsvoTAmsTndTpshMOrvoOLnNEMVG9vbA=='))
+tool.RequiresHandle = false
+tool.Name = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('peedAOhEqVAaVTaqieSOfTHDdTUZpOcELnwgelJpXZImoptlivIFtcTTW9haQ==')
+tool.TextureId = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('DhYWSAnABLPNZuqasJAfxQTEyRiOPYXWGQOilWDlJZnMYBNGHvbzliSaHR0cDovL3d3dy5yb2Jsb3guY29tL2Fzc2V0Lz9pZD0xMjc3MTUzMTQ3Mg==')
+tool.Activated:connect(function()
+local Sound = Instance.new(yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('wrDPINoqGXyQNlaPFhuEOjNNDHIZXoDpiLXROQFJhpnyOGrNwWmADeUU291bmQ=')) 
+local Id = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('BJWsnPmbgEYixdiNJPRXchSDxMmgsFXVESdHMIcrBLMtxRPEcyulWinODQ5MDYwNjczNQ==')
+Sound.Parent = game.Workspace
+Sound.SoundId = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('DtPMqsHBQHAPSeGJRZXHLnMFSLDhBoKQpzyMDLLMmXHVLuvAxcfBXflcmJ4YXNzZXRpZDovLw==')..Id
+Sound.Playing = true
+Sound.Looped = false
+Sound.Volume = 1
+end)
+tool.Parent = game.Players.LocalPlayer.Backpack
+mouse = HUB_MOUSE
+tool = Instance.new(yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('srOsfbTuMaazWVipcYyomJWnzRExsqltBSjgpnFGMUKhmlzjLClLrkIVG9vbA=='))
+tool.RequiresHandle = false
+tool.Name = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('rhrEHABcNWETDYSMzbmvBcMPeuZnwirDWWKfixQpFLdOmCtTvsaEhsHQ29jYUNvbGE=')
+tool.TextureId = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('fGPeSGvVERQAiJfXZjHDJpxDEeARxYMuXKvPFoRNgAYiiBcbEWnjRqsaHR0cDovL3d3dy5yb2Jsb3guY29tL2Fzc2V0Lz9pZD0xMDQ2NDMxOTM2OQ==')
+tool.Activated:connect(function()
+local Sound = Instance.new(yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('yldemQuQgeaEblMUQPGIVpKYbsbsfkcciqCZxOuafYfRSkigxAqVJEYU291bmQ=')) 
+local Id = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('pvwvaFbGIeLMuGmSRdSMrRxIQjEBjEVxgaoyuPxSmvEfGCAwzuFtPvDNTY5MzMzNjYxOQ==')
+Sound.Parent = game.Workspace
+Sound.SoundId = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('ySRKnPrHrspzSCpgUFFpjpMngkHtpnrvzuyYHikEXrCDPKueweiqSAacmJ4YXNzZXRpZDovLw==')..Id
+Sound.Playing = true
+Sound.Looped = false
+Sound.Volume = 1
+end)
+tool.Parent = game.Players.LocalPlayer.Backpack
+mouse = HUB_MOUSE
+tool = Instance.new(yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('bJsUwAnaCDMvHEBHZiYiwMYYKtwbayLSEVBFXoyJjXgQhjpTztQwDFWVG9vbA=='))
+tool.RequiresHandle = false
+tool.Name = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('oHMAaviSYfhpHoCVTTAJPdYElzStcmBRkoRwkfWaXQNlYKlflnlTrriTWV0YWxQaXBl')
+tool.Activated:connect(function()
+local Sound = Instance.new(yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('uKGGUMgXTUwVzapBVRsvnNfvaLHoIUeuEbPXGJUvyWicLMkdbIHZNeuU291bmQ=')) 
+local Id = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('RsoBycRhywBbvYxGTpbaHqcEazsFgmweFMuTxQVVQZHNVRfSzsHHYOGNjcyOTkyMjA2OQ==')
+Sound.Parent = game.Workspace
+Sound.SoundId = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('viQenELodyJLFpQvmnGhFRBhVdQIgMXXsnDmJOxyZFaDEHeDiJXulbjcmJ4YXNzZXRpZDovLw==')..Id
+Sound.Playing = true
+Sound.Looped = false
+Sound.Volume = 1
+end)
+tool.Parent = game.Players.LocalPlayer.Backpack
+mouse = HUB_MOUSE
+tool = Instance.new(yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('LwmvLUxfJZOSaOYOEUSWdlVirWvyeCkMVVDvwNKmdNDVTWVFrJVSpNXVG9vbA=='))
+tool.RequiresHandle = false
+tool.Name = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('otYGbenYHRenKbJZbYKUSNDaNahYhQLZQzsmBmcwtzXbPaUWDlCGNhhVmluZSBCb29t')
+tool.Activated:connect(function()
+local Sound = Instance.new(yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('DYKxQqoktdYLGnUFfRekBxMukzimwXJhxcxXqWsBqURLvQrBwXhwnIOU291bmQ=')) 
+local Id = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('APOVJMigPvAjKvbIqRNuzCASrNMnwxQHtqgGllaMJXxEXwatJsabUPbNjgyMzE1MzUzNg==')
+Sound.Parent = game.Workspace
+Sound.SoundId = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('VrwalAOBxdMQDyJtWtcdOTyMlmurmJtLUyoERrdGDaXkeQgFIzzzXhwcmJ4YXNzZXRpZDovLw==')..Id
+Sound.Playing = true
+Sound.Looped = false
+Sound.Volume = 1
+end)
+tool.Parent = game.Players.LocalPlayer.Backpack
+mouse = HUB_MOUSE
+tool = Instance.new(yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('XOtFEHmfuyCRYbaRNhrhEKJmIUZWOcSfKveimkdTYiYuBdCVhkzwNeTVG9vbA=='))
+tool.RequiresHandle = false
+tool.Name = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('LJwtobWgYwLMPnxiKJSepffJMhfQhrQznEEzQiHPKioCWcdpMZqikWfVHJvbGwgRmFjZQ==')
+tool.TextureId = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('wPZNanvYUzqhyAGEgOgpPbKaHokzCVruiotNVuPkaqlLWdjYuGonLrdaHR0cDovL3d3dy5yb2Jsb3guY29tL2Fzc2V0Lz9pZD0xMzI0NTYzMTYwMw==')
+tool.Activated:connect(function()
+local Sound = Instance.new(yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('knkIkAgTipgxqbbbEjqfgqBGTsrrpVwmDvfTnxIGsljGuVkZmjsNasWU291bmQ=')) 
+local Id = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('CwnOCwLJBytYiqdaHuucEuymkKlLcbYfSQNDRRNbkxdQpZjegcPQIiVNzI3Mjg5ODA0NA==')
+Sound.Parent = game.Workspace
+Sound.SoundId = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('JtPmuZqXkYbyDBovdkGpNkfiUgHSaeUFIfxIYhTvkmUuRZNwCgTGlkKcmJ4YXNzZXRpZDovLw==')..Id
+Sound.Playing = true
+Sound.Looped = false
+Sound.Volume = 1
+end)
+tool.Parent = game.Players.LocalPlayer.Backpack
+mouse = HUB_MOUSE
+tool = Instance.new(yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('WpCvcsLrvnIiqacYDLEExEjgFyKTNYgQgtHjOVYNqrtDUyhwbnDdcQQVG9vbA=='))
+tool.RequiresHandle = false
+tool.Name = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('ERwcIfSjlySheFVCfQBNGVEfWkrHYVpGQiyoRXQzaJFZyjnsOdDLCYhSm9obiBMYXVnaA==')
+tool.Activated:connect(function()
+local Sound = Instance.new(yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('CpyQNIgdPwgYEzWdVixIpilBDdTlYPWYBAdPRtLEeZRCgyioJCfjQMMU291bmQ=')) 
+local Id = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('IIFLurmUiKVbLrkNnZUkCOXzfbRrlfvWCPnCbyFVlNpQIlMHzFykKbDNjg4Mjc2NjcxMg==')
+Sound.Parent = game.Workspace
+Sound.SoundId = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('PRAdTCATxkVafaGsXiPjWzuSHEsFWkzghwNErUtobyfXFrziFKlyEJPcmJ4YXNzZXRpZDovLw==')..Id
+Sound.Playing = true
+Sound.Looped = false
+Sound.Volume = 1
+end)
+tool.Parent = game.Players.LocalPlayer.Backpack
+mouse = HUB_MOUSE
+tool = Instance.new(yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('RseIKlNMzKshfJtyfhoMktpDOzzsemvzHiZJwUCndcetCXnhQqvCNXPVG9vbA=='))
+tool.RequiresHandle = false
+tool.Name = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('dgHoMJqciZnBfOuRfNziRUlOQmRJpVQDCYeKJjjwuwGlLCVZoWPavZYU2xlZXBpbmc=')
+tool.Activated:connect(function()
+local Sound = Instance.new(yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('LPjGaklwgHLxpcNiNNWRkPyDebWyMuVCZHmNndeIiVNnzvdxOSQLZxIU291bmQ=')) 
+local Id = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('aOPoUFjyVyERlMxVdsMqstpyPultcpwsHSAFDGFVEiBkWshhHdyNjDjNzA2NzI3NzczOA==')
+Sound.Parent = game.Workspace
+Sound.SoundId = yWUDoXsSbrCsJwShHxFDzTvnnAhFFSigvASwDbHolEqGdPGkeRMoSBXsUrLyQXufoSrkgSJnnhxVoOX('hdZblvuighvdvKEzEnVjyFssvUGQRnjjVIeiwAeMrAOrUTEviBMzemPcmJ4YXNzZXRpZDovLw==')..Id
+Sound.Playing = true
+Sound.Looped = false
+Sound.Volume = 1
+end)
+tool.Parent = game.Players.LocalPlayer.Backpack    

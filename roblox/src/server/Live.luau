@@ -24,6 +24,8 @@ local inputRemote = remote("Input")
 local cameraRemote = remote("Camera")
 local viewRemote = remote("View")
 local reportRemote = remote("Report")
+local hubRemote = remote("Hub") -- прицел и клавиши для live/hub.luau
+hubRemote.OnServerEvent:Connect(function() end)
 reportRemote.OnServerEvent:Connect(function() end) -- опоздавшие ответы не копятся в очереди
 folder.Parent = ReplicatedStorage
 

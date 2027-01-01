@@ -1,0 +1,4028 @@
+[
+ {
+  "id": 13,
+  "tab": "Morphs",
+  "name": "Krystal Dance",
+  "parts": 1,
+  "keys": [
+   [
+    "k",
+    ""
+   ],
+   [
+    "j",
+    ""
+   ],
+   [
+    "h",
+    ""
+   ],
+   [
+    "g",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "p",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "u",
+    ""
+   ],
+   [
+    "y",
+    ""
+   ],
+   [
+    "t",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "r",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/nicolasbarbosa323/crytasl/refs/heads/main/Krystal%20Dance%20V2.lua.txt"
+ },
+ {
+  "id": 16,
+  "tab": "Morphs",
+  "name": "Good cop bad cop",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    "Baton Stun"
+   ],
+   [
+    "e",
+    "Cuffs"
+   ],
+   [
+    "t",
+    "Chatter"
+   ],
+   [
+    "f",
+    "Switch"
+   ],
+   [
+    "0",
+    "Key Up"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/nicolasbarbosa323/good-cop-bad-coop/refs/heads/main/KwuminKa.txt"
+ },
+ {
+  "id": 17,
+  "tab": "Morphs",
+  "name": "Ban Hammer",
+  "parts": 1,
+  "keys": [
+   [
+    "b",
+    "Key Up"
+   ],
+   [
+    "t",
+    "Key Up"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/nicolasbarbosa323/ban-hammer/refs/heads/main/ban"
+ },
+ {
+  "id": 18,
+  "tab": "Morphs",
+  "name": "Nebula Star Glitcher",
+  "parts": 1,
+  "keys": [
+   [
+    "1",
+    "Solitude Mode"
+   ],
+   [
+    "2",
+    "Pure Mode"
+   ],
+   [
+    "3",
+    "Glitch Mode"
+   ],
+   [
+    "4",
+    "Stress Mode"
+   ],
+   [
+    "5",
+    "Justice Mode"
+   ],
+   [
+    "t",
+    "Riddle Me This"
+   ],
+   [
+    "z",
+    "Neck Snap"
+   ]
+  ],
+  "from": "https://pastebin.com/raw/j09BnGB3"
+ },
+ {
+  "id": 19,
+  "tab": "Morphs",
+  "name": "Spectrum Star Glitcher",
+  "parts": 2,
+  "keys": [
+   [
+    "q",
+    "new Theme"
+   ],
+   [
+    "e",
+    "Recolor Text A"
+   ],
+   [
+    "r",
+    "Recolor Text A"
+   ],
+   [
+    "t",
+    "Recolor Text A"
+   ],
+   [
+    "y",
+    "Recolor Text A"
+   ],
+   [
+    "u",
+    "Recolor Text A"
+   ],
+   [
+    "8",
+    "Recolor Text A"
+   ],
+   [
+    "g",
+    "Recolor Text A"
+   ],
+   [
+    "m",
+    "Recolor Text A"
+   ],
+   [
+    "n",
+    "Recolor Text A"
+   ],
+   [
+    "l",
+    ""
+   ],
+   [
+    "p",
+    "Extinctive Hea"
+   ],
+   [
+    "z",
+    "Extinctive Hea"
+   ],
+   [
+    "v",
+    "Fallen DEMISE"
+   ],
+   [
+    "x",
+    "End GROUND"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/nicolasbarbosa323/SCPECTRUMGLITCHER/refs/heads/main/SpectrumG%20(1).txt"
+ },
+ {
+  "id": 20,
+  "tab": "Morphs",
+  "name": "Ranenger Claws",
+  "parts": 1,
+  "keys": [
+   [
+    "e",
+    "Push"
+   ],
+   [
+    "g",
+    "Twirl"
+   ],
+   [
+    "v",
+    "Magic Jump"
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "h",
+    ""
+   ],
+   [
+    "y",
+    "Shred"
+   ],
+   [
+    "f",
+    "Spin"
+   ],
+   [
+    "r",
+    "Clap"
+   ],
+   [
+    "t",
+    "Hai"
+   ],
+   [
+    "0",
+    ""
+   ],
+   [
+    "j",
+    ""
+   ]
+  ],
+  "from": "https://rawscripts.net/raw/Universal-Script-ravenger-claws-9234"
+ },
+ {
+  "id": 21,
+  "tab": "Morphs",
+  "name": "Dual Pink Guns",
+  "parts": 1,
+  "keys": [
+   [
+    "e",
+    "Gun Stance"
+   ],
+   [
+    "q",
+    "Echo Barrage"
+   ],
+   [
+    "r",
+    "Lucent Scatter"
+   ],
+   [
+    "t",
+    "Reflex"
+   ],
+   [
+    "f",
+    "Luxuriance"
+   ],
+   [
+    "1",
+    ""
+   ],
+   [
+    "2",
+    ""
+   ],
+   [
+    "3",
+    ""
+   ],
+   [
+    "4",
+    ""
+   ]
+  ],
+  "from": "https://rawscripts.net/raw/Universal-Script-dual-pink-guns-9235"
+ },
+ {
+  "id": 23,
+  "tab": "Morphs",
+  "name": "Plasma Cutters",
+  "parts": 1,
+  "keys": [
+   [
+    "e",
+    "kick"
+   ],
+   [
+    "r",
+    "rapunch"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/Icalock/Server/refs/heads/main/Nightwing%20Plasma%20Cutters.txt"
+ },
+ {
+  "id": 24,
+  "tab": "Morphs",
+  "name": "Kitchen Gun",
+  "parts": 1,
+  "keys": [
+   [
+    "r",
+    "specialsound"
+   ],
+   [
+    "q",
+    "specialsound"
+   ],
+   [
+    "p",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/nicolasbarbosa323/rare/refs/heads/main/kitcher%20gun.lua"
+ },
+ {
+  "id": 26,
+  "tab": "Morphs",
+  "name": "Galaxy Titan",
+  "parts": 1,
+  "keys": [
+   [
+    "r",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "v",
+    ""
+   ],
+   [
+    "t",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "y",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "g",
+    ""
+   ],
+   [
+    "h",
+    ""
+   ],
+   [
+    "j",
+    ""
+   ],
+   [
+    "k",
+    ""
+   ],
+   [
+    "u",
+    "charge"
+   ],
+   [
+    "x",
+    ""
+   ],
+   [
+    "c",
+    ""
+   ],
+   [
+    "b",
+    ""
+   ],
+   [
+    "m",
+    ""
+   ],
+   [
+    "z",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/gitezgitgit/rare-scripts/refs/heads/main/Galaxy%20Titan.txt"
+ },
+ {
+  "id": 27,
+  "tab": "Morphs",
+  "name": "Steve",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    ""
+   ],
+   [
+    "8",
+    ""
+   ],
+   [
+    "9",
+    "put Texture"
+   ],
+   [
+    "1",
+    "put Texture"
+   ],
+   [
+    "2",
+    "put Texture"
+   ],
+   [
+    "3",
+    "put Texture"
+   ],
+   [
+    "4",
+    "put Texture"
+   ],
+   [
+    "5",
+    "put Texture"
+   ],
+   [
+    "6",
+    "put Texture"
+   ],
+   [
+    "7",
+    "put Texture"
+   ],
+   [
+    "0",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/Test4267/steve/refs/heads/main/rare"
+ },
+ {
+  "id": 28,
+  "tab": "Morphs",
+  "name": "Master Hand",
+  "parts": 1,
+  "keys": [
+   [
+    "f",
+    "Fire Finger"
+   ],
+   [
+    "p",
+    "Hand Sign"
+   ],
+   [
+    "g",
+    "Hand Sign"
+   ],
+   [
+    "c",
+    "Hand Sign"
+   ],
+   [
+    "r",
+    "Hand Sign"
+   ],
+   [
+    "v",
+    "Hand Sign"
+   ],
+   [
+    "b",
+    "Hand Sign"
+   ],
+   [
+    "x",
+    "Hand Sign"
+   ],
+   [
+    "z",
+    "Hand Sign"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/gitezgitgit/rare-scripts/refs/heads/main/MasterHand.txt"
+ },
+ {
+  "id": 29,
+  "tab": "Morphs",
+  "name": "Xester",
+  "parts": 1,
+  "keys": [
+   [
+    "r",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "y",
+    ""
+   ],
+   [
+    "u",
+    ""
+   ],
+   [
+    "t",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "p",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    ".",
+    ""
+   ],
+   [
+    "g",
+    ""
+   ],
+   [
+    "h",
+    ""
+   ],
+   [
+    "j",
+    ""
+   ],
+   [
+    "k",
+    ""
+   ],
+   [
+    "0",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/Icalock/Server/refs/heads/main/Xester%20FD.txt"
+ },
+ {
+  "id": 30,
+  "tab": "Morphs",
+  "name": "Vereus",
+  "parts": 1,
+  "keys": [
+   [
+    "m",
+    "immortality"
+   ],
+   [
+    "t",
+    ""
+   ],
+   [
+    "x",
+    ""
+   ],
+   [
+    "z",
+    ""
+   ],
+   [
+    "r",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ]
+  ],
+  "from": "https://rawscripts.net/raw/Universal-Script-Roblox-VEREUS-monster-script-3746"
+ },
+ {
+  "id": 31,
+  "tab": "Morphs",
+  "name": "Goner",
+  "parts": 1,
+  "keys": [
+   [
+    "e",
+    ""
+   ],
+   [
+    "z",
+    "Execute"
+   ],
+   [
+    "x",
+    "Execute"
+   ],
+   [
+    "c",
+    "Execute"
+   ],
+   [
+    "v",
+    "Execute"
+   ],
+   [
+    "g",
+    "Shriek"
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "w",
+    ""
+   ],
+   [
+    "s",
+    ""
+   ],
+   [
+    "a",
+    ""
+   ],
+   [
+    "d",
+    ""
+   ],
+   [
+    "t",
+    "Speech"
+   ],
+   [
+    "y",
+    "Speech"
+   ],
+   [
+    "u",
+    "Speech"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/nicolasbarbosa323/crytasl/refs/heads/main/goner.lua.txt"
+ },
+ {
+  "id": 32,
+  "tab": "Morphs",
+  "name": "Goner V2",
+  "parts": 1,
+  "keys": [],
+  "from": "https://raw.githubusercontent.com/gObl00x/My-Converts/refs/heads/main/Goner.lua"
+ },
+ {
+  "id": 33,
+  "tab": "Morphs",
+  "name": "Server Admin",
+  "parts": 1,
+  "keys": [
+   [
+    "m",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/nicolasbarbosa323/crytasl/refs/heads/main/serveradmin.lua"
+ },
+ {
+  "id": 34,
+  "tab": "Morphs",
+  "name": "Server Admin V2",
+  "parts": 1,
+  "keys": [
+   [
+    "m",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/gObl00x/Pendulum-Fixed-AND-Others-Scripts/refs/heads/main/Server%20Admin"
+ },
+ {
+  "id": 35,
+  "tab": "Morphs",
+  "name": "Thomas The Dank Engine",
+  "parts": 1,
+  "keys": [],
+  "from": "https://raw.githubusercontent.com/Icalock/Server/refs/heads/main/Thomas%20The%20Dank%20Engine.txt"
+ },
+ {
+  "id": 36,
+  "tab": "Morphs",
+  "name": "Robot",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "r",
+    "Return Pose"
+   ]
+  ],
+  "from": "https://pastefy.app/guKOtwvU/raw"
+ },
+ {
+  "id": 37,
+  "tab": "Morphs",
+  "name": "Big Smoke",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "r",
+    "lauf"
+   ],
+   [
+    "m",
+    "lauf"
+   ],
+   [
+    "c",
+    "ham"
+   ],
+   [
+    "x",
+    "bat"
+   ],
+   [
+    "l",
+    "spawnnoob"
+   ],
+   [
+    "h",
+    "spawnnoob"
+   ],
+   [
+    "k",
+    "spawnnoob"
+   ],
+   [
+    "p",
+    "cleannoobs"
+   ],
+   [
+    "e",
+    "sbchat"
+   ],
+   [
+    "z",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/RobloxScriptsBackups/Big-Smoke/refs/heads/main/meH2UqM2.txt"
+ },
+ {
+  "id": 38,
+  "tab": "Morphs",
+  "name": "Atlas",
+  "parts": 1,
+  "keys": [
+   [
+    "2",
+    ""
+   ],
+   [
+    "0",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "f",
+    "Special Attack"
+   ],
+   [
+    "p",
+    ""
+   ],
+   [
+    "l",
+    "mran"
+   ],
+   [
+    "w",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/tEvSVCAm/raw"
+ },
+ {
+  "id": 39,
+  "tab": "Morphs",
+  "name": "Dark Titan",
+  "parts": 2,
+  "keys": [
+   [
+    "r",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "v",
+    ""
+   ],
+   [
+    "t",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "y",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "g",
+    ""
+   ],
+   [
+    "h",
+    ""
+   ],
+   [
+    "j",
+    ""
+   ],
+   [
+    "k",
+    ""
+   ],
+   [
+    "x",
+    ""
+   ],
+   [
+    "c",
+    ""
+   ],
+   [
+    "b",
+    ""
+   ],
+   [
+    "m",
+    ""
+   ],
+   [
+    "z",
+    ""
+   ]
+  ],
+  "from": "https://pastebin.com/raw/Tf8zhZ4w"
+ },
+ {
+  "id": 40,
+  "tab": "Morphs",
+  "name": "Explosive Robot",
+  "parts": 1,
+  "keys": [
+   [
+    "e",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "r",
+    ""
+   ],
+   [
+    "z",
+    ""
+   ],
+   [
+    "x",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/ebiRyCkx/raw"
+ },
+ {
+  "id": 41,
+  "tab": "Morphs",
+  "name": "Sin Unleashed",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    "Claw Force"
+   ],
+   [
+    "b",
+    "Hell Leash"
+   ],
+   [
+    "c",
+    "Sinner Wave"
+   ],
+   [
+    "v",
+    "From The Depth"
+   ],
+   [
+    "x",
+    "The End"
+   ],
+   [
+    "t",
+    "Key Up"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/gitezgitgit/Sin-Unleashed/refs/heads/main/Sin%20Unleashed.lua.txt"
+ },
+ {
+  "id": 42,
+  "tab": "Morphs",
+  "name": "Noob Bat",
+  "parts": 1,
+  "keys": [
+   [
+    "e",
+    "expa"
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "r",
+    "lauf"
+   ],
+   [
+    "m",
+    "lauf"
+   ],
+   [
+    "c",
+    "ham"
+   ],
+   [
+    "x",
+    "bat"
+   ],
+   [
+    "l",
+    "spawnnoob"
+   ],
+   [
+    ";",
+    "spawnnoob"
+   ],
+   [
+    "k",
+    "spawnnoob"
+   ],
+   [
+    "p",
+    "cleannoobs"
+   ],
+   [
+    "z",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/Dnifbxu1/raw"
+ },
+ {
+  "id": 43,
+  "tab": "Morphs",
+  "name": "Bird Wings",
+  "parts": 1,
+  "keys": [
+   [
+    "2",
+    ""
+   ],
+   [
+    "a",
+    ""
+   ],
+   [
+    "d",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/3UegMw1j/raw"
+ },
+ {
+  "id": 44,
+  "tab": "Morphs",
+  "name": "Bird Wings V2",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    ""
+   ],
+   [
+    "a",
+    ""
+   ],
+   [
+    "d",
+    ""
+   ]
+  ],
+  "from": "https://rawscripts.net/raw/Universal-Script-Cool-wings-38639"
+ },
+ {
+  "id": 45,
+  "tab": "Morphs",
+  "name": "Sin Dragon",
+  "parts": 1,
+  "keys": [
+   [
+    "m",
+    ""
+   ],
+   [
+    "z",
+    "mudads"
+   ],
+   [
+    "x",
+    "smashdown"
+   ],
+   [
+    "c",
+    "laser"
+   ],
+   [
+    "v",
+    "smek"
+   ],
+   [
+    "b",
+    "yummy"
+   ],
+   [
+    "g",
+    "rawr"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/gitezgitgit/Sin-Dragon/refs/heads/main/Sin%20Dragon.lua.txt"
+ },
+ {
+  "id": 47,
+  "tab": "Morphs",
+  "name": "John Doe",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    "Teleport"
+   ],
+   [
+    "x",
+    "Grab"
+   ]
+  ],
+  "from": "https://rawscripts.net/raw/Client-Replication-John-doe-up-by-gojohdkaisenkt-34198"
+ },
+ {
+  "id": 48,
+  "tab": "Morphs",
+  "name": "Project 2044033514",
+  "parts": 1,
+  "keys": [
+   [
+    "m",
+    ""
+   ],
+   [
+    "p",
+    ""
+   ],
+   [
+    "t",
+    ""
+   ],
+   [
+    "l",
+    ""
+   ],
+   [
+    "k",
+    ""
+   ],
+   [
+    "o",
+    ""
+   ],
+   [
+    "j",
+    ""
+   ],
+   [
+    "r",
+    ""
+   ],
+   [
+    "h",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "x",
+    ""
+   ],
+   [
+    "c",
+    ""
+   ],
+   [
+    "v",
+    ""
+   ],
+   [
+    "b",
+    ""
+   ],
+   [
+    "n",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "0",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/gitezgitgit/Project-2044033514/refs/heads/main/Project%2044033514.lua.txt"
+ },
+ {
+  "id": 50,
+  "tab": "Morphs",
+  "name": "Time Blast",
+  "parts": 1,
+  "keys": [],
+  "from": "https://pastefy.app/ULKMFpKj/raw"
+ },
+ {
+  "id": 51,
+  "tab": "Morphs",
+  "name": "TF2 Spy",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    "Visible"
+   ],
+   [
+    "e",
+    "Disguise"
+   ]
+  ],
+  "from": "https://pastefy.app/hhIgut1H/raw"
+ },
+ {
+  "id": 52,
+  "tab": "Morphs",
+  "name": "Lightsaber",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "r",
+    ""
+   ],
+   [
+    "t",
+    ""
+   ]
+  ],
+  "from": "https://pastebin.com/raw/KdVq9EHW"
+ },
+ {
+  "id": 53,
+  "tab": "Morphs",
+  "name": "Demon Tentacles",
+  "parts": 3,
+  "keys": [
+   [
+    "r",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "h",
+    ""
+   ],
+   [
+    "j",
+    ""
+   ],
+   [
+    "k",
+    ""
+   ],
+   [
+    "x",
+    ""
+   ],
+   [
+    "b",
+    ""
+   ],
+   [
+    "m",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/TEST19983/Assigment/refs/heads/main/Assignment"
+ },
+ {
+  "id": 54,
+  "tab": "Morphs",
+  "name": "The Sun is A Deadly Laser",
+  "parts": 1,
+  "keys": [
+   [
+    "k",
+    "atacar Pessoa"
+   ],
+   [
+    "p",
+    "set Congelamen"
+   ],
+   [
+    "n",
+    "explodir Sol"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/nicolasbarbosa323/the-sun/refs/heads/main/the%20sun"
+ },
+ {
+  "id": 55,
+  "tab": "Morphs",
+  "name": "The Sun Is A Deadly Laser V2",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    "Solar Flares"
+   ],
+   [
+    "c",
+    "Solar Smash"
+   ],
+   [
+    "v",
+    "Solar Eruption"
+   ],
+   [
+    "x",
+    "Nebula"
+   ],
+   [
+    "t",
+    "Taunt"
+   ],
+   [
+    "q",
+    "Key Up"
+   ]
+  ],
+  "from": "https://pastebin.com/raw/F9n5AJsx"
+ },
+ {
+  "id": 56,
+  "tab": "Morphs",
+  "name": "Killbot",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    "Teleport"
+   ],
+   [
+    "e",
+    "Dash"
+   ],
+   [
+    "z",
+    "The Necc"
+   ],
+   [
+    "x",
+    "The End"
+   ],
+   [
+    "c",
+    "Hands Off"
+   ],
+   [
+    "v",
+    "Shriek"
+   ],
+   [
+    "b",
+    "Shriek"
+   ],
+   [
+    "t",
+    "Taunt"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/nicolasbarbosa323/rare/refs/heads/main/killbot.lua"
+ },
+ {
+  "id": 57,
+  "tab": "Morphs",
+  "name": "Killbot V2",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    "Grenade"
+   ],
+   [
+    "x",
+    "Stomp"
+   ],
+   [
+    "c",
+    "Snap Neck"
+   ],
+   [
+    "v",
+    "Screech"
+   ],
+   [
+    "e",
+    "Teleport"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/gObl00x/Pendulum-Fixed-AND-Others-Scripts/refs/heads/main/Killbot%20V2"
+ },
+ {
+  "id": 59,
+  "tab": "Morphs",
+  "name": "Chill",
+  "parts": 1,
+  "keys": [
+   [
+    "c",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "v",
+    ""
+   ],
+   [
+    "b",
+    ""
+   ],
+   [
+    "n",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/PxcNeOJF/raw"
+ },
+ {
+  "id": 60,
+  "tab": "Morphs",
+  "name": "Steve (Updated)",
+  "parts": 1,
+  "keys": [
+   [
+    "w",
+    ""
+   ],
+   [
+    "2",
+    "update Item On"
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "1",
+    "update Item On"
+   ],
+   [
+    "3",
+    "update Item On"
+   ],
+   [
+    "4",
+    "update Item On"
+   ],
+   [
+    "5",
+    "update Item On"
+   ],
+   [
+    "6",
+    "update Item On"
+   ],
+   [
+    "7",
+    "update Item On"
+   ],
+   [
+    "8",
+    "update Item On"
+   ],
+   [
+    "9",
+    "update Item On"
+   ],
+   [
+    "0",
+    ""
+   ],
+   [
+    "r",
+    ""
+   ]
+  ],
+  "from": "https://pastebin.com/raw/2NNDTLjL"
+ },
+ {
+  "id": 61,
+  "tab": "Morphs",
+  "name": "The Angel",
+  "parts": 1,
+  "keys": [
+   [
+    "c",
+    "Lightning Stor"
+   ],
+   [
+    "q",
+    "Teleport"
+   ],
+   [
+    "z",
+    "Lazor"
+   ],
+   [
+    "x",
+    "Smite"
+   ],
+   [
+    "v",
+    "Holy Bomb"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/nicolasbarbosa323/the-angel/refs/heads/main/The%20Angel.txt"
+ },
+ {
+  "id": 63,
+  "tab": "Morphs",
+  "name": "Pooping Dog",
+  "parts": 1,
+  "keys": [],
+  "from": "https://pastefy.app/FPGM2Nua/raw"
+ },
+ {
+  "id": 64,
+  "tab": "Morphs",
+  "name": "Balloons",
+  "parts": 1,
+  "keys": [],
+  "from": "https://pastefy.app/ZQrbIwwH/raw"
+ },
+ {
+  "id": 65,
+  "tab": "Morphs",
+  "name": "Bob The Builder",
+  "parts": 1,
+  "keys": [
+   [
+    "f",
+    ""
+   ],
+   [
+    "q",
+    "Bob The Dancer"
+   ],
+   [
+    "z",
+    "Hammer Slam"
+   ],
+   [
+    "x",
+    "Hammer Spin"
+   ],
+   [
+    "c",
+    "Hammer Wheel S"
+   ],
+   [
+    "v",
+    "Golden Hammer"
+   ]
+  ],
+  "from": "https://pastefy.app/vRqkO9AV/raw"
+ },
+ {
+  "id": 66,
+  "tab": "Morphs",
+  "name": "Fairy",
+  "parts": 1,
+  "keys": [
+   [
+    "x",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/GPJX6jF1/raw"
+ },
+ {
+  "id": 67,
+  "tab": "Morphs",
+  "name": "Sans",
+  "parts": 1,
+  "keys": [
+   [
+    "0",
+    ""
+   ],
+   [
+    "v",
+    ""
+   ],
+   [
+    "r",
+    "gaster Blast"
+   ],
+   [
+    "f",
+    "gaster Blast"
+   ],
+   [
+    "k",
+    ""
+   ],
+   [
+    "j",
+    ""
+   ],
+   [
+    "l",
+    ""
+   ],
+   [
+    "p",
+    ""
+   ],
+   [
+    "o",
+    ""
+   ],
+   [
+    "e",
+    "gaster Blast"
+   ],
+   [
+    "c",
+    "largegaster Bl"
+   ],
+   [
+    "q",
+    "gaster Blast"
+   ],
+   [
+    "t",
+    "gaster Blast"
+   ]
+  ],
+  "from": "https://pastefy.app/RgjdiK5G/raw"
+ },
+ {
+  "id": 68,
+  "tab": "Morphs",
+  "name": "Bloody Knight",
+  "parts": 2,
+  "keys": [
+   [
+    "q",
+    "Spin"
+   ],
+   [
+    "e",
+    "Stun Target"
+   ]
+  ],
+  "from": "https://pastefy.app/Q9hy36Wc/raw"
+ },
+ {
+  "id": 69,
+  "tab": "Morphs",
+  "name": "Trash Can Man",
+  "parts": 1,
+  "keys": [
+   [
+    "x",
+    ""
+   ],
+   [
+    "w",
+    ""
+   ],
+   [
+    "a",
+    ""
+   ],
+   [
+    "s",
+    ""
+   ],
+   [
+    "d",
+    ""
+   ],
+   [
+    "r",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "z",
+    ""
+   ],
+   [
+    "k",
+    ""
+   ],
+   [
+    "c",
+    ""
+   ],
+   [
+    "j",
+    ""
+   ],
+   [
+    "v",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/hV4x0sAZ/raw"
+ },
+ {
+  "id": 71,
+  "tab": "Morphs",
+  "name": "One Punch Man V2",
+  "parts": 1,
+  "keys": [
+   [
+    "g",
+    ""
+   ],
+   [
+    "r",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "z",
+    ""
+   ],
+   [
+    "c",
+    ""
+   ],
+   [
+    "b",
+    ""
+   ],
+   [
+    "0",
+    ""
+   ],
+   [
+    "2",
+    ""
+   ],
+   [
+    "x",
+    ""
+   ],
+   [
+    "j",
+    ""
+   ],
+   [
+    "t",
+    ""
+   ],
+   [
+    "k",
+    ""
+   ],
+   [
+    "m",
+    ""
+   ],
+   [
+    "n",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ]
+  ],
+  "from": "https://rawscripts.net/raw/Universal-Script-TXT-saitama-43285"
+ },
+ {
+  "id": 73,
+  "tab": "Morphs",
+  "name": "Death Note",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    "spawnpart"
+   ],
+   [
+    "x",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/retpirato/Roblox-Scripts/refs/heads/master/Death%20Note.lua"
+ },
+ {
+  "id": 74,
+  "tab": "Morphs",
+  "name": "Dual Ultima RB Swords",
+  "parts": 1,
+  "keys": [
+   [
+    "m",
+    ""
+   ],
+   [
+    "l",
+    ""
+   ],
+   [
+    "k",
+    "Stab"
+   ],
+   [
+    "q",
+    "Stab"
+   ],
+   [
+    "e",
+    "Spin"
+   ],
+   [
+    "r",
+    "Cont Attack"
+   ],
+   [
+    "f",
+    "Sheathe"
+   ],
+   [
+    "t",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/gObl00x/Pendulum-Fixed-AND-Others-Scripts/refs/heads/main/Dual%20Ultima%20RB%20Swords"
+ },
+ {
+  "id": 75,
+  "tab": "Morphs",
+  "name": "Baldi",
+  "parts": 1,
+  "keys": [],
+  "from": "https://rawscripts.net/raw/Universal-Script-TXT-Baldi-43318"
+ },
+ {
+  "id": 76,
+  "tab": "Morphs",
+  "name": "Spider Bot",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    "stomp"
+   ],
+   [
+    "0",
+    ""
+   ],
+   [
+    "e",
+    "backstomp"
+   ],
+   [
+    "f",
+    "spin"
+   ]
+  ],
+  "from": "https://pastebin.com/raw/XNVWznPH"
+ },
+ {
+  "id": 77,
+  "tab": "Morphs",
+  "name": "The Banisher",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    "Banishing Bull"
+   ],
+   [
+    "b",
+    "Banishing Ramp"
+   ],
+   [
+    "c",
+    "Warp Vector"
+   ],
+   [
+    "v",
+    "Spectral Banis"
+   ],
+   [
+    "x",
+    "Taunt"
+   ],
+   [
+    "t",
+    "Taunt"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/retpirato/Roblox-Scripts/refs/heads/master/Banisher.lua"
+ },
+ {
+  "id": 78,
+  "tab": "Morphs",
+  "name": "Freddy Fazbear",
+  "parts": 1,
+  "keys": [
+   [
+    "r",
+    "Stop Music"
+   ],
+   [
+    "f",
+    "Stop Music"
+   ],
+   [
+    "t",
+    "Stop Music"
+   ],
+   [
+    "l",
+    "Stop Music"
+   ],
+   [
+    "v",
+    "Stop Music"
+   ],
+   [
+    "q",
+    "Stop Music"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/gitezgitgit/rare-scripts/refs/heads/main/FreddyFazBear.txt"
+ },
+ {
+  "id": 79,
+  "tab": "Morphs",
+  "name": "Psychopath",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    "Expunge Them"
+   ],
+   [
+    "z",
+    ""
+   ],
+   [
+    "x",
+    ""
+   ],
+   [
+    "c",
+    "Kill Them"
+   ],
+   [
+    "w",
+    ""
+   ],
+   [
+    "a",
+    ""
+   ],
+   [
+    "s",
+    ""
+   ],
+   [
+    "d",
+    ""
+   ],
+   [
+    "m",
+    ""
+   ]
+  ],
+  "from": "https://pastebin.com/raw/UQU0BB95"
+ },
+ {
+  "id": 80,
+  "tab": "Morphs",
+  "name": "Psycho Chara",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    "AOEKill"
+   ],
+   [
+    "q",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/gObl00x/Pendulum-Fixed-AND-Others-Scripts/refs/heads/main/Psycho%20Chara"
+ },
+ {
+  "id": 81,
+  "tab": "Morphs",
+  "name": "Ender",
+  "parts": 1,
+  "keys": [
+   [
+    "f",
+    "Destruction"
+   ],
+   [
+    "r",
+    "BURN IN HELL"
+   ],
+   [
+    "t",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/gObl00x/Pendulum-Fixed-AND-Others-Scripts/refs/heads/main/Ender"
+ },
+ {
+  "id": 83,
+  "tab": "Morphs",
+  "name": "Soul Reaper",
+  "parts": 1,
+  "keys": [
+   [
+    "m",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/gObl00x/My-Converts/refs/heads/main/Soul%20Reaper.lua"
+ },
+ {
+  "id": 84,
+  "tab": "Morphs",
+  "name": "Mr Bye Bye",
+  "parts": 1,
+  "keys": [
+   [
+    "f",
+    "Equip Gun"
+   ],
+   [
+    "c",
+    "Bear Trap"
+   ],
+   [
+    "v",
+    "Hand Grenade"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/gObl00x/My-Converts/refs/heads/main/Mr.Bye%20Bye.lua"
+ },
+ {
+  "id": 85,
+  "tab": "Morphs",
+  "name": "The Sun V2",
+  "parts": 1,
+  "keys": [
+   [
+    "e",
+    "fly"
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "z",
+    "do1"
+   ],
+   [
+    "x",
+    "do2"
+   ],
+   [
+    "c",
+    "do3"
+   ],
+   [
+    "v",
+    "do4"
+   ],
+   [
+    "h",
+    ""
+   ]
+  ],
+  "from": "https://rawscripts.net/raw/Universal-Script-Txt-the-Sun-v2-44309"
+ },
+ {
+  "id": 86,
+  "tab": "Morphs",
+  "name": "Dominador Powers",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    ""
+   ]
+  ],
+  "from": "https://rawscripts.net/raw/Universal-Script-TXT-Dominador-Powers-43284"
+ },
+ {
+  "id": 87,
+  "tab": "Morphs",
+  "name": "Duck Man",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    ""
+   ],
+   [
+    "x",
+    ""
+   ],
+   [
+    "c",
+    ""
+   ],
+   [
+    "v",
+    ""
+   ]
+  ],
+  "from": "https://rawscripts.net/raw/Universal-Script-TXT-duck-man-43279"
+ },
+ {
+  "id": 88,
+  "tab": "Morphs",
+  "name": "Giant X Sword",
+  "parts": 1,
+  "keys": [
+   [
+    "f",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "r",
+    ""
+   ],
+   [
+    "g",
+    ""
+   ],
+   [
+    "h",
+    ""
+   ],
+   [
+    "m",
+    "Vanish"
+   ]
+  ],
+  "from": "https://rawscripts.net/raw/Universal-Script-TXT-UNIVERSAL-GIANT-X-SWORD-43287"
+ },
+ {
+  "id": 89,
+  "tab": "Morphs",
+  "name": "Pandora",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    "Magic Missiles"
+   ],
+   [
+    "b",
+    "Times Up"
+   ],
+   [
+    "c",
+    "Chain Punch"
+   ],
+   [
+    "v",
+    "Warp Meteor"
+   ],
+   [
+    "x",
+    "Pandoras Box"
+   ],
+   [
+    "t",
+    "Taunt"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/Jkrouz1/Fd/refs/heads/main/Pandora.txt"
+ },
+ {
+  "id": 91,
+  "tab": "Morphs",
+  "name": "Sonic",
+  "parts": 1,
+  "keys": [
+   [
+    "{",
+    ""
+   ],
+   [
+    "[",
+    ""
+   ],
+   [
+    "\"",
+    ""
+   ],
+   [
+    "t",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "n",
+    ""
+   ],
+   [
+    "/",
+    ""
+   ],
+   [
+    "b",
+    "vrun"
+   ],
+   [
+    "q",
+    "Ldash"
+   ],
+   [
+    "e",
+    "Rdash"
+   ],
+   [
+    "c",
+    "Slide"
+   ],
+   [
+    "m",
+    "changemusic"
+   ]
+  ],
+  "from": "https://rawscripts.net/raw/Universal-Script-Sonic-Thingy-46142"
+ },
+ {
+  "id": 93,
+  "tab": "Morphs",
+  "name": "Caducus",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    ""
+   ],
+   [
+    "c",
+    "explodeatmouse"
+   ],
+   [
+    "v",
+    "armagedd"
+   ],
+   [
+    "x",
+    "bring"
+   ],
+   [
+    "b",
+    "obliterate"
+   ],
+   [
+    "n",
+    "warp2self"
+   ],
+   [
+    "m",
+    "detonate"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/CADUCUS%20(FIXED)"
+ },
+ {
+  "id": 94,
+  "tab": "Morphs",
+  "name": "Elio Blasio",
+  "parts": 1,
+  "keys": [
+   [
+    "t",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "z",
+    ""
+   ],
+   [
+    "v",
+    ""
+   ],
+   [
+    "x",
+    ""
+   ],
+   [
+    "c",
+    ""
+   ],
+   [
+    "b",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/yuNGjUR1/raw"
+ },
+ {
+  "id": 96,
+  "tab": "Morphs",
+  "name": "Omni God",
+  "parts": 1,
+  "keys": [
+   [
+    "f",
+    ""
+   ],
+   [
+    "b",
+    ""
+   ],
+   [
+    "g",
+    ""
+   ],
+   [
+    "r",
+    "Find Nearest T"
+   ],
+   [
+    "q",
+    "Blast Storm"
+   ],
+   [
+    "e",
+    "Wind Floor2"
+   ],
+   [
+    "t",
+    "Wind Floor"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Omni%20God"
+ },
+ {
+  "id": 97,
+  "tab": "Morphs",
+  "name": "Sutart",
+  "parts": 1,
+  "keys": [
+   [
+    "f",
+    "taunt"
+   ],
+   [
+    "v",
+    "Randomize"
+   ],
+   [
+    "b",
+    "summonfather"
+   ],
+   [
+    "x",
+    "flake"
+   ],
+   [
+    "z",
+    "stomp"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Sutart"
+ },
+ {
+  "id": 98,
+  "tab": "Morphs",
+  "name": "Noob Switcher V5",
+  "parts": 1,
+  "keys": [
+   [
+    "b",
+    ""
+   ],
+   [
+    "a",
+    ""
+   ],
+   [
+    "n",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "r",
+    ""
+   ],
+   [
+    "t",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "y",
+    "update Appeara"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Noob%20Switcher%20V5"
+ },
+ {
+  "id": 99,
+  "tab": "Morphs",
+  "name": "Ruin EX",
+  "parts": 2,
+  "keys": [
+   [
+    "z",
+    "Skillone"
+   ],
+   [
+    "x",
+    "Skilltwo"
+   ],
+   [
+    "c",
+    "Skillthree"
+   ],
+   [
+    "v",
+    "Skillfour"
+   ],
+   [
+    "q",
+    "modechange"
+   ],
+   [
+    "e",
+    "modechange"
+   ],
+   [
+    "r",
+    "namechange"
+   ],
+   [
+    "u",
+    ""
+   ],
+   [
+    "m",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/RUIN%20EX"
+ },
+ {
+  "id": 100,
+  "tab": "Morphs",
+  "name": "Road Rogue",
+  "parts": 1,
+  "keys": [],
+  "from": "https://pastefy.app/sXyyVNUx/raw"
+ },
+ {
+  "id": 101,
+  "tab": "Morphs",
+  "name": "Server God",
+  "parts": 1,
+  "keys": [
+   [
+    "w",
+    ""
+   ],
+   [
+    "a",
+    ""
+   ],
+   [
+    "s",
+    ""
+   ],
+   [
+    "d",
+    "update Freecam"
+   ],
+   [
+    "c",
+    ""
+   ],
+   [
+    "p",
+    ""
+   ],
+   [
+    "x",
+    ""
+   ],
+   [
+    "b",
+    "explode Part"
+   ]
+  ],
+  "from": "https://pastefy.app/avJ0kCc4/raw"
+ },
+ {
+  "id": 103,
+  "tab": "Morphs",
+  "name": "Minion Army",
+  "parts": 1,
+  "keys": [
+   [
+    "e",
+    "cooldown"
+   ],
+   [
+    "z",
+    "Triformation"
+   ],
+   [
+    "g",
+    "Triformation"
+   ],
+   [
+    "r",
+    "cooldown"
+   ],
+   [
+    "f",
+    "cooldown"
+   ]
+  ],
+  "from": "https://pastefy.app/r1zU3FPe/raw"
+ },
+ {
+  "id": 104,
+  "tab": "Morphs",
+  "name": "Guest 666",
+  "parts": 1,
+  "keys": [
+   [
+    "g",
+    ""
+   ],
+   [
+    "h",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/gObl00x/My-Scripts/refs/heads/main/Guest%20666.lua"
+ },
+ {
+  "id": 105,
+  "tab": "Morphs",
+  "name": "Animation Man",
+  "parts": 1,
+  "keys": [],
+  "from": "https://rawscripts.net/raw/Universal-Script-Animation-Man-71967"
+ },
+ {
+  "id": 109,
+  "tab": "Morphs",
+  "name": "Strong Boi",
+  "parts": 1,
+  "keys": [
+   [
+    "t",
+    "Yes Please"
+   ]
+  ],
+  "from": "https://pastebin.com/raw/3SdFhz3m"
+ },
+ {
+  "id": 110,
+  "tab": "Morphs",
+  "name": "Ultimate Angel",
+  "parts": 1,
+  "keys": [
+   [
+    "f",
+    ""
+   ],
+   [
+    "g",
+    "angles"
+   ],
+   [
+    "p",
+    "part"
+   ],
+   [
+    "l",
+    "part"
+   ],
+   [
+    "m",
+    "part"
+   ]
+  ],
+  "from": "https://pastebin.com/raw/p415UXN4"
+ },
+ {
+  "id": 112,
+  "tab": "Morphs",
+  "name": "Hacker X",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    "Relax"
+   ],
+   [
+    "f",
+    "Code"
+   ],
+   [
+    "t",
+    "Maniac"
+   ],
+   [
+    "z",
+    "Screen Away"
+   ],
+   [
+    "x",
+    "Orb Strike"
+   ],
+   [
+    "v",
+    "GLOBAL PWNAGE"
+   ],
+   [
+    "c",
+    "EMP"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Hacker%20X"
+ },
+ {
+  "id": 113,
+  "tab": "Morphs",
+  "name": "Shedletsky Rage",
+  "parts": 1,
+  "keys": [
+   [
+    "e",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Shedletsky%20Rage"
+ },
+ {
+  "id": 114,
+  "tab": "Morphs",
+  "name": "Another Neko",
+  "parts": 1,
+  "keys": [
+   [
+    "f",
+    "Attack1"
+   ],
+   [
+    "r",
+    "angles"
+   ],
+   [
+    "z",
+    "Attack1"
+   ],
+   [
+    "x",
+    "Attack2"
+   ],
+   [
+    "c",
+    "Attack3"
+   ],
+   [
+    "v",
+    "Attack4"
+   ],
+   [
+    "y",
+    "joke"
+   ],
+   [
+    "t",
+    "Tuant"
+   ],
+   [
+    "g",
+    "getmousetarget"
+   ],
+   [
+    "p",
+    "Key Down F"
+   ],
+   [
+    "0",
+    ""
+   ],
+   [
+    "m",
+    ""
+   ],
+   [
+    "n",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/neko"
+ },
+ {
+  "id": 115,
+  "tab": "Morphs",
+  "name": "SCP 106",
+  "parts": 2,
+  "keys": [
+   [
+    "z",
+    "attack1"
+   ],
+   [
+    "x",
+    "attack2"
+   ],
+   [
+    "v",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "c",
+    "angles"
+   ],
+   [
+    "q",
+    "angles"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/SCP-106"
+ },
+ {
+  "id": 116,
+  "tab": "Morphs",
+  "name": "Neptunian V",
+  "parts": 3,
+  "keys": [
+   [
+    "f",
+    "equip"
+   ],
+   [
+    "r",
+    "superjump"
+   ],
+   [
+    "z",
+    "spinnyblade"
+   ],
+   [
+    "x",
+    "eightbitmegabl"
+   ],
+   [
+    "c",
+    "bladespinagain"
+   ],
+   [
+    "l",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/NepV"
+ },
+ {
+  "id": 117,
+  "tab": "Morphs",
+  "name": "Polygoner",
+  "parts": 1,
+  "keys": [],
+  "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Polygoner"
+ },
+ {
+  "id": 118,
+  "tab": "Morphs",
+  "name": "Cleetus",
+  "parts": 1,
+  "keys": [
+   [
+    "f",
+    "taunt"
+   ],
+   [
+    "v",
+    "datractor"
+   ],
+   [
+    "n",
+    "m y t h"
+   ],
+   [
+    "c",
+    "CONSUME"
+   ],
+   [
+    "z",
+    "beartrap"
+   ],
+   [
+    "b",
+    "cleetusraid"
+   ],
+   [
+    "x",
+    "huntingtime"
+   ],
+   [
+    "m",
+    ""
+   ]
+  ],
+  "from": "https://rawscripts.net/raw/Universal-Script-Cleetus-Converted-77740"
+ },
+ {
+  "id": 119,
+  "tab": "Morphs",
+  "name": "Shrike",
+  "parts": 1,
+  "keys": [
+   [
+    "m",
+    "immortality"
+   ],
+   [
+    "r",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "v",
+    ""
+   ],
+   [
+    "c",
+    ""
+   ],
+   [
+    "x",
+    ""
+   ],
+   [
+    "z",
+    ""
+   ],
+   [
+    "b",
+    ""
+   ],
+   [
+    "j",
+    ""
+   ],
+   [
+    "h",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "g",
+    ""
+   ],
+   [
+    "p",
+    ""
+   ],
+   [
+    "u",
+    ""
+   ],
+   [
+    "t",
+    ""
+   ],
+   [
+    "y",
+    ""
+   ],
+   [
+    "l",
+    ""
+   ],
+   [
+    "k",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Shrike"
+ },
+ {
+  "id": 120,
+  "tab": "Morphs",
+  "name": "Split Head",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    "bombs"
+   ],
+   [
+    "x",
+    "die"
+   ],
+   [
+    "c",
+    "throwshoot"
+   ],
+   [
+    "v",
+    "twopunches"
+   ],
+   [
+    "b",
+    "thecircle"
+   ],
+   [
+    "m",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Split"
+ },
+ {
+  "id": 121,
+  "tab": "Morphs",
+  "name": "Influx",
+  "parts": 1,
+  "keys": [
+   [
+    "r",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/fRqiSkje/raw"
+ },
+ {
+  "id": 122,
+  "tab": "Morphs",
+  "name": "Sponger",
+  "parts": 1,
+  "keys": [
+   [
+    "e",
+    ""
+   ],
+   [
+    "z",
+    "Execute"
+   ],
+   [
+    "x",
+    "Execute"
+   ],
+   [
+    "c",
+    "Execute"
+   ],
+   [
+    "v",
+    "Execute"
+   ],
+   [
+    "g",
+    "Shriek"
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "w",
+    ""
+   ],
+   [
+    "s",
+    ""
+   ],
+   [
+    "a",
+    ""
+   ],
+   [
+    "d",
+    ""
+   ],
+   [
+    "t",
+    "Speech"
+   ],
+   [
+    "y",
+    "Speech"
+   ],
+   [
+    "u",
+    "Speech"
+   ]
+  ],
+  "from": "https://pastefy.app/Mt071ABf/raw"
+ },
+ {
+  "id": 123,
+  "tab": "Morphs",
+  "name": "Pharaoh",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    "Summon"
+   ],
+   [
+    "b",
+    "Warp"
+   ],
+   [
+    "v",
+    "Shade Zone"
+   ],
+   [
+    "x",
+    "Pharaohs Thron"
+   ],
+   [
+    "c",
+    "Pheonix Glare"
+   ]
+  ],
+  "from": "https://pastebin.com/raw/2GqVKSMX"
+ },
+ {
+  "id": 124,
+  "tab": "Morphs",
+  "name": "Lost Hope Scythe",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    "Saw Throw"
+   ],
+   [
+    "x",
+    "Cannon"
+   ],
+   [
+    "c",
+    "Eye Reap"
+   ],
+   [
+    "v",
+    "Rapture"
+   ],
+   [
+    "b",
+    "Nightmare"
+   ],
+   [
+    "n",
+    "Harvest"
+   ],
+   [
+    "m",
+    ""
+   ]
+  ],
+  "from": "https://pastebin.com/raw/VH3PgimJ"
+ },
+ {
+  "id": 125,
+  "tab": "Morphs",
+  "name": "Mr Pixels",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    "Question Mark"
+   ],
+   [
+    "b",
+    "Sword Beam"
+   ],
+   [
+    "c",
+    "Candy"
+   ],
+   [
+    "v",
+    "Peashooter"
+   ],
+   [
+    "t",
+    "Question Mark"
+   ]
+  ],
+  "from": "https://pastefy.app/kXtSd8D7/raw"
+ },
+ {
+  "id": 126,
+  "tab": "Morphs",
+  "name": "All Seeing Eyes",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    "Finger Gun"
+   ],
+   [
+    "x",
+    "The Destroyer"
+   ],
+   [
+    "c",
+    "Time Dispeller"
+   ],
+   [
+    "v",
+    "Punishing Smas"
+   ],
+   [
+    "b",
+    "Finger Beams"
+   ],
+   [
+    "t",
+    "Taunts"
+   ],
+   [
+    "f",
+    "Bird Flip"
+   ],
+   [
+    "m",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/hand"
+ },
+ {
+  "id": 134,
+  "tab": "GUI",
+  "name": "Jumpscare GUI",
+  "parts": 1,
+  "keys": [],
+  "from": "https://pastebin.com/raw/fYPpb7QS"
+ },
+ {
+  "id": 135,
+  "tab": "GUI",
+  "name": "Sheldoni",
+  "parts": 1,
+  "keys": [],
+  "from": "https://rawscripts.net/raw/Universal-Script-Sheldoni-gui-29377"
+ },
+ {
+  "id": 142,
+  "tab": "GUI",
+  "name": "Stummy Guns GUI",
+  "parts": 1,
+  "keys": [],
+  "from": "https://pastebin.com/raw/3XPaYv08"
+ },
+ {
+  "id": 156,
+  "tab": "Tools",
+  "name": "Meme Tools V2",
+  "parts": 1,
+  "keys": [],
+  "from": "https://gist.githubusercontent.com/Ahma174/056269185a91610f46674fb4aa701381/raw/eb7309a23170a6d5b8cc14199be6235c47c5494c/Meme%2520Tools%2520V2"
+ },
+ {
+  "id": 159,
+  "tab": "Tools",
+  "name": "Guitar",
+  "parts": 1,
+  "keys": [],
+  "from": "https://pastefy.app/exsw45VT/raw"
+ },
+ {
+  "id": 160,
+  "tab": "Tools",
+  "name": "Book Of Wisdom",
+  "parts": 1,
+  "keys": [
+   [
+    "e",
+    "Turn To Page"
+   ],
+   [
+    "q",
+    "Turn To Page"
+   ]
+  ],
+  "from": "https://pastefy.app/ozN3eBE6/raw"
+ },
+ {
+  "id": 162,
+  "tab": "Tools",
+  "name": "Scp 096 Tools",
+  "parts": 1,
+  "keys": [],
+  "from": "https://gist.githubusercontent.com/Ahma174/6c489ac6adafed5813790b448d6db73f/raw/be98498d1ff476229c151ddeafdbe1b7ec3d521e/gistfile1.txt"
+ },
+ {
+  "id": 164,
+  "tab": "Tools",
+  "name": "Bridge Tool",
+  "parts": 1,
+  "keys": [
+   [
+    "r",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/Eqaw0xOR/raw"
+ },
+ {
+  "id": 174,
+  "tab": "Misc",
+  "name": "MLG Particles",
+  "parts": 1,
+  "keys": [],
+  "from": "https://rawscripts.net/raw/Universal-Script-MLG-Particles-No-Fe-27588"
+ },
+ {
+  "id": 179,
+  "tab": "Vehicles",
+  "name": "Tank",
+  "parts": 1,
+  "keys": [
+   [
+    "g",
+    ""
+   ],
+   [
+    "h",
+    ""
+   ],
+   [
+    "k",
+    ""
+   ],
+   [
+    "u",
+    ""
+   ],
+   [
+    "j",
+    ""
+   ],
+   [
+    "z",
+    ""
+   ],
+   [
+    "w",
+    ""
+   ],
+   [
+    "s",
+    ""
+   ],
+   [
+    "a",
+    ""
+   ],
+   [
+    "d",
+    ""
+   ],
+   [
+    "f",
+    "Glow Mesh"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/gitezgitgit/rare-scripts/refs/heads/main/Green%20Tank.txt"
+ },
+ {
+  "id": 180,
+  "tab": "Vehicles",
+  "name": "Leaf Blower Bike",
+  "parts": 1,
+  "keys": [
+   [
+    "w",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/It1jITPx/raw"
+ },
+ {
+  "id": 181,
+  "tab": "Vehicles",
+  "name": "Hamster Ball",
+  "parts": 1,
+  "keys": [],
+  "from": "https://pastefy.app/lYT7SSx3/raw"
+ },
+ {
+  "id": 182,
+  "tab": "Vehicles",
+  "name": "Grey Mantis",
+  "parts": 1,
+  "keys": [
+   [
+    "f",
+    ""
+   ],
+   [
+    "r",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/8BUTnSOb/raw"
+ },
+ {
+  "id": 184,
+  "tab": "Vehicles",
+  "name": "Wasp",
+  "parts": 1,
+  "keys": [
+   [
+    "x",
+    ""
+   ],
+   [
+    "w",
+    ""
+   ],
+   [
+    "q",
+    "cannonfire"
+   ]
+  ],
+  "from": "https://pastefy.app/WrONx6j9/raw"
+ },
+ {
+  "id": 188,
+  "tab": "Weapons",
+  "name": "AK-74",
+  "parts": 1,
+  "keys": [],
+  "from": "https://rawscripts.net/raw/Universal-Script-AK74-5621"
+ },
+ {
+  "id": 189,
+  "tab": "Weapons",
+  "name": "AK-47",
+  "parts": 1,
+  "keys": [],
+  "from": "https://raw.githubusercontent.com/sinret/rbxscript.com-scripts-reuploads-/main/ak47"
+ },
+ {
+  "id": 190,
+  "tab": "Weapons",
+  "name": "Lua Hammer",
+  "parts": 1,
+  "keys": [
+   [
+    "0",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "r",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/Nh7FVtvC/raw"
+ },
+ {
+  "id": 193,
+  "tab": "Weapons",
+  "name": "Grab Knife V2",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "c",
+    ""
+   ],
+   [
+    "x",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/retpirato/Roblox-Scripts/refs/heads/master/Grab%20Knife%20V2.lua"
+ },
+ {
+  "id": 194,
+  "tab": "Weapons",
+  "name": "Grab Knife V1",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    ""
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/retpirato/Roblox-Scripts/refs/heads/master/Grab%20Knife%20V1.lua"
+ },
+ {
+  "id": 195,
+  "tab": "Weapons",
+  "name": "Abyssal Sword",
+  "parts": 1,
+  "keys": [
+   [
+    "e",
+    ""
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "l",
+    ""
+   ],
+   [
+    "c",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/QpPEFDpH/raw"
+ },
+ {
+  "id": 196,
+  "tab": "Weapons",
+  "name": "M4A1-S",
+  "parts": 2,
+  "keys": [
+   [
+    "r",
+    "Reload"
+   ],
+   [
+    "f",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ]
+  ],
+  "from": "https://rawscripts.net/raw/Universal-Script-Idk-script-6-30278"
+ },
+ {
+  "id": 197,
+  "tab": "Weapons",
+  "name": "Revolver",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    "equip"
+   ],
+   [
+    "r",
+    "reload"
+   ]
+  ],
+  "from": "https://pastefy.app/Yfevlpx1/raw"
+ },
+ {
+  "id": 198,
+  "tab": "Weapons",
+  "name": "Homing Missile",
+  "parts": 1,
+  "keys": [],
+  "from": "https://pastefy.app/7PpBgCPt/raw"
+ },
+ {
+  "id": 199,
+  "tab": "Weapons",
+  "name": "AWP",
+  "parts": 1,
+  "keys": [],
+  "from": "https://pastefy.app/PNyjBOUG/raw"
+ },
+ {
+  "id": 200,
+  "tab": "Weapons",
+  "name": "Lightsaber",
+  "parts": 1,
+  "keys": [
+   [
+    "f",
+    "unblock"
+   ],
+   [
+    "g",
+    "unblock2"
+   ],
+   [
+    "v",
+    "heal"
+   ],
+   [
+    "q",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/bpIeO2df/raw"
+ },
+ {
+  "id": 201,
+  "tab": "Weapons",
+  "name": "Shotgun",
+  "parts": 1,
+  "keys": [
+   [
+    "t",
+    "Dance"
+   ]
+  ],
+  "from": "https://rawscripts.net/raw/Universal-Script-Shotgun-46144"
+ },
+ {
+  "id": 202,
+  "tab": "Weapons",
+  "name": "Fire Axe",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    ""
+   ],
+   [
+    "e",
+    "Blow"
+   ]
+  ],
+  "from": "https://rawscripts.net/raw/Universal-Script-TXT-FIRE-AXE-43272"
+ },
+ {
+  "id": 203,
+  "tab": "Weapons",
+  "name": "Big Red Knife",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    "Spin"
+   ]
+  ],
+  "from": "https://rawscripts.net/raw/Universal-Script-TXT-KNIFE-RED-BIG-43286"
+ },
+ {
+  "id": 204,
+  "tab": "Weapons",
+  "name": "Combat Knife",
+  "parts": 1,
+  "keys": [
+   [
+    "z",
+    "slash"
+   ],
+   [
+    "x",
+    "stab"
+   ],
+   [
+    "c",
+    "slice"
+   ]
+  ],
+  "from": "https://pastefy.app/OvOTgc26/raw"
+ },
+ {
+  "id": 205,
+  "tab": "Weapons",
+  "name": "Gas Tank",
+  "parts": 1,
+  "keys": [
+   [
+    "e",
+    "throw"
+   ],
+   [
+    "q",
+    "Part"
+   ],
+   [
+    "r",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/I1u1PeyE/raw"
+ },
+ {
+  "id": 206,
+  "tab": "Weapons",
+  "name": "Laser Gun",
+  "parts": 1,
+  "keys": [],
+  "from": "https://pastebin.com/raw/DxCuMin9"
+ },
+ {
+  "id": 207,
+  "tab": "Weapons",
+  "name": "Neko Knuckles",
+  "parts": 1,
+  "keys": [
+   [
+    "w",
+    ""
+   ],
+   [
+    "a",
+    ""
+   ],
+   [
+    "s",
+    ""
+   ],
+   [
+    "d",
+    ""
+   ],
+   [
+    "j",
+    ""
+   ],
+   [
+    "c",
+    ""
+   ]
+  ],
+  "from": "https://pastebin.com/raw/gYt5K4k5"
+ },
+ {
+  "id": 208,
+  "tab": "Weapons",
+  "name": "Chainsaw",
+  "parts": 1,
+  "keys": [
+   [
+    "q",
+    "on Deselected"
+   ],
+   [
+    "e",
+    ""
+   ],
+   [
+    "r",
+    ""
+   ],
+   [
+    "t",
+    "on Selected"
+   ]
+  ],
+  "from": "https://pastefy.app/kJtrMd58/raw"
+ },
+ {
+  "id": 209,
+  "tab": "Weapons",
+  "name": "Pipe Bomb Launcher",
+  "parts": 1,
+  "keys": [
+   [
+    "r",
+    "weld"
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/gitezgitgit/rare-scripts/refs/heads/main/PipeBomb%20Launcher.txt"
+ },
+ {
+  "id": 211,
+  "tab": "Weapons",
+  "name": "Coca Cola Nuke",
+  "parts": 1,
+  "keys": [],
+  "from": "https://raw.githubusercontent.com/nicolasbarbosa323/cocacola-espuma/refs/heads/main/coca"
+ },
+ {
+  "id": 212,
+  "tab": "Weapons",
+  "name": "MLG Gun",
+  "parts": 1,
+  "keys": [
+   [
+    "f",
+    ""
+   ],
+   [
+    "q",
+    "Melee"
+   ]
+  ],
+  "from": "https://gist.githubusercontent.com/zupersponge/8c39ed77f2817679294d70aff18d479d/raw/ed5e04b72c4fa77b8bf522d7275abf64ae585416/MLG%2520Gun%2520Script%2520ROBLOX"
+ },
+ {
+  "id": 213,
+  "tab": "Weapons",
+  "name": "Plasma Shotgun",
+  "parts": 1,
+  "keys": [],
+  "from": "https://pastefy.app/t4u0aYYC/raw"
+ },
+ {
+  "id": 214,
+  "tab": "Weapons",
+  "name": "TEC-99",
+  "parts": 1,
+  "keys": [
+   [
+    "r",
+    "reload Pistol"
+   ],
+   [
+    "f",
+    "cfn"
+   ],
+   [
+    "l",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/Gg2MM90Z/raw"
+ },
+ {
+  "id": 215,
+  "tab": "Weapons",
+  "name": "Glock-18",
+  "parts": 1,
+  "keys": [
+   [
+    "g",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/IXpcrpeB/raw"
+ },
+ {
+  "id": 216,
+  "tab": "Weapons",
+  "name": "Glock-17",
+  "parts": 1,
+  "keys": [],
+  "from": "https://raw.githubusercontent.com/LuaGunsX/LuasLegacyScripts/refs/heads/main/%5BRecharacter%5D%20N3XUL's%20Glock-17"
+ },
+ {
+  "id": 217,
+  "tab": "Weapons",
+  "name": "Flame Thrower",
+  "parts": 1,
+  "keys": [],
+  "from": "https://pastefy.app/gSCHwLvn/raw"
+ },
+ {
+  "id": 218,
+  "tab": "Weapons",
+  "name": "M4A1",
+  "parts": 1,
+  "keys": [],
+  "from": "https://pastefy.app/y0HpESwv/raw"
+ },
+ {
+  "id": 219,
+  "tab": "Weapons",
+  "name": "M249 Saw",
+  "parts": 1,
+  "keys": [
+   [
+    "c",
+    ""
+   ],
+   [
+    "r",
+    "Reload"
+   ],
+   [
+    "q",
+    ""
+   ]
+  ],
+  "from": "https://pastebin.com/raw/J4ijx897"
+ },
+ {
+  "id": 220,
+  "tab": "Weapons",
+  "name": "MG36",
+  "parts": 1,
+  "keys": [
+   [
+    "r",
+    "Reload"
+   ],
+   [
+    "z",
+    "Off"
+   ],
+   [
+    "x",
+    "Off"
+   ],
+   [
+    "k",
+    "Scope On"
+   ],
+   [
+    "l",
+    "Scope Off"
+   ],
+   [
+    "e",
+    "ceasefire On"
+   ],
+   [
+    "c",
+    ""
+   ],
+   [
+    "q",
+    ""
+   ],
+   [
+    "v",
+    ""
+   ]
+  ],
+  "from": "https://pastebin.com/raw/zLZ4Auqn"
+ },
+ {
+  "id": 222,
+  "tab": "Weapons",
+  "name": "DB Shotgun",
+  "parts": 1,
+  "keys": [
+   [
+    "w",
+    ""
+   ],
+   [
+    "a",
+    ""
+   ],
+   [
+    "s",
+    ""
+   ],
+   [
+    "d",
+    ""
+   ]
+  ],
+  "from": "https://pastefy.app/1RhJtgDi/raw"
+ },
+ {
+  "id": 224,
+  "tab": "Weapons",
+  "name": "M41451",
+  "parts": 1,
+  "keys": [
+   [
+    "c",
+    ""
+   ],
+   [
+    "r",
+    ""
+   ]
+  ],
+  "from": "https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/M41451"
+ },
+ {
+  "id": 226,
+  "tab": "Weapons",
+  "name": "Sledgehammer",
+  "parts": 1,
+  "keys": [],
+  "from": "https://pastefy.app/7GOfHGXD/raw"
+ }
+]

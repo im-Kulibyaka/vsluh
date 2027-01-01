@@ -1,0 +1,727 @@
+   rleg.Weld.C0 = Lerp(rleg.Weld.C0, CFrame.new(1, -3, 0.4) * CFrame.Angles(math.rad(-10), math.rad(0), math.rad(0)), 0.5)
+      corw.C0 = Lerp(corw.C0, CFrame.new(0, -2, -2) * CFrame.Angles(math.rad(-60), math.rad(0), math.rad(0)), 0.4)
+      corw2.C0 = Lerp(corw2.C0, CFrame.new(0, -2, -2) * CFrame.Angles(math.rad(-60), math.rad(0), math.rad(0)), 0.4)
+      m8.LimbPart4.Joint.C1 = Lerp(m8.LimbPart4.Joint.C1, CFrame.new(0, 0, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0)), 0.2)
+      m8.LimbPart3.Joint.C1 = Lerp(m8.LimbPart3.Joint.C1, CFrame.new(0, 1 - getPitch(cam.CoordinateFrame.lookVector), 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(70) - getPitch(cam.CoordinateFrame.lookVector / 2)), 0.2)
+      m8.LimbPart2.Joint.C1 = Lerp(m8.LimbPart2.Joint.C1, CFrame.new(0, 1 - getPitch(cam.CoordinateFrame.lookVector), 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(70) - getPitch(cam.CoordinateFrame.lookVector / 2)), 0.2)
+      m8.LimbPart1.Joint.C1 = Lerp(m8.LimbPart1.Joint.C1, CFrame.new(0, 1 - getPitch(cam.CoordinateFrame.lookVector), 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(70) - getPitch(cam.CoordinateFrame.lookVector / 2)), 0.2)
+      m8.MainWeld.Joint.C1 = Lerp(m8.MainWeld.Joint.C1, CFrame.new(0, 1 - getPitch(cam.CoordinateFrame.lookVector), 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(70) - getPitch(cam.CoordinateFrame.lookVector / 2)), 0.2)
+      for _,v in pairs(CTB) do
+        v.Mesh.VertexColor = v.Mesh.VertexColor + Vector3.new(0.00050980392156863, 0.0041176470588235, 0.0067450980392157)
+      end
+    end
+    c = NewSound(m8.LimbPart4, 1, 1, "331898488", false)
+    c:Play()
+    for i = 1, 125 do
+      fat.Event:wait()
+      numbr = numbr - 0.002
+      m8.LimbPart4.Joint.C1 = Lerp(m8.LimbPart4.Joint.C1, CFrame.new(0, 0, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0)), 0.2)
+      m8.LimbPart3.Joint.C1 = Lerp(m8.LimbPart3.Joint.C1, CFrame.new(0, -0.9, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(-30)), 0.2)
+      m8.LimbPart2.Joint.C1 = Lerp(m8.LimbPart2.Joint.C1, CFrame.new(0, -0.9, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(-30)), 0.2)
+      m8.LimbPart1.Joint.C1 = Lerp(m8.LimbPart1.Joint.C1, CFrame.new(0, -0.9, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(-30)), 0.2)
+      m8.MainWeld.Joint.C1 = Lerp(m8.MainWeld.Joint.C1, CFrame.new(0, -0.9, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(-30)), 0.2)
+      for _,v in pairs(CTB) do
+        v.Mesh.VertexColor = v.Mesh.VertexColor - Vector3.new(0.0010196078431373, 0.0082352941176471, 0.013490196078431)
+      end
+    end
+    numbr = 0
+    Debounces.NoIdl = false
+    gyro.Parent = nil
+    for _,v in pairs(CTB) do
+      v.Mesh.VertexColor = Vector3.new(0, 0, 0)
+    end
+    wait(2)
+    b = NewSound(char, 1, 1, "331898547", false)
+    b.PlayOnRemove = true
+    n = NewSound(char, 1, 1, "263610406", false)
+    n.PlayOnRemove = true
+    b:Remove()
+    wait(2)
+    n:Remove()
+    wait(1)
+    z:Destroy()
+    x:Destroy()
+    c:Destroy()
+    v:Destroy()
+    if Debounces.CanAttack == false then
+      Debounces.CanAttack = true
+      Debounces.on = false
+    end
+  end
+end
+)
+sidz = {"231917888", "231917845", "231917806"}
+ptz = {0.65, 0.7, 0.75, 0.8, 0.95, 1}
+mod3 = Instance.new("Model", char)
+mouse.KeyDown:connect(function(key)
+  
+  if key == "f" and Debounces.CanAttack == true then
+    Debounces.CanAttack = false
+    Debounces.on = true
+    Debounces.NoIdl = true
+    for i = 1, 20 do
+      rarm.Weld.C0 = Lerp(rarm.Weld.C0, CFrame.new(3, 0.9, 0) * CFrame.Angles(math.rad(130), math.rad(0), math.rad(0)), 0.3)
+      larm.Weld.C0 = Lerp(larm.Weld.C0, CFrame.new(-3, 0.9, 0) * CFrame.Angles(math.rad(130), math.rad(0), math.rad(0)), 0.3)
+      hed.Weld.C0 = Lerp(hed.Weld.C0, CFrame.new(0, 3, 0) * CFrame.Angles(math.rad(-14), math.rad(0), 0), 0.3)
+      torso.Weld.C0 = Lerp(torso.Weld.C0, CFrame.new(0, -1, -1) * CFrame.Angles(math.rad(0), math.rad(0), 0), 0.3)
+      lleg.Weld.C0 = Lerp(lleg.Weld.C0, CFrame.new(-1, -3, 0.5) * CFrame.Angles(math.rad(-10), 0, math.rad(0)), 0.3)
+      rleg.Weld.C0 = Lerp(rleg.Weld.C0, CFrame.new(1, -1.5, -1) * CFrame.Angles(math.rad(20), 0, math.rad(0)), 0.3)
+      if Debounces.on == false then
+        break
+      end
+      fat.Event:wait()
+    end
+    do
+      z = Instance.new("Sound", char)
+      z.SoundId = "rbxassetid://" .. sidz[math.random(1, #sidz)]
+      z.Pitch = ptz[math.random(1, #ptz)]
+      z.Volume = 1
+      z1 = Instance.new("Sound", char)
+      z1.SoundId = z.SoundId
+      z1.Pitch = z.Pitch
+      z1.Volume = 1
+      z:Play()
+      z1:Play()
+      part = Instance.new("Part", mod3)
+      part.Anchored = true
+      part.CanCollide = false
+      part.FormFactor = "Custom"
+      part.Size = Vector3.new(0.2, 0.2, 0.2)
+      part.CFrame = root.CFrame * CFrame.new(1, -4.2, -2) * CFrame.Angles(math.rad(90), 0, 0)
+      part.Transparency = 0.7
+      part.BrickColor = BrickColor.new("Bright green")
+      mesh = Instance.new("SpecialMesh", part)
+      mesh.MeshId = "http://www.roblox.com/asset/?id=3270017"
+      mesh.Scale = Vector3.new(25, 25, 25)
+      part2 = part:clone()
+      part2.Parent = mod3
+      part2.BrickColor = BrickColor.new("Bright green")
+      mesh2 = mesh:clone()
+      mesh2.Parent = part2
+      mesh2.Scale = Vector3.new(15, 15, 15)
+      part3 = part:clone()
+      part3.Parent = mod3
+      part3.TopSurface = 0
+      part3.BottomSurface = 0
+      part3.CFrame = root.CFrame * CFrame.new(1, -4.8, -2)
+      mesh3 = Instance.new("SpecialMesh", part3)
+      mesh3.MeshType = 3
+      mesh3.Scale = Vector3.new(12, 12, 12)
+      for i,v in pairs(FindNearestTorso(torso.CFrame.p, 50)) do
+        if v:FindFirstChild("Humanoid") then
+          v.Humanoid:TakeDamage(math.random(20, 60))
+          v.Humanoid.PlatformStand = true
+          v.Torso.Velocity = Vector3.new(math.random(-100, 100), 100, math.random(-100, -100))
+        end
+      end
+      coroutine.resume(coroutine.create(function()
+    
+    for i = 0, 3.8, 0.09 do
+      fat.Event:wait()
+      part.CFrame = part.CFrame
+      part.Transparency = i
+      mesh.Scale = mesh.Scale + Vector3.new(2.8, 2.8, 2.8)
+      part2.CFrame = part2.CFrame
+      part2.Transparency = i
+      mesh2.Scale = mesh2.Scale + Vector3.new(1, 1, 1)
+      part3.CFrame = part3.CFrame
+      part3.Transparency = i
+      mesh3.Scale = mesh3.Scale + Vector3.new(1.5, 1.5, 1.5)
+    end
+  end
+))
+      for i = 1, 20 do
+        rarm.Weld.C0 = Lerp(rarm.Weld.C0, CFrame.new(3, 0.9, 0) * CFrame.Angles(math.rad(-10), math.rad(-30), math.rad(30)), 0.3)
+        larm.Weld.C0 = Lerp(larm.Weld.C0, CFrame.new(-3, 0.9, 0) * CFrame.Angles(math.rad(-10), math.rad(30), math.rad(-30)), 0.3)
+        hed.Weld.C0 = Lerp(hed.Weld.C0, CFrame.new(0, 3, 0) * CFrame.Angles(math.rad(-14), math.rad(0), 0), 0.3)
+        torso.Weld.C0 = Lerp(torso.Weld.C0, CFrame.new(0, -1.2, -2) * CFrame.Angles(math.rad(0), math.rad(0), 0), 0.3)
+        lleg.Weld.C0 = Lerp(lleg.Weld.C0, CFrame.new(-1, -3, 1) * CFrame.Angles(math.rad(-20), 0, math.rad(0)), 0.3)
+        rleg.Weld.C0 = Lerp(rleg.Weld.C0, CFrame.new(1, -3.3, -0.5) * CFrame.Angles(math.rad(20), 0, math.rad(0)), 0.3)
+        if Debounces.on == false then
+          break
+        end
+        fat.Event:wait()
+      end
+      do
+        if Debounces.CanAttack == false then
+          Debounces.CanAttack = true
+          Debounces.on = false
+          Debounces.NoIdl = false
+          larm.BrickColor = BrickColor.new("Really black")
+          rarm.BrickColor = BrickColor.new("Really black")
+        end
+      end
+    end
+  end
+end
+)
+pt = {0.7, 0.8, 0.9}
+mouse.KeyDown:connect(function(key)
+  
+  if key == "h" and Debounces.CanJoke == true then
+    Debounces.CanJoke = false
+    u = Instance.new("Sound")
+    u.SoundId = "http://www.roblox.com/asset/?id=138199573"
+    u.Parent = char
+    u.Looped = false
+    u.Pitch = pt[math.random(1, #pt)]
+    u.Volume = 1
+    u2 = Instance.new("Sound")
+    u2.SoundId = "http://www.roblox.com/asset/?id=138199573"
+    u2.Parent = char
+    u2.Looped = false
+    u2.Pitch = u.Pitch
+    u2.Volume = 1
+    wait(0.01)
+    u:Play()
+    u2:Play()
+    wait(6)
+    u:Destroy()
+    u2:Destroy()
+    if Debounces.CanJoke == false then
+      Debounces.CanJoke = true
+    end
+  end
+end
+)
+mouse.KeyDown:connect(function(key)
+  
+  if key == "j" and Debounces.CanJoke == true then
+    Debounces.CanJoke = false
+    z = Instance.new("Sound", char)
+    z.SoundId = "rbxassetid://135017755"
+    z.Pitch = 0.76
+    z.Volume = 1
+    fat.Event:wait()
+    z:Play()
+    wait(6)
+    z:Destroy()
+    if Debounces.CanJoke == false then
+      Debounces.CanJoke = true
+    end
+  end
+end
+)
+mouse.KeyDown:connect(function(key)
+  
+  if key == "k" and Debounces.CanJoke == true then
+    Debounces.CanJoke = false
+    z = Instance.new("Sound", char)
+    z.SoundId = "rbxassetid://135017578"
+    z.Pitch = 0.76
+    z.Volume = 1
+    fat.Event:wait()
+    z:Play()
+    wait(4)
+    z:Destroy()
+    if Debounces.CanJoke == false then
+      Debounces.CanJoke = true
+    end
+  end
+end
+)
+petz = {"169380528", "169380538", "169380525"}
+mouse.KeyDown:connect(function(key)
+  
+  if key == "x" and Debounces.CanAttack == true then
+    Debounces.CanAttack = false
+    Debounces.NoIdl = true
+    Debounces.on = true
+    Debounces.ks = true
+    for i = 1, 10 do
+      rarm.Weld.C0 = Lerp(rarm.Weld.C0, CFrame.new(3, 0.9, 0) * CFrame.Angles(math.rad(40), math.rad(0), math.rad(-20)), 0.2)
+      larm.Weld.C0 = Lerp(larm.Weld.C0, CFrame.new(-3, 0.9, 0) * CFrame.Angles(math.rad(40), math.rad(0), math.rad(20)), 0.2)
+      hed.Weld.C0 = Lerp(hed.Weld.C0, CFrame.new(0, 3, -0.4) * CFrame.Angles(math.rad(-26), math.rad(0), 0), 0.2)
+      torso.Weld.C0 = Lerp(torso.Weld.C0, CFrame.new(0, -1.2, 0) * CFrame.Angles(math.rad(-10), math.rad(0), 0), 0.2)
+      lleg.Weld.C0 = Lerp(lleg.Weld.C0, CFrame.new(-1, -3, 0) * CFrame.Angles(math.rad(10), math.rad(0), math.rad(0)), 0.2)
+      rleg.Weld.C0 = Lerp(rleg.Weld.C0, CFrame.new(1, -2.7, 0.6) * CFrame.Angles(math.rad(-75), math.rad(0), math.rad(0)), 0.2)
+      if Debounces.on == false then
+        break
+      end
+      fat.Event:wait()
+    end
+    do
+      z = Instance.new("Sound", hed)
+      z.SoundId = "rbxassetid://169445092"
+      z.Volume = 1
+      wait(0.1)
+      z:Play()
+      kik = rleg.Touched:connect(function(ht)
+    
+    hit = ht.Parent
+    if ht and hit:IsA("Model") and hit:FindFirstChild("Humanoid") and hit.Name ~= p.Name then
+      if Debounces.ks == true then
+        z = Instance.new("Sound", hed)
+        z.SoundId = "rbxassetid://" .. petz[math.random(1, #petz)]
+        z.Volume = 1
+        z:Play()
+        Debounces.ks = false
+      end
+      hit:FindFirstChild("Humanoid"):TakeDamage(2)
+      hit:FindFirstChild("Humanoid").PlatformStand = true
+      hit:FindFirstChild("Torso").Velocity = hit:FindFirstChild("Torso").CFrame.lookVector * -70
+    end
+    if ht and hit:IsA("Hat") and hit.Parent.Name ~= p.Name and hit.Parent:FindFirstChild("Humanoid") then
+      hit.Parent:FindFirstChild("Humanoid"):TakeDamage(2)
+      hit:FindFirstChild("Humanoid").PlatformStand = true
+      hit:FindFirstChild("Torso").Velocity = hit:FindFirstChild("Torso").CFrame.lookVector * -70
+    end
+  end
+)
+      for i = 1, 12 do
+        rarm.Weld.C0 = Lerp(rarm.Weld.C0, CFrame.new(3, 0.9, 0) * CFrame.Angles(math.rad(-50), math.rad(-40), math.rad(20)), 0.3)
+        larm.Weld.C0 = Lerp(larm.Weld.C0, CFrame.new(-3, 0.9, 0) * CFrame.Angles(math.rad(-50), math.rad(40), math.rad(-20)), 0.3)
+        hed.Weld.C0 = Lerp(hed.Weld.C0, CFrame.new(0, 3, 0.2) * CFrame.Angles(math.rad(12), math.rad(0), 0), 0.3)
+        torso.Weld.C0 = Lerp(torso.Weld.C0, CFrame.new(0, -1, 0) * CFrame.Angles(math.rad(30), math.rad(0), 0), 0.3)
+        lleg.Weld.C0 = Lerp(lleg.Weld.C0, CFrame.new(-1, -3, 0) * CFrame.Angles(math.rad(-60), math.rad(0), math.rad(0)), 0.3)
+        rleg.Weld.C0 = Lerp(rleg.Weld.C0, CFrame.new(1, -2.6, -1.4) * CFrame.Angles(math.rad(110), math.rad(0), math.rad(0)), 0.3)
+        if Debounces.on == false then
+          break
+        end
+        fat.Event:wait()
+      end
+      do
+        kik:disconnect()
+        if Debounces.CanAttack == false then
+          Debounces.CanAttack = true
+          Debounces.on = false
+          Debounces.NoIdl = false
+        end
+      end
+    end
+  end
+end
+)
+mouse.KeyDown:connect(function(key)
+  
+  if key == "b" then
+    hum.WalkSpeed = 0.01
+    if Debounces.CanAttack == true then
+      Debounces.CanAttack = false
+      Debounces.NoIdl = true
+      Debounces.on = true
+      for i = 1, 30 do
+        rarm.Weld.C0 = Lerp(rarm.Weld.C0, CFrame.new(2.4, 2.4, 0) * CFrame.Angles(math.rad(80), math.rad(0), math.rad(-10)), 0.2)
+        larm.Weld.C0 = Lerp(larm.Weld.C0, CFrame.new(-2.4, 2.4, 0) * CFrame.Angles(math.rad(80), math.rad(0), math.rad(10)), 0.2)
+        hed.Weld.C0 = Lerp(hed.Weld.C0, CFrame.new(0, 3, 0.2) * CFrame.Angles(math.rad(-16), math.rad(0), 0), 0.2)
+        torso.Weld.C0 = Lerp(torso.Weld.C0, CFrame.new(0, -1.2, 0) * CFrame.Angles(math.rad(-40), math.rad(0), 0), 0.2)
+        lleg.Weld.C0 = Lerp(lleg.Weld.C0, CFrame.new(-1, -3, 0) * CFrame.Angles(math.rad(40), math.rad(0), math.rad(0)), 0.2)
+        rleg.Weld.C0 = Lerp(rleg.Weld.C0, CFrame.new(1, -2, -1.4) * CFrame.Angles(math.rad(40), math.rad(0), math.rad(0)), 0.2)
+        if Debounces.on == false then
+          break
+        end
+        fat.Event:wait()
+      end
+        v = Instance.new("Sound")
+        v.SoundId = "rbxassetid://181384451"
+        v.Parent = char
+        v.Looped = false
+        v.Pitch = 0.94
+        v.Volume = 1
+        v1 = Instance.new("Sound")
+        v1.SoundId = "rbxassetid://181384451"
+        v1.Parent = char
+        v1.Looped = false
+        v1.Pitch = 0.89
+        v1.Volume = 1
+        wait(0.01)
+        v:Play()
+        v1:Play()
+        if Daytime == true then
+          Daytime = false
+          l.TimeOfDay = 24
+        else
+          Daytime = true
+          l.TimeOfDay = 12
+          l.OutdoorAmbient = Color3.new(0.498039, 0.498039, 0.498039)
+        end
+        local Shockwave = function()
+    local rng1 = Instance.new("Part", char)
+    rng1.Anchored = true
+    rng1.BrickColor = BrickColor.new("Really black")
+    rng1.CanCollide = false
+    rng1.FormFactor = 3
+    rng1.Name = "Ring"
+    rng1.Size = Vector3.new(1, 1, 1)
+    rng1.Transparency = 0.35
+    rng1.TopSurface = 0
+    rng1.BottomSurface = 0
+    local rngm1 = Instance.new("SpecialMesh", rng)
+    rngm1.MeshId = "http://www.roblox.com/asset/?id=3270017"
+    rngm1.Scale = Vector3.new(10, 10, 1)
+    rng1.CFrame = CFrame.new(0, -2, 0) * CFrame.Angles(0, 0, 0)
+    local Wave = Instance.new("Part", game.Workspace)
+    Wave.Name = "Shockwave"
+    Wave.BrickColor = BrickColor.new("Really black")
+    Wave.Size = Vector3.new(1, 1, 1)
+    Wave.Shape = "Ball"
+    Wave.CanCollide = false
+    Wave.Anchored = true
+    Wave.TopSurface = 0
+    Wave.BottomSurface = 0
+    Wave.Touched:connect(function(hit)
+      if hit.Parent:FindFirstChild("Humanoid") and hit.Parent:FindFirstChild("Torso") then
+        local Occlude = true
+        local NotOccludes = {char.Name, "Wings", "Scythe", "Thingy", "Thingy2"}
+        for i,v in pairs(NotOccludes) do
+          if hit.Parent.Name == v then
+            Occlude = false
+          end
+        end
+        if Occlude then
+          hit.Parent:FindFirstChild("Humanoid").Health = hit.Parent:FindFirstChild("Humanoid").Health - 1
+          hit.Parent:FindFirstChild("Torso").Velocity = hit.Parent:FindFirstChild("Torso").CFrame.lookVector * -120
+        end
+      end
+    end
+)
+    Instance.new("SpecialMesh", Wave).MeshType = "Sphere"
+    Crater(hed, 30)
+    coroutine.wrap(function()
+      for i = 1, 20, 0.2 do
+        rngm1.Scale = Vector3.new(10 + i * 2, 10 + i * 2, 1)
+        rng1.Transparency = i / 20
+        fat.Event:wait()
+      end
+      fat.Event:wait()
+      rng1:Destroy()
+    end
+)()
+    Delay(0, function()
+      if Daytime == false then
+        for i = 1, 50 do
+          Wave.Size = Vector3.new(1 + i, 1 + i, 1 + i)
+          Wave.CFrame = torso.CFrame
+          local t = i / 50
+          Wave.Transparency = t
+          fat.Event:wait()
+        end
+      else
+          for i = 1, 50 do
+            Wave.Size = Vector3.new(1 + i, 1 + i, 1 + i)
+            Wave.CFrame = torso.CFrame
+            local t = i / 50
+            Wave.Transparency = t
+            fat.Event:wait()
+          end
+end
+            Wave:Destroy()
+          end)
+    Delay(0, function()
+      
+      while 1 do
+        while fat.Event:wait() and Wave ~= nil do
+          Wave.CFrame = torso.CFrame
+        end
+        break
+      end
+    end
+)
+  end
+
+        Shockwave()
+        for i = 1, 30 do
+          rarm.Weld.C0 = Lerp(rarm.Weld.C0, CFrame.new(3, 0.9, 0.4) * CFrame.Angles(math.rad(100), math.rad(0), math.rad(110)), 0.3)
+          larm.Weld.C0 = Lerp(larm.Weld.C0, CFrame.new(-3, 0.9, 0.4) * CFrame.Angles(math.rad(100), math.rad(0), math.rad(-110)), 0.3)
+          hed.Weld.C0 = Lerp(hed.Weld.C0, CFrame.new(0, 3, 0) * CFrame.Angles(math.rad(20), math.rad(0), math.rad(0)), 0.3)
+          torso.Weld.C0 = Lerp(torso.Weld.C0, CFrame.new(0, -1.6, 0) * CFrame.Angles(math.rad(50), math.rad(0), math.rad(0)), 0.3)
+          lleg.Weld.C0 = Lerp(lleg.Weld.C0, CFrame.new(-1, -3, 0) * CFrame.Angles(math.rad(-50), math.rad(10), math.rad(-10)), 0.2)
+          rleg.Weld.C0 = Lerp(rleg.Weld.C0, CFrame.new(1, -3.2, 0.3) * CFrame.Angles(math.rad(-50), math.rad(-10), math.rad(10)), 0.2)
+          if Debounces.on == false then
+            break
+          end
+          fat.Event:wait()
+        end
+        do
+          fat.Event:wait()
+          Debounces.NoIdl = false
+          hum.WalkSpeed = 5
+          Debounces.on = false
+          fat.Event:wait()
+          if Debounces.CanAttack == false then
+            Debounces.CanAttack = true
+            v:Destroy()
+          end
+        end
+      end
+  end
+end
+)
+mouse.KeyDown:connect(function(key)
+  
+  if key == "m" and Debounces.CanAttack == true then
+    Debounces.CanAttack = false
+    Debounces.on = true
+    Debounces.NoIdl = true
+      for i = 1, 20 do
+        rarm.Weld.C0 = Lerp(rarm.Weld.C0, CFrame.new(3, 0.6, -0.2) * CFrame.Angles(math.rad(60), math.rad(-30), math.rad(30)), 0.2)
+        larm.Weld.C0 = Lerp(larm.Weld.C0, CFrame.new(-3, 1, 0) * CFrame.Angles(math.rad(60), math.rad(30), math.rad(-30)), 0.2)
+        hed.Weld.C0 = Lerp(hed.Weld.C0, CFrame.new(0, 3, -0.4) * CFrame.Angles(math.rad(-16), math.rad(0), math.rad(0)), 0.2)
+        torso.Weld.C0 = Lerp(torso.Weld.C0, CFrame.new(0, -3, 0) * CFrame.Angles(math.rad(-20), math.rad(0), math.rad(0)), 0.2)
+        lleg.Weld.C0 = Lerp(lleg.Weld.C0, CFrame.new(-1, -0.5, -1) * CFrame.Angles(math.rad(20), 0, math.rad(0)), 0.2)
+        rleg.Weld.C0 = Lerp(rleg.Weld.C0, CFrame.new(1, -0.5, -1) * CFrame.Angles(math.rad(20), math.rad(0), math.rad(0)), 0.2)
+        if Debounces.on == false then
+          break
+        end
+        fat.Event:wait()
+      end
+      local rng = Instance.new("Part", char)
+      rng.Anchored = true
+      rng.BrickColor = BrickColor.new("Really black")
+      rng.CanCollide = false
+      rng.FormFactor = 3
+      rng.Name = "Ring"
+      rng.Size = Vector3.new(1, 1, 1)
+      rng.Transparency = 0.35
+      rng.TopSurface = 0
+      rng.BottomSurface = 0
+      rng.Position = torso.Position - Vector3.new(0, 5, 0)
+      rng.CFrame = rng.CFrame * CFrame.Angles(math.rad(90), math.rad(0), math.rad(0))
+      local rngm = Instance.new("SpecialMesh", rng)
+      rngm.MeshId = "http://www.roblox.com/asset/?id=3270017"
+      rngm.Scale = Vector3.new(1, 1, 2)
+      x = Instance.new("Sound", char)
+      x.SoundId = "http://www.roblox.com/asset/?id=169445602"
+      x.Looped = false
+      x.Pitch = 0.7
+      x.Volume = 1
+	  wait()
+      x:Play()
+      coroutine.wrap(function()
+    for i = 1, 60, 2 do
+      rngm.Scale = Vector3.new(2 + i * 2, 2 + i * 2, 1)
+      rng.Transparency = i / 60
+      fat.Event:wait()
+    end
+    fat.Event:wait()
+    rng:Destroy()
+  end
+)()
+      hum.WalkSpeed = 100
+      BV = Instance.new("BodyVelocity", torso)
+      BV.maxForce = Vector3.new(0, 6000000, 0)
+      BV.P = 4000000
+      BV.velocity = Vector3.new(0, 60000, 0)
+      for i = 1, 20 do
+        rarm.Weld.C0 = Lerp(rarm.Weld.C0, CFrame.new(3, 1, 0) * CFrame.Angles(math.rad(-50), math.rad(0), math.rad(30)), 0.7)
+        larm.Weld.C0 = Lerp(larm.Weld.C0, CFrame.new(-3, 1, 0) * CFrame.Angles(math.rad(-50), 0, math.rad(-30)), 0.7)
+        hed.Weld.C0 = Lerp(hed.Weld.C0, CFrame.new(0, 3, 0) * CFrame.Angles(math.rad(20), math.rad(0), math.rad(0)), 0.7)
+        torso.Weld.C0 = Lerp(torso.Weld.C0, CFrame.new(0, -1.2, 0) * CFrame.Angles(math.rad(-16), math.rad(0), math.rad(0)), 0.7)
+        lleg.Weld.C0 = Lerp(lleg.Weld.C0, CFrame.new(-1, -1.5, 0) * CFrame.Angles(math.rad(-20), 0, math.rad(-20)), 0.7)
+        rleg.Weld.C0 = Lerp(rleg.Weld.C0, CFrame.new(1, -1.5, 0) * CFrame.Angles(math.rad(-20), 0, math.rad(20)), 0.7)
+        corw.C0 = Lerp(corw.C0, CFrame.new(0, -2, -2) * CFrame.Angles(math.rad(-60), math.rad(0), math.rad(0)), 0.4)
+        corw2.C0 = Lerp(corw2.C0, CFrame.new(0, -2, -2) * CFrame.Angles(math.rad(-60), math.rad(0), math.rad(0)), 0.4)
+        if Debounces.on == false then
+          break
+        end
+        fat.Event:wait()
+      end
+        x:Destroy()
+        BV:Destroy()
+        if (torso.Velocity * Vector3.new(1, 1, 1)).magnitude > 1 then
+          for i = 1, 30 do
+            larm.Weld.C0 = Lerp(larm.Weld.C0, CFrame.new(-3, 1.4, 0) * CFrame.Angles(math.rad(50), math.rad(0), math.rad(0)), 0.3)
+            rarm.Weld.C0 = Lerp(rarm.Weld.C0, CFrame.new(3, 1.4, 0) * CFrame.Angles(math.rad(50), math.rad(0), math.rad(0)), 0.3)
+            hed.Weld.C0 = Lerp(hed.Weld.C0, CFrame.new(0, 3, 0) * CFrame.Angles(math.rad(-14), math.rad(0), math.rad(0)), 0.3)
+            torso.Weld.C0 = Lerp(torso.Weld.C0, CFrame.new(0, -1.6, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0)), 0.3)
+            lleg.Weld.C0 = Lerp(lleg.Weld.C0, CFrame.new(-1, -3, 0.4) * CFrame.Angles(math.rad(-20), math.rad(0), math.rad(0)), 0.2)
+            rleg.Weld.C0 = Lerp(rleg.Weld.C0, CFrame.new(1, -2, -1) * CFrame.Angles(math.rad(10), math.rad(0), math.rad(0)), 0.2)
+            corw.C0 = Lerp(corw.C0, CFrame.new(0, 0, 0) * CFrame.Angles(math.rad(40), math.rad(0), math.rad(0)), 0.4)
+            corw2.C0 = Lerp(corw2.C0, CFrame.new(0, 0, 0) * CFrame.Angles(math.rad(40), math.rad(0), math.rad(0)), 0.4)
+            if Debounces.on == false then
+              break
+            end
+            fat.Event:wait()
+          end
+        end
+          Debounces.on = false
+Debounces.NoIdl = false
+local ry,ht,ps=nil,nil,nil
+while ht==nil do
+	ry,ht,ps=newRay(root.CFrame*CFrame.new(0,-2,0),root.CFrame*CFrame.new(0,-3,0),4.1,{char})
+	fat.Event:wait()
+end
+         z = Instance.new("Sound",char)
+z.SoundId = "rbxassetid://142070127"
+z.Volume = 1
+wait(.1)
+z:Play()
+          Landing()
+          hum.WalkSpeed = 8
+          if Debounces.CanAttack == false then
+            Debounces.CanAttack = true
+          end
+        end
+end
+)
+mouse.KeyDown:connect(function(key)
+  
+  if string.byte(key) == 52 then
+    hum.WalkSpeed = 30
+  end
+end
+)
+mouse.KeyUp:connect(function(key)
+  
+  if string.byte(key) == 52 then
+    hum.WalkSpeed = 16
+  end
+end
+)
+local animpose = "Idle"
+local lastanimpose = "Idle"
+local sine = 0
+local change = 1
+local val = 0
+local ffing = false
+local och = 0
+rs:connect(function()
+	if char.Humanoid.Jump == true then
+		jump = true
+	else
+		jump = false
+	end
+	char.Humanoid.FreeFalling:connect(function(f)
+		if f then
+			ffing = true
+		else
+			ffing = false
+		end
+	end)
+	sine = sine + change
+	if jump == true then
+		animpose = "Jumping"
+	elseif ffing == true then
+		animpose = "Freefalling"
+	elseif (torso.Velocity*Vector3.new(1, 0, 1)).magnitude < 2 then
+		animpose = "Idle"
+	elseif (torso.Velocity*Vector3.new(1, 0, 1)).magnitude < 20 then
+		animpose = "Walking"
+	elseif (torso.Velocity*Vector3.new(1, 0, 1)).magnitude > 20 then
+		animpose = "Running"
+	end
+	if animpose ~= lastanimpose then
+		sine = 0
+		if Debounces.NoIdl == false then
+      if animpose == "Idle" then
+        for i = 1, 2 do
+            rarm.Weld.C0 = Lerp(rarm.Weld.C0, CFrame.new(3, 0.9 + 0.1 * math.cos(sine / 14), 0) * CFrame.Angles(math.rad(-8), math.rad(-30), math.rad(20 + 2 * math.cos(sine / 14))), 0.2)
+            rarm.Weld.C1 = Lerp(rarm.Weld.C1, CFrame.new(0, 0.5, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0)), 0.2)
+            larm.Weld.C0 = Lerp(larm.Weld.C0, CFrame.new(-3, 0.9 + 0.1 * math.cos(sine / 14), 0) * CFrame.Angles(math.rad(-8), math.rad(30), math.rad(-20 - 2 * math.cos(sine / 14))), 0.2)
+            larm.Weld.C1 = Lerp(larm.Weld.C1, CFrame.new(0, 0.5, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0)), 0.2)
+            hed.Weld.C0 = Lerp(hed.Weld.C0, CFrame.new(0, 3, -0.2) * CFrame.Angles(math.rad(-18 + 1 * math.cos(sine / 14)), math.rad(0), 0), 0.2)
+            torso.Weld.C0 = Lerp(torso.Weld.C0, CFrame.new(0, -1, 0) * CFrame.Angles(0, math.rad(0), 0), 0.2)
+            lleg.Weld.C0 = Lerp(lleg.Weld.C0, CFrame.new(-1.15, -3, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(-10)), 0.2)
+            rleg.Weld.C0 = Lerp(rleg.Weld.C0, CFrame.new(1.15, -3, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(10)), 0.2)
+            corw8.C0 = Lerp(corw8.C0, CFrame.new(0, -0.5, 1) * CFrame.Angles(math.rad(160), math.rad(90), math.rad(0)), 0.2)
+          end
+      elseif animpose == "Walking" then
+            for i = 1, 2 do
+              rarm.Weld.C0 = Lerp(rarm.Weld.C0, CFrame.new(3, 0.9 + 0.1 * math.cos(sine / 7), math.sin(sine / 14) / 2) * CFrame.Angles(0, math.rad(-20 - 20 * math.cos(sine / 14) / 2), math.rad(20)), 0.2)
+              larm.Weld.C0 = Lerp(larm.Weld.C0, CFrame.new(-3, 0.9 + 0.1 * math.cos(sine / 7), -math.sin(sine / 14) / 2) * CFrame.Angles(0, math.rad(20 - 20 * math.cos(sine / 14) / 2), math.rad(-20)), 0.2)
+              hed.Weld.C0 = Lerp(hed.Weld.C0, CFrame.new(0, 3, 0) * CFrame.Angles(math.rad(-8 + 2 * math.cos(sine / 7)), math.rad(0 - 8 * math.cos(sine / 14)), math.rad(0)), 0.2)
+              torso.Weld.C0 = Lerp(torso.Weld.C0, CFrame.new(0, -1 + 0.1 * math.cos(sine / 7), 0) * CFrame.Angles(math.rad(-4 + 2 * math.cos(sine / 7)), math.rad(0 + 8 * math.cos(sine / 14)), math.rad(0)), 0.2)
+              lleg.Weld.C0 = Lerp(lleg.Weld.C0, CFrame.new(-1, -3 - 0.3 * math.cos(sine / 14) / 2, -0.05 + math.sin(sine / 14) / 2) * CFrame.Angles(math.rad(-12) + -math.sin(sine / 14) / 2, math.rad(0 - 8 * math.cos(sine / 14)), 0), 0.4)
+              rleg.Weld.C0 = Lerp(rleg.Weld.C0, CFrame.new(1, -3 + 0.3 * math.cos(sine / 14) / 2, -0.05 + -math.sin(sine / 14) / 2) * CFrame.Angles(math.rad(-12) + math.sin(sine / 14) / 2, math.rad(0 - 8 * math.cos(sine / 14)), 0), 0.4)
+            end
+          elseif animpose == "Running" then
+                for i = 1, 2 do
+                  rarm.Weld.C0 = Lerp(rarm.Weld.C0, CFrame.new(3, 0.9, 0.5) * CFrame.Angles(math.rad(-10), math.rad(-40), math.rad(50)), 0.2)
+                  larm.Weld.C0 = Lerp(larm.Weld.C0, CFrame.new(-3, 1.2, 0 - 1 * math.cos(sine / 4) / 2) * CFrame.Angles(math.rad(50 - 80 * math.cos(sine / 8) / 2), math.rad(0), math.rad(0 - 70 * math.cos(sine / 8) / 2)), 0.2)
+                  hed.Weld.C0 = Lerp(hed.Weld.C0, CFrame.new(0, 3, 0) * CFrame.Angles(math.rad(6 + 8 * math.cos(sine / 4) / 1.8), math.rad(0), math.rad(0)), 0.2)
+                  torso.Weld.C0 = Lerp(torso.Weld.C0, CFrame.new(0, -1.2 + 0.2 * math.cos(sine / 4) / 2, 0) * CFrame.Angles(math.rad(-14 + 4 * math.cos(sine / 4) / 2), 0, math.rad(0)), 0.2)
+                  lleg.Weld.C0 = Lerp(lleg.Weld.C0, CFrame.new(-1, -3 - 0.44 * math.cos(sine / 8) / 2.4, -0.15 + math.sin(sine / 8) / 1.5) * CFrame.Angles(math.rad(-20) + -math.sin(sine / 8) / 1.7, 0, 0), 0.4)
+                  rleg.Weld.C0 = Lerp(rleg.Weld.C0, CFrame.new(1, -3 + 0.44 * math.cos(sine / 8) / 2.4, -0.15 + -math.sin(sine / 8) / 1.5) * CFrame.Angles(math.rad(-20) + math.sin(sine / 8) / 1.7, 0, 0), 0.4)
+                end
+end
+                rs:wait(2)
+		end
+		end
+              lastanimpose = animpose
+              if Debounces.NoIdl == false then
+                if animpose == "Idle" then
+                  change = 0.5
+                  rarm.Weld.C0 = Lerp(rarm.Weld.C0, CFrame.new(3, 0.9 + 0.1 * math.cos(sine / 14), 0) * CFrame.Angles(math.rad(-8), math.rad(-30), math.rad(20 + 2 * math.cos(sine / 14))), 0.4)
+                  rarm.Weld.C1 = Lerp(rarm.Weld.C1, CFrame.new(0, 0.5, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0)), 0.4)
+                  larm.Weld.C0 = Lerp(larm.Weld.C0, CFrame.new(-3, 0.9 + 0.1 * math.cos(sine / 14), 0) * CFrame.Angles(math.rad(-8), math.rad(30), math.rad(-20 - 2 * math.cos(sine / 14))), 0.4)
+                  larm.Weld.C1 = Lerp(larm.Weld.C1, CFrame.new(0, 0.5, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0)), 0.4)
+                  hed.Weld.C0 = Lerp(hed.Weld.C0, CFrame.new(0, 3, -0.2) * CFrame.Angles(math.rad(-18 + 1 * math.cos(sine / 14)), math.rad(0), 0), 0.2)
+                  torso.Weld.C0 = Lerp(torso.Weld.C0, CFrame.new(0, -1, 0) * CFrame.Angles(0, math.rad(0), 0), 0.2)
+                  lleg.Weld.C0 = Lerp(lleg.Weld.C0, CFrame.new(-1.15, -3, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(-10)), 0.2)
+                  rleg.Weld.C0 = Lerp(rleg.Weld.C0, CFrame.new(1.15, -3, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(10)), 0.2)
+                  corw.C0 = Lerp(corw.C0, CFrame.new(0, 0, 0) * CFrame.Angles(math.rad(40), math.rad(0), math.rad(0)), 0.4)
+                  corw2.C0 = Lerp(corw2.C0, CFrame.new(0, 0, 0) * CFrame.Angles(math.rad(40), math.rad(0), math.rad(0)), 0.4)
+                  corw8.C1 = Lerp(corw8.C1, CFrame.new(0, 0, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0)), 0.2)
+                  m8.Rotater.Joint.C1 = Lerp(m8.Rotater.Joint.C1, CFrame.new(0, -0.02 + 0.08 * math.cos(sine / 14), 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0)), 0.2)
+                  m8.LimbPart4.Joint.C1 = Lerp(m8.LimbPart4.Joint.C1, CFrame.new(0 + 0.08 * math.cos(sine / 14), 0, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0 + 3 * math.cos(sine / 14))), 0.2)
+                  m8.LimbPart3.Joint.C1 = Lerp(m8.LimbPart3.Joint.C1, CFrame.new(0, 0 + 0.08 * math.cos(sine / 14), 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0 + 3 * math.cos(sine / 14))), 0.2)
+                  m8.LimbPart2.Joint.C1 = Lerp(m8.LimbPart2.Joint.C1, CFrame.new(0, 0 + 0.08 * math.cos(sine / 14), 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0 + 3 * math.cos(sine / 14))), 0.2)
+                  m8.LimbPart1.Joint.C1 = Lerp(m8.LimbPart1.Joint.C1, CFrame.new(0, 0 + 0.08 * math.cos(sine / 14), 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0 + 3 * math.cos(sine / 14))), 0.2)
+                  m8.MainWeld.Joint.C1 = Lerp(m8.MainWeld.Joint.C1, CFrame.new(0, 0 + 0.08 * math.cos(sine / 14), 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0 + 3 * math.cos(sine / 14))), 0.2)
+                  m.Barrel1Main.Weld.C1 = Lerp(m.Barrel1Main.Weld.C1, CFrame.new(0, 0, 0), 0.2)
+                  m.Barrel1Part1.Weld.C1 = Lerp(m.Barrel1Part1.Weld.C1, CFrame.new(0, 0, 0), 0.2)
+                  m.Barrel1Part2.Weld.C1 = Lerp(m.Barrel1Part2.Weld.C1, CFrame.new(0, 0, 0), 0.2)
+                  m.Barrel1End.Weld.C1 = Lerp(m.Barrel1End.Weld.C1, CFrame.new(0, 0, 0), 0.2)
+                  m2.Barrel2Main.Weld.C1 = Lerp(m2.Barrel2Main.Weld.C1, CFrame.new(0, 0, 0), 0.2)
+                  m2.Barrel2Part1.Weld.C1 = Lerp(m2.Barrel2Part1.Weld.C1, CFrame.new(0, 0, 0), 0.2)
+                  m2.Barrel2Part2.Weld.C1 = Lerp(m2.Barrel2Part2.Weld.C1, CFrame.new(0, 0, 0), 0.2)
+                  m2.Barrel2End.Weld.C1 = Lerp(m2.Barrel2End.Weld.C1, CFrame.new(0, 0, 0), 0.2)
+                elseif animpose == "Walking" then
+                    change = 1
+                    rarm.Weld.C0 = Lerp(rarm.Weld.C0, CFrame.new(3, 0.9 + 0.1 * math.cos(sine / 4), math.sin(sine / 8) / 2) * CFrame.Angles(0, math.rad(-20 - 20 * math.cos(sine / 8) / 2), math.rad(20)), 0.2)
+                    rarm.Weld.C1 = Lerp(rarm.Weld.C1, CFrame.new(0, 0.5, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0)), 0.2)
+                    larm.Weld.C0 = Lerp(larm.Weld.C0, CFrame.new(-3, 0.9 + 0.1 * math.cos(sine / 4), -math.sin(sine / 8) / 2) * CFrame.Angles(0, math.rad(20 - 20 * math.cos(sine / 8) / 2), math.rad(-20)), 0.2)
+                    larm.Weld.C1 = Lerp(larm.Weld.C1, CFrame.new(0, 0.5, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0)), 0.2)
+                    hed.Weld.C0 = Lerp(hed.Weld.C0, CFrame.new(0, 3, 0) * CFrame.Angles(math.rad(-8 + 2 * math.cos(sine / 4)), math.rad(0 - 8 * math.cos(sine / 8)), math.rad(0)), 0.2)
+                    torso.Weld.C0 = Lerp(torso.Weld.C0, CFrame.new(0, -1 + 0.1 * math.cos(sine / 4), 0) * CFrame.Angles(math.rad(-4 + 2 * math.cos(sine / 4)), math.rad(0 + 8 * math.cos(sine / 8)), math.rad(0)), 0.2)
+                    lleg.Weld.C0 = Lerp(lleg.Weld.C0, CFrame.new(-1, -3 - 0.3 * math.cos(sine / 8) / 2, -0.05 + math.sin(sine / 8) / 2) * CFrame.Angles(math.rad(-15) + -math.sin(sine / 8) / 1.7, math.rad(0 - 8 * math.cos(sine / 8)), 0), 0.4)
+                    rleg.Weld.C0 = Lerp(rleg.Weld.C0, CFrame.new(1, -3 + 0.3 * math.cos(sine / 8) / 2, -0.05 + -math.sin(sine / 8) / 2) * CFrame.Angles(math.rad(-15) + math.sin(sine / 8) / 1.7, math.rad(0 - 8 * math.cos(sine / 8)), 0), 0.4)
+                    corw.C0 = Lerp(corw.C0, CFrame.new(0, 0, 0) * CFrame.Angles(math.rad(40 + 2 * math.cos(sine / 4)), math.rad(0), math.rad(0)), 0.4)
+                    corw2.C0 = Lerp(corw2.C0, CFrame.new(0, 0, 0) * CFrame.Angles(math.rad(40 + 2 * math.cos(sine / 4)), math.rad(0), math.rad(0)), 0.4)
+                    corw8.C0 = Lerp(corw8.C0, CFrame.new(0, -0.5, 1) * CFrame.Angles(math.rad(160), math.rad(90), math.rad(0)), 0.2)
+                    corw8.C1 = Lerp(corw8.C1, CFrame.new(0, 0, 0) * CFrame.Angles(math.rad(0), math.rad(0 - 8 * math.cos(sine / 8)), math.rad(0)), 0.2)
+                    m8.Rotater.Joint.C1 = Lerp(m8.Rotater.Joint.C1, CFrame.new(0, 0, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0)), 0.2)
+                    m8.LimbPart4.Joint.C1 = Lerp(m8.LimbPart4.Joint.C1, CFrame.new(0, -0.15 - 0.03 * math.cos(sine / 4), 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(-5 - 1 * math.cos(sine / 4))), 0.2)
+                    m8.LimbPart3.Joint.C1 = Lerp(m8.LimbPart3.Joint.C1, CFrame.new(0, -0.15 - 0.03 * math.cos(sine / 4), 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(-5 - 1 * math.cos(sine / 4))), 0.2)
+                    m8.LimbPart2.Joint.C1 = Lerp(m8.LimbPart2.Joint.C1, CFrame.new(0, -0.15 - 0.03 * math.cos(sine / 4), 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(-5 - 1 * math.cos(sine / 4))), 0.2)
+                    m8.LimbPart1.Joint.C1 = Lerp(m8.LimbPart1.Joint.C1, CFrame.new(0, -0.15 - 0.03 * math.cos(sine / 4), 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(-5 - 1 * math.cos(sine / 4))), 0.2)
+                    m8.MainWeld.Joint.C1 = Lerp(m8.MainWeld.Joint.C1, CFrame.new(0, -0.15 - 0.03 * math.cos(sine / 4), 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(-5 - 1 * math.cos(sine / 4))), 0.2)
+                  elseif animpose == "Running" then
+                      change = 1
+                      rarm.Weld.C0 = Lerp(rarm.Weld.C0, CFrame.new(3 - 0.2 * math.cos(sine / 6), 0.9, 0.5 + 0.2 * math.cos(sine / 6)) * CFrame.Angles(math.rad(-57 - 8 * math.cos(sine / 3) / 2), math.rad(0), math.rad(20 - 14 * math.cos(sine / 6))), 0.2)
+                      rarm.Weld.C1 = Lerp(rarm.Weld.C1, CFrame.new(0, 0.5, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0)), 0.2)
+                      larm.Weld.C0 = Lerp(larm.Weld.C0, CFrame.new(-3 - 0.2 * math.cos(sine / 6), 0.9, 0.5 - 0.2 * math.cos(sine / 6)) * CFrame.Angles(math.rad(-57 - 8 * math.cos(sine / 3) / 2), math.rad(0), math.rad(-20 - 14 * math.cos(sine / 6))), 0.2)
+                      larm.Weld.C1 = Lerp(larm.Weld.C1, CFrame.new(0, 0.5, 0) * CFrame.Angles(math.rad(0), math.rad(0), math.rad(0)), 0.2)
+                      hed.Weld.C0 = Lerp(hed.Weld.C0, CFrame.new(0, 3, 0) * CFrame.Angles(math.rad(6 + 6 * math.cos(sine / 3) / 1.8), math.rad(0 - 12 * math.cos(sine / 6)), math.rad(0)), 0.2)
+                      torso.Weld.C0 = Lerp(torso.Weld.C0, CFrame.new(0, -0.9 + 0.24 * math.cos(sine / 3) / 2, 0) * CFrame.Angles(math.rad(-14 + 10 * math.cos(sine / 3) / 2), math.rad(0 + 12 * math.cos(sine / 6)), math.rad(0)), 0.2)
+                      lleg.Weld.C0 = Lerp(lleg.Weld.C0, CFrame.new(-1, -3 - 0.44 * math.cos(sine / 6) / 2.4, math.sin(sine / 6) / 0.9) * CFrame.Angles(math.rad(-16) + -math.sin(sine / 6) / 1.2, math.rad(6 - 12 * math.cos(sine / 6)), 0), 0.4)
+                      rleg.Weld.C0 = Lerp(rleg.Weld.C0, CFrame.new(1, -3 + 0.44 * math.cos(sine / 6) / 2.4, -math.sin(sine / 6) / 0.9) * CFrame.Angles(math.rad(-16) + math.sin(sine / 6) / 1.2, math.rad(-6 - 12 * math.cos(sine / 6)), 0), 0.4)
+                      corw.C0 = Lerp(corw.C0, CFrame.new(0, -2, -2) * CFrame.Angles(math.rad(-60), math.rad(0), math.rad(0)), 0.4)
+                      corw2.C0 = Lerp(corw2.C0, CFrame.new(0, -2, -2) * CFrame.Angles(math.rad(-60), math.rad(0), math.rad(0)), 0.4)
+                      corw8.C0 = Lerp(corw8.C0, CFrame.new(0, -0.5, 1) * CFrame.Angles(math.rad(178), math.rad(90), math.rad(0)), 0.2)
+                      corw8.C1 = Lerp(corw8.C1, CFrame.new(0, 0, 0) * CFrame.Angles(math.rad(0), math.rad(0 - 12 * math.cos(sine / 6)), math.rad(0)), 0.2)
+            end
+end
+              och = och + 1
+              for _,v in pairs(chot) do
+                pcall(function()
+    v.CFrame = v.CFrame:lerp(m.Barrel1End.CFrame * CFrame.new(0, -1, 0), 0.1)
+    v.Mesh.Scale = Vector3.new(Tween(v.Mesh.Scale.X, 0, 0.1), Tween(v.Mesh.Scale.Y, 0, 0.1), Tween(v.Mesh.Scale.Z, 0, 0.1))
+  end
+)
+ end
+
+
+              for _,v in pairs(chot2) do
+                pcall(function()
+    v.CFrame = v.CFrame:lerp(m2.Barrel2End.CFrame * CFrame.new(0, -1, 0), 0.1)
+    v.Mesh.Scale = Vector3.new(Tween(v.Mesh.Scale.X, 0, 0.1), Tween(v.Mesh.Scale.Y, 0, 0.1), Tween(v.Mesh.Scale.Z, 0, 0.1))
+  end
+)
+  end
+end
+)
+for i = 1, math.huge do
+  fat.Event:wait()
+  m8.Rotater.Joint.C1 = m8.Rotater.Joint.C1 * CFrame.Angles(0, 0, math.rad(i * numbr))
+end
