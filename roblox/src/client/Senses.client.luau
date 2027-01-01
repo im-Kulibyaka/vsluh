@@ -41,7 +41,7 @@ local function apply(name: string)
 	if name == "FogEnd" and Land.fields() then
 		value = math.min(value, HAZE)
 	elseif name == "FogColor" and wanted.FogColor == nil and hazy() then
-		value = if workspace:GetAttribute("IsDay") then Color3.fromRGB(150, 156, 164) else Color3.fromRGB(38, 41, 49)
+		value = workspace:GetAttribute("FogTint") or if workspace:GetAttribute("IsDay") then Color3.fromRGB(150, 156, 164) else Color3.fromRGB(38, 41, 49)
 	end
 	if name == "FogEnd" and lit > 0 then
 		value += (70 + value * 1.2) * lit * Land.lamp(workspace:GetAttribute("LampClear"))
@@ -69,7 +69,7 @@ for name in ALLOWED do
 	end)
 end
 
-for _, name in { "Map", "MapSeed", "FogAmount", "IsDay" } do
+for _, name in { "Map", "MapSeed", "FogAmount", "IsDay", "FogTint" } do
 	workspace:GetAttributeChangedSignal(name):Connect(function()
 		Land.refresh()
 		for _, item in { "FogEnd", "FogColor" } do
@@ -245,6 +245,7 @@ local function lamp(delta: number)
 	end
 end
 RunService:BindToRenderStep("FogHeight", Enum.RenderPriority.Camera.Value + 5, function(delta)
+	Report.veil = math.max((workspace:GetAttribute("FogAmount") or 0) :: any * (1 - clear), deep) -- закрыто ли небо: Sky
 	local top, amount = workspace:GetAttribute("FogTop"), workspace:GetAttribute("FogAmount") or 0
 	local eye = (workspace.CurrentCamera :: Camera).CFrame.Position
 	local high = eye.Y

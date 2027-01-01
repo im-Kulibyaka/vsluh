@@ -28,6 +28,7 @@ local hit: { [Instance]: number } = setmetatable({}, { __mode = "k" }) :: any --
 local living: { { model: Model, root: BasePart } } = {}
 local looked, active = 0, false
 local prey: { model: Model, root: BasePart, till: number }? = nil -- на кого наведён
+local thrill = 0 -- насколько видны эффекты скорости на своём экране: со временем тают
 local notes = { ram = 0, broke = 0, far = 0, lines = 0 }
 
 local solid = RaycastParams.new()
@@ -336,7 +337,7 @@ RunService:BindToRenderStep("Beast", Enum.RenderPriority.Camera.Value + 2, funct
 		tilt *= CFrame.Angles(math.clamp(rise / 260, -0.5, 0.45), 0, 0)
 	end
 	turn.CFrame = tilt
-	Report.beast = `скорость {math.round(root.AssemblyLinearVelocity.Magnitude)} из {top}, на земле {grounded}, над землёй {math.round((at.Y - (floor or 0)) * 10) / 10}, по формуле {fast}, сбито {notes.ram}, пробито {notes.broke}, прыжок {math.round(notes.far)}, наводка {prey and prey.model.Name or "нет"}, обзор {math.round(camera.FieldOfView)}, полос {notes.lines}, урон по скорости {Beast.harm(flat.Magnitude, 15)}`
+	Report.beast = `скорость {math.round(root.AssemblyLinearVelocity.Magnitude)} из {top}, на земле {grounded}, над землёй {math.round((at.Y - (floor or 0)) * 10) / 10}, по формуле {fast}, сбито {notes.ram}, пробито {notes.broke}, прыжок {math.round(notes.far)}, наводка {prey and prey.model.Name or "нет"}, обзор {math.round(camera.FieldOfView)}, полос {notes.lines}, эффекты {math.round(thrill * 100)}%, урон по скорости {Beast.harm(flat.Magnitude, 15)}`
 end)
 -- Части спрятанного тела не должны цепляться за землю и стены
 RunService.PreSimulation:Connect(function()
@@ -355,6 +356,7 @@ type Piece = { hold: Motor6D, role: string, leg: number, order: number }
 type Body = {
 	pieces: { Piece }, phase: number, air: number, sound: Sound, beat: number, state: any, face: Vector3, drop: number, landed: number, gear: number,
 	trails: { Trail }, claws: { Trail }, blade: Trail?, dust: ParticleEmitter, fire: ParticleEmitter, spot: Attachment,
+	peak: number, fresh: number, vivid: number, -- разгон, к которому глаз уже привык; когда он был; насколько видны эффекты
 }
 local PLAIN = Vector3.new(1, 0, 1)
 local bodies: { [Instance]: Body } = setmetatable({}, { __mode = "k" }) :: any
@@ -407,7 +409,7 @@ local function study(model: Instance, root: BasePart): Body
 	local zero = Vector3.zero
 	return {
 		pieces = pieces, phase = 0, air = 0, sound = sound, beat = 0, face = root.CFrame.LookVector, drop = 0, landed = 0, gear = 0,
-		trails = trails, claws = claws, blade = blade, dust = dust, fire = fire, spot = spot,
+		trails = trails, claws = claws, blade = blade, dust = dust, fire = fire, spot = spot, peak = 30, fresh = -100, vivid = 0,
 		state = { clock = 0, phase = 0, run = 0, bound = 0, half = { zero, zero, zero, zero }, ground = { 0, 0, 0, 0 }, calm = 1, air = 0, rise = 0, dip = 0, bank = 0, turn = 0, yaw = 0, pitch = 0, gape = 0.1, side = 1 },
 	}
 end
@@ -425,6 +427,7 @@ local function burst(root: BasePart, way: Vector3, strong: boolean)
 	TweenService:Create(ring, info, { Transparency = 1 }):Play()
 	Debris:AddItem(ring, 0.7)
 end
+local LASTS = 2.5 -- столько секунд после разгона эффекты видны полностью, потом тают
 local function since(model: Instance, name: string, long: number): number? -- доля удара, который начал сервер
 	local began = model:GetAttribute(name) :: any
 	local part = if type(began) == "number" then (workspace:GetServerTimeNow() - began) / long else 1
@@ -526,9 +529,19 @@ local function animate(model: Instance, root: BasePart, delta: number)
 			else pose.middle
 	end
 
-	-- Следы: глаза, когти, хвост, пыль, а с 1000 - огонь
+	-- Следы: глаза, когти, хвост, пыль, а с 600 - огонь. Бежит ровно - со временем пропадают, разогнался - появляются снова
+	if pace > body.peak * 1.25 then
+		body.peak, body.fresh = pace, clock
+	elseif pace < body.peak * 0.7 then
+		body.peak = math.max(pace, 30)
+	end
+	body.vivid += if clock - body.fresh < LASTS then math.min(1 - body.vivid, delta * 4) else -math.min(body.vivid, delta / 2.5)
+	if mine then
+		thrill = body.vivid
+	end
 	for _, trail in body.trails do
-		trail.Enabled = pace > 60
+		trail.Enabled = pace > 60 and body.vivid > 0.02
+		trail.Lifetime = 0.05 + 0.4 * body.vivid
 	end
 	for leg, trail in body.claws do
 		trail.Enabled = state.strike ~= nil and state.strike > 0.3 and state.strike < 0.65 and leg == (if state.side > 0 then 1 else 2)
@@ -536,8 +549,8 @@ local function animate(model: Instance, root: BasePart, delta: number)
 	if body.blade then
 		body.blade.Enabled = state.whip ~= nil and state.whip > 0.12 and state.whip < 0.8
 	end
-	body.dust.Enabled, body.dust.Rate = pace > 30 and not flying, math.clamp(pace / 5, 6, 70)
-	body.fire.Enabled, body.fire.Rate = pace > 600, math.clamp(pace / 30, 20, 90)
+	body.dust.Enabled, body.dust.Rate = pace > 30 and not flying and body.vivid > 0.02, math.clamp(pace / 5, 6, 70) * body.vivid
+	body.fire.Enabled, body.fire.Rate = pace > 600 and body.vivid > 0.02, math.clamp(pace / 30, 20, 90) * body.vivid
 	local gear = if pace > 1000 then 2 elseif pace > Beast.DEADLY then 1 else 0
 	if gear > body.gear then
 		burst(root, velocity.Unit, gear == 2)
@@ -597,7 +610,7 @@ RunService:BindToRenderStep("BeastScreen", Enum.RenderPriority.Camera.Value + 3,
 		wind:Play()
 	end
 	-- 0 до 50, 1 на 10000, каждая ступень во столько же раз
-	local goal = math.clamp(math.log(math.max(flat.Magnitude, 1) / 50) / math.log(Beast.TOP / 50), 0, 1)
+	local goal = math.clamp(math.log(math.max(flat.Magnitude, 1) / 50) / math.log(Beast.TOP / 50), 0, 1) * thrill
 	force += (goal - force) * (1 - math.exp(-4 * delta))
 	camera.FieldOfView = (usual :: number) + (114 - (usual :: number)) * force
 	wind.Volume, wind.PlaybackSpeed = force * 1.1, 0.8 + force * 1.1

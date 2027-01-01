@@ -5,9 +5,9 @@ local api = ...
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local function pick()
-	return if workspace:GetAttribute("IsDay") then Color3.fromRGB(150, 156, 164) else Color3.fromRGB(38, 41, 49)
+	return workspace:GetAttribute("FogTint") or if workspace:GetAttribute("IsDay") then Color3.fromRGB(150, 156, 164) else Color3.fromRGB(38, 41, 49)
 end
-local COLOR = pick() -- днём туман светлый, ночью тёмный
+local COLOR = pick() -- днём туман светлый, на закате тёплый, ночью тёмный (night.luau)
 local before = { FogStart = Lighting.FogStart, FogEnd = Lighting.FogEnd, FogColor = Lighting.FogColor }
 
 local FAR = 1500 -- с какой дальности начинается переход
@@ -27,12 +27,12 @@ local function thick(y) -- 1 в гуще .. 0 над туманом
 	local share = math.clamp((y / top() - 0.25) / 0.85, 0, 1)
 	return 1 - share * share * (3 - 2 * share)
 end
-local FADE, RECOLOR = 5, 10 -- секунды: появление и смена цвета (как у смены дня и ночи)
+local FADE = 5 -- секунды: появление
 local EDGE = 3090 -- чуть дальше края карты
 
 local enabled = false
 local clouds = {} -- дымка вокруг игроков: деталь -> частота клубов (мало и плотных: сотни прозрачных клубов вдвое замедляют телефон)
-local scene -- небо и коробка, пока туман хоть немного виден
+local scene -- коробка, пока туман хоть немного виден
 
 local function cloud(name, size, puff, opacity, rate)
 	local item = Instance.new("Part")
@@ -106,16 +106,7 @@ local function mist(character)
 end
 
 local function build()
-	scene = { hidden = {}, parts = {} }
-	for _, item in Lighting:GetChildren() do
-		if item:IsA("Atmosphere") or item:IsA("Sky") then
-			item.Parent = nil
-			table.insert(scene.hidden, item)
-		end
-	end
-	scene.sky = Instance.new("Sky")
-	scene.sky.StarCount = 0
-	scene.sky.CelestialBodiesShown = false
+	scene = { parts = {} } -- само небо остаётся: его видно над туманом (src/client/Sky)
 	-- Обычный туман не закрывает небо, зато далёкая деталь полностью становится его цвета:
 	-- коробка вокруг карты выглядит сплошной пеленой.
 	scene.shell = Instance.new("Model")
@@ -146,10 +137,6 @@ end
 local function clear()
 	if scene then
 		scene.shell:Destroy()
-		scene.sky:Destroy()
-		for _, item in scene.hidden do
-			item.Parent = Lighting
-		end
 		scene = nil
 	end
 	for name, value in before do
@@ -164,7 +151,6 @@ local function show(amount)
 		if not scene then
 			build()
 		end
-		scene.sky.Parent = if amount >= 1 then Lighting else nil -- звёзды убираем, когда их уже не видно
 		Lighting.FogStart = 0
 		Lighting.FogColor = COLOR
 		-- Равномерно на глаз: каждую секунду туман подходит во столько же раз ближе
@@ -209,7 +195,6 @@ set(not (found and last == false))
 local amount = if enabled then 1 else 0
 show(amount)
 api.spawn(function()
-	local from, goal, progress = COLOR, COLOR, 1
 	while true do
 		local delta = task.wait(0.05)
 		local target = if enabled then 1 else 0
@@ -225,13 +210,11 @@ api.spawn(function()
 			moved = true
 			height += math.clamp(wantedHeight - height, -delta * 60, delta * 60)
 		end
-		if pick() ~= goal then
-			from, goal, progress = COLOR, pick(), 0
-		end
-		if progress < 1 then
+		local goal = pick()
+		if COLOR ~= goal then -- идёт за цветом неба
 			moved = true
-			progress = math.min(progress + delta / RECOLOR, 1)
-			COLOR = from:Lerp(goal, progress)
+			local gap = math.max(math.abs(goal.R - COLOR.R), math.abs(goal.G - COLOR.G), math.abs(goal.B - COLOR.B))
+			COLOR = if gap < 0.004 then goal else COLOR:Lerp(goal, math.min(delta * 2.5, 1))
 			for item in clouds do
 				item.ParticleEmitter.Color = ColorSequence.new(COLOR)
 			end

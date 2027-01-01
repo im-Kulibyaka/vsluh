@@ -1,6 +1,6 @@
 -- Скрываемое меню владельца игры: серая полупрозрачная карточка с переключателями.
 -- Здесь только вид: нажатия обрабатывают fog, night и monster, а состояние берётся из атрибутов,
--- которые они выставляют (FogOn, IsDay, IsMonster, MonsterKind, EspOn).
+-- которые они выставляют (FogOn, DayPhase, IsMonster, MonsterKind, EspOn).
 local api = ...
 local TweenService = game:GetService("TweenService")
 local TEXT, DARK, LIGHT = Color3.fromHex("#F0F1F4"), Color3.fromHex("#282A2F"), Color3.fromHex("#DEE0E5")
@@ -100,7 +100,10 @@ api.eachPlayer(function(player)
 	end
 	local switches = group(1, "Switches", 34)
 	local fogRow, fog = row(switches, 1, "FogToggle", "Туман")
-	local dayRow, day = row(switches, 2, "DayToggle", "День")
+	local dayRow = button(switches, "DayToggle", { -- каждое нажатие - следующее время: night.luau
+		Text = "", TextSize = 13, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34),
+	})
+	round(dayRow, 9)
 	local espRow, esp = row(switches, 3, "EspToggle", "ESP")
 	-- Ползунки тумана: тянет их src/client/Sliders, действие в fog.luau
 	local function slider(parent, side, name, label, usual)
@@ -214,7 +217,7 @@ api.eachPlayer(function(player)
 		end
 		map.Text = `Карты: {if workspace:GetAttribute("Map") == "fields" then "бесконечные поля" else "лес и пещера"}`
 		fog(workspace:GetAttribute("FogOn"))
-		day(workspace:GetAttribute("IsDay"))
+		dayRow.Text = `{workspace:GetAttribute("DayPhase") or "День"}  ›`
 		aims(workspace:GetAttribute("TargetsOn"))
 		god(player:GetAttribute("GodOn"))
 		hour:SetAttribute("Value", workspace:GetAttribute("DayHour") or 58)

@@ -21,7 +21,7 @@ local shape = Instance.new("Model")
 shape.Name = "Hound"
 do
 	local V, C, A, rod = Vector3.new, CFrame.new, CFrame.Angles, Beast.rod
-	local SKIN, MUSCLE, DARK = Color3.fromRGB(44, 39, 43), Color3.fromRGB(60, 50, 54), Color3.fromRGB(20, 18, 22)
+	local SKIN, MUSCLE, DARK = Color3.fromRGB(35, 33, 36), Color3.fromRGB(54, 45, 47), Color3.fromRGB(17, 16, 19)
 	local BONE, OLD, FLESH, RED = Color3.fromRGB(208, 198, 174), Color3.fromRGB(150, 136, 112), Color3.fromRGB(122, 28, 26), Color3.fromRGB(255, 38, 20)
 	local dice, bones = Random.new(4), {}
 	local function plain(size)
@@ -195,6 +195,84 @@ do
 			put(foot, "Cone", V(0.19, 0.85, 0.19), toe * rod(from, from + V(x * 0.25, -0.24, -0.8)), BONE)
 		end
 	end
+	-- Второй слой: волокна мышц, жилы, костяные пластины, трещины, клочья шерсти
+	local SINEW = Color3.fromRGB(92, 58, 54)
+	local function tuft(home, at, way, count, long, color)
+		for _ = 1, count do
+			local off = V(dice:NextNumber(-0.3, 0.3), dice:NextNumber(-0.2, 0.2), dice:NextNumber(-0.35, 0.35))
+			local from = at + off
+			spike(home, from, from + (way + off * 0.9).Unit * long * dice:NextNumber(0.7, 1.2), 0.2, color)
+		end
+	end
+	for side = -1, 1, 2 do
+		for index = 0, 4 do -- плечо и бедро: волокна веером
+			local part = index / 4
+			local tone = if index % 2 == 0 then SKIN else MUSCLE
+			ball(front, V(0.3, 2.5 - math.abs(part - 0.5), 0.42), rod(V(side * 1.3, 1.75, -2.1 - part * 0.5), V(side * 1.62, -0.75, -3.35 + part * 1.3)), tone)
+			ball(back, V(0.3, 2.4 - math.abs(part - 0.5), 0.46), rod(V(side * 1.05, 1.35, 2.3 + part * 0.7), V(side * 1.42, -0.95, 1.95 + part * 1.75)), tone)
+		end
+		for index = 0, 3 do -- косые мышцы живота
+			ball(middle, V(0.2, 1.7, 0.36), rod(V(side * 0.95, 1.15, 0.1 + index * 0.5), V(side * 0.85, -0.55, 0.55 + index * 0.5)), if index % 2 == 0 then MUSCLE else SKIN)
+		end
+		-- Лопатка: пластины внахлёст
+		for index = 0, 2 do
+			ball(front, V(0.3, 1.25 - index * 0.2, 1 - index * 0.12), C(side * (1.18 + index * 0.2), 1.75 - index * 0.5, -2.75 + index * 0.12) * A(0.25, 0, side * (0.75 - index * 0.25)), if index == 1 then OLD else BONE)
+			spike(front, V(side * (1.25 + index * 0.18), 1.9 - index * 0.5, -2.6 + index * 0.1), V(side * (1.75 + index * 0.16), 2.45 - index * 0.5, -1.5 + index * 0.15), 0.34, BONE)
+		end
+		ball(back, V(0.28, 1.1, 1.3), C(side * 0.95, 1.2, 2.5) * A(-0.2, 0, side * 0.7), OLD) -- таз
+		spike(back, V(side * 1.05, 1.3, 2.7), V(side * 1.55, 1.75, 3.7), 0.32, BONE)
+		-- Трещины, как между рёбрами
+		line(front, { V(side * 1.72, 0.55, -3.1), V(side * 1.78, 0.1, -2.8), V(side * 1.74, -0.25, -2.95), V(side * 1.62, -0.7, -2.6) }, 0.09, RED)
+		line(back, { V(side * 1.4, 0.75, 2.9), V(side * 1.5, 0.3, 3.15), V(side * 1.52, -0.1, 2.85), V(side * 1.44, -0.6, 3.1) }, 0.09, RED)
+		-- Шея: жилы от челюсти к груди, жевательная мышца
+		for index = 0, 2 do
+			ball(head, V(0.26, 2.9, 0.34), rod(V(side * (0.62 - index * 0.12), 1.5 - index * 0.5, -5.3), V(side * (0.95 - index * 0.2), 0.7 - index * 0.6, -2.9)), if index == 1 then SINEW else MUSCLE)
+		end
+		ball(jaw, V(0.34, 0.8, 1), C(side * 0.6, 0.95, -5.75) * A(-0.3, 0, 0), SINEW)
+		-- Рваные уши, шипы на скуле и ряд рожек на черепе
+		spike(head, V(side * 0.6, 1.75, -5.45), V(side * 1.5, 2.15, -4.5), 0.5, DARK)
+		spike(head, V(side * 0.55, 1.6, -5.35), V(side * 1.35, 1.6, -4.3), 0.34, SKIN)
+		for index = 0, 3 do
+			local z = -7.6 + index * 0.45
+			spike(head, V(side * (0.25 + index * 0.05), 1.55 + index * 0.06, z), V(side * (0.4 + index * 0.09), 1.95 + index * 0.13, z + 0.45), 0.16, OLD)
+		end
+		ball(head, V(0.34, 0.3, 0.44), C(side * 0.6, 1.54, -6.6), RED).Transparency = 0.6 -- свечение глазницы
+		-- Шерсть
+		tuft(front, V(side * 1.1, -0.9, -1.9), V(side * 0.3, -0.9, 0.7), 5, 1, DARK)
+		tuft(back, V(side * 1, -0.5, 3.9), V(side * 0.2, -0.6, 1), 6, 1.1, DARK)
+		tuft(back, V(side * 0.4, 0.9, 4), V(side * 0.4, 0.5, 1), 4, 1, DARK)
+		tuft(middle, V(side * 0.35, -0.75, 0.4), V(side * 0.15, -1, 0.5), 5, 0.7, DARK)
+		tuft(head, V(side * 0.75, 0.3, -4.4), V(side * 0.5, -0.7, 0.9), 5, 1, DARK)
+	end
+	line(front, { V(0, -0.9, -4.3), V(0, -1.45, -3.6), V(0, -1.75, -2.6), V(0, -1.65, -1.5) }, 0.3, OLD) -- грудина
+	for index = 0, 3 do
+		for side = -1, 1, 2 do
+			line(front, { V(0, -1.2 - index * 0.16, -4 + index * 0.55), V(side * 0.75, -0.95 - index * 0.14, -3.85 + index * 0.55), V(side * 1.15, -0.45, -3.7 + index * 0.55) }, 0.16, BONE)
+		end
+	end
+	for index = 0, 3 do -- гортань
+		ball(head, V(0.62, 0.34, 0.3), C(0, 0.25 - index * 0.2, -5.1 + index * 0.45), if index % 2 == 0 then SINEW else DARK)
+	end
+	ball(head, V(0.6, 0.5, 0.9), C(0, 0.95, -5.75), RED).Transparency = 0.25 -- жар в глотке
+	for leg = 1, 4 do
+		local hind, side = leg > 2, if leg % 2 == 1 then 1 else -1
+		local thigh, shin, foot = bone("Thigh", leg), bone("Shin", leg), bone("Foot", leg)
+		for index = -1, 1 do
+			ball(thigh, V(0.3, 2.5, 0.42), C(side * 0.5, 0, index * 0.36) * A(index * 0.1, 0, side * 0.06), if index == 0 then SKIN else MUSCLE)
+		end
+		ball(shin, V(0.2, 2.5, 0.24), C(0, 0.1, if hind then 0.34 else 0.32), SINEW) -- жила
+		ball(shin, V(0.3, 1.1, 0.4), C(side * -0.22, -0.7, 0), SKIN)
+		tuft(shin, V(0, -0.9, 0.35), V(side * 0.15, 0.3, 1), 3, 0.7, DARK)
+		local toe = rod(Beast.LEGS[leg].ankle, Vector3.zero):Inverse()
+		for index = 1, 4 do -- костяшки
+			local x = (index - 2.5) * 0.3
+			ball(foot, V(0.24, 0.22, 0.34), toe * C(x, 0.42, -0.5), OLD)
+		end
+		local from = V(side * -0.5, 0.45, 0.1)
+		put(foot, "Cone", V(0.17, 0.7, 0.17), toe * rod(from, from + V(side * -0.25, -0.25, -0.6)), BONE)
+	end
+	local lamp = Instance.new("PointLight")
+	lamp.Color, lamp.Range, lamp.Brightness, lamp.Parent = RED, 13, 1.1, head
 	for _, side in { "L", "R" } do -- следы глаз на скорости: включает устройство
 		local eyes = {}
 		for _, part in shape:GetChildren() do

@@ -123,6 +123,7 @@ local function give(player)
 	end
 	local tool = Instance.new("Tool")
 	tool.Name, tool.ToolTip, tool.CanBeDropped = NAME, "Коснитесь, чтобы поставить стену", false
+	tool:SetAttribute("Ghost", Vector3.new(WIDE, TALL, AWAY)) -- где встанет, показывает src/client/Ghost
 	local handle: any
 	for _, info in {
 		{ Vector3.new(0.5, 0.5, 1.3), CFrame.identity, Color3.fromRGB(46, 50, 58), Enum.Material.Metal },
