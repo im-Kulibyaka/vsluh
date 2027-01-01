@@ -516,6 +516,8 @@ local function wound(target, root, lose, deadly, damage)
 		blood(target.root, nil, 40)
 		target.humanoid:TakeDamage(target.humanoid.MaxHealth * MONSTER)
 	elseif deadly or target.humanoid.Health <= damage then
+		blood(target.model:FindFirstChild("UpperTorso") or target.root, Vector3.new(0, 0.3, -0.5), 50, 4)
+		sound(target.root, BODY, 0.9)
 		die(target, ahead(root, 16, 10), lose)
 	else
 		if not (lose and cut(target.model, lose)) then
