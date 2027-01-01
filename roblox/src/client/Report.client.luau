@@ -70,7 +70,11 @@ remote.OnClientEvent:Connect(function()
 			ambient[item.Name] = `{item.TimeLength // 1} с, громкость {item.Volume // 0.01 / 100}, играет {item.IsPlaying}, слышно {item.PlaybackLoudness // 1}`
 		end
 	end
+	-- Запустился ли Infinite Yield: сколько команд готово и последняя ошибка
+	local host = gui:FindFirstChild("YieldHost")
+	local yield = host and host:FindFirstChild("InfiniteYield")
 	remote:FireServer(HttpService:JSONEncode({
+		yield = yield and `команд {yield:GetAttribute("Ready")}, показан {yield:GetAttribute("Shown")}, ошибка {yield:GetAttribute("Problem")}`,
 		ambient = ambient, said = Gait.said,
 		screen = if camera then `{camera.ViewportSize.X // 1}x{camera.ViewportSize.Y // 1}` else "",
 		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, build = build, seen = seen, slider = slider and slider.Text, list = game:GetService("StarterGui"):GetCoreGuiEnabled(Enum.CoreGuiType.PlayerList), body = body, motion = Gait.info, haze = Gait.fog, deep = Gait.deep, vr = Gait.vr, first = Gait.first, woods = Gait.woods, scare = Gait.scare, climb = Gait.climb, grapple = Gait.grapple, sting = Gait.sting,

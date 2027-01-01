@@ -153,7 +153,7 @@ api.eachPlayer(function(player)
 		lights[item] = info[3] or ""
 	end
 	-- Окна: voice.luau, catalog.luau, exit.luau, kick.luau, scare.luau; MapReset - действие, его выполняет grass.luau
-	local windows = group(11, "Windows", 73)
+	local windows = group(11, "Windows", 112)
 	for index, info in {
 		{ "ChatToggle", "Чат" }, { "CatalogToggle", "Гиры" }, { "CaveToggle", "Пещера" }, { "KickToggle", "Кик" }, { "ScareToggle", "Скримеры" }, { "MapReset", "Сброс карты" },
 	} do
@@ -164,6 +164,11 @@ api.eachPlayer(function(player)
 		round(item, 9)
 	end
 	local reset = windows.MapReset
+	local yield = button(windows, "YieldToggle", { -- infinite.luau
+		Text = "Infinite Yield", TextSize = 13, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34),
+	})
+	cell(yield, 0, 1, 2)
+	round(yield, 9)
 
 	-- Свёрнутый вид: одна кнопка с тремя полосками
 	local show = button(gui, "MenuShow", {
@@ -186,6 +191,8 @@ api.eachPlayer(function(player)
 		fog(workspace:GetAttribute("FogOn"))
 		day(workspace:GetAttribute("IsDay"))
 		aims(workspace:GetAttribute("TargetsOn"))
+		local running = player:GetAttribute("YieldOn") == true
+		yield.BackgroundColor3, yield.BackgroundTransparency, yield.TextColor3 = if running then LIGHT else DARK, if running then 0.15 else 0.5, if running then DARK else TEXT
 		power:SetAttribute("Value", workspace:GetAttribute("FogPower") or 74)
 		height:SetAttribute("Value", workspace:GetAttribute("FogHeight") or 60)
 		lamps:SetAttribute("Value", workspace:GetAttribute("LampClear") or 50)
