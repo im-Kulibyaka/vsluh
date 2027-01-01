@@ -31,9 +31,12 @@ local function make(x, z)
 	return model, humanoid, home
 end
 
-local function keep(x, z, walks)
+local function keep(x, z, walks, armed)
 	while true do
 		local model, humanoid, home = make(x, z)
+		if armed and shared.HookGun and workspace:GetAttribute("Map") == "fields" then
+			shared.HookGun.arm(model) -- сама цепляется крюкомётом за гончую
+		end
 		local away = 0
 		while model.Parent and humanoid.Health > 0 do
 			task.wait(1)
@@ -74,7 +77,7 @@ local function place()
 	clear()
 	workspace:SetAttribute("TargetsOn", true)
 	for index = 1, STANDING do
-		table.insert(threads, task.spawn(keep, (index - 4) * 16, -135 - math.abs(index - 4) * 5, false))
+		table.insert(threads, task.spawn(keep, (index - 4) * 16, -135 - math.abs(index - 4) * 5, false, index == 4))
 	end
 	for index = 1, WALKING do
 		table.insert(threads, task.spawn(keep, (index - 3) * 34, -190, true))
