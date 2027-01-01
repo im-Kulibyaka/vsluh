@@ -129,9 +129,13 @@ api.onInput(function(player, kind, value)
 	if player.UserId ~= game.CreatorId or kind ~= "button" then
 		return
 	end
-	local part = tonumber(value:match("^DayHour=(%d+)$"))
+	local part = tonumber(value:match("^DayHour=(%d+%.?%d*)$"))
 	if part then
 		set(math.clamp(part, 0, 100), 0.6)
+		saved = false
+	elseif value == "HourBack" or value == "HourNext" then -- на пять минут назад или вперёд
+		local minutes = math.round(goal * 14.4 / 5) * 5 + (if value == "HourNext" then 5 else -5)
+		set(minutes % 1440 / 14.4, 0.4)
 		saved = false
 	elseif value == "DayToggle" and os.clock() - lastPress > 0.4 then
 		lastPress = os.clock()

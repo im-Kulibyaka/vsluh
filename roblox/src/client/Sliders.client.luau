@@ -36,12 +36,13 @@ local function watch(item: Instance)
 	local function send()
 		if shown ~= sent then
 			sent, sentAt = shown, os.clock()
-			remote:FireServer("button", `{item:GetAttribute("Slider")}={shown}`)
+			remote:FireServer("button", `{item:GetAttribute("Slider")}={math.round(shown * 1000) / 1000}`)
 		end
 	end
 	local function follow(input: InputObject)
 		local share = (input.Position.X - bar.AbsolutePosition.X) / math.max(bar.AbsoluteSize.X, 1)
-		draw(math.round(math.clamp(share, 0, 1) * 100))
+		local steps = item:GetAttribute("Steps") :: any or 100 -- сколько делений на всю длину
+		draw(math.round(math.clamp(share, 0, 1) * steps) / steps * 100)
 		if os.clock() - sentAt > 0.12 then
 			send()
 		end

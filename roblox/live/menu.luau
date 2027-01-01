@@ -139,12 +139,19 @@ api.eachPlayer(function(player)
 	local aimRow, aims = row(lampRow, 2, "TargetsToggle", "Мишени") -- поставить или убрать: targets.luau
 	aimRow.Size = UDim2.fromOffset(0, 46)
 	cell(aimRow, 1, 2, 0)
-	local days = group(4, "Days", 46)
+	local days = group(4, "Days", 56)
 	local hour = slider(days, 0, "DayHour", "Время", 58) -- время суток: night.luau
 	hour:SetAttribute("Clock", true)
-	local godRow, god = row(days, 2, "GodToggle", "Бессмертие") -- god.luau
-	godRow.Size = UDim2.fromOffset(0, 46)
-	cell(godRow, 1, 2, 0)
+	hour:SetAttribute("Steps", 288) -- по пять минут
+	hour.Position, hour.Size = UDim2.fromOffset(44, 0), UDim2.new(1, -88, 1, 0)
+	hour.Title.TextSize, hour.Amount.TextSize = 13, 16
+	hour.Bar.Position, hour.Bar.Size, hour.Bar.Knob.Size = UDim2.new(0, 16, 1, -20), UDim2.new(1, -32, 0, 9), UDim2.fromOffset(22, 22)
+	for _, info in { { "HourBack", "‹", 0 }, { "HourNext", "›", 1 } } do
+		round(button(days, info[1], {
+			Text = info[2], TextSize = 24, AnchorPoint = Vector2.new(info[3], 0), Position = UDim2.fromScale(info[3], 0), Size = UDim2.new(0, 38, 1, 0),
+			BackgroundColor3 = DARK, BackgroundTransparency = 0.5,
+		}), 9)
+	end
 	-- Только пока вы вендиго; действие в monster.luau
 	local size, harm = slider(tunes, 0, "WendigoSize", "Размер", 50), slider(tunes, 1, "WendigoDamage", "Урон", 50)
 	-- Только пока вы гончая; действие в beast.luau
@@ -192,8 +199,10 @@ api.eachPlayer(function(player)
 
 	-- Какая карта стоит и выбор другой: maps.luau
 	local map = button(windows, "MapsToggle", { Text = "", TextSize = 13, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34) })
-	cell(map, 0, 1, 3)
+	cell(map, 0, 2, 3)
 	round(map, 9)
+	local godRow, god = row(windows, 20, "GodToggle", "Бессмертие") -- god.luau
+	cell(godRow, 1, 2, 3)
 
 	-- Свёрнутый вид: одна кнопка с тремя полосками
 	local show = button(gui, "MenuShow", {
@@ -215,7 +224,7 @@ api.eachPlayer(function(player)
 		for item, usual in actions do -- «Точно?», «Убираю…» и другие ответы
 			item.Text = workspace:GetAttribute(item.Name) or usual
 		end
-		map.Text = `Карты: {if workspace:GetAttribute("Map") == "fields" then "бесконечные поля" else "лес и пещера"}`
+		map.Text = `Карты: {if workspace:GetAttribute("Map") == "fields" then "поля" else "лес и пещера"}`
 		fog(workspace:GetAttribute("FogOn"))
 		dayRow.Text = `{workspace:GetAttribute("DayPhase") or "День"}  ›`
 		aims(workspace:GetAttribute("TargetsOn"))
