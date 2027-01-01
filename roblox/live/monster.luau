@@ -823,6 +823,13 @@ end
 
 local function change(player, active, kind)
 	local info = state[player]
+	if active and player:GetAttribute("KnifeOn") then -- с ножом тело R6, а монстру нужно обычное: live/knife.luau его вернёт
+		player:SetAttribute("KnifeOff", true)
+		local limit = os.clock() + 5
+		while player:GetAttribute("KnifeOff") and os.clock() < limit do
+			task.wait()
+		end
+	end
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")

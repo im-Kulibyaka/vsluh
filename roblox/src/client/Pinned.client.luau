@@ -23,6 +23,16 @@ player.CharacterAdded:Connect(function()
 		Gait.vr = nil
 	end
 end)
+-- Сервер может сменить тело без возрождения (нож: live/knife.luau). Камера должна перейти на новое
+player.CharacterAdded:Connect(function(character)
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	task.wait(0.1)
+	local camera = workspace.CurrentCamera
+	local subject = camera and camera.CameraSubject
+	if humanoid and camera and player.Character == character and not (subject and subject:IsDescendantOf(workspace)) then
+		camera.CameraSubject = humanoid :: Humanoid
+	end
+end)
 RunService:BindToRenderStep("Pinned", Enum.RenderPriority.Last.Value, function()
 	local camera = workspace.CurrentCamera
 	if not active or not camera then

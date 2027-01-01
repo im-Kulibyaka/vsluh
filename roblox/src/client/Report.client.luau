@@ -29,7 +29,7 @@ remote.OnClientEvent:Connect(function()
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if character and root then
-		for _, name in { "Head", "LeftHand", "RightHand", "LeftFoot", "RightFoot" } do
+		for _, name in { "Head", "LeftHand", "RightHand", "LeftFoot", "RightFoot", "Left Arm", "Right Arm", "Torso" } do
 			local part = character:FindFirstChild(name)
 			if part then
 				local at = root.CFrame:PointToObjectSpace(part.Position)
@@ -78,6 +78,7 @@ remote.OnClientEvent:Connect(function()
 		fly = fly and `готов {fly:GetAttribute("Ready")}, окно {flyWindow and (flyWindow :: ScreenGui).Enabled}, ошибка {fly:GetAttribute("Problem")}`,
 		yield = yield and `команд {yield:GetAttribute("Ready")}, показан {yield:GetAttribute("Shown")}, ошибка {yield:GetAttribute("Problem")}`,
 		ambient = ambient, said = Gait.said,
+		camera = if camera and camera.CameraSubject then `{camera.CameraSubject:GetFullName()}, своё {character ~= nil and camera.CameraSubject:IsDescendantOf(character)}` else "нет",
 		screen = if camera then `{camera.ViewportSize.X // 1}x{camera.ViewportSize.Y // 1}` else "",
 		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, build = build, seen = seen, slider = slider and slider.Text, list = game:GetService("StarterGui"):GetCoreGuiEnabled(Enum.CoreGuiType.PlayerList), body = body, motion = Gait.info, haze = Gait.fog, deep = Gait.deep, vr = Gait.vr, first = Gait.first, woods = Gait.woods, scare = Gait.scare, climb = Gait.climb, grapple = Gait.grapple, sting = Gait.sting,
 	}))
