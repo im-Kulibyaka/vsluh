@@ -1,0 +1,849 @@
+-- «Нож» владельца: захват сзади, горло, бросок, метание ножа, катана и остановка времени. По мотивам Grab Knife V4
+-- (scriptblox.com/script/Universal-Script-Grab-knife-V4-Clinet-230004). Оригинал двигал тело только на устройстве хозяина
+-- и только у тел R6, поэтому приёмы написаны заново: попадания и захват считает сервер, их видят все, вместо клавиш кнопки.
+-- Из оригинала взяты клинки и набор приёмов. Режим с непристойным содержанием не перенесён.
+local api = ...
+local Debris = game:GetService("Debris")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local NAME = "Нож"
+local GRAB, SLASH, LUNGE, WAVE = 6.5, 8.5, 9, 26 -- дальность приёмов
+local KNIFE_SPEED, KNIFE_REACH = 150, 220
+local HOLD_TIME, FREEZE_TIME = 30, 20
+local MONSTER = 0.05 -- чудовища теряют долю здоровья, их не схватить и не разрубить
+local SPLAT = { "rbxassetid://88105098975797", "rbxassetid://82260638071101" } -- те же, что в monster.luau
+local SWISH, DRAW = "rbxasset://sounds/swordslash.wav", "rbxasset://sounds/unsheath.wav"
+local DARK, WHITE = Color3.fromRGB(99, 95, 98), Color3.fromRGB(248, 248, 248)
+
+-- Клинки оригинала вдоль +X рукоятки: вид, размер, место вдоль, сдвиг вбок и по толщине
+local PARTS = {
+	knife = { { "ball", 0.3, 0, -0.35 }, { "ball", 0.3, 0, 0.35 }, { "blade", 1.19, 0, 1.1 }, { "tip", 0.3, 0, 1.845 } },
+	katana = { { "guard", 0.1, 0, 0.6 }, { "blade", 1.17, 0, 1.25 }, { "blade", 1.17, -0.03, 2.39, 3 }, { "blade", 1.17, -0.12, 3.52, 6 }, { "blade", 0.7, -0.24, 4.43, 9 }, { "tip", 0.3, -0.33, 4.92, 9 } },
+}
+-- Рукоятка в кисти: обычный хват (лезвие вперёд, когда рука опущена) и колющий (лезвие продолжает руку)
+local HELD = CFrame.new(0, -0.15, 0) * CFrame.Angles(math.pi, -math.pi / 2, 0)
+local STAB = CFrame.new(0, -0.15, 0) * CFrame.Angles(0, 0, -math.pi / 2)
+local THROAT = CFrame.new(0, -0.15, 0) * CFrame.Angles(math.rad(50), math.rad(-160), math.rad(-63)) -- поперёк горла, подобрано под hold
+
+local POSES = {
+	open = { RightShoulder = { 20, 0, 85 }, LeftShoulder = { 20, 0, -85 }, RightElbow = { 10, 0, 0 }, LeftElbow = { 10, 0, 0 } },
+	hold = { RightShoulder = { 4, 18, 59 }, RightElbow = { 85, 0, 0 }, LeftShoulder = { 80, -70, 0 }, LeftElbow = { 40, 0, 0 }, Waist = { 0, 30, 0 } },
+	press = { RightShoulder = { -4, 7, 59 }, RightElbow = { 103, 0, 0 }, LeftShoulder = { 80, -70, 0 }, LeftElbow = { 40, 0, 0 }, Waist = { 0, 36, 0 } },
+	slit = { RightShoulder = { 92, 0, 45 }, RightElbow = { 5, 0, 0 }, LeftShoulder = { 80, -70, 0 }, LeftElbow = { 40, 0, 0 }, Waist = { 0, 0, 0 } },
+	push = { RightShoulder = { 30, 0, 25 }, LeftShoulder = { 95, 0, 0 }, LeftElbow = { 0, 0, 0 }, Waist = { -10, -35, 0 } },
+	back = { RightShoulder = { 165, 0, 20 }, RightElbow = { 60, 0, 0 }, Waist = { 8, -35, 0 } },
+	front = { RightShoulder = { 70, 25, 0 }, RightElbow = { 5, 0, 0 }, Waist = { -12, 35, 0 } },
+	side = { RightShoulder = { 88, 0, 75 }, RightElbow = { 25, 0, 0 }, Waist = { 0, -45, 0 } },
+	across = { RightShoulder = { 88, 55, 0 }, RightElbow = { 10, 0, 0 }, Waist = { -6, 50, 0 } },
+	thrust = { RightShoulder = { 90, 8, 0 }, RightElbow = { 0, 0, 0 }, Waist = { -4, 25, 0 } },
+}
+
+local state = {} -- владелец -> что он сейчас делает
+local frozen = {} -- тело -> true, пока время стоит
+local stopped, tint = 0, nil
+
+local function sound(parent, id, volume, speed)
+	local item = Instance.new("Sound")
+	item.SoundId, item.Volume, item.RollOffMaxDistance = id, volume, 140
+	item.PlaybackSpeed = (speed or 1) * (0.94 + math.random() * 0.12)
+	item.Parent = parent
+	item:Play()
+	Debris:AddItem(item, 4)
+end
+
+-- Кровь: сразу count капель, а если задано seconds, ещё и струя
+local function blood(part, offset, count, seconds)
+	local spot = Instance.new("Attachment")
+	spot.Position, spot.Parent = offset or Vector3.zero, part
+	local drops = Instance.new("ParticleEmitter")
+	drops.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	drops.Color, drops.LightInfluence = ColorSequence.new(Color3.fromRGB(125, 6, 10)), 1
+	drops.Size = NumberSequence.new(0.35, 0.12)
+	drops.Lifetime, drops.Speed = NumberRange.new(0.35, 0.8), NumberRange.new(6, 15)
+	drops.SpreadAngle, drops.Acceleration = Vector2.new(50, 50), Vector3.new(0, -50, 0)
+	drops.Rate, drops.Enabled, drops.Parent = 45, seconds ~= nil, spot
+	drops:Emit(count)
+	if seconds then
+		task.delay(seconds, function()
+			drops.Enabled = false
+		end)
+	end
+	Debris:AddItem(spot, (seconds or 0) + 2)
+end
+local function splat(part)
+	sound(part, SPLAT[math.random(#SPLAT)], 1)
+end
+
+local function rootOf(model)
+	return model and model:FindFirstChild("HumanoidRootPart")
+end
+local function monster(model)
+	local owner = Players:GetPlayerFromCharacter(model)
+	return owner ~= nil and owner:GetAttribute("IsMonster") == true
+end
+-- Живые перед игроком, ближние первыми. arc - косинус половины угла
+local function around(character, reach, arc)
+	local root, found = rootOf(character), {}
+	if not root then
+		return found
+	end
+	local look = (root.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit
+	local params = RaycastParams.new()
+	for _, model in workspace:GetChildren() do
+		local humanoid = model ~= character and model:IsA("Model") and model:FindFirstChildOfClass("Humanoid")
+		local body = humanoid and humanoid.Health > 0 and rootOf(model)
+		if not body then
+			continue
+		end
+		local way = body.Position - root.Position
+		local flat = way * Vector3.new(1, 0, 1)
+		local extra = if monster(model) then 4.5 else 0
+		if flat.Magnitude > reach + extra or math.abs(way.Y) > (if extra > 0 then 14 else math.max(6, reach * 0.4)) then
+			continue
+		elseif flat.Magnitude > 2 + extra and flat.Unit:Dot(look) < arc then
+			continue
+		end
+		params.FilterDescendantsInstances = { character, model }
+		local wall = workspace:Raycast(root.Position, way, params) -- сквозь стены и землю не достаёт
+		if not (wall and wall.Instance.Anchored and wall.Instance.CanCollide) then
+			table.insert(found, { model = model, root = body, humanoid = humanoid, far = flat.Magnitude })
+		end
+	end
+	table.sort(found, function(a, b)
+		return a.far < b.far
+	end)
+	return found
+end
+
+local function joint(model, name)
+	for _, item in model:GetDescendants() do
+		if item.Name == name and (item:IsA("Motor6D") or item:IsA("AnimationConstraint")) then
+			return item
+		end
+	end
+	return nil
+end
+-- Отделить часть тела: она падает сама по себе
+local function cut(model, name)
+	local item = joint(model, name)
+	if not item then
+		return false
+	end
+	local base, limb
+	if item:IsA("Motor6D") then
+		base, limb = item.Part0, item.Part1
+	else
+		base, limb = item.Attachment0 and item.Attachment0.Parent, item.Attachment1 and item.Attachment1.Parent
+	end
+	if not base or not limb then
+		return false
+	end
+	for _, link in model:GetDescendants() do -- вместе с запасным шарниром, который Roblox кладёт рядом
+		if link:IsA("BallSocketConstraint") and link.Attachment0 and link.Attachment1 then
+			local a, b = link.Attachment0.Parent, link.Attachment1.Parent
+			if a == base and b == limb or a == limb and b == base then
+				link:Destroy()
+			end
+		end
+	end
+	item:Destroy()
+	limb.CanCollide = true
+	blood(base, base.CFrame:PointToObjectSpace(limb.Position):Min(base.Size / 2):Max(-base.Size / 2), 45, 4)
+	limb.AssemblyLinearVelocity = base.AssemblyLinearVelocity + Vector3.new(math.random(-9, 9), 16, math.random(-9, 9))
+	limb.AssemblyAngularVelocity = Vector3.new(math.random(-8, 8), math.random(-8, 8), math.random(-8, 8))
+	return true
+end
+
+-- Суставы тела становятся шарнирами: мёртвый обмякает, а не рассыпается
+local function loosen(model)
+	for _, item in model:GetDescendants() do
+		if item:IsA("Motor6D") and item.Part0 and item.Part1 and item.Part0.Name ~= "HumanoidRootPart" then
+			local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+			a.CFrame, b.CFrame, a.Parent, b.Parent = item.C0, item.C1, item.Part0, item.Part1
+			local ball = Instance.new("BallSocketConstraint")
+			ball.Attachment0, ball.Attachment1 = a, b
+			ball.LimitsEnabled, ball.UpperAngle = true, if item.Name == "Neck" or item.Name == "Waist" then 25 else 60
+			ball.TwistLimitsEnabled, ball.TwistLowerAngle, ball.TwistUpperAngle = true, -25, 25
+			local apart = Instance.new("NoCollisionConstraint")
+			apart.Part0, apart.Part1, apart.Parent = item.Part0, item.Part1, ball
+			ball.Parent = item.Part0
+			item.Enabled = false
+		elseif item:IsA("AnimationConstraint") and item.Attachment0 and item.Attachment0.Parent.Name ~= "HumanoidRootPart" then
+			local ball = Instance.new("BallSocketConstraint")
+			ball.Attachment0, ball.Attachment1, ball.LimitsEnabled, ball.UpperAngle = item.Attachment0, item.Attachment1, true, 50
+			ball.Parent = item.Parent
+			item.Enabled = false
+		end
+	end
+end
+local function die(target, push, lose)
+	local model, humanoid, root = target.model, target.humanoid, target.root
+	if not humanoid.Parent or humanoid.Health <= 0 then
+		return
+	end
+	humanoid.BreakJointsOnDeath = false
+	if lose then
+		cut(model, lose)
+	end
+	loosen(model)
+	humanoid.Health = 0
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") and part.Parent == model and part ~= root then
+			part.CanCollide = true
+		end
+	end
+	if root.Parent and not root.Anchored then
+		pcall(function()
+			root:SetNetworkOwner(nil)
+		end)
+		root.AssemblyLinearVelocity = push or Vector3.zero
+	end
+end
+local function thaw(target)
+	if frozen[target.model] then
+		frozen[target.model] = nil
+		target.root.Anchored = false
+	end
+end
+
+local function make(class, parent, properties)
+	local item = Instance.new(class)
+	for name, value in properties do
+		item[name] = value
+	end
+	item.Parent = parent
+	return item
+end
+-- Оружие из частей оригинала. Рукоятка - Grip, всё остальное держится на ней
+local function build(kind)
+	local weapon = Instance.new("Model")
+	weapon.Name = kind
+	local look = { CanCollide = false, CanTouch = false, CanQuery = false, Massless = true, Material = Enum.Material.Metal, TopSurface = Enum.SurfaceType.Smooth, BottomSurface = Enum.SurfaceType.Smooth }
+	local function part(class, color, size, offset)
+		local item = Instance.new(class)
+		for name, value in look do
+			item[name] = value
+		end
+		item.Color, item.Size, item.CFrame = color, size, offset
+		item.Parent = weapon
+		return item
+	end
+	local grip = part("Part", WHITE, Vector3.new(1.1, 0.3, 0.3), CFrame.identity)
+	grip.Name, grip.Shape = "Grip", Enum.PartType.Cylinder
+	weapon.PrimaryPart = grip
+	local reach = 0
+	for _, info in PARTS[kind] do
+		local place = CFrame.new(info[4], 0, info[3]) * CFrame.Angles(0, math.rad(info[5] or 0), 0)
+		reach = math.max(reach, info[4] + info[2] / 2)
+		if info[1] == "ball" then
+			part("Part", WHITE, Vector3.one * info[2], place).Shape = Enum.PartType.Ball
+		elseif info[1] == "guard" then
+			part("Part", WHITE, Vector3.new(0.1, 0.65, 0.65), place).Shape = Enum.PartType.Cylinder
+		elseif info[1] == "blade" then -- тёмная спинка и светлая кромка
+			part("Part", DARK, Vector3.new(info[2], 0.1, 0.23), place)
+			part("Part", WHITE, Vector3.new(info[2], 0.05, 0.1), place * CFrame.new(0, 0, 0.11))
+		else
+			-- Клин: высота уходит вдоль клинка, скос к кромке
+			part("WedgePart", DARK, Vector3.new(0.1, info[2], 0.23), place * CFrame.Angles(0, 0, -math.pi / 2) * CFrame.Angles(0, math.pi, 0))
+		end
+	end
+	for _, item in weapon:GetChildren() do
+		if item ~= grip then
+			make("WeldConstraint", item, { Part0 = grip, Part1 = item })
+		end
+	end
+	local low = make("Attachment", grip, { Position = Vector3.new(0.7, 0, 0) })
+	local tip = make("Attachment", grip, { Position = Vector3.new(reach, 0, 0) })
+	make("Trail", grip, {
+		Name = "Trail", Attachment0 = low, Attachment1 = tip, Lifetime = 0.16, Enabled = false,
+		Transparency = NumberSequence.new(0.6, 1), Color = ColorSequence.new(Color3.fromRGB(225, 230, 240)),
+	})
+	return weapon
+end
+
+local function pose(info, name, seconds, style)
+	local character = info.player.Character
+	if character then
+		api.pose(character, if name then POSES[name] else {}, seconds or 0.25, style or "Quad")
+	end
+end
+local function trail(info, on)
+	if info.weapon then
+		info.weapon.Grip.Trail.Enabled = on
+	end
+end
+local function turnGrip(info, goal, seconds)
+	if info.weld then
+		TweenService:Create(info.weld, TweenInfo.new(seconds, Enum.EasingStyle.Quad), { C0 = goal }):Play()
+	end
+end
+-- Дать в руку нож или катану
+local function arm(info, kind)
+	if info.weapon then
+		info.weapon:Destroy()
+		info.weapon, info.weld = nil, nil
+	end
+	local character = info.player.Character
+	local hand = character and character:FindFirstChild("RightHand")
+	if not hand or info.tool.Parent ~= character then
+		return
+	end
+	info.kind = kind
+	local weapon = build(kind)
+	weapon.Grip.CFrame = hand.CFrame * HELD
+	info.weapon, info.weld = weapon, make("Weld", weapon.Grip, { Part0 = hand, Part1 = weapon.Grip, C0 = HELD })
+	weapon.Parent = info.tool
+	sound(weapon.Grip, DRAW, 0.5)
+end
+
+local function refresh(info)
+	local tool, held = info.tool, info.held
+	info.gui.Enabled = tool ~= nil and tool.Parent == info.player.Character and info.player:GetAttribute("IsMonster") ~= true
+	local knife = info.kind == "knife"
+	local show = {
+		KnifeGrab = knife and not held, KnifeThrow = knife and not held, KnifeKill = knife and held ~= nil,
+		KnifeToss = held ~= nil, KnifeFree = knife and held ~= nil,
+		KnifeSlash = not knife and not held, KnifeLunge = not knife and not held, KnifeFlurry = not knife and not held,
+		KnifeSwap = not held, KnifeWave = not held, KnifeTime = true,
+	}
+	for name, on in show do
+		info.gui[name].Visible = on
+		info.gui[name].BackgroundTransparency = if info.busy then 0.8 else 0.5
+	end
+	info.gui.KnifeSwap.Text = if knife then "КАТАНА" else "НОЖ"
+	info.gui.KnifeToss.Text = if knife then "БРОСИТЬ" else "СТРЯХНУТЬ"
+	info.gui.KnifeTime.Text = if stopped > 0 then "ВРЕМЯ\nПУСТИТЬ" else "ВРЕМЯ\nСТОП"
+end
+
+-- Отпустить живого. push - скорость броска
+local function drop(info, push)
+	local held = info.held
+	if not held then
+		return nil
+	end
+	info.held = nil
+	held.weld:Destroy()
+	for part in held.light do
+		part.Massless = false
+	end
+	local root, humanoid = held.root, held.humanoid
+	if root.Parent and humanoid.Parent and humanoid.Health > 0 then
+		if not root.Anchored then
+			root:SetNetworkOwner(nil) -- на время полёта движение считает сервер
+			root.AssemblyLinearVelocity, root.AssemblyAngularVelocity = push or Vector3.zero, Vector3.zero
+		end
+		task.delay(if push then 1.6 else 0.15, function()
+			if humanoid.Parent and root.Parent and humanoid.Health > 0 then
+				humanoid.PlatformStand = false
+				humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+				local owner = Players:GetPlayerFromCharacter(held.model)
+				if not root.Anchored then
+					if owner then
+						root:SetNetworkOwner(owner)
+					else
+						root:SetNetworkOwnershipAuto()
+					end
+				end
+			end
+		end)
+	end
+	refresh(info)
+	return held
+end
+local function seize(info, target, place, seconds)
+	local root = rootOf(info.player.Character)
+	thaw(target)
+	local held = { model = target.model, root = target.root, humanoid = target.humanoid, light = {} }
+	for _, part in target.model:GetDescendants() do
+		if part:IsA("BasePart") and not part.Massless then
+			part.Massless = true
+			held.light[part] = true
+		end
+	end
+	target.humanoid.Sit, target.humanoid.PlatformStand = false, true
+	root.RootPriority = 100
+	held.weld = make("Weld", root, { Name = "KnifeGrip", Part0 = root, Part1 = target.root, C0 = root.CFrame:ToObjectSpace(target.root.CFrame) })
+	if not root.Anchored then
+		root:SetNetworkOwner(info.player)
+	end
+	info.held = held
+	TweenService:Create(held.weld, TweenInfo.new(seconds, Enum.EasingStyle.Quad), { C0 = place }):Play()
+	local limit = os.clock() + HOLD_TIME
+	task.spawn(function() -- добыча погибла, вышла из игры или её слишком долго держат
+		while info.held == held do
+			if held.humanoid.Health <= 0 or not held.root:IsDescendantOf(workspace) or os.clock() > limit then
+				drop(info)
+				pose(info, nil, 0.3)
+				turnGrip(info, HELD, 0.2)
+			end
+			task.wait(0.1)
+		end
+	end)
+end
+
+local function ahead(root, forward, up)
+	return (root.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit * forward + Vector3.new(0, up, 0)
+end
+-- Удар по цели: человек теряет часть тела или погибает, чудовище теряет долю здоровья
+local function wound(target, root, lose, deadly, damage)
+	thaw(target)
+	splat(target.root)
+	if monster(target.model) then
+		blood(target.root, nil, 40)
+		target.humanoid:TakeDamage(target.humanoid.MaxHealth * MONSTER)
+	elseif deadly or target.humanoid.Health <= damage then
+		die(target, ahead(root, 16, 10), lose)
+	else
+		if not (lose and cut(target.model, lose)) then
+			blood(target.root, nil, 30)
+		end
+		target.humanoid:TakeDamage(damage)
+	end
+end
+
+-- Метание: летит по прямой, попадания считает сервер
+local function fly(info, from, way)
+	local character, root = info.player.Character, rootOf(info.player.Character)
+	local knife = build("knife")
+	knife.Name = "KnifeFlying"
+	for _, item in knife:GetChildren() do
+		item.Anchored = item == knife.PrimaryPart
+	end
+	local grip = knife.Grip
+	grip.Trail.Enabled = true
+	local function aim(place)
+		return CFrame.lookAlong(place, way) * CFrame.Angles(0, math.pi / 2, 0) -- лезвие (+X) по ходу
+	end
+	grip.CFrame = aim(from)
+	knife.Parent = workspace
+	Debris:AddItem(knife, 12)
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = { character, knife }
+	local place, gone = from, 0
+	while gone < KNIFE_REACH and knife.Parent do
+		local step = KNIFE_SPEED * RunService.Heartbeat:Wait()
+		local hit = workspace:Raycast(place, way * (step + 1.6), params)
+		if not hit then
+			place += way * step
+			gone += step
+			grip.CFrame = aim(place)
+			continue
+		end
+		grip.CFrame = aim(hit.Position - way * 1.1)
+		grip.Trail.Enabled = false
+		local part = hit.Instance
+		local model = part:FindFirstAncestorOfClass("Model")
+		while model and not model:FindFirstChildOfClass("Humanoid") do
+			model = model:FindFirstAncestorOfClass("Model")
+		end
+		local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+		if not humanoid or not rootOf(model) then
+			sound(grip, DRAW, 0.6, 1.5)
+			return
+		end
+		grip.Anchored = false
+		make("WeldConstraint", grip, { Part0 = part, Part1 = grip })
+		if humanoid.Health > 0 and root.Parent then
+			local name = part.Name
+			local limb = if name:find("Left") then "Left" elseif name:find("Right") then "Right" else nil
+			if limb then
+				limb ..= if name:find("Arm") or name:find("Hand") then "Elbow" else "Knee"
+			end
+			wound({ model = model, root = rootOf(model), humanoid = humanoid }, root, limb, limb == nil, 40)
+		end
+		return
+	end
+	knife:Destroy()
+end
+
+local function go()
+	stopped = 0
+	for model in frozen do
+		local root = rootOf(model)
+		if root then
+			root.Anchored = false
+		end
+	end
+	table.clear(frozen)
+	if tint then
+		local old = tint
+		tint = nil
+		TweenService:Create(old, TweenInfo.new(1), { Saturation = 0, Contrast = 0, TintColor = Color3.new(1, 1, 1) }):Play()
+		Debris:AddItem(old, 1.1)
+	end
+	for _, info in state do
+		refresh(info)
+	end
+end
+local function freeze(info)
+	if stopped > 0 then
+		go()
+		return
+	end
+	local mark = os.clock()
+	stopped = mark
+	tint = make("ColorCorrectionEffect", Lighting, { Name = "KnifeTime" })
+	TweenService:Create(tint, TweenInfo.new(1), { Saturation = -1, Contrast = 0.25, TintColor = Color3.fromRGB(205, 200, 255) }):Play()
+	local own = info.player.Character
+	task.spawn(function()
+		while stopped == mark do
+			for _, model in workspace:GetChildren() do
+				local root = model:IsA("Model") and model ~= own and model:FindFirstChildOfClass("Humanoid") and rootOf(model)
+				if root and not root.Anchored and not (info.held and info.held.model == model) then
+					frozen[model], root.Anchored = true, true
+				end
+			end
+			if os.clock() - mark > FREEZE_TIME then
+				go()
+			end
+			task.wait(0.5)
+		end
+	end)
+end
+
+-- Приёмы. Пока идёт один, другие ждут
+local moves = {}
+function moves.KnifeGrab(info, character, root)
+	pose(info, "open", 0.14)
+	trail(info, true)
+	sound(info.weapon.Grip, SWISH, 0.6)
+	task.wait(0.16)
+	local target
+	for _, item in around(character, GRAB, 0.2) do
+		if not monster(item.model) then
+			target = item
+			break
+		end
+	end
+	pose(info, "hold", 0.14)
+	trail(info, false)
+	if target then
+		turnGrip(info, THROAT, 0.14)
+		seize(info, target, CFrame.new(0, -0.35, -1.15), 0.14) -- добыча спиной к нам
+		task.wait(0.2)
+	else
+		task.wait(0.25)
+		pose(info, nil, 0.25)
+	end
+end
+function moves.KnifeKill(info, character, root)
+	pose(info, "press", 0.16)
+	task.wait(0.34)
+	trail(info, true)
+	pose(info, "slit", 0.09)
+	local held = info.held
+	if held then
+		sound(held.root, SWISH, 0.7)
+		splat(held.root)
+		local head = held.model:FindFirstChild("Head")
+		blood(head or held.root, if head then Vector3.new(0, -head.Size.Y / 2, -head.Size.Z * 0.4) else nil, 70, 5)
+		held.humanoid:TakeDamage(20)
+		task.wait(0.55)
+		pose(info, "push", 0.12)
+		task.wait(0.06)
+		if info.held == held then
+			drop(info)
+			die(held, ahead(root, 20, 9))
+		end
+	end
+	trail(info, false)
+	turnGrip(info, HELD, 0.2)
+	task.wait(0.25)
+	pose(info, nil, 0.3)
+end
+function moves.KnifeToss(info, character, root)
+	local pinned = info.kind == "katana"
+	pose(info, if pinned then "side" else "push", 0.14)
+	task.wait(0.1)
+	sound(root, SWISH, 0.7, 0.8)
+	if pinned then
+		pose(info, "across", 0.14)
+		task.wait(0.1)
+	end
+	local held = drop(info, if pinned then nil else ahead(root, 62, 30))
+	if held and pinned then
+		splat(held.root)
+		die(held, ahead(root, 45, 18))
+	end
+	turnGrip(info, HELD, 0.2)
+	task.wait(0.25)
+	pose(info, nil, 0.3)
+end
+function moves.KnifeFree(info)
+	drop(info)
+	turnGrip(info, HELD, 0.2)
+	pose(info, nil, 0.3)
+	task.wait(0.2)
+end
+function moves.KnifeThrow(info, character, root)
+	pose(info, "back", 0.15)
+	task.wait(0.17)
+	pose(info, "front", 0.1)
+	sound(root, SWISH, 0.8, 1.2)
+	task.wait(0.06)
+	local from = root.Position + root.CFrame.LookVector * 1.5 + Vector3.new(0, 1.2, 0)
+	local way = ahead(root, 1, 0)
+	local target = around(character, 130, 0.9)[1] -- на телефоне целиться некогда: берёт ближнего из тех, кто впереди
+	if target then
+		local body = target.model:FindFirstChild("UpperTorso") or target.root
+		local far = (body.Position - from).Magnitude
+		way = (body.Position + target.root.AssemblyLinearVelocity * (far / KNIFE_SPEED) - from).Unit
+	end
+	info.weapon:Destroy()
+	info.weapon, info.weld = nil, nil
+	task.spawn(fly, info, from, way)
+	task.wait(0.2)
+	pose(info, nil, 0.25)
+	task.wait(0.3)
+	arm(info, "knife") -- достаёт следующий
+end
+function moves.KnifeSlash(info, character, root)
+	pose(info, "side", 0.12)
+	turnGrip(info, STAB, 0.1)
+	task.wait(0.13)
+	trail(info, true)
+	pose(info, "across", 0.1)
+	sound(root, SWISH, 0.8)
+	task.wait(0.07)
+	for _, target in around(character, SLASH, 0.35) do
+		wound(target, root, "Neck", true, 100)
+	end
+	task.wait(0.15)
+	trail(info, false)
+	turnGrip(info, HELD, 0.2)
+	pose(info, nil, 0.25)
+	task.wait(0.1)
+end
+function moves.KnifeLunge(info, character, root, humanoid)
+	pose(info, "thrust", 0.12)
+	turnGrip(info, STAB, 0.1)
+	trail(info, true)
+	local speed = humanoid.WalkSpeed
+	humanoid.WalkSpeed = 70
+	sound(root, SWISH, 0.8, 0.85)
+	local limit, target = os.clock() + 0.9, nil
+	while os.clock() < limit and not target and root.Parent do
+		for _, item in around(character, LUNGE - 2, 0.75) do
+			target = item
+			break
+		end
+		task.wait()
+	end
+	humanoid.WalkSpeed = speed
+	trail(info, false)
+	if target and monster(target.model) then
+		wound(target, root, nil, false, 0)
+		target = nil
+	end
+	if target then
+		splat(target.root)
+		blood(target.root, Vector3.new(0, 0.3, 0.5), 50, 3)
+		seize(info, target, CFrame.new(0.35, 0.3, -4.1) * CFrame.Angles(0, math.pi, 0), 0.12) -- висит на клинке лицом к нам
+		target.humanoid:TakeDamage(math.min(30, target.humanoid.Health - 1))
+	else
+		turnGrip(info, HELD, 0.15)
+		pose(info, nil, 0.25)
+	end
+	task.wait(0.15)
+end
+function moves.KnifeFlurry(info, character, root, humanoid)
+	local speed = humanoid.WalkSpeed
+	humanoid.WalkSpeed = 60
+	trail(info, true)
+	turnGrip(info, STAB, 0.1)
+	local last = {} -- одно тело не чаще раза в треть секунды
+	for index = 1, 8 do
+		pose(info, if index % 2 == 1 then "side" else "across", 0.11)
+		sound(root, SWISH, 0.5, 1.1)
+		task.wait(0.13)
+		for _, target in if root.Parent then around(character, SLASH, 0) else {} do
+			if os.clock() - (last[target.model] or 0) > 0.33 then
+				last[target.model] = os.clock()
+				local limbs = {}
+				for _, name in { "LeftElbow", "RightElbow", "LeftShoulder", "RightShoulder" } do
+					if joint(target.model, name) then
+						table.insert(limbs, name)
+					end
+				end
+				wound(target, root, limbs[math.random(math.max(#limbs, 1))], false, 34)
+			end
+		end
+	end
+	humanoid.WalkSpeed = speed
+	trail(info, false)
+	turnGrip(info, HELD, 0.2)
+	pose(info, nil, 0.3)
+end
+function moves.KnifeWave(info, character, root)
+	pose(info, "side", 0.2)
+	task.wait(0.28)
+	pose(info, "across", 0.08)
+	sound(root, SWISH, 1, 0.6)
+	local way = ahead(root, 1, 0)
+	local ring = make("Part", workspace, {
+		Name = "KnifeWave", Shape = Enum.PartType.Cylinder, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false,
+		Material = Enum.Material.Neon, Color = Color3.fromRGB(180, 210, 255), Transparency = 0.75, Size = Vector3.new(0.5, 2, 2),
+		CFrame = CFrame.lookAlong(root.Position + way * 2, way) * CFrame.Angles(0, math.pi / 2, 0),
+	})
+	Debris:AddItem(ring, 1)
+	TweenService:Create(ring, TweenInfo.new(0.55, Enum.EasingStyle.Linear), { Size = Vector3.new(0.5, 18, 18), Transparency = 1, CFrame = ring.CFrame + way * WAVE }):Play()
+	task.wait(0.15)
+	for _, target in around(character, WAVE, 0.8) do
+		thaw(target)
+		if monster(target.model) then
+			wound(target, root, nil, false, 0)
+		else
+			die(target, way * 75 + Vector3.new(0, 35, 0))
+		end
+	end
+	task.wait(0.3)
+	pose(info, nil, 0.3)
+end
+function moves.KnifeSwap(info)
+	arm(info, if info.kind == "knife" then "katana" else "knife")
+	task.wait(0.15)
+end
+
+local function act(player, name)
+	local info = state[player]
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = rootOf(character)
+	if not info or not humanoid or not root or humanoid.Health <= 0 or player:GetAttribute("IsMonster") then
+		return
+	elseif not info.tool or info.tool.Parent ~= character then
+		return
+	elseif name == "KnifeTime" then
+		freeze(info)
+		refresh(info)
+		return
+	elseif not moves[name] or not info.gui[name].Visible or info.busy or not info.weapon then
+		return
+	end
+	info.busy = true
+	refresh(info)
+	local speed = humanoid.WalkSpeed
+	local ok, problem = xpcall(moves[name], debug.traceback, info, character, root, humanoid)
+	if not ok then
+		warn("[Нож]", name, problem)
+		humanoid.WalkSpeed = speed
+		drop(info)
+		pose(info, nil, 0.2)
+	end
+	info.busy = false
+	refresh(info)
+end
+
+local function panel()
+	local gui = make("ScreenGui", nil, { Name = "KnifePanel", ResetOnSpawn = false, Enabled = false })
+	-- Там же, где кнопки монстра: вместе их не бывает. Места повторяются, видна всегда одна из них
+	local A, B, C = UDim2.new(1, -104, 1, -62), UDim2.new(1, -186, 1, -62), UDim2.new(1, -256, 1, -62)
+	local D, F, G = UDim2.new(1, -190, 1, -132), UDim2.new(1, -118, 1, -146), UDim2.new(1, -44, 1, -142)
+	for name, item in {
+		KnifeGrab = { "СХВАТИТЬ", A, 74, 12 }, KnifeKill = { "ГОРЛО", A, 74, 14 }, KnifeSlash = { "УДАР", A, 74, 16 },
+		KnifeThrow = { "МЕТНУТЬ", B, 62, 11 }, KnifeToss = { "БРОСИТЬ", B, 62, 10 }, KnifeLunge = { "ВЫПАД", B, 62, 12 },
+		KnifeFree = { "ОТПУСТИТЬ", C, 62, 9 }, KnifeFlurry = { "ШКВАЛ", C, 62, 12 },
+		KnifeWave = { "ВОЛНА", D, 54, 11 }, KnifeSwap = { "КАТАНА", F, 54, 10 }, KnifeTime = { "ВРЕМЯ\nСТОП", G, 54, 9 },
+	} do
+		local button = Instance.new("TextButton")
+		button.Name, button.Text, button.Position, button.Size, button.TextSize = name, item[1], item[2], UDim2.fromOffset(item[3], item[3]), item[4]
+		button.Font, button.TextColor3 = Enum.Font.GothamBold, Color3.new(1, 1, 1)
+		button.BackgroundColor3, button.BackgroundTransparency = Color3.fromHex("#6B6E75"), 0.5
+		button.AnchorPoint = Vector2.new(1, 1)
+		button:SetAttribute("Live", true)
+		make("UICorner", button, { CornerRadius = UDim.new(1, 0) })
+		make("UIStroke", button, { ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = Color3.fromHex("#C9CBD1"), Thickness = 2, Transparency = 0.6 })
+		button.Parent = gui
+	end
+	return gui
+end
+
+local function give(info)
+	local player = info.player
+	local backpack = player:WaitForChild("Backpack", 10)
+	if not backpack or info.tool and info.tool.Parent then
+		return
+	end
+	local tool = Instance.new("Tool") -- без Handle: рука опущена, как в оригинале, и слушается поз
+	tool.Name, tool.ToolTip, tool.CanBeDropped = NAME, "Приёмы - на кнопках справа", false
+	tool.RequiresHandle, tool.ManualActivationOnly = false, true
+	info.tool, info.held, info.busy, info.kind = tool, nil, false, "knife"
+	tool.Equipped:Connect(function()
+		if player:GetAttribute("IsMonster") then
+			task.defer(function()
+				if tool.Parent == player.Character and player:FindFirstChild("Backpack") then
+					tool.Parent = player.Backpack
+				end
+			end)
+			return
+		end
+		arm(info, info.kind)
+		pose(info, nil, 0.1)
+		refresh(info)
+	end)
+	tool.Unequipped:Connect(function()
+		drop(info)
+		if info.weapon then
+			info.weapon:Destroy()
+			info.weapon, info.weld = nil, nil
+		end
+		if player.Character and not player:GetAttribute("IsMonster") then
+			api.pose(player.Character, nil)
+		end
+		refresh(info)
+	end)
+	api.add(tool, backpack)
+end
+
+api.eachPlayer(function(player)
+	if player.UserId ~= game.CreatorId then
+		return
+	end
+	local info: any = { player = player, gui = panel(), kind = "knife", busy = false }
+	state[player] = info
+	api.add(info.gui, player:WaitForChild("PlayerGui"))
+	api.connect(player.CharacterAdded, function()
+		task.wait(0.8) -- после фонарика, меча и граплера
+		give(info)
+	end)
+	api.connect(player.CharacterRemoving, function()
+		drop(info)
+	end)
+	api.connect(player:GetAttributeChangedSignal("IsMonster"), function()
+		if player:GetAttribute("IsMonster") and info.tool and info.tool.Parent == player.Character and player:FindFirstChild("Backpack") then
+			info.tool.Parent = player.Backpack
+		end
+		refresh(info)
+	end)
+	if player.Character then
+		give(info)
+	end
+end)
+api.connect(Players.PlayerRemoving, function(player)
+	if state[player] then
+		drop(state[player])
+		state[player] = nil
+		go()
+	end
+end)
+api.onInput(function(player, kind, value)
+	if kind == "button" and state[player] and value:sub(1, 5) == "Knife" then
+		act(player, value)
+	end
+end)
+api.onStop(function()
+	for _, info in state do
+		drop(info)
+		if info.player.Character and not info.player:GetAttribute("IsMonster") then
+			api.pose(info.player.Character, nil)
+		end
+	end
+	go()
+	if tint then
+		tint:Destroy()
+	end
+end)
+return "Нож у владельца"
