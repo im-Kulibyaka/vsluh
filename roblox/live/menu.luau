@@ -138,17 +138,23 @@ api.eachPlayer(function(player)
 	cell(aimRow, 1, 2, 0)
 	-- Только пока вы вендиго; действие в monster.luau
 	local size, harm = slider(tunes, 0, "WendigoSize", "Размер", 50), slider(tunes, 1, "WendigoDamage", "Урон", 50)
+	-- Только пока вы гончая; действие в beast.luau
+	local paces = group(5, "Paces", 46)
+	local pace = slider(paces, 0, "BeastSpeed", "Скорость", 30)
+	cell(pace, 0, 1, 0)
+	pace:SetAttribute("Low", 20)
+	pace:SetAttribute("Top", 10000)
 	-- Монстры: кнопка светлая, пока вы этот монстр
 	local beasts = group(6, "Beasts", 73)
 	local lights = {}
 	for index, info in {
 		{ "MonsterToggle", "Вендиго", "wendigo" }, { "LocustToggle", "Locust", "locust" }, { "OrganatorToggle", "Organator", "organator" },
-		{ "HeadToggle", "Голова", "head" }, { "StingerToggle", "Жало", "stinger" }, { "PossessToggle", "Вселиться" },
+		{ "HeadToggle", "Голова", "head" }, { "StingerToggle", "Жало", "stinger" }, { "BeastToggle", "Гончая", "beast" }, { "PossessToggle", "Вселиться" },
 	} do
 		local item = button(beasts, info[1], {
 			Text = info[2], TextSize = 13, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34),
 		})
-		cell(item, (index - 1) % 3, 3, (index - 1) // 3)
+		cell(item, (index - 1) % 4, 4, (index - 1) // 4)
 		round(item, 9)
 		lights[item] = info[3] or ""
 	end
@@ -220,6 +226,8 @@ api.eachPlayer(function(player)
 		for _, item in { size, harm } do
 			item:SetAttribute("Value", workspace:GetAttribute(item.Name) or 50)
 		end
+		pace:SetAttribute("Value", workspace:GetAttribute("BeastSpeed") or 30)
+		paces.Visible = player:GetAttribute("MonsterKind") == "beast"
 		tunes.Visible = player:GetAttribute("MonsterKind") == "wendigo"
 		esp(player:GetAttribute("EspOn"))
 		espRow.Visible = player:GetAttribute("IsMonster") == true

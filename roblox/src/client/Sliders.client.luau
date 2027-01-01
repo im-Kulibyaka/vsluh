@@ -24,7 +24,9 @@ local function watch(item: Instance)
 		shown = value
 		fill.Size = UDim2.fromScale(value / 100, 1)
 		knob.Position = UDim2.fromScale(value / 100, 0.5)
-		label.Text = `{value}%`
+		local low, top = item:GetAttribute("Low"), item:GetAttribute("Top")
+		-- Обычно проценты; с Low и Top - само число, каждый шаг во столько же раз больше
+		label.Text = if type(low) == "number" and type(top) == "number" then tostring(math.round(low * (top / low) ^ (value / 100))) else `{value}%`
 	end
 	local function send()
 		if shown ~= sent then

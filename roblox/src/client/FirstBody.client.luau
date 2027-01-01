@@ -15,6 +15,9 @@ local function eyes(character: Model, root: BasePart, look: Vector3): Vector3?
 	if kind == "head" then
 		return Gait.eye
 	end
+	if kind == "beast" then
+		return root.Position + look * 8 + Vector3.new(0, 2, 0) -- у морды гончей
+	end
 	local info = BONES[kind]
 	if info then
 		local bone = bones[character]

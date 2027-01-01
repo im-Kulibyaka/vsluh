@@ -1,8 +1,9 @@
--- На полях у игроков из предметов только фонарик: меч, лопата, граплер и прочее забираются сразу, как появились.
+-- На полях у игроков из предметов только фонарик и барьер: меч, лопата, граплер и прочее забираются сразу, как появились.
 -- Владельца это не касается. Гиры, которые он сам выдал через меню (catalog.luau, атрибут Given), остаются.
 local api = ...
+local KEEP = { ["Фонарик"] = true, ["Барьер"] = true }
 local function extra(item)
-	return item:IsA("Tool") and item.Name ~= "Фонарик" and not item:GetAttribute("Given")
+	return item:IsA("Tool") and not KEEP[item.Name] and not item:GetAttribute("Given")
 end
 local function strip(player)
 	if workspace:GetAttribute("Map") ~= "fields" then
@@ -43,4 +44,4 @@ api.eachPlayer(function(player)
 		strip(player)
 	end)
 end)
-return "На полях у игроков только фонарики"
+return "На полях у игроков только фонарики и барьеры"

@@ -21,7 +21,7 @@ local function flash(name, text)
 end
 
 -- Очистка
-local MAP = { Baseplate = true, SpawnLocation = true, Terrain = true, Camera = true, CaveDecor = true, CaveInterior = true, CaveGate = true, Bedrock = true, Campfire = true, HighMist = true, FogShell = true }
+local MAP = { Baseplate = true, SpawnLocation = true, Terrain = true, Camera = true, CaveDecor = true, CaveInterior = true, CaveGate = true, Bedrock = true, Campfire = true, HighMist = true, FogShell = true, Barriers = true }
 local function built(item) -- закреплённые детали без имён скриптов: постройки F3X
 	if item:IsA("BasePart") then
 		return item.Anchored
@@ -53,6 +53,11 @@ local function clean()
 		count += 1
 	end
 	task.wait(0.2)
+	local barriers = workspace:FindFirstChild("Barriers")
+	if barriers then -- сама папка нужна barrier.luau
+		count += #barriers:GetChildren()
+		barriers:ClearAllChildren()
+	end
 	local keep = {}
 	for _, player in Players:GetPlayers() do
 		if player.Character then

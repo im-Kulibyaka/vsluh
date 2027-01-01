@@ -409,14 +409,58 @@ end
 -- Поля
 local AROUND = 6 -- на сколько кусков во все стороны от игрока стоит земля
 local plates = {}
+-- Кто мчится быстрее RUSH, под тем подробная земля строиться не успевает: вперёд по пути кладём грубую, плитами. Когда он
+-- замедлится, на её место встаёт обычная
+local RUSH = 1200
+local rough = {} -- кусок -> когда положен
+local function coarse(key, tile) -- без толщи внизу: чем меньше земли, тем легче телефону
+	bottoms[key] = 0
+	for x = 0, SIDE - 1, tile do
+		for z = 0, SIDE - 1, tile do
+			local high = math.huge
+			for dx = 0, tile, tile do
+				for dz = 0, tile, tile do
+					high = math.min(high, heightAt(key.X + x + dx, key.Z + z + dz))
+				end
+			end
+			terrain:FillBlock(CFrame.new(key.X + x + tile / 2, high - 8, key.Z + z + tile / 2), Vector3.new(tile, 16, tile), grass)
+		end
+	end
+	rough[key] = os.clock()
+end
+local function rush() -- возвращает, мчится ли кто-нибудь
+	local any, started = false, os.clock()
+	for _, player in Players:GetPlayers() do
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		local way = if root then root.AssemblyLinearVelocity * Vector3.new(1, 0, 1) else Vector3.zero
+		if way.Magnitude > RUSH then
+			any = true
+			local side = way.Unit:Cross(Vector3.yAxis) * SIDE
+			for far = 0, way.Magnitude * 0.7, SIDE * 0.8 do
+				for lane = -1, 1 do
+					local at = root.Position + way.Unit * far + side * lane
+					local key = Vector3.new(at.X // SIDE * SIDE, 0, at.Z // SIDE * SIDE)
+					if not bottoms[key] and math.abs(key.X) <= FOREVER and math.abs(key.Z) <= FOREVER then
+						coarse(key, if way.Magnitude > 4000 then SIDE else SIDE / 4)
+						if os.clock() - started > 0.008 then
+							return true
+						end
+					end
+				end
+			end
+		end
+	end
+	return any
+end
 local function lay(key)
+	rough[key] = nil
 	build(key.X, key.Z)
 	plates[key] = slab(Vector3.new(SIDE, THIN, SIDE), Vector3.new(key.X + SIDE / 2, BOTTOM - THIN / 2, key.Z + SIDE / 2), meadowShell)
 end
 local function lift(key)
 	local low = bottoms[key]
 	terrain:FillBlock(CFrame.new(key.X + SIDE / 2, (low + 128) / 2, key.Z + SIDE / 2), Vector3.new(SIDE, 128 - low, SIDE), air)
-	bottoms[key], dirty[key] = nil, nil
+	bottoms[key], dirty[key], rough[key] = nil, nil, nil
 	if plates[key] then
 		plates[key]:Destroy()
 		plates[key] = nil
@@ -434,9 +478,9 @@ local function centers() -- { место, радиус в кусках }: нач
 	for _, player in Players:GetPlayers() do
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 		if root then
-			table.insert(list, { root.Position, AROUND })
 			local way = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
-			if way.Magnitude > 60 then
+			table.insert(list, { root.Position, if way.Magnitude > RUSH then 0 else AROUND })
+			if way.Magnitude > 60 and way.Magnitude <= RUSH then
 				table.insert(list, { root.Position + way * 3, 2 })
 			end
 		end
@@ -460,7 +504,7 @@ local function roam()
 			for x = -info[2], info[2] do
 				for z = -info[2], info[2] do
 					local key = Vector3.new(cx + x * SIDE, 0, cz + z * SIDE)
-					if not seen[key] and not bottoms[key] and math.abs(key.X) <= FOREVER + SIDE and math.abs(key.Z) <= FOREVER + SIDE then
+					if not seen[key] and (not bottoms[key] or rough[key]) and math.abs(key.X) <= FOREVER + SIDE and math.abs(key.Z) <= FOREVER + SIDE then
 						seen[key] = true
 						local far = away(key, list, 0)
 						if far <= 1 then
@@ -483,17 +527,24 @@ local function roam()
 				break
 			end
 		end
-		if #missing == 0 then
+		local rushing = rush()
+		if #missing == 0 or rushing then
+			local slice = os.clock()
 			for key in table.clone(bottoms) do
-				if away(key, list, 2) > 1 then
+				if away(key, list, 2) > 1 and os.clock() - (rough[key] or 0) > 3 then
 					lift(key)
-					task.wait()
-					if stage ~= mine then
-						return
+					if os.clock() - slice > 0.005 then
+						task.wait()
+						if stage ~= mine then
+							return
+						elseif rushing then
+							break
+						end
+						slice = os.clock()
 					end
 				end
 			end
-			task.wait(0.25)
+			task.wait(if rushing then 0 else 0.25)
 		end
 	end
 end
@@ -528,6 +579,7 @@ local function show(kind, seed)
 	table.clear(bottoms)
 	table.clear(dirty)
 	table.clear(plates)
+	table.clear(rough)
 	meadowShell:ClearAllChildren()
 	local zones = ServerStorage:FindFirstChild("DigZones")
 	if zones then

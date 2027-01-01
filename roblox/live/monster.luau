@@ -42,6 +42,8 @@ local KINDS = {
 	-- Парящая голова: тело невидимо, голову и иглы ставит live/head.luau, их водит src/client/VrHead
 	-- Маленькое летающее жало: деталь и укол в live/stinger.luau, полёт и наводка в src/client/Stinger
 	stinger = { float = true, size = 0.45, speed = 38, jump = 95, health = 100, howl = pick({ 9118851498 }), growl = pick({ 9113976170, 9113977085 }) },
+	-- Зверь на четырёх лапах: тело и урон в live/beast.luau, бег в src/client/Beast
+	beast = { float = true, size = 1, speed = 38, jump = 95, health = 300, howl = pick({ 9113985604 }), growl = pick({ 9113980480 }) },
 	head = { float = true, speed = 38, jump = 95, health = 300, howl = pick({ 132283738952435 }), growl = LOCUST_GROWLS },
 }
 -- MainModule, 2sweett4me: require(MODULE).MorphMonster(имя, монстр) заменяет персонажа целиком
@@ -49,7 +51,7 @@ local MODULE = 119819780800418
 local MODULE_PROPS = { heart = true, liver = true, lungs = true, brain = true } -- реквизит, виден только в сценах модуля
 local HAIR = "locust_body3" -- карточки волос: рисунок прозрачен, только если сама деталь чуть прозрачна
 -- Кнопка меню -> вид монстра
-local TOGGLES = { MonsterToggle = "wendigo", LocustToggle = "locust", OrganatorToggle = "organator", HeadToggle = "head", StingerToggle = "stinger" }
+local TOGGLES = { MonsterToggle = "wendigo", LocustToggle = "locust", OrganatorToggle = "organator", HeadToggle = "head", StingerToggle = "stinger", BeastToggle = "beast" }
 local whisper = pick({ 70525327802740, 126345131543916, 118418749738550, 108563959125577, 90703536163927, 103337369532698, 80809195155515 })
 local THUMP = "rbxassetid://365001429"
 local AMBIENCE = "rbxassetid://109550779401749"
@@ -1037,16 +1039,16 @@ end
 -- Вендиго на бегу сбивает с ног всех, в кого врезался, а после высокого прыжка тяжело приземляется
 local RAM_SPEED, RAM_DAMAGE = 45, 15
 local rammed = setmetatable({}, { __mode = "k" }) -- когда сбит в последний раз
-local function knock(model, humanoid, body, way, amount)
+local function knock(model, humanoid, body, way, amount, force) -- force - скорость броска, обычно 75
 	local owner = Players:GetPlayerFromCharacter(model)
 	humanoid.Sit, humanoid.PlatformStand = false, true
 	if not body.Anchored then
 		body:SetNetworkOwner(nil) -- пока летит, движение считает сервер
 	end
-	body.AssemblyLinearVelocity = way * 75 + Vector3.new(0, 48, 0)
+	body.AssemblyLinearVelocity = way * (force or 75) + Vector3.new(0, 48 + math.max((force or 75) - 75, 0) * 0.25, 0)
 	body.AssemblyAngularVelocity = way:Cross(Vector3.yAxis) * -9
 	humanoid:TakeDamage(amount)
-	task.delay(1.6, function()
+	task.delay(1.6 + math.max((force or 75) - 75, 0) / 220, function()
 		if humanoid.Parent and body.Parent and humanoid.Health > 0 and body.AssemblyRootPart == body then
 			local _, yaw = body.CFrame:ToOrientation()
 			body.CFrame = CFrame.new(body.Position + Vector3.new(0, 2, 0)) * CFrame.Angles(0, yaw, 0) -- поднимается на ноги, а не остаётся лежать
@@ -1097,6 +1099,10 @@ local function charge(player, info)
 		local model = part:FindFirstAncestorOfClass("Model")
 		local target = model and model:FindFirstChildOfClass("Humanoid")
 		local body = model and model:FindFirstChild("HumanoidRootPart")
+		if part:GetAttribute("Barrier") and shared.Barriers and shared.Barriers.smash(model, way, flat.Magnitude) then
+			api.camera(player, { Shake = 0.9 })
+			root.AssemblyLinearVelocity = velocity -- барьер не останавливает
+		end
 		if target and body and target.Health > 0 and body.AssemblyRootPart == body and not model:GetAttribute("Pinned") and not model:FindFirstChildOfClass("ForceField") and os.clock() - (rammed[model] or 0) > 2 then
 			rammed[model] = os.clock()
 			sound(body, THUMP, 0.9)
@@ -1648,7 +1654,7 @@ local function headBurst(model, head)
 	end
 end
 
-shared.MonsterFx = { headBurst = headBurst, bleed = bleed, sound = sound, splat = SPLAT, growl = LOCUST_GROWLS } -- нужны live/head.luau
+shared.MonsterFx = { headBurst = headBurst, bleed = bleed, sound = sound, splat = SPLAT, growl = LOCUST_GROWLS, knock = knock, dust = dust, roar = KINDS.beast.growl } -- нужны live/head.luau и live/beast.luau
 function poke(player, head)
 	local info, character = state[player], player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")

@@ -10,7 +10,7 @@
       "$properties": { "UserEmotesEnabled": false },
       "StarterPlayerScripts": { "Bridge": { "$path": "src/client" } }
     },
-    "ReplicatedStorage": { "Land": { "$path": "src/shared/Land.luau" }, "Mosquito": { "$path": "src/shared/Mosquito.luau" } },
+    "ReplicatedStorage": { "Land": { "$path": "src/shared/Land.luau" }, "Mosquito": { "$path": "src/shared/Mosquito.luau" }, "Beast": { "$path": "src/shared/Beast.luau" } },
     "ServerStorage": { "InfiniteYield": { "$path": "src/vendor/InfiniteYield.client.luau" }, "FlyGui": { "$path": "src/vendor/FlyGui.client.luau" }, "Hub": { "$path": "src/hub" } },
     "TextChatService": { "$properties": { "ChatVersion": "TextChatService" } },
     "Workspace": {
