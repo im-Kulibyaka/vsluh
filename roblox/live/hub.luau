@@ -249,7 +249,9 @@ local function environment(run)
 		local model = id and load(id)
 		if not model then
 			run.missing = id
-			return { Instance.new("Folder") }
+			local empty = Instance.new("Folder")
+			table.insert(run.made, empty)
+			return { empty }
 		end
 		table.insert(run.made, model)
 		return model:GetChildren()
@@ -309,6 +311,9 @@ local function environment(run)
 			run.made = kept
 		end
 		table.insert(run.made, item)
+		item:GetPropertyChangedSignal("Name"):Once(function()
+			run.names[item.Name] = true
+		end)
 		if typeof(parent) == "Instance" then
 			item.Parent = parent
 		end
@@ -448,7 +453,8 @@ local function body(player, rig)
 	return model
 end
 
-local runs, busy = {}, {}
+local runs, busy, closed = {}, {}, false
+local COMMON = { Part = true, Model = true, Folder = true, WedgePart = true, MeshPart = true, Wedge = true, TrussPart = true, CornerWedgePart = true, Baseplate = true, Sound = true }
 local LIGHTS = { "Ambient", "OutdoorAmbient", "Brightness", "ClockTime", "ColorShift_Top", "ColorShift_Bottom", "FogColor", "FogStart", "FogEnd", "ExposureCompensation" }
 local function snapshot()
 	local saved = { workspace.Gravity }
@@ -466,8 +472,8 @@ local function halt(player, keep) -- keep: тело уже сменил кто-�
 	for _, link in run.links do
 		link:Disconnect()
 	end
-	for _, item in run.made do
-		pcall(item.Destroy, item)
+	for _, item in table.clone(run.made) do
+		pcall(game.Destroy, item)
 	end
 	run.script:Destroy()
 	for name, value in run.saved do
@@ -544,7 +550,10 @@ local function start(player, item)
 		end
 	end
 	local character = body(player, R6)
-	local run: any = { player = player, item = item, alive = true, made = {}, links = {}, held = {}, errors = {}, saved = snapshot(), chunk = `=Hub{item.id}`, script = Instance.new("Script") }
+	if closed then -- пока менялось тело, движок заменили новой версией
+		return "Запусти ещё раз"
+	end
+	local run: any = { player = player, item = item, alive = true, made = {}, names = {}, links = {}, held = {}, errors = {}, saved = snapshot(), chunk = `=Hub{item.id}`, script = Instance.new("Script") }
 	run.script.Name, run.script.Parent = "HubScript", character
 	runs[player] = run
 	local chunk, problem = loadstring(source(item), run.chunk)
@@ -559,6 +568,12 @@ local function start(player, item)
 	end))
 	table.insert(run.links, RunService.Stepped:Connect(function(...)
 		run.frame.Stepped.fire(...)
+	end))
+	-- Копии (Clone) узнаём по имени, которое скрипт дал своей детали; постройки владельца с обычными именами не трогаем
+	table.insert(run.links, workspace.ChildAdded:Connect(function(item)
+		if run.names[item.Name] and not COMMON[item.Name] and not item:IsA("Camera") and not Players:GetPlayerFromCharacter(item) then
+			table.insert(run.made, item)
+		end
 	end))
 	table.insert(run.links, ScriptContext.Error:Connect(function(message, trace)
 		if (message .. trace):find(`Hub{item.id}%f[%D]`) then
@@ -758,6 +773,7 @@ api.connect(Players.PlayerRemoving, function(player)
 	looks[player], busy[player] = nil, nil
 end)
 api.onStop(function()
+	closed = true
 	for player in table.clone(runs) do
 		halt(player)
 	end
