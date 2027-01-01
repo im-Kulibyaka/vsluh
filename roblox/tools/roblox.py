@@ -37,13 +37,17 @@ def call(method, path, body=None, content_type="application/json", missing_ok=Fa
     # Если ключ добавляет сетевой прокси среды, подойдёт заглушка.
     headers = {"x-api-key": env("ROBLOX_API_KEY", "set-by-proxy"), "Content-Type": content_type}
     request = urllib.request.Request(API + path, data=body, headers=headers, method=method)
-    try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            return response.read().decode()
-    except urllib.error.HTTPError as error:
-        if missing_ok and error.code == 404:
-            return None
-        sys.exit(f"Roblox ответил {error.code}: {error.read().decode()[:500]}")
+    for attempt in range(1, 9):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return response.read().decode()
+        except urllib.error.HTTPError as error:
+            if missing_ok and error.code == 404:
+                return None
+            if error.code == 429 and attempt < 8:  # большая правка из многих частей упёрлась в предел сообщений
+                time.sleep(attempt + 1)
+                continue
+            sys.exit(f"Roblox ответил {error.code}: {error.read().decode()[:500]}")
 
 
 def universe():
