@@ -43,25 +43,29 @@ do
 end
 
 -- Кожа с костями. Не загрузилась - паук остаётся из палок
-local SKIN = 118247370321854
+local SKINS = { Skin = 136829629368948, Horn = 137790439636988 } -- кожа; когти, зубы, шипы и глаза
 local hide
 do
-	local ok, pack = pcall(function()
-		return game:GetService("InsertService"):LoadAsset(SKIN)
-	end)
-	local bind = ReplicatedStorage:FindFirstChild("SpiderBind")
-	local mesh = ok and bind and pack:FindFirstChildWhichIsA("MeshPart", true)
-	if mesh then
-		local place, _, count = Spider.skin(mesh, require(bind))
-		if count >= 74 then
-			mesh.Name, mesh.Anchored, mesh.CanCollide, mesh.CanTouch, mesh.CanQuery, mesh.Massless = "Skin", false, false, false, false, true
-			mesh.Parent = nil
-			hide = { mesh, CFrame.new(0, -Spider.STAND, 0) * place }
+	local bind, got = ReplicatedStorage:FindFirstChild("SpiderBind"), {}
+	for title, id in SKINS do
+		local ok, pack = pcall(function()
+			return game:GetService("InsertService"):LoadAsset(id)
+		end)
+		local mesh = ok and bind and pack:FindFirstChildWhichIsA("MeshPart", true)
+		if mesh then
+			local place, _, count = Spider.skin(mesh, require(bind))
+			if count > 0 then -- кости, которым нечего двигать, Roblox выбрасывает
+				mesh:SetAttribute("Bones", count)
+				mesh.Name, mesh.Anchored, mesh.CanCollide, mesh.CanTouch, mesh.CanQuery, mesh.Massless = title, false, false, false, false, true
+				mesh.Parent = nil
+				got[title] = { mesh, CFrame.new(0, -Spider.STAND, 0) * place }
+			end
+		end
+		if not got[title] then
+			warn("Сетка паука не загрузилась: " .. title .. " " .. tostring(pack))
 		end
 	end
-	if not hide then
-		warn("Кожа паука не загрузилась: " .. tostring(pack))
-	end
+	hide = got.Skin and got
 end
 
 local now -- { player, character, model, extras, gui, running, till, clip, hurt, lit, health, held }
@@ -260,10 +264,10 @@ function start(player)
 		make("Motor6D", part, { Name = "Hold", Part0 = root, Part1 = part, C0 = at })
 		part.Parent = model
 	end
-	if hide then
-		local skin = hide[1]:Clone()
-		skin.CFrame = root.CFrame * hide[2]
-		make("Weld", skin, { Name = "Fit", Part0 = root, Part1 = skin, C0 = hide[2] })
+	for _, item in hide or {} do
+		local skin = item[1]:Clone()
+		skin.CFrame = root.CFrame * item[2]
+		make("Weld", skin, { Name = "Fit", Part0 = root, Part1 = skin, C0 = item[2] })
 		skin.Parent = model
 	end
 	model.Parent = character
@@ -466,6 +470,7 @@ local function limp(model)
 		end
 	end
 end
+shared.Limp = limp -- и для live/bodies.luau
 local function slay(humanoid, model)
 	humanoid.BreakJointsOnDeath, humanoid.RequiresNeck = false, false
 	humanoid.Health = 0

@@ -30,10 +30,12 @@ local function make(x, z)
 	model.Name = "Мишень"
 	local humanoid = model.Humanoid
 	humanoid.WalkSpeed = 10
-	humanoid.BreakJointsOnDeath = true
 	local home = ground(x, z)
 	model.Parent = workspace
 	models[model] = true
+	if shared.Bodies then -- убитая обмякает и лежит (live/bodies.luau)
+		task.spawn(shared.Bodies.watch, model)
+	end
 	model:PivotTo(CFrame.new(home + Vector3.new(0, 4, 0)))
 	return model, humanoid, home
 end
@@ -63,6 +65,9 @@ local function keep(x, z, walks, armed)
 		end
 		task.wait(3)
 		models[model] = nil
+		if shared.Bodies and model.Parent then
+			shared.Bodies.leave(model)
+		end
 		model:Destroy()
 	end
 end

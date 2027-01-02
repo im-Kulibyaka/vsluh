@@ -73,19 +73,28 @@ way=sum(B[f'Prong{i}']['R'][:,1] for i in(1,2,3)); way/=np.linalg.norm(way)
 for i in(1,2,3): # мясистые валики у основания долей и перепонки между ними
     b=f'Prong{i}'; cap(b,at(b,.5,-.25,0),at(b,.6,.95,0),.34,.13,.2)
     for s in(-1,1): cap(b,at(b,.42,-.1,s*.34),at(b,.42,.65,s*.46),.2,.08,.14)
-    j=f'Prong{i%3+1}'
-    for t in(.1,.35,.6,.85): cap('Wrist' if t<.3 else b,at(b,.5,t,0)*.98+.02*B['Wrist']['p'],at(j,.5,t,0),.09,.09,.16)
 # --- пасть
 m=B['Maw']['p']; cap('Maw',V(0,7.45,-2.1),m+V(0,0,-.35),1.06,.92,.35)
-for i in range(1,5):
-    b,f=f'Jaw{i}',f'Fang{i}'; L=B[b]['s'][1]; out=B[b]['p']-m; out[2]=0; out/=np.linalg.norm(out)
-    cap('Maw',m+out*.62,at(b,0,-L/2,0),.42,.4,.25); cap(b,at(b,0,-L/2,0),at(b,0,L/2,0),.38,.27,.2)
-    cap(b,at(b,0,-L*.4,0)+out*.16,at(b,0,L*.4,0)+out*.12,.24,.16,.1)
-    cap(f,at(f,0,-L/2,0),at(f,0,-L*.18,0),.25,.15,.14)
-    j=f'Jaw{i%4+1}' # кожа, натянутая между челюстями
-    for t in np.linspace(-.5,.3,11):
-        a,c=at(b,0,L*t,0),at(j,0,L*t,0); mid=(a+c)/2+V(0,0,.25+.55*(t+.5))-.16*((a+c)/2-m)*V(1,1,0)
-        cap(b,a,mid,.13,.09,.14); cap(j,mid,c,.09,.13,.14)
+for i in range(1,5): # каждая челюсть сама по себе: перепонок нет, сминаться нечему
+    b,f=f'Jaw{i}',f'Fang{i}'; L=B[b]['s'][1]; out=B[b]['p']-m; out[2]=0; out/=np.linalg.norm(out); R=B[b]['R']; lo=R.T@out; lo[1]=0; lo/=np.linalg.norm(lo); sd=np.cross(lo,V(0,1,0)); J=lambda y,o: at(b,*(o+V(0,y*L,0)))
+    root=J(-.5,0*lo); cap('Maw',m+out*.55+V(0,0,.1),root*.8+(m+out*.55)*.2,.44,.36,.25)
+    cap(b,root,J(.5,0*lo),.34,.22,.16); ell(b,J(-.16,lo*.16),V(.27,L*.3,.25),.12,R)          # жевательная мышца
+    for s in(-1,1):
+        cap(b,J(-.42,sd*s*.2-lo*.06),J(.46,sd*s*.17-lo*.08),.15,.1,.08)                       # дёсны двумя валиками
+        cap(b,J(-.35,lo*.26+sd*s*.14),J(.45,lo*.17+sd*s*.05),.06,.05,.06)                     # сухожилия снаружи
+    cap(b,J(.3,lo*.16),J(.52,lo*.34),.13,.03,.08)                                             # костный отросток
+    cap(f,at(f,0,-L/2,0),at(f,0,-L*.16,0),.3,.22,.14)
+    for k in range(3): cap('Maw',m+out*(1.02-.02*k)+V(0,0,.55-.34*k),m+out*(1.1-.02*k)+V(0,0,.45-.34*k),.1,.05,.1)
+for k in range(28): # складки губы вокруг глотки
+    a=k/28*2*np.pi; d=V(np.cos(a),np.sin(a),0); cap('Maw',m+d*.72+V(0,0,-.72),m+d*1.0+V(0,0,-.2),.1,.07,.07)
+rng=np.random.default_rng(7); WARTS=[]
+for c,b,r,n in((V(0,8.0,2.2),'Hips',1.0,9),(V(.9,7.9,-.7),'Chest',.55,6),(V(-.95,7.6,-1.2),'Chest',.5,5),(V(.6,8.2,1.0),'Spine',.5,5)):
+    for _ in range(n):
+        d=rng.normal(size=3); d[1]=abs(d[1]); d/=np.linalg.norm(d); WARTS.append((c+d*r*np.array([.9,.62,1]),rng.uniform(.07,.17),b))
+for i in range(1,7):
+    for _ in range(4):
+        y=rng.uniform(-.35,.25); a=rng.uniform(0,6.28); s=B[f'Femur{i}']['s'][1]; WARTS.append((at(f'Femur{i}',np.cos(a)*.42*(.74 if i>4 else 1),y*s,np.sin(a)*.42*(.74 if i>4 else 1)),rng.uniform(.06,.12),f'Femur{i}'))
+for c,r,b in WARTS: ell(b,c,V(r,r,r),.08)
 HOLES=[(m+V(0,0,-1.0),V(.66,.66,1.35))]
 def dist(pr,X):
     _,kind,d,_=pr
