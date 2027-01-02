@@ -45,7 +45,7 @@ local KINDS = {
 	-- Зверь на четырёх лапах: тело и урон в live/beast.luau, бег в src/client/Beast
 	beast = { float = true, size = 1, speed = 38, jump = 95, health = 300, howl = pick({ 9113985604 }), growl = pick({ 9113980480 }) },
 	spider = { float = true, size = 1, speed = 14, jump = 32, health = 300, howl = LOCUST_GROWLS, growl = LOCUST_GROWLS }, -- live/spider.luau
-	harken = { float = true, size = 1, speed = 22, jump = 125, health = 300, howl = LOCUST_GROWLS, growl = LOCUST_GROWLS }, -- live/harken.luau
+	harken = { float = true, size = 1, speed = 22, jump = 125, health = 300, howl = pick({ 9113542694, 9113542645 }), growl = pick({ 9113542856, 9113544629 }) }, -- щелчки: live/harken.luau
 	head = { float = true, speed = 38, jump = 95, health = 300, howl = pick({ 132283738952435 }), growl = LOCUST_GROWLS },
 }
 -- MainModule, 2sweett4me: require(MODULE).MorphMonster(имя, монстр) заменяет персонажа целиком

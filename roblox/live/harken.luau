@@ -1,5 +1,5 @@
 -- Монстр «Harken»: высокий, вместо головы кирка, и рукой до земли (модель assets/harken). Превращает monster.luau (вид "harken"), ходит как обычный
--- персонаж; кости двигает src/client/Harken. Здесь тело, кнопки и урон. Атаки, позы, рык и эффект
+-- персонаж; кости двигает src/client/Harken. Здесь тело, кнопки, размер и урон. Вместо рыка щелчки, их и шаги играет устройство. Атаки, позы и эффект
 -- убийства - от Organator (shared.MonsterFx.poses, shared.KillFx). Свои: захват длинной рукой (бросить, сжать), топот, взрыв и
 -- дальняя - иглы с неба по видео владельца (счёт в src/shared/Lance, движение в src/client/Lance).
 local api = ...
@@ -9,14 +9,14 @@ local HttpService, Debris = game:GetService("HttpService"), game:GetService("Deb
 local TweenService = game:GetService("TweenService")
 local Lance = require(ReplicatedStorage:WaitForChild("Lance", 10))
 local Harken = require(ReplicatedStorage:WaitForChild("Harken", 10))
-local SIZE = Harken.SIZE
+local scale = 1 -- ползунок размера: во сколько раз крупнее обычного (Harken.SIZE)
 local WALK, RUN = 22, 50
 local DAMAGE = 100 -- удар и удар о землю, как у Organator: человека насмерть, монстра на треть
 local REST = { HarkenDash = 2.5, HarkenAlert = 4, HarkenGrab = 1, HarkenStomp = 1, HarkenBlast = 7, HarkenFar = 6 } -- сколько секунд до следующего раза
 -- Звуки Organator: номер, громкость, скорость
-local SOUNDS = { bark1 = { 7048639810, 2.2, 1 }, bark2 = { 7048641905, 2.2, 1 }, Roar1 = { 557015737, 3, 1 }, Roar2 = { 106179592807464, 3, 1 }, Roar3 = { 2670211312, 3, 0.8 }, dash = { 91804726042928, 3, 0.6 }, thump = { 365001429, 3, 0.8 } }
+local SOUNDS = { dash = { 91804726042928, 3, 0.6 }, thump = { 365001429, 3, 0.8 } }
 
-local SKINS = { Skin = 90391875508250, Horn = 74325289997921 } -- кожа; кирка, шипы и когти
+local SKINS = { Skin = 72213047861815, Horn = 104599818675822 } -- кожа; кирка, шипы и когти
 local meshes = {}
 for title, id in SKINS do
 	local ok, pack = pcall(function()
@@ -26,13 +26,13 @@ for title, id in SKINS do
 	if mesh then
 		local whole = Instance.new("Model")
 		mesh.Parent = whole
-		whole:ScaleTo(SIZE) -- вместе с костями
-		local place, _, count = Harken.skin(mesh)
+		whole:ScaleTo(Harken.SIZE) -- вместе с костями
+		local _, _, count = Harken.skin(mesh)
 		if count > 0 then
 			mesh:SetAttribute("Bones", count)
 			mesh.Name, mesh.Anchored, mesh.CanCollide, mesh.CanTouch, mesh.CanQuery, mesh.Massless = title, false, false, false, false, true
 			mesh.Parent = nil
-			meshes[title] = { mesh, CFrame.new(0, -Harken.STAND, 0) * place }
+			meshes[title] = mesh
 		end
 	end
 	if not meshes[title] then
@@ -73,8 +73,47 @@ end
 local function pace(session)
 	local humanoid = session.character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
-		humanoid.WalkSpeed = if session.running then RUN else WALK
+		humanoid.WalkSpeed = (if session.running then RUN else WALK) * math.sqrt(scale)
 	end
+end
+-- Щелчки: сколько подряд и какой высоты. Играет src/client/Harken
+local function click(session, count, pitch)
+	session.clicks = (session.clicks or 0) + 1
+	session.model:SetAttribute("Click", `{count} {math.round((pitch or 1) * 100) / 100} {session.clicks}`)
+end
+-- Тело нужного размера: сетки, невидимая мишень, камера, скорость и прыжок
+local function dress(session)
+	local character, model = session.character, session.model
+	local root, humanoid = character:FindFirstChild("HumanoidRootPart"), character:FindFirstChildOfClass("Humanoid")
+	if not root or not humanoid then
+		return
+	end
+	local size, fresh = Harken.SIZE * scale, {}
+	for title, mesh in meshes do
+		local whole, skin = Instance.new("Model"), mesh:Clone()
+		skin.Parent = whole
+		whole:ScaleTo(scale) -- вместе с костями
+		local place = CFrame.new(0, -Harken.STAND, 0) * Harken.skin(skin, size)
+		skin:SetAttribute("Size", size)
+		skin.CFrame = root.CFrame * place
+		make("Weld", skin, { Name = "Fit", Part0 = root, Part1 = skin, C0 = place })
+		fresh[title] = skin
+	end
+	for title, skin in fresh do
+		local old = model:FindFirstChild(title)
+		if old then
+			old:Destroy()
+		end
+		skin.Parent = model
+	end
+	session.hull.Size = Vector3.new(7, 28, 7) * scale
+	session.hull.Seat.C0 = CFrame.new(0, 14 * scale, 0)
+	humanoid.CameraOffset = Vector3.new(0, 22 * scale, 0)
+	humanoid.JumpPower = session.jump * math.max(math.sqrt(scale), 0.8)
+	local most = game:GetService("StarterPlayer").CameraMaxZoomDistance * math.max(scale, 1) -- великана видно целиком
+	session.player.CameraMaxZoomDistance = most
+	api.camera(session.player, { MaxZoom = most })
+	pace(session)
 end
 local function sound(root, name)
 	local info = SOUNDS[name]
@@ -110,10 +149,10 @@ local function roar(session)
 		return
 	end
 	pose(session, poses.roar, 0.25, "Quad", { Mouth = { 62, 0, 0 }, Claw = { 0, 1, 0 } })
-	sound(root, "Roar" .. math.random(3))
+	click(session, 22, 0.8)
 	for _, other in Players:GetPlayers() do -- дрожит у всех, кто рядом
 		local near = other.Character and other.Character:FindFirstChild("HumanoidRootPart")
-		if near and (near.Position - root.Position).Magnitude < 140 then
+		if near and (near.Position - root.Position).Magnitude < 140 * scale then
 			api.camera(other, { Shake = 3 })
 		end
 	end
@@ -141,12 +180,15 @@ local function finish()
 	if humanoid then
 		humanoid.CameraOffset = Vector3.zero
 	end
+	local most = game:GetService("StarterPlayer").CameraMaxZoomDistance
+	session.player.CameraMaxZoomDistance = most
+	api.camera(session.player, { MaxZoom = most })
 end
 local function panel(player)
 	local gui = make("ScreenGui", nil, { Name = "HarkenPanel", ResetOnSpawn = false })
 	for _, info in {
 		{ "HarkenSwipe", "УДАР", 110, 36, 76 }, { "HarkenPound", "О ЗЕМЛЮ", 194, 36, 66 }, { "HarkenStomp", "НАСТУПИТЬ", 268, 36, 62 }, { "HarkenBlast", "ВЗРЫВ", 338, 36, 58 },
-		{ "HarkenDash", "РЫВОК", 110, 120, 66 }, { "HarkenRun", "БЕГ", 184, 110, 58 }, { "HarkenAlert", "РЫК", 250, 110, 58 }, { "HarkenFar", "ДАЛЬНЯЯ", 316, 106, 58 }, { "HarkenGrab", "СХВАТИТЬ", 110, 194, 62 },
+		{ "HarkenDash", "РЫВОК", 110, 120, 66 }, { "HarkenRun", "БЕГ", 184, 110, 58 }, { "HarkenAlert", "ЩЕЛЧКИ", 250, 110, 58 }, { "HarkenFar", "ДАЛЬНЯЯ", 316, 106, 58 }, { "HarkenGrab", "СХВАТИТЬ", 110, 194, 62 },
 		{ "HarkenThrow", "БРОСИТЬ", 110, 36, 76 }, { "HarkenCrush", "СЖАТЬ", 194, 36, 66 },
 	} do
 		local button = make("TextButton", gui, {
@@ -191,12 +233,6 @@ local function start(player)
 	local model = Instance.new("Model")
 	model.Name = "Harken"
 	model:SetAttribute("MonsterPart", true) -- monster.luau уберёт вместе с превращением
-	for _, item in meshes do
-		local skin = item[1]:Clone()
-		skin.CFrame = root.CFrame * item[2]
-		make("Weld", skin, { Name = "Fit", Part0 = root, Part1 = skin, C0 = item[2] })
-		skin.Parent = model
-	end
 	local eye = make("Part", nil, { Name = "Eye", Size = Vector3.one * 0.2, Transparency = 1, Massless = true, CanCollide = false, CanTouch = false, CanQuery = false, CFrame = root.CFrame * CFrame.new(0, 34, -8) })
 	make("Motor6D", eye, { Name = "Hold", Part0 = root, Part1 = eye, C0 = CFrame.new(0, 34, -8) })
 	eye.Parent = model
@@ -205,16 +241,21 @@ local function start(player)
 	-- Невидимое тело: в него попадают мечи и пистолеты
 	local hull = make("Part", nil, { Name = "HarkenHull", Size = Vector3.new(7, 28, 7), Transparency = 1, Massless = true, CanCollide = false, CFrame = root.CFrame * CFrame.new(0, 14, 0) })
 	hull:SetAttribute("MonsterPart", true)
-	make("Weld", hull, { Part0 = root, Part1 = hull, C0 = CFrame.new(0, 14, 0) })
+	make("Weld", hull, { Name = "Seat", Part0 = root, Part1 = hull, C0 = CFrame.new(0, 14, 0) })
 	hull.CollisionGroup, hull.Parent = root.CollisionGroup, character
-	humanoid.CameraOffset = Vector3.new(0, 22, 0)
-	local session: any = { player = player, character = character, model = model, extras = { hull }, gui = panel(player), running = false, till = 0, combo = 2, last = 0, rest = {} }
+	local session: any = { player = player, character = character, model = model, extras = { hull }, gui = panel(player), running = false, till = 0, combo = 2, last = 0, rest = {}, hull = hull, jump = humanoid.JumpPower }
 	now = session
-	pace(session)
+	dress(session)
 	task.spawn(roar, session)
 	task.spawn(function()
 		while now == session and model:IsDescendantOf(workspace) do
 			task.wait(0.25)
+			if os.clock() > (session.idle or os.clock() + 1) and os.clock() > session.till then -- сам по себе пощёлкивает
+				click(session, math.random(2, 7), 0.9 + math.random() * 0.2)
+			end
+			if os.clock() > (session.idle or 0) then
+				session.idle = os.clock() + 4 + math.random() * 5
+			end
 		end
 		if now == session then
 			finish()
@@ -231,7 +272,7 @@ local function blow(session, root, far, wide, way)
 	local params = OverlapParams.new()
 	params.FilterDescendantsInstances = { session.character }
 	local seen = {}
-	for _, part in workspace:GetPartBoundsInBox(root.CFrame * CFrame.new(0, 5, -far / 2 - 1), Vector3.new(wide, 20, far + 6), params) do
+	for _, part in workspace:GetPartBoundsInBox(root.CFrame * CFrame.new(0, 5 * scale, -far / 2 - 1), Vector3.new(wide, 20 * scale, far + 6), params) do
 		local model = part:FindFirstAncestorOfClass("Model")
 		if model and not seen[model] then
 			seen[model] = true
@@ -253,7 +294,8 @@ local function palm(angles) -- где ладонь относительно ко
 	for role, value in angles do
 		all[role] = value
 	end
-	return CFrame.new(Harken.palm(Harken.solve(CFrame.new(0, -Harken.STAND, 0), all, { 0, 0, 0 }, 0))) * CFrame.Angles(0, math.pi, 0)
+	local size = Harken.SIZE * scale
+	return CFrame.new(Harken.palm(Harken.solve(CFrame.new(0, -Harken.STAND, 0), all, { 0, 0, 0 }, 0, size), size)) * CFrame.Angles(0, math.pi, 0)
 end
 -- Удар о землю, как у Organator: волна, столб ветра и дым там, куда пришёлся удар
 local function slam(session, root, spot, size)
@@ -262,7 +304,7 @@ local function slam(session, root, spot, size)
 	local from = Vector3.new(spot.X, root.Position.Y + 2, spot.Z)
 	local hit = workspace:Raycast(from, Vector3.new(0, -50, 0), params)
 	local point = if hit then hit.Position else from - Vector3.new(0, root.Size.Y / 2 + 2, 0)
-	shared.SlamFx(point, size)
+	shared.SlamFx(point, size * scale)
 	sound(root, "thump")
 	return point
 end
@@ -283,7 +325,7 @@ local function strike(session, heavy)
 		end
 		pose(session, angles, seconds, style, extra)
 	end
-	sound(root, if heavy then (if math.random() < 0.5 then "Roar1" else "Roar3") else "bark" .. math.random(2))
+	click(session, if heavy then 9 else 4, if heavy then 0.8 else 1.1)
 	show("back", wait - 0.04, "Quad", BACK)
 	task.wait(wait)
 	if now ~= session then
@@ -302,7 +344,7 @@ local function strike(session, heavy)
 		slam(session, root, root.CFrame * palm(move.hit).Position, 1.2)
 	end
 	local look = root.CFrame.LookVector
-	blow(session, root, if heavy then 36 else 30, if heavy then 38 else 28, look)
+	blow(session, root, (if heavy then 36 else 30) * scale, (if heavy then 38 else 28) * scale, look)
 	task.wait(if heavy then 0.15 else 0.2)
 	if now == session and session.last == mark and os.clock() > session.till - 0.3 then
 		pose(session, {}, if heavy then 0.3 else 0.4)
@@ -388,6 +430,7 @@ end
 local function prey(session, root, far)
 	local best, near = nil, far
 	local params = RaycastParams.new()
+	local high = Vector3.new(0, 3 + 20 * math.max(scale - 1, 0), 0) -- великан смотрит поверх холмов
 	for _, model in workspace:GetChildren() do
 		local humanoid, body = nil, nil
 		if model:IsA("Model") then
@@ -395,9 +438,9 @@ local function prey(session, root, far)
 		end
 		local way = body and (body.Position - root.Position)
 		local flat = way and way * Vector3.new(1, 0, 1)
-		if flat and math.abs(way.Y) < 30 and flat.Magnitude < near and (flat.Magnitude < 9 or flat.Unit:Dot(root.CFrame.LookVector) > 0.35) then
+		if flat and math.abs(way.Y) < 30 * math.max(scale, 1) and flat.Magnitude < near and (flat.Magnitude < 9 * scale or flat.Unit:Dot(root.CFrame.LookVector) > 0.35) then
 			params.FilterDescendantsInstances, params.RespectCanCollide = { session.character, model }, true
-			if not workspace:Raycast(root.Position + Vector3.new(0, 3, 0), way - Vector3.new(0, 3, 0), params) then
+			if not workspace:Raycast(root.Position + high, way - high, params) then
 				best, near = { model = model, humanoid = humanoid, body = body }, flat.Magnitude
 			end
 		end
@@ -411,17 +454,17 @@ local function approach(session, root, target, gap, stop, seconds)
 		session.character:PivotTo(CFrame.lookAlong(root.Position, flat.Unit) * root.CFrame:ToObjectSpace(session.character:GetPivot()))
 	end
 	if gap > stop + 2 then
-		shared.MonsterFx.lunge(root, math.min((gap - stop) / seconds, 110), seconds)
+		shared.MonsterFx.lunge(root, math.min((gap - stop) / seconds, 110 * math.max(scale, 1)), seconds)
 	end
 end
 local function grab(session, root)
 	local poses = shared.MonsterFx.poses
-	local target, gap = prey(session, root, 48)
+	local target, gap = prey(session, root, 48 * scale)
 	session.till = os.clock() + 0.9
-	sound(root, "bark" .. math.random(2))
+	click(session, 5, 1.1)
 	pose(session, poses.strikes[3].hit, REACH_SPEED, "Quad", OPEN)
 	if target then
-		approach(session, root, target, gap, 20, 0.25)
+		approach(session, root, target, gap, 20 * scale, 0.25)
 		session.model.Prey.Value = target.body
 	end
 	task.wait(REACH_SPEED)
@@ -432,7 +475,7 @@ local function grab(session, root)
 	if target and target.body.Parent then
 		humanoid, body = gore().soul(session, target.model)
 	end
-	if not humanoid or ((body.Position - root.Position) * Vector3.new(1, 0, 1)).Magnitude > 36 then
+	if not humanoid or ((body.Position - root.Position) * Vector3.new(1, 0, 1)).Magnitude > 36 * scale then
 		session.model.Prey.Value = nil
 		pose(session, {}, 0.4)
 		return
@@ -476,7 +519,7 @@ end
 local function throw(session, root)
 	local held = session.held
 	held.busy, session.till = true, os.clock() + 1
-	sound(root, "bark" .. math.random(2))
+	click(session, 5, 0.9)
 	pose(session, SWING, 0.36, "Quad", GRIP)
 	task.wait(0.4)
 	if now ~= session or session.held ~= held then
@@ -487,7 +530,7 @@ local function throw(session, root)
 	task.wait(0.11)
 	if now == session and session.held == held then
 		held.grip.C0 = palm(TOSS)
-		letgo(session, root.CFrame.LookVector * 250 + Vector3.new(0, 95, 0))
+		letgo(session, root.CFrame.LookVector * 250 * math.clamp(math.sqrt(scale), 0.8, 1.5) + Vector3.new(0, 95, 0))
 		api.camera(session.player, { Shake = 1.5 })
 		pose(session, TOSS, 0.1, nil, OPEN)
 		task.wait(0.35)
@@ -501,7 +544,7 @@ local function crush(session, root)
 	local held = session.held
 	held.busy, session.till = true, os.clock() + 2.2
 	pose(session, SHOW, 0.4, "Quad", GRIP)
-	sound(root, "bark2")
+	click(session, 12, 0.9)
 	task.wait(0.45)
 	if now ~= session or session.held ~= held then
 		return
@@ -558,9 +601,9 @@ local function stomp(session, root)
 		pose(session, all, seconds, "Quad", if session.held then GRIP else BACK)
 	end
 	step(LIFT, 0.36)
-	local target, gap = prey(session, root, 42)
+	local target, gap = prey(session, root, 42 * scale)
 	if target then
-		approach(session, root, target, gap, 7, 0.3)
+		approach(session, root, target, gap, 7 * scale, 0.3)
 	end
 	task.wait(0.45)
 	if now ~= session then
@@ -571,13 +614,13 @@ local function stomp(session, root)
 	if now ~= session or not root.Parent then
 		return
 	end
-	local foot = slam(session, root, root.CFrame * Vector3.new(1.4, 0, -7), 1.1)
+	local foot = slam(session, root, root.CFrame * (Vector3.new(1.4, 0, -7) * scale), 1.1)
 	api.camera(session.player, { Shake = 2.5 })
 	for _, model in workspace:GetChildren() do
 		if model:IsA("Model") and not (held and held.model == model) then
 			local humanoid, body = gore().soul(session, model)
 			local gap = body and body.Position - foot
-			if gap and math.abs(gap.Y) < 12 and (gap * Vector3.new(1, 0, 1)).Magnitude < 11 then
+			if gap and math.abs(gap.Y) < 12 * math.max(scale, 1) and (gap * Vector3.new(1, 0, 1)).Magnitude < math.max(11 * scale, 7) then
 				shared.KillFx(body, -Vector3.yAxis, true)
 				gore().splash(body.Position, 16, 22)
 				gore().wound(humanoid, model, DAMAGE)
@@ -596,16 +639,18 @@ local NEAR, WIDE = 48, 85 -- внутри первого - насмерть, д�
 local function blast(session, root)
 	local poses = shared.MonsterFx.poses
 	session.till = os.clock() + 2.4
+	local near, wide = NEAR * scale, WIDE * scale
+	local heart = CFrame.new(0, 22 * scale, -5 * scale)
 	if session.held then
 		letgo(session)
 	end
 	pose(session, poses.gather, 0.5, "Quad", CRUSH)
-	sound(root, "Roar2")
-	local core = make("Part", nil, { Name = "HarkenCore", Shape = Enum.PartType.Ball, Size = Vector3.one, Color = Color3.fromRGB(190, 26, 20), Material = Enum.Material.Neon, Transparency = 0.35, Massless = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, CFrame = root.CFrame * CFrame.new(0, 22, -5) })
-	make("Weld", core, { Part0 = root, Part1 = core, C0 = CFrame.new(0, 22, -5) })
+	click(session, 16, 1)
+	local core = make("Part", nil, { Name = "HarkenCore", Shape = Enum.PartType.Ball, Size = Vector3.one, Color = Color3.fromRGB(190, 26, 20), Material = Enum.Material.Neon, Transparency = 0.35, Massless = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, CFrame = root.CFrame * heart })
+	make("Weld", core, { Part0 = root, Part1 = core, C0 = heart })
 	local light = make("PointLight", core, { Color = Color3.fromRGB(255, 70, 40), Range = 60, Brightness = 0 })
 	core.Parent = session.model
-	TweenService:Create(core, TweenInfo.new(1.05, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = Vector3.one * 10 }):Play()
+	TweenService:Create(core, TweenInfo.new(1.05, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = Vector3.one * 10 * scale }):Play()
 	TweenService:Create(light, TweenInfo.new(1.05), { Brightness = 6 }):Play()
 	Debris:AddItem(core, 3)
 	task.wait(1.1)
@@ -615,11 +660,11 @@ local function blast(session, root)
 	end
 	pose(session, poses.roar, 0.14, "Quad", OPEN)
 	local center = root.Position + Vector3.new(0, 3, 0)
-	sound(root, "Roar1")
+	click(session, 10, 0.7)
 	sound(root, "thump")
 	shared.MonsterFx.dust(root)
-	shared.KillRings(CFrame.new(center) * CFrame.Angles(math.pi / 2, 0, 0), 5)
-	for _, info in { { WIDE * 2, 0.55, 0.45 }, { NEAR * 2, 0.4, 0.25 } } do -- две волны, вторая плотнее
+	shared.KillRings(CFrame.new(center) * CFrame.Angles(math.pi / 2, 0, 0), 5 * scale)
+	for _, info in { { wide * 2, 0.55, 0.45 }, { near * 2, 0.4, 0.25 } } do -- две волны, вторая плотнее
 		local wave = make("Part", workspace, { Name = "HarkenWave", Shape = Enum.PartType.Ball, Size = Vector3.one * 8, Color = Color3.fromRGB(205, 52, 30), Material = Enum.Material.ForceField, Transparency = info[3], Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Position = center })
 		TweenService:Create(wave, TweenInfo.new(info[2], Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.one * info[1], Transparency = 1 }):Play()
 		Debris:AddItem(wave, 1)
@@ -627,12 +672,12 @@ local function blast(session, root)
 	for index = 0, 8 do -- готовые взрывы Roblox: один в середине и кольцом, без своего урона
 		local turn = index / 8 * math.pi * 2
 		task.delay(if index == 0 then 0 else 0.12, function()
-			make("Explosion", workspace, { BlastPressure = 0, DestroyJointRadiusPercent = 0, ExplosionType = Enum.ExplosionType.NoCraters, BlastRadius = if index == 0 then 30 else 18, Position = center + (if index == 0 then Vector3.zero else Vector3.new(math.cos(turn), 0, math.sin(turn)) * 32) })
+			make("Explosion", workspace, { BlastPressure = 0, DestroyJointRadiusPercent = 0, ExplosionType = Enum.ExplosionType.NoCraters, BlastRadius = (if index == 0 then 30 else 18) * scale, Position = center + (if index == 0 then Vector3.zero else Vector3.new(math.cos(turn), 0, math.sin(turn)) * 32 * scale) })
 		end)
 	end
 	for _, other in Players:GetPlayers() do
-		local near = other.Character and other.Character:FindFirstChild("HumanoidRootPart")
-		if near and (near.Position - center).Magnitude < 200 then
+		local body = other.Character and other.Character:FindFirstChild("HumanoidRootPart")
+		if body and (body.Position - center).Magnitude < 200 * math.max(scale, 1) then
 			api.camera(other, { Shake = 4 })
 		end
 	end
@@ -640,10 +685,10 @@ local function blast(session, root)
 		if model:IsA("Model") then
 			local humanoid, body = gore().soul(session, model)
 			local gap = body and body.Position - center
-			if gap and gap.Magnitude < WIDE then
+			if gap and gap.Magnitude < wide then
 				local way = gap * Vector3.new(1, 0, 1)
 				way = if way.Magnitude > 0.5 then way.Unit else root.CFrame.LookVector
-				if gap.Magnitude < NEAR then
+				if gap.Magnitude < near then
 					gore().wound(humanoid, model, DAMAGE)
 					shared.KillFx(body, way)
 				else
@@ -655,7 +700,7 @@ local function blast(session, root)
 	local walls = shared.Barriers
 	for _, model in if walls then walls.home:GetChildren() else {} do
 		local part = model.PrimaryPart
-		if part and (part.Position - center).Magnitude < WIDE then
+		if part and (part.Position - center).Magnitude < wide then
 			walls.smash(model, (part.Position - center).Unit, 150)
 		end
 	end
@@ -805,7 +850,7 @@ local function far(session, root, id)
 	end
 	session.rest.HarkenFar, session.till = os.clock() + REST.HarkenFar, os.clock() + 0.9
 	pose(session, CALL, 0.4, "Quad", OPEN) -- рука к небу
-	sound(root, "Roar" .. math.random(3))
+	click(session, 14, 0.85)
 	task.wait(0.45)
 	if now ~= session then
 		return
@@ -880,7 +925,7 @@ local function act(player, value)
 			session.till = os.clock() + 0.7
 			pose(session, shared.MonsterFx.poses.dash, 0.15, "Quad", HIT)
 			sound(root, "dash")
-			shared.MonsterFx.lunge(root, 150, 0.4)
+			shared.MonsterFx.lunge(root, 150 * math.max(math.sqrt(scale), 0.8), 0.4)
 			task.wait(0.5)
 			if now == session then
 				pose(session, {}, 0.4)
@@ -917,5 +962,58 @@ api.connect(Players.PlayerRemoving, function(player)
 		finish()
 	end
 end)
-api.onStop(finish)
+api.onStop(function()
+	finish()
+	shared.HarkenScale = nil
+end)
+
+-- Ползунок размера: помнится между серверами
+local store = game:GetService("DataStoreService"):GetDataStore("Live_v1")
+local value, touched, unsaved, due = Harken.USUAL, false, false, false
+local function tune()
+	workspace:SetAttribute("HarkenSize", value)
+	if due then
+		return
+	end
+	due = true
+	task.delay(0.25, function() -- пока палец ведёт, тело меняется не чаще четырёх раз в секунду
+		due = false
+		scale = Harken.sized(value) / Harken.SIZE
+		shared.HarkenScale = scale
+		if now and now.character.Parent then
+			dress(now)
+		end
+	end)
+end
+local function amount(number)
+	if number and number == number then
+		value, touched, unsaved = math.clamp(number, 0, 100), true, true
+		tune()
+	end
+end
+api.onInput(function(player, kind, text)
+	if player.UserId == game.CreatorId and kind == "button" then
+		amount(tonumber(text:match("^HarkenSize=([%d.]+)$")))
+	end
+end)
+api.connect(workspace:GetAttributeChangedSignal("HarkenSizeNow"), function() -- для проверок
+	amount(workspace:GetAttribute("HarkenSizeNow"))
+end)
+tune()
+api.spawn(function()
+	local ok, last = pcall(store.GetAsync, store, "harkenSize")
+	if ok and type(last) == "number" and not touched then
+		value = math.clamp(last, 0, 100)
+		tune()
+	end
+	while true do
+		task.wait(6)
+		if unsaved then
+			unsaved = false
+			if not pcall(store.SetAsync, store, "harkenSize", value) then
+				unsaved = true
+			end
+		end
+	end
+end)
 return "Harken готов"

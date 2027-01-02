@@ -5,7 +5,12 @@ local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local rad = math.rad
 
 Harken.STAND = 3 -- высота корня персонажа над землёй
-Harken.SIZE = 3 -- во сколько раз крупнее размеров ниже: во весь рост 46 студов, Organator - 31
+Harken.SIZE = 3 -- обычный размер, во сколько раз крупнее размеров ниже: во весь рост 46 студов, Organator - 31
+-- Ползунок размера, 0..100: рост от Locust до пяти Organator
+Harken.LOW, Harken.TOP, Harken.USUAL = 26, 155, 32
+function Harken.sized(value: number): number
+	return Harken.LOW * (Harken.TOP / Harken.LOW) ^ (value / 100) / 15.4
+end
 local THIGH, SHIN, UPPER, FORE, CLAW = 4.6, 4.6, 5, 5.2, 0.9
 local PELVIS = 8.4
 local PALM = 1.15 -- от запястья до середины ладони
@@ -70,7 +75,8 @@ for index, name in { "L", "R" } do
 end
 -- Где все кости. base - точка на земле под монстром, лицом вперёд; angles - роль -> { x, y, z } в градусах, ещё Mouth { раскрыта }
 -- и Claw { сжаты, растопырены }; Reach { x, y, z, доля } - куда тянется ладонь (студы, от base); ground - насколько выше или ниже земля под левой, правой ногой и рукой; clock - время
-function Harken.solve(base: CFrame, angles: { [string]: { number } }, ground: { number }, clock: number): { [string]: CFrame }
+function Harken.solve(base: CFrame, angles: { [string]: { number } }, ground: { number }, clock: number, scale: number?): { [string]: CFrame }
+	local size = scale or Harken.SIZE
 	local out: { [string]: CFrame } = {}
 	local function turn(role: string, share: number): CFrame
 		local angle = angles[role]
@@ -116,7 +122,7 @@ function Harken.solve(base: CFrame, angles: { [string]: { number } }, ground: { 
 	local reach = angles.Reach
 	local share = if reach then reach[4] else 0
 	if share > 0 then -- рука идёт точно к добыче, куда бы ни смотрело тело
-		local goal = V(reach[1], reach[2], reach[3]) / Harken.SIZE
+		local goal = V(reach[1], reach[2], reach[3]) / size
 		local way = (goal - shoulder).Unit
 		local pole = elbow - shoulder:Lerp(wrist, 0.5)
 		elbow, wrist = bend(shoulder, wrist:Lerp(goal - way * PALM, share), UPPER, FORE, if pole.Magnitude > 0.2 then pole else chest.Rotation * V(0.5, 0, 1))
@@ -144,17 +150,17 @@ function Harken.solve(base: CFrame, angles: { [string]: { number } }, ground: { 
 		out["Claw" .. index], out["Talon" .. index] = C(root) * near, C(root + a * CLAW) * tilt(near, DIR["Talon" .. index], b)
 	end
 	for name, place in out do
-		out[name] = base * (C(place.Position * Harken.SIZE) * place.Rotation)
+		out[name] = base * (C(place.Position * size) * place.Rotation)
 	end
 	return out
 end
 -- Середина ладони между когтями: здесь держит добычу
-function Harken.palm(parts: { [string]: CFrame }): Vector3
-	return parts.Hand * (DIR.Hand * PALM * Harken.SIZE)
+function Harken.palm(parts: { [string]: CFrame }, scale: number?): Vector3
+	return parts.Hand * (DIR.Hand * PALM * (scale or Harken.SIZE))
 end
 -- Кожа: bone.Transform = before * место кости относительно корня * after
-function Harken.skin(mesh: BasePart): (CFrame, { [string]: { bone: Bone, before: CFrame, after: CFrame } }, number)
-	local size = Harken.SIZE
+function Harken.skin(mesh: BasePart, scale: number?): (CFrame, { [string]: { bone: Bone, before: CFrame, after: CFrame } }, number)
+	local size = scale or Harken.SIZE
 	local rests: { [string]: { bone: Bone, rest: CFrame } } = {}
 	for _, item in mesh:GetDescendants() do
 		if item:IsA("Bone") and BIND[item.Name] then

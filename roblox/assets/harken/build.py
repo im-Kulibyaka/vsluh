@@ -47,7 +47,7 @@ for s,n in((-1,'L'),(1,'R')):
     h,k,t=P_('Thigh'+n),P_('Knee'+n),P_('Toe'+n)
     bone('Thigh'+n,h,k,.23,.12,((.5,.3,.2),(3.4,.24,.17),(1.9,.42,.13))); ell('Knee'+n,k,V(.2,.27,.23),.09); cap('Knee'+n,k+V(0,.12,-.12),k+V(0,-.16,-.14),.11,.07,.07)
     for s_ in(-1,1): cap('Knee'+n,k+V(s_*.16,.05,.02),k+V(s_*.07,-.42,.02),.06,.04,.05)
-    bone('Shin'+n,k,t-DIR['Shin'+n]*.45,.13,.065,((1.6,.24,.17),(4.5,.3,.14),(3.1,.2,.12))); cap('Toe'+n,t+DIR['Shin'+n]*-.6,t+DIR['Shin'+n]*-.3,.09,.06,.06)
+    bone('Shin'+n,k,t-DIR['Shin'+n]*1.5,.13,.07,((1.6,.24,.17),(4.5,.3,.14),(3.1,.2,.12))); cap('Toe'+n,t-DIR['Shin'+n]*1.7,t-DIR['Shin'+n]*1.2,.075,.05,.06)
 a,e,w=P_('Shoulder'),P_('Elbow'),P_('Hand')
 bone('Upper',a,e,.24,.115,((.8,.22,.17),(4,.18,.14),(2.4,.42,.1))); ell('Elbow',e,V(.19,.24,.21),.1); cap('Elbow',e,e+V(.02,.1,.26),.15,.07,.1)
 bone('Fore',e,w,.14,.08,((1.1,.2,.16),(4.2,.24,.13),(2.6,.16,.11))); ell('Hand',w+DIR['Hand']*.1,V(.2,.28,.17),.1)
@@ -104,13 +104,14 @@ def hard():
         for z,l in((.1,1.2),(.4,.95)): d=unit(V(s*.35,1,z)); out+=[spike(V(s*.55,12.02,.05),d,V(0,0,.5),l,.12,'Chest',9,16,.15)] if s>0 else []
         out.append(spike(V(s*.58,8.92,.1),unit(V(s*.62,1,.15)),V(s*.3,0,.3),.95,.1,'Pelvis',9,14,.2)) # рожки таза
     for q in range(9): y=12.2-.33*q; b='Chest' if y>10.5 else 'Belly'; out.append(spike(V(.1*np.sin(y*3.4),y,.62 if y>11 else .62-.3*min(1,(11-y)/.8)),unit(V(0,.25,1)),V(0,-.5,0),(.85-.05*q),.075,b,8,11,.35)) # хребет
-    for q in range(26): # лохмотья высохшей кожи, свисают с рёбер
+    for q in range(21): # лохмотья высохшей кожи, свисают с рёбер
         x=-.7+1.4*((q*.618)%1); z=-.42+.75*((q*.382)%1); L=.45+.95*rg.random()*(1-abs(x)*.5); o=V(x,10.95-.3*np.cos(x*2)+.25*rg.random(),z*(1-abs(x)*.5)); T=np.linspace(0,1,9); w=rg.uniform(2,5); out.append((*cone([o+V(x*.1*t+.05*np.sin(t*w),-t*L,.05*np.cos(t*w)-.05*t) for t in T],(.055+.03*rg.random())*(1-T**1.6)+.004,5,0,.35),'Chest',0))
     for i in range(1,6):
         b=f'Talon{i}'; p=P_(b); d=DIR[b]; inn=unit(DIR['Hand']*1.-d*(DIR['Hand']@d)) ; out.append(spike(p+d*.2,d,inn,1.25+.15*(i%2),.09,b,9,18,.2,.05)); out.append(spike(p-d*.02,unit(-inn+d*.3),d,.34,.05,b,6,7)); c=P_(f'Claw{i}'); out.append(spike(c,unit(-inn+d*.2),d,.26,.05,f'Claw{i}',6,7))
     out.append(horn(P_('Hand')+V(.12,.1,.1),unit(V(.5,.5,.7)),UP,.5,.07,'Hand',0,6,5,.3))
     for n in 'LR':
-        k=P_('Knee'+n); out.append(spike(k+V(0,.02,-.16),unit(V(0,.45,-1)),UP,.6,.1,'Knee'+n,9,13,.3)); t=P_('Toe'+n); d=DIR['Shin'+n]; TT=np.linspace(0,1,14); out.append((*cone([t-d*.8+d*.8*q for q in TT],.115*(1-TT**1.5)*(1+.06*np.sin(TT*30))+.005,9,.1),'Toe'+n,1)); [out.append(spike(t-d*.62,unit(V(np.cos(a),0,np.sin(a))+d*.5),-d,.26,.045,'Toe'+n,6,7)) for a in(.5,2.6,4.7)]
+        k=P_('Knee'+n); out.append(spike(k+V(0,.02,-.16),unit(V(0,.45,-1)),UP,.6,.1,'Knee'+n,9,13,.3)); t=P_('Toe'+n); d=DIR['Shin'+n]; TT=np.linspace(0,1,26); out.append((*cone([t-d*2.3+d*2.3*q for q in TT],.15*np.minimum(1,.45+TT*3.2)*(1-TT**1.15)*(1+.05*np.sin(TT*42)*(1-TT))+.002,10,.16,.62),'Toe'+n,1)) # нога - длинный гранёный клинок до самой земли
+        for s_ in(-1,1): out.append(spike(t-d*2.0+V(s_*.08,0,0),unit(V(s_*.5,0,.1)+d*.9),d,.75,.055,'Toe'+n,7,11,.1)) # боковые лезвия
         for b,a,c,r in(('Thigh'+n,'Thigh'+n,'Knee'+n,.2),('Shin'+n,'Knee'+n,'Toe'+n,.13)):
             for q in range(5): y=.14+.15*q; d=unit(P_(c)-P_(a)); an=rg.uniform(0,6.28); o=V(np.cos(an),0,np.sin(an)); out.append(spike(P_(a)*(1-y)+P_(c)*y+o*(r-.03-.07*y),unit(o-d*.8),-d,.24+.26*rg.random(),.04,b,6,7,.4))
     e=P_('Elbow'); out.append(spike(e+V(.03,.1,.16),unit(V(.1,.35,1)),UP,1.05,.12,'Elbow',10,17,.3))

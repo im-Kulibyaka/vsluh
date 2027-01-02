@@ -167,6 +167,12 @@ api.eachPlayer(function(player)
 	cell(pace, 0, 1, 0)
 	pace:SetAttribute("Low", 20)
 	pace:SetAttribute("Top", 10000)
+	-- Только пока вы Harken: рост в студах, от Locust до пяти Organator; действие в harken.luau
+	local statures = group(6, "Statures", 46)
+	local stature = slider(statures, 0, "HarkenSize", "Рост", 32)
+	cell(stature, 0, 1, 0)
+	stature:SetAttribute("Low", 26)
+	stature:SetAttribute("Top", 155)
 	-- Монстры: кнопка светлая, пока вы этот монстр
 	local beasts = group(7, "Beasts", 73)
 	local lights = {}
@@ -275,6 +281,8 @@ api.eachPlayer(function(player)
 			item:SetAttribute("Value", workspace:GetAttribute(item.Name) or 50)
 		end
 		pace:SetAttribute("Value", workspace:GetAttribute("BeastSpeed") or 30)
+		stature:SetAttribute("Value", workspace:GetAttribute("HarkenSize") or 32)
+		statures.Visible = player:GetAttribute("MonsterKind") == "harken"
 		paces.Visible = player:GetAttribute("MonsterKind") == "beast"
 		tunes.Visible = player:GetAttribute("MonsterKind") == "wendigo"
 		esp(player:GetAttribute("EspOn"))

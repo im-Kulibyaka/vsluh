@@ -137,7 +137,11 @@ local ATTACKS = {
 local function monster(player)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	return player:GetAttribute("IsMonster") and root, BREAK[player:GetAttribute("MonsterKind")] or BREAK.wendigo
+	local info = BREAK[player:GetAttribute("MonsterKind")] or BREAK.wendigo
+	if info == BREAK.harken and shared.HarkenScale then -- у него ползунок размера
+		info = { ram = info.ram, wide = info.wide * shared.HarkenScale, reach = info.reach * shared.HarkenScale }
+	end
+	return player:GetAttribute("IsMonster") and root, info
 end
 local function toward(panel, from) -- от точки до ближайшего места стены
 	local spot, half = panel.CFrame:PointToObjectSpace(from), panel.Size / 2
