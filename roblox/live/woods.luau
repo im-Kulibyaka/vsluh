@@ -10,9 +10,8 @@ local KINDS = {
 	leafy = { { "BeechwoodTreeLarge_Var01" }, { 2.1, 2.5 }, 13.8 },
 	low = { { "BroadLeafTree_Var01", "DogwoodTree_Var01", "MapleLeafTreeVar01" }, { 1.2 }, 1.2 },
 	young = { { "BeechwoodSapling_Var01", "BeechwoodTree_Var02" }, { 0.8, 1.2 }, 0.4 },
-	bush = { { "MountainLaurelBush_Var01", "RhododendronVar01", "RhododendronVar02" }, { 1.5, 2.3 }, 0.4 },
 	fern = { { "Fern_Var01", "FernTallVar01", "DyingFern01" }, { 0.75, 1.1 }, 0.25 },
-	flower = { { "WildFlower01", "Wildflower02", "WildFlower03", "WildFlower04", "CloverPatch" }, { 1, 1.4 }, 0.1 },
+	flower = { { "CloverPatch", "DenseLeafPatch", "DyingFern01" }, { 1, 1.4 }, 0.1 }, -- цветов в лесу нет
 	log = { { "FallenTree", "FallenTreeMossyVar01", "TreeStump", "BranchVar01" }, { 0.6, 0.9 }, 0.8 },
 	stone = { { "MediumBoulderVar01", "MediumMossBoulder01", "LargeBoulder_Var01" }, { 0.5, 0.9, 1.3 }, 1.5 },
 }
@@ -68,6 +67,10 @@ local function limbs(model, trunk, info)
 			* CFrame.Angles(0, index * math.rad(137.5), 0) * CFrame.Angles(0, 0, 0.1) * CFrame.new(long / 2 - 1, 0, 0)
 		limb.Parent = model
 	end
+end
+local crown -- крона саженца для кустов: ниже набор разбирается на части
+for _, part in pack:FindFirstChild("BeechwoodSapling_Var01"):GetDescendants() do
+	crown = if part:IsA("MeshPart") and part.Name == "Leaves" then part:Clone() else crown
 end
 for kind, info in KINDS do
 	local folder = Instance.new("Folder")
@@ -207,6 +210,51 @@ for kind, list in Land.WOODS or {} do
 		model:SetAttribute("Sink", info.sink or 1.2)
 		model.Parent = folder
 		count += 1
+	end
+	folder.Parent = kit
+end
+-- Кусты без цветов (в наборе все цветущие): густые из двух крон саженца бука и сухие голые из маленьких мёртвых деревьев.
+-- Высота 8-12 шагов: в них прячется Мглец. Без твёрдости и тени, как прежние
+do
+	local folder = Instance.new("Folder")
+	folder.Name = "bush"
+	local function add(name, model, scales, sink)
+		for _, part in model:GetChildren() do
+			part.Anchored, part.CanTouch, part.CanCollide, part.CanQuery, part.CastShadow, part.CollisionGroup = true, false, false, false, false, "Trees"
+		end
+		for index, scale in scales do
+			local copy = model:Clone()
+			copy.Name = `{name} {index}`
+			copy:ScaleTo(copy:GetScale() * scale)
+			copy:PivotTo(CFrame.identity)
+			copy:SetAttribute("Sink", sink * scale)
+			copy.Parent = folder
+			count += 1
+		end
+		model:Destroy()
+	end
+	if crown then
+		local model = Instance.new("Model")
+		for index, at in { CFrame.new(-0.9, 0, 0.5), CFrame.new(1.3, -0.7, -0.8) * CFrame.Angles(0, 1.9, 0) } do
+			local part = crown:Clone()
+			part.Name, part.Size = "Leaves" .. index, crown.Size * Vector3.new(1.1, 0.8, 1.1) -- ниже и шире, чем у деревца
+			part.CFrame = at * CFrame.new(0, part.Size.Y / 2, 0)
+			local skin = part:FindFirstChildOfClass("SurfaceAppearance")
+			if skin then
+				pcall(function()
+					skin.Color = LEAF[1]
+				end)
+			end
+			part.Parent = model
+		end
+		model.WorldPivot = CFrame.identity
+		add("Green", model, { 1.3, 1.5, 1.75 }, 0.7)
+	end
+	for name, info in { Dry = { 3.79, { 0.95, 1.25 }, 1.1 }, Thorn = { 9.46, { 0.65, 0.85 }, 2.2 } } do
+		local model = grown({ pack = 15113312104, trunk = info[1] })
+		if model then
+			add(name, model, info[2], info[3])
+		end
 	end
 	folder.Parent = kit
 end
