@@ -205,11 +205,15 @@ api.eachPlayer(function(player)
 	end
 
 	-- Какая карта стоит и выбор другой: maps.luau
-	local map = button(windows, "MapsToggle", { Text = "", TextSize = 13, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34) })
-	cell(map, 0, 2, 3)
+	local map = button(windows, "MapsToggle", { Text = "", TextScaled = true, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34) })
+	make("UITextSizeConstraint", map, { MaxTextSize = 13 })
+	cell(map, 0, 3, 3)
+	local shades = button(windows, "ShadersToggle", { Text = "Шейдеры", TextSize = 13, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34) }) -- shaders.luau
+	cell(shades, 1, 3, 3)
+	round(shades, 9)
 	round(map, 9)
 	local godRow, god = row(windows, 20, "GodToggle", "Бессмертие") -- god.luau
-	cell(godRow, 1, 2, 3)
+	cell(godRow, 2, 3, 3)
 
 	-- Свёрнутый вид: одна кнопка с тремя полосками
 	local show = button(gui, "MenuShow", {
@@ -236,6 +240,8 @@ api.eachPlayer(function(player)
 		dayRow.Text = `{workspace:GetAttribute("DayPhase") or "День"}  ›`
 		aims(workspace:GetAttribute("TargetsOn"))
 		god(player:GetAttribute("GodOn"))
+		local shaded = (player:GetAttribute("Shaders") or "") ~= ""
+		shades.BackgroundColor3, shades.BackgroundTransparency, shades.TextColor3 = if shaded then LIGHT else DARK, if shaded then 0.15 else 0.5, if shaded then DARK else TEXT
 		hour:SetAttribute("Value", workspace:GetAttribute("DayHour") or 58)
 		for item, name in scripts do
 			local running = player:GetAttribute(name) == true or type(player:GetAttribute(name)) == "string"
