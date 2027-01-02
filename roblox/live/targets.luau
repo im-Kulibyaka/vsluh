@@ -40,12 +40,9 @@ local function make(x, z)
 	return model, humanoid, home
 end
 
-local function keep(x, z, walks, armed)
+local function keep(x, z, walks)
 	while true do
 		local model, humanoid, home = make(x, z)
-		if armed and shared.HookGun and workspace:GetAttribute("Map") == "fields" then
-			shared.HookGun.arm(model) -- сама цепляется крюкомётом за гончую
-		end
 		local away = 0
 		while model.Parent and humanoid.Health > 0 do
 			task.wait(1)
@@ -89,7 +86,9 @@ local function place()
 	clear()
 	workspace:SetAttribute("TargetsOn", true)
 	for index = 1, STANDING do
-		table.insert(threads, task.spawn(keep, (index - 4) * 16, -135 - math.abs(index - 4) * 5, false, index == 4))
+		if index ~= 4 or workspace:GetAttribute("Map") ~= "fields" then -- на полях среднюю владелец убрал
+			table.insert(threads, task.spawn(keep, (index - 4) * 16, -135 - math.abs(index - 4) * 5, false))
+		end
 	end
 	for index = 1, WALKING do
 		table.insert(threads, task.spawn(keep, (index - 3) * 34, -190, true))
@@ -107,5 +106,11 @@ api.onInput(function(player, kind, value)
 	end
 end)
 api.connect(workspace:GetAttributeChangedSignal("CleanAt"), clear) -- общая очистка: restart.luau
-api.onStop(clear)
+api.onStop(function()
+	shared.TargetsBack = if workspace:GetAttribute("TargetsOn") then os.clock() else nil
+	clear()
+end)
+if os.clock() - (shared.TargetsBack or -99) < 10 then -- скрипт обновили при стоящих мишенях: ставим снова
+	task.defer(place)
+end
 return "Кнопка мишеней готова"

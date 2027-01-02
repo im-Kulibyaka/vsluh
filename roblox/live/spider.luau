@@ -804,6 +804,8 @@ local function bite(session)
 		drop(session, held, 0.3)
 	end
 end
+-- Общее с другими монстрами: live/harken.luau
+shared.Gore = { wound = wound, soul = soul, shake = shake }
 -- БРОСИТЬ из рук туда, куда смотрит камера, или СБРОСИТЬ с шипа
 local function throw(session)
 	local arms = session.held.mode == "arms"

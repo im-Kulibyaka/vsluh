@@ -45,6 +45,7 @@ local KINDS = {
 	-- Зверь на четырёх лапах: тело и урон в live/beast.luau, бег в src/client/Beast
 	beast = { float = true, size = 1, speed = 38, jump = 95, health = 300, howl = pick({ 9113985604 }), growl = pick({ 9113980480 }) },
 	spider = { float = true, size = 1, speed = 14, jump = 32, health = 300, howl = LOCUST_GROWLS, growl = LOCUST_GROWLS }, -- live/spider.luau
+	harken = { float = true, size = 1, speed = 22, jump = 125, health = 300, howl = LOCUST_GROWLS, growl = LOCUST_GROWLS }, -- live/harken.luau
 	head = { float = true, speed = 38, jump = 95, health = 300, howl = pick({ 132283738952435 }), growl = LOCUST_GROWLS },
 }
 -- MainModule, 2sweett4me: require(MODULE).MorphMonster(имя, монстр) заменяет персонажа целиком
@@ -52,7 +53,7 @@ local MODULE = 119819780800418
 local MODULE_PROPS = { heart = true, liver = true, lungs = true, brain = true } -- реквизит, виден только в сценах модуля
 local HAIR = "locust_body3" -- карточки волос: рисунок прозрачен, только если сама деталь чуть прозрачна
 -- Кнопка меню -> вид монстра
-local TOGGLES = { MonsterToggle = "wendigo", LocustToggle = "locust", OrganatorToggle = "organator", HeadToggle = "head", StingerToggle = "stinger", BeastToggle = "beast", SpiderToggle = "spider" }
+local TOGGLES = { MonsterToggle = "wendigo", LocustToggle = "locust", OrganatorToggle = "organator", HeadToggle = "head", StingerToggle = "stinger", BeastToggle = "beast", SpiderToggle = "spider", HarkenToggle = "harken" }
 local whisper = pick({ 70525327802740, 126345131543916, 118418749738550, 108563959125577, 90703536163927, 103337369532698, 80809195155515 })
 local THUMP = "rbxassetid://365001429"
 local AMBIENCE = "rbxassetid://109550779401749"
@@ -446,7 +447,7 @@ local function refresh(player)
 		end
 		gui.MonsterGrab.BackgroundTransparency = if info.acting then 0.8 else 0.5
 		gui.MonsterHide.Visible = info.active and (hands or player:GetAttribute("MenuOpen") ~= true)
-		gui.MonsterHide.Position = if info.kind == "head" then UDim2.new(1, -316, 1, -292) elseif info.kind == "spider" then UDim2.new(1, -184, 1, -178) else UDim2.new(1, -190, 1, -132) -- у головы там джойстик
+		gui.MonsterHide.Position = if info.kind == "head" then UDim2.new(1, -316, 1, -292) elseif info.kind == "spider" or info.kind == "harken" then UDim2.new(1, -184, 1, -178) else UDim2.new(1, -190, 1, -132) -- у головы там джойстик
 		gui.MonsterHide.Text = if info.hidden then "ПОЯВИТЬСЯ" else "СКРЫТЬСЯ"
 		gui.MonsterAttack.Visible = hands
 		gui.MonsterCrouch.Visible = info.active and info.skin ~= nil
@@ -878,16 +879,22 @@ local function change(player, active, kind)
 	if active and KINDS[kind].module then
 		return morph(player, kind, humanoid, root)
 	end
-	if not active and info.active and KINDS[info.kind].module then
+	if character:FindFirstChild("DogServer") then -- модуль заменил персонажа целиком: своё тело возвращаем и перед другим монстром
 		local ground, facing = placeOf(humanoid, root)
 		player:SetAttribute("StayPut", true) -- cave.luau не переносит на место появления
-		player:LoadCharacter() -- прежнего тела нет: модуль заменил персонажа целиком
+		player:LoadCharacter()
 		player:SetAttribute("StayPut", nil)
 		task.wait(0.4)
-		if player.Character then
-			putBack(player.Character, ground, facing)
+		character = player.Character
+		humanoid, root = character and character:FindFirstChildOfClass("Humanoid"), character and character:FindFirstChild("HumanoidRootPart")
+		if root then
+			putBack(character, ground, facing)
 		end
-		return true
+		if not active then
+			return true
+		elseif not root or not humanoid then
+			return false, "тело не вернулось"
+		end
 	end
 	info.busy = true
 	release(player)
@@ -937,7 +944,7 @@ local function change(player, active, kind)
 	humanoid.Health = humanoid.MaxHealth
 	if active and traits.float then
 		conceal(info, character)
-		if info.kind ~= "spider" then -- у паука свои, в src/shared/Spider
+		if info.kind ~= "spider" and info.kind ~= "harken" then -- у паука свои, в src/shared/Spider
 			sound(root, traits.howl(), 2)
 		end
 		api.camera(player, { FieldOfView = 90, Shake = 1.5 })
@@ -1683,7 +1690,7 @@ local function headBurst(model, head)
 	end
 end
 
-shared.MonsterFx = { headBurst = headBurst, bleed = bleed, sound = sound, splat = SPLAT, growl = LOCUST_GROWLS, knock = knock, dust = dust, roar = KINDS.beast.growl } -- нужны live/head.luau и live/beast.luau
+shared.MonsterFx = { headBurst = headBurst, bleed = bleed, sound = sound, splat = SPLAT, growl = LOCUST_GROWLS, knock = knock, dust = dust, roar = KINDS.beast.growl, lunge = lunge, poses = { strikes = STRIKES, gather = GATHER, roar = ROAR_POSE, dash = DASH_POSE } } -- нужны live/head.luau и live/beast.luau
 function poke(player, head)
 	local info, character = state[player], player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")

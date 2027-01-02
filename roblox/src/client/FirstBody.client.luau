@@ -20,6 +20,11 @@ local function eyes(character: Model, root: BasePart, look: Vector3): Vector3?
 	if kind == "beast" then
 		return root.Position + look * 8 + Vector3.new(0, 2, 0) -- у морды гончей
 	end
+	if kind == "harken" then
+		local body = character:FindFirstChild("Harken")
+		local eye = body and body:FindFirstChild("Eye") :: BasePart?
+		return if eye then eye.Position + look * 1.3 else nil
+	end
 	if kind == "spider" then
 		-- Камера сидит на верхней руке, над основанием шипа: шип уходит вперёд из-под неё, в атаке она летит вместе с ним
 		local wrist = character:FindFirstChild("Wrist", true) :: BasePart?

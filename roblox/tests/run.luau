@@ -337,5 +337,35 @@ local function twisted()
 end
 check("кожа паука не скручивается", twisted() < 75)
 
+-- Harken: на любом ходу стоит на земле, не уходит под неё рукой, и поза не зависит от того, куда он повёрнут
+local Harken, Gait = part("src/shared/Harken.luau"), part("src/client/Gait.luau")
+local function strays()
+	local worst, sunk, float = 0, 0, 0
+	for _, pace in { 0, 0.5, 1 } do
+		for step = 0, 15 do
+			local angles = Gait.run(step / 16 * math.pi * 2, pace, 0)
+			if pace == 0 then
+				angles = Gait.idle(step)
+			elseif step % 4 == 3 then -- удар о землю
+				angles.Root, angles.Waist, angles.RightShoulder = { -20, 0, 0 }, { -54, 0, 0 }, { 88, 0, 4 }
+			end
+			local straight = Harken.solve(roblox.CFrame.new(), angles, { 0, 0, 0 }, step)
+			local low = math.min(straight.ToeL.Y, straight.ToeR.Y)
+			sunk, float = math.min(sunk, low, straight.Hand.Y), math.max(float, low)
+			for _, yaw in { 90, 180, 270 } do
+				local base = roblox.CFrame.new(5, 2, -7) * roblox.CFrame.Angles(0, math.rad(yaw), 0)
+				for name, place in Harken.solve(base, angles, { 0, 0, 0 }, step) do
+					local right = base * straight[name]
+					local gap = (place.Position - right.Position).Magnitude + (place.XVector - right.XVector).Magnitude + (place.YVector - right.YVector).Magnitude
+					worst = if gap == gap then math.max(worst, gap) else math.huge
+				end
+			end
+		end
+	end
+	return worst, sunk, float
+end
+local worst, sunk, float = strays()
+check(`Harken одинаков в любую сторону ({worst}) и стоит на земле ({sunk}, {float})`, worst < 0.01 and sunk > -0.1 and float < 0.2)
+
 print(`Пройдено: {passed}, ошибок: {failed}`)
 require("@lune/process").exit(if failed > 0 then 1 else 0)

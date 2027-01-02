@@ -172,12 +172,12 @@ api.eachPlayer(function(player)
 	local lights = {}
 	for index, info in {
 		{ "MonsterToggle", "Вендиго", "wendigo" }, { "LocustToggle", "Locust", "locust" }, { "OrganatorToggle", "Organator", "organator" },
-		{ "HeadToggle", "Голова", "head" }, { "StingerToggle", "Жало", "stinger" }, { "BeastToggle", "Гончая", "beast" }, { "SpiderToggle", "Паук", "spider" }, { "PossessToggle", "Вселиться" },
+		{ "HeadToggle", "Голова", "head" }, { "StingerToggle", "Жало", "stinger" }, { "BeastToggle", "Гончая", "beast" }, { "SpiderToggle", "Паук", "spider" }, { "HarkenToggle", "Harken", "harken" }, { "PossessToggle", "Вселиться" },
 	} do
 		local item = button(beasts, info[1], {
 			Text = info[2], TextSize = 13, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34),
 		})
-		cell(item, (index - 1) % 4, 4, (index - 1) // 4)
+		cell(item, (index - 1) % 5, 5, (index - 1) // 5)
 		round(item, 9)
 		lights[item] = info[3] or ""
 	end

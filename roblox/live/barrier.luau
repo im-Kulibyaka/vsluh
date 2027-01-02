@@ -128,11 +128,11 @@ end
 local BREAK = {
 	wendigo = { ram = 30, wide = 6, reach = 17 }, locust = { ram = 30, wide = 5, reach = 17 }, organator = { ram = 28, wide = 6, reach = 20 },
 	head = { ram = 24, wide = 6, reach = 24, around = true }, stinger = { ram = 45, wide = 4, reach = 12 }, beast = { ram = 60, wide = 8, reach = 18, around = true },
-	spider = { ram = 22, wide = 7, reach = 21, around = true }, -- around - бьёт в любую сторону
+	spider = { ram = 22, wide = 7, reach = 21, around = true }, harken = { ram = 32, wide = 8, reach = 28 }, -- around - бьёт в любую сторону
 }
 local ATTACKS = {
 	MonsterAttack = 0.3, MonsterHeavy = 0.5, MonsterGrab = 0.35, MonsterPierce = 0.4, MonsterHead = 0.3, MonsterDash = 0.15, HeadBite = 0.3, HeadFar = 0.3, StingerStab = 0.1, BeastStrike = 0.25, BeastTail = 0.3,
-	SpiderGrab = 0.5, SpiderStab = 0.5, SpiderImpale = 0.5, SpiderBite = 0.44, -- через сколько секунд после кнопки приходится удар
+	HarkenSwipe = 0.55, HarkenPound = 0.92, HarkenDash = 0.15, SpiderGrab = 0.5, SpiderStab = 0.5, SpiderImpale = 0.5, SpiderBite = 0.44, -- через сколько секунд после кнопки приходится удар
 }
 local function monster(player)
 	local character = player.Character

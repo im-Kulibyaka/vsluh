@@ -22,6 +22,16 @@ for o_ in (g,hi): # нормали наружу
     bpy.context.view_layer.objects.active=o_; bpy.ops.object.select_all(action='DESELECT'); o_.select_set(True); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False)
     if o_ is g: bpy.ops.uv.smart_project(angle_limit=1.15,island_margin=.002,area_weight=.3); 
     bpy.ops.object.mode_set(mode='OBJECT')
+if HARD and 'zoom' in globals(): # лицу места на рисунке больше
+    ul=g.data.uv_layers.active.data; big=zoom(H); o_=0
+    for (v,f,b,k),z in zip(H,big):
+        for p in range(o_,o_+len(f)):
+            for i in g.data.polygons[p].loop_indices: ul[i].uv=ul[i].uv*z
+        o_+=len(f)
+    bpy.context.view_layer.objects.active=g; bpy.ops.object.select_all(action='DESELECT'); g.select_set(True); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=.0015,rotate=True,shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')
+    ul=g.data.uv_layers.active.data; spot=face_uv(len(H[0][0])) # лицо (первое) - ровной сеткой в своей полосе, остальное под ним
+    for p in g.data.polygons:
+        for i,v_ in zip(p.loop_indices,p.vertices): ul[i].uv=spot[v_ if p.index<len(H[0][1])-SIDE else v_%(len(H[0][0])//2)] if p.index<len(H[0][1]) else (ul[i].uv[0],ul[i].uv[1]*.69)
 log('развёртка')
 mh=bpy.data.materials.new('h'); mh.use_nodes=True; nt=mh.node_tree; e=nt.nodes.new('ShaderNodeEmission'); a=nt.nodes.new('ShaderNodeVertexColor'); a.layer_name='c'; ao=nt.nodes.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value=.7; ao.samples=6; mx=nt.nodes.new('ShaderNodeMixRGB'); mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=.65
 nt.links.new(a.outputs[0],mx.inputs[1]); nt.links.new(ao.outputs['AO'],mx.inputs[2]); nt.links.new(mx.outputs[0],e.inputs[0]); nt.links.new(e.outputs[0],nt.nodes['Material Output'].inputs[0]); hi.data.materials.append(mh)
@@ -30,10 +40,17 @@ for k in('color','normal','rough'):
     im=bpy.data.images.new(k,SIZE,SIZE); im.colorspace_settings.name='sRGB' if k=='color' else 'Non-Color'; t=nt.nodes.new('ShaderNodeTexImage'); t.image=im; img[k]=t
 bs=nt.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value=.55
 bpy.ops.object.select_all(action='DESELECT'); hi.select_set(True); g.select_set(True); bpy.context.view_layer.objects.active=g
-sc.render.bake.use_selected_to_active=True; sc.render.bake.cage_extrusion=.12; sc.render.bake.max_ray_distance=.3; sc.render.bake.margin=6
+if HARD: # твёрдое совпадает с образцом: рисуем прямо с него, без лучей - соседи в рисунок не попадают
+    for k_ in 'cr':
+        src=hi.data.color_attributes[k_].data; buf=np.empty(len(src)*4,np.float32); src.foreach_get('color',buf); g.data.color_attributes.new(k_,'FLOAT_COLOR','POINT').data.foreach_set('color',buf)
+    g.data.materials[0]=mh; hi.hide_render=True; bpy.ops.object.select_all(action='DESELECT'); g.select_set(True)
+sc.render.bake.use_selected_to_active=not HARD; sc.render.bake.cage_extrusion=.12; sc.render.bake.max_ray_distance=.3
+sc.render.bake.margin=6
 for k,t,s in(('color','EMIT',6),('normal','NORMAL',3),('rough','EMIT',1)):
     if k=='rough': mh.node_tree.links.new(a.outputs[0],e.inputs[0]); a.layer_name='r'
+    if HARD: t_=mh.node_tree.nodes.new('ShaderNodeTexImage'); t_.image=img[k].image; mh.node_tree.nodes.active=t_
     nt.nodes.active=img[k]; sc.cycles.samples=s; bpy.ops.object.bake(type=t); img[k].image.filepath_raw=S+NAME+'_'+k+'.png'; img[k].image.file_format='PNG'; img[k].image.save(); log('запечено',k)
+if HARD: g.data.materials[0]=ml
 sr=nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(img['rough'].outputs[0],sr.inputs[0]); nt.links.new(sr.outputs[1],bs.inputs['Roughness']); nt.links.new(sr.outputs[2],bs.inputs['Metallic'])
 nm=nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(img['color'].outputs[0],bs.inputs['Base Color']); nt.links.new(img['normal'].outputs[0],nm.inputs['Color']); nt.links.new(nm.outputs[0],bs.inputs['Normal'])
 bpy.data.objects.remove(hi)

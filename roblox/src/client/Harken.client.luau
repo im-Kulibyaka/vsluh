@@ -1,0 +1,112 @@
+--!nonstrict
+-- Монстр «Harken»: анимация на каждом устройстве. Ходит персонаж обычным образом, здесь только кости. Движения те же, что у Organator
+-- (src/client/Module): стойка, шаг и бег из Gait, прыжок из Leap, поверх - позы ударов, их присылает live/harken.luau (атрибут Pose).
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Harken = require(ReplicatedStorage:WaitForChild("Harken")) :: any
+local Gait = require(script.Parent:WaitForChild("Gait")) :: any
+local Leap = require(script.Parent:WaitForChild("Leap")) :: any
+local Strike = require(script.Parent:WaitForChild("Strike")) :: any
+local player = Players.LocalPlayer
+
+local STAND, SIZE = Harken.STAND, Harken.SIZE
+local FAST = 50 -- скорость полного бега
+local rigs = {}
+local solid = RaycastParams.new()
+solid.FilterType, solid.IgnoreWater, solid.RespectCanCollide = Enum.RaycastFilterType.Exclude, true, true
+local scanned = 0
+local function scan()
+	if os.clock() - scanned < 0.3 then
+		return
+	end
+	scanned = os.clock()
+	local people = {}
+	for _, item in workspace:GetChildren() do
+		if item:IsA("Model") and item:FindFirstChildOfClass("Humanoid") then
+			table.insert(people, item)
+		end
+	end
+	solid.FilterDescendantsInstances = people
+end
+local function animate(model, character, root, delta)
+	local rig = rigs[model]
+	if not rig then
+		rig = { skins = {}, leap = Leap.new(), phase = 0, moving = 0, pace = 0, turn = 0, heading = nil, drop = { 0, 0, 0 }, pose = {}, start = 0, seconds = 0.2, style = Enum.EasingStyle.Sine, text = nil }
+		rigs[model] = rig
+	end
+	local soft = 1 - math.exp(-delta * 8)
+	local velocity = root.AssemblyLinearVelocity
+	local speed = Vector2.new(velocity.X, velocity.Z).Magnitude
+	Leap.update(rig.leap, root, STAND, character, delta)
+	rig.moving += (math.clamp(speed / 5, 0, 1) - rig.moving) * soft
+	rig.pace += (math.clamp(speed / FAST, 0, 1) - rig.pace) * soft
+	local _, heading = root.CFrame:ToOrientation()
+	local spin = ((heading - (rig.heading or heading) + math.pi) % (2 * math.pi) - math.pi) / math.max(delta, 1 / 240)
+	rig.heading = heading
+	rig.turn += (math.clamp(spin / 4, -1, 1) - rig.turn) * soft
+	local step = 2 * 9.2 * SIZE * math.sin(math.rad(13 + 25 * rig.pace)) -- длина шага из размаха ног: ступни не скользят
+	rig.phase = (rig.phase + math.pi * speed / step * delta * (1 - rig.leap.air)) % (2 * math.pi)
+
+	local clock = os.clock()
+	local angles = Gait.mix(Gait.idle(clock), Gait.run(rig.phase, rig.pace, rig.turn), rig.moving)
+	angles = Gait.mix(angles, Gait.air(rig.leap.rise, clock), rig.leap.air)
+	Gait.add(angles, Gait.crouch(rig.leap.land * (1 - rig.leap.air)))
+	angles.Mouth, angles.Claw = { 8 + 12 * rig.pace, 0, 0 }, { 0, 0.15 + 0.5 * rig.leap.air, 0 }
+	Strike.read(rig, model)
+	Strike.apply(rig, angles)
+
+	local base = CFrame.new(root.Position) * CFrame.Angles(0, heading, 0) * CFrame.new(0, -STAND, 0)
+	local parts = Harken.solve(base, angles, rig.drop, clock)
+	-- Земля под ногами и кистью своя: склоны. Место берётся из этого кадра, высота - к следующему
+	local near = (workspace.CurrentCamera.CFrame.Position - root.Position).Magnitude < 400
+	for index, name in { "ToeL", "ToeR", "Hand" } do
+		local floor, at = 0, parts[name].Position
+		if near and rig.leap.air < 0.3 then
+			local hit = workspace:Raycast(Vector3.new(at.X, base.Y + 15, at.Z), Vector3.new(0, -24, 0), solid)
+			floor = if hit then (hit.Position.Y - base.Y) / SIZE else 0
+		end
+		rig.drop[index] += (floor - rig.drop[index]) * (1 - math.exp(-16 * delta))
+	end
+	local back = root.CFrame:Inverse()
+	for _, title in { "Skin", "Horn" } do
+		local skin = model:FindFirstChild(title)
+		if skin and skin:IsA("BasePart") and not rig.skins[title] then
+			local _, bones, found = Harken.skin(skin)
+			if found > 0 and found == skin:GetAttribute("Bones") then -- кости приходят по сети не разом
+				rig.skins[title] = bones
+			end
+		end
+	end
+	local worst, count = 0, 0
+	for _, bones in rig.skins do
+		count += 1
+		for name, item in bones do
+			item.bone.Transform = item.before * (back * parts[name]) * item.after
+			worst = math.max(worst, (item.bone.TransformedWorldCFrame.Position - parts[name].Position).Magnitude)
+		end
+	end
+	local eye = model:FindFirstChild("Eye") -- откуда смотрит от первого лица: src/client/FirstBody
+	local seat = eye and eye:FindFirstChild("Hold")
+	if seat then
+		seat.C0 = back * parts.Head * CFrame.new(0, 0.7 * SIZE, -0.6 * SIZE)
+	end
+	if character == player.Character then
+		Gait.spider = `harken: сеток {count}, отстаёт {math.round(worst * 100) / 100}, скорость {math.round(speed)}, бег {math.round(rig.pace * 10) / 10}, в воздухе {math.round(rig.leap.air * 10) / 10}, рука вперёд {math.round((angles.RightShoulder or { 0 })[1])}, рот {math.round(angles.Mouth[1])}, макушка {math.round((parts.Head * Vector3.new(0, 1.6 * SIZE, 0)).Y - base.Y)}, ступни {math.round(math.min(parts.ToeL.Y, parts.ToeR.Y) * 10 - base.Y * 10) / 10}`
+	end
+end
+RunService.PreSimulation:Connect(function(delta)
+	for _, other in Players:GetPlayers() do
+		local character = other.Character
+		local model, root = character and character:FindFirstChild("Harken"), character and character:FindFirstChild("HumanoidRootPart")
+		if model and root then
+			scan()
+			animate(model, character, root, delta)
+		end
+	end
+	for model in rigs do
+		if not model:IsDescendantOf(workspace) then
+			rigs[model] = nil
+		end
+	end
+end)
