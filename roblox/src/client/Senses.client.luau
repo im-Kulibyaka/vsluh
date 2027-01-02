@@ -287,6 +287,10 @@ workspace:GetAttributeChangedSignal("LampClear"):Connect(function()
 end)
 local melted: { [ParticleEmitter]: boolean } = {}
 local function lamp(delta: number)
+	if Land.valley() then -- слабый фонарь лога чёрный туман не раздвигает
+		lit = 0
+		return
+	end
 	local look = (workspace.CurrentCamera :: Camera).CFrame.LookVector
 	local mine = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local goal = 0
