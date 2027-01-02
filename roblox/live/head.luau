@@ -436,6 +436,9 @@ api.connect(remote.OnServerEvent, function(player, kind, side, model, name, plac
 	end
 	if kind == "swing" then
 		say(now.needles[side], "rbxasset://sounds/swordslash.wav", 0.7)
+		if shared.Barriers and shared.Barriers.strike then
+			shared.Barriers.strike(player) -- взмах иглой разбивает барьер рядом
+		end
 	elseif kind == "hit" and typeof(model) == "Instance" and model:IsA("Model") and type(name) == "string" and typeof(place) == "CFrame" then
 		pierce(side, model, name, place)
 	elseif kind == "cut" and typeof(model) == "Instance" and model:IsA("Model") and type(name) == "string" then

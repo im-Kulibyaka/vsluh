@@ -1,6 +1,6 @@
 -- «Барьер» у каждого игрока: касание ставит перед собой полупрозрачную светящуюся стену. Сколько их, не ограничено;
 -- все стены игрока исчезают, когда он выходит. Цвет игрок выбирает сам (кружки видны, пока предмет в руках), он запоминается.
--- Меч разбивает за HITS ударов. Монстры пробивают барьер на скорости: «Гончая» (beast.luau) и вендиго на бегу (monster.luau).
+-- Меч разбивает за HITS ударов. Монстры пробивают барьер все: с разбега и любой атакой (BREAK внизу); «Гончая» ещё и сама (beast.luau).
 local api = ...
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -124,7 +124,58 @@ local function cut(root, reach)
 	end
 	return count
 end
-shared.Barriers = { smash = smash, home = home, build = build, cut = cut }
+-- Монстры. ram - с какой скорости пробивает собой, wide - насколько тело большое, reach - докуда достаёт атака от середины тела
+local BREAK = {
+	wendigo = { ram = 30, wide = 6, reach = 17 }, locust = { ram = 30, wide = 5, reach = 17 }, organator = { ram = 28, wide = 6, reach = 20 },
+	head = { ram = 24, wide = 6, reach = 24, around = true }, stinger = { ram = 45, wide = 4, reach = 12 }, beast = { ram = 60, wide = 8, reach = 18, around = true },
+	spider = { ram = 22, wide = 7, reach = 21, around = true }, -- around - бьёт в любую сторону
+}
+local ATTACKS = {
+	MonsterAttack = 0.3, MonsterHeavy = 0.5, MonsterGrab = 0.35, MonsterPierce = 0.4, MonsterHead = 0.3, MonsterDash = 0.15, HeadBite = 0.3, HeadFar = 0.3, StingerStab = 0.1, BeastStrike = 0.25, BeastTail = 0.3,
+	SpiderGrab = 0.5, SpiderStab = 0.5, SpiderImpale = 0.5, SpiderBite = 0.44, -- через сколько секунд после кнопки приходится удар
+}
+local function monster(player)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return player:GetAttribute("IsMonster") and root, BREAK[player:GetAttribute("MonsterKind")] or BREAK.wendigo
+end
+local function toward(panel, from) -- от точки до ближайшего места стены
+	local spot, half = panel.CFrame:PointToObjectSpace(from), panel.Size / 2
+	return panel.CFrame * Vector3.new(math.clamp(spot.X, -half.X, half.X), math.clamp(spot.Y, -half.Y, half.Y), 0) - from
+end
+local function strike(player)
+	local root, info = monster(player)
+	local count = 0
+	for _, model in if root then home:GetChildren() else {} do
+		local gap = model.PrimaryPart and toward(model.PrimaryPart, root.Position)
+		if gap and gap.Magnitude <= info.reach and (info.around or gap.Magnitude < info.wide or gap.Unit:Dot(root.CFrame.LookVector) > 0.3) then
+			smash(model, if gap.Magnitude > 0.5 then gap.Unit else root.CFrame.LookVector, 130)
+			count += 1
+		end
+	end
+	return count
+end
+api.onInput(function(player, kind, value)
+	local wait = kind == "button" and player:GetAttribute("IsMonster") and ATTACKS[value]
+	if wait and #home:GetChildren() > 0 then
+		task.delay(wait, strike, player)
+	end
+end)
+api.connect(game:GetService("RunService").Heartbeat, function()
+	local list = home:GetChildren()
+	for _, player in if #list > 0 then Players:GetPlayers() else {} do
+		local root, info = monster(player)
+		local run = if root then root.AssemblyLinearVelocity else Vector3.zero
+		for _, model in if run.Magnitude >= info.ram then list else {} do
+			local gap = model.PrimaryPart and toward(model.PrimaryPart, root.Position)
+			-- Разбивается чуть раньше касания: иначе тело успеет остановиться о стену, пока весть о ней дойдёт до игрока
+			if gap and gap.Magnitude < info.wide + run.Magnitude * 0.15 and (gap.Magnitude < 1 or gap.Unit:Dot(run.Unit) > 0.5) and smash(model, run.Unit, run.Magnitude) then
+				api.camera(player, { Shake = 0.9 })
+			end
+		end
+	end
+end)
+shared.Barriers = { smash = smash, home = home, build = build, cut = cut, strike = strike }
 
 local floor = RaycastParams.new()
 floor.FilterType, floor.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain, workspace.Baseplate }

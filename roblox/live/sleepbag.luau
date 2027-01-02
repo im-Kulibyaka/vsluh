@@ -224,7 +224,7 @@ api.onStop(function()
 end)
 api.spawn(function() -- готовые модели вместо временных
 	local open, rolled = load(OPEN), load(ROLLED)
-	looks.open = if open then fit(open, 7) else looks.open
+	looks.open = if open then fit(open, 6) else looks.open
 	looks.rolled = if rolled then fit(rolled, 2.2) else looks.rolled
 	workspace:SetAttribute("SleepBagLook", `{open ~= nil} {rolled ~= nil}`)
 	if rolled then
