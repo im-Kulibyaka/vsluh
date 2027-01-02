@@ -1,4 +1,4 @@
--- Монстр «Мглец» из «Мглистого лога»: сгорбленный зверь из мокрой коры на четырёх длинных ногах, голова раскрывается вертикально.
+-- Монстр «Мглец» из «Мглистого лога»: сгорбленный зверь из мокрой коры на четырёх длинных ногах, бледное лицо раскрывается вертикальным швом из зубов.
 -- Здесь только счёт: где каждая кость. Ум и тело - live/valley.luau, движение - src/client/Mglets. Земля - ноль высоты, вперёд -Z, вправо +X.
 local Mglets = {}
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
@@ -9,7 +9,8 @@ local BIND: { [string]: Vector3 }, DIR: { [string]: Vector3 } = {}, {}
 Mglets.BIND, Mglets.DIR = BIND, DIR
 BIND.Pelvis, BIND.Belly, BIND.Chest = V(0, 6.6, 2.5), V(0, 7.1, 1), V(0, 7.9, -0.9)
 BIND.Neck, BIND.Throat, BIND.Head = V(0, 8.2, -2.1), V(0, 7.75, -3.55), V(0, 7.4, -4.9)
-BIND.JawL, BIND.JawR = V(-0.14, 7.4, -5.0), V(0.14, 7.4, -5.0)
+Mglets.EYE = V(0.285, 0.1, -0.97) -- глаз от оси своей половины лица, вбок от середины
+BIND.JawL, BIND.JawR = V(-0.03, 7.4, -5.0), V(0.03, 7.4, -5.0)
 -- Ноги: имя, откуда растёт, место, куда гнётся колено, длины двух костей, где стоит кисть (ступня), место в круге шага, пальцы:
 -- куда смотрит (градусы от «вперёд», плюс - вправо), длины двух косточек. Пальцы длинные, передние как на руке - ими он хватает и лезет
 local WRIST = 0.52 -- кисть приподнята над землёй: стоит на пальцах
@@ -105,7 +106,7 @@ function Mglets.solve(base: CFrame, now: { [string]: any }, clock: number): { [s
 		head = head:Lerp(face(tip, now.bite) * A(0, 0, now.twist), now.biting)
 	end
 	out.Pelvis, out.Belly, out.Chest, out.Neck, out.Throat, out.Head = pelvis, belly, chest, neck, throat, head
-	local open = 0.03 + math.max(breath, 0) * 0.03 + now.mouth * 0.9
+	local open = math.max(breath, 0) * 0.025 + now.mouth * 0.95
 	out.JawL, out.JawR = head * C(BIND.JawL - BIND.Head) * A(now.mouth * 0.12, open, 0), head * C(BIND.JawR - BIND.Head) * A(now.mouth * 0.12, -open, 0)
 	local body = { Chest = chest, Pelvis = pelvis }
 	for index, leg in LEGS do
@@ -135,31 +136,63 @@ end
 
 -- Расправа и удары по кадрам: одинаково считают сервер (урон) и устройства (движение). t - секунд от начала, lift - на сколько земля под
 -- жертвой выше, чем под монстром (без SIZE). Возвращает, что поверх обычной позы: позу, кисти, куда кусает, где жертва:
--- prey = { kind = "lie" (прижата к земле, место в студах от base) или "carry" (в пасти), into 0..1 }
-Mglets.BITES, Mglets.FEED = { 0.85, 1.5, 2.1, 2.8 }, 4.4 -- укусы лежащего; последний убивает
+-- prey = { kind = "lie" (прижата к земле), "hold" (поднята в руках лицом к нему, at - место в осях base) или "carry" (в пасти), into 0..1 }
+Mglets.BITES, Mglets.FEED = { 0.55, 1, 1.6 }, 3.6 -- укусы лежащего; последний убивает
 Mglets.LIE = V(0, 1, -7.4) -- где середина лежащего тела, студы
 Mglets.SHAKES = { 0.3, 0.6, 0.9, 1.2 }
-Mglets.SWIPE = 0.24 -- когда удар лапой достаёт
+Mglets.FACE = { grab = 0.16, scream = 0.95, bite = 1.42, throw = 2.5, last = 3.3 } -- поднял к лицу, смотрит, раскрылся, сомкнулся
+Mglets.RAM, Mglets.KNOCKS = 0.26, { 0.3, 0.62, 0.94 } -- когда удар приходится в дверь
+local HOLD = V(0, 4.9, -5.7) -- где середина поднятой жертвы (без SIZE)
 local function ease(value: number): number
 	value = math.clamp(value, 0, 1)
 	return value * value * (3 - 2 * value)
 end
+local function grips(at: Vector3, weight: number): { { any } } -- кисти сжимают бока того, кто в точке at
+	local hands = {}
+	for index, side in { -1, 1 } do
+		hands[index] = { C(at + V(0.72 * side, 0.1, 0.25)) * A(0, 0, -side * math.pi / 2) * A(0.1, 0, 0), weight }
+	end
+	return hands
+end
 function Mglets.clip(name: string, t: number, lift: number): { [string]: any }?
-	if name == "maul" then
-		local now: { [string]: any } = { drop = 3 * ease(t / 0.3), pitch = -0.36 * ease(t / 0.3), mouth = 0.45, biting = 0, twist = 0, look = { -0.75, math.sin(t * 3) * 0.25 } }
+	if name == "face" then
+		local cue = Mglets.FACE
+		local raise = ease((t - 0.1) / 0.6)
+		local scream = ease((t - cue.scream) / 0.1)
+		local lunge = ease((t - cue.bite + 0.14) / 0.14)
+		local tear = ease((t - cue.bite) / 0.1) * (1 - ease((t - cue.throw) / 0.15))
+		local swing = math.sin((t - cue.bite) * 15) * tear
+		local at = HOLD + V(swing * 0.55, (2.5 + lift - HOLD.Y) * (1 - raise) + math.abs(swing) * 0.15, 0)
+		local head = at + V(0, 1.2, 0)
+		local away = (V(0, 8.6, -1.4) - head).Unit
+		local gone = ease((t - cue.throw) / 0.12)
+		local now: { [string]: any } = {
+			drop = 1.1, pitch = -0.02, rear = 0.34 + 0.12 * scream, roll = swing * 0.1,
+			mouth = if t < cue.scream then 0.05 * math.max(math.sin(t * 40), 0) * ease((t - 0.6) / 0.2) elseif t < cue.bite then scream else 1 - 0.72 * ease((t - cue.bite) / 0.07) + gone * 0.5,
+			biting = ease((t - 0.08) / 0.3) * (1 - gone), bite = head + away * (1.5 - 0.35 * scream) * (1 - lunge),
+			-- сперва медленно наклоняет голову, разглядывая; крича, трясёт ею
+			twist = if t < cue.scream then 0.95 * ease((t - 0.2) / 0.7) elseif t < cue.bite then 0.95 * (1 - scream) + math.sin(t * 61) * 0.16 else math.sin((t - cue.bite) * 30) * 0.4 * tear,
+			look = { -0.5 + 1.2 * gone, swing * 0.8 },
+			feet = grips(at, ease(t / cue.grab) * (1 - ease((t - cue.throw - 0.25) / 0.3))), grip = 0.75 - gone,
+		}
+		now.prey = { kind = "hold", into = ease(t / cue.grab), at = at, roll = swing * 0.5 }
+		return now
+	elseif name == "maul" then
+		local now: { [string]: any } = { drop = 3 * ease(t / 0.25), pitch = -0.36 * ease(t / 0.25), mouth = 0.45, biting = 0, twist = 0, look = { -0.75, math.sin(t * 3) * 0.25 } }
 		now.bite = V(0, 1.1 + lift, -7.1)
+		local final = Mglets.BITES[#Mglets.BITES]
 		for index, at in Mglets.BITES do
 			local last = index == #Mglets.BITES
-			local hold = if last then 0.55 else 0.2
-			local pulse = ease((t - at + 0.16) / 0.16) * (1 - ease((t - at - hold) / 0.24))
+			local hold = if last then 0.55 else 0.14
+			local pulse = ease((t - at + 0.16) / 0.16) * (1 - ease((t - at - hold) / 0.2))
 			now.biting = math.max(now.biting, pulse)
-			if t > at - 0.5 and t < at + hold + 0.24 then
+			if t > at - 0.36 and t < at + hold + 0.2 then
 				now.bite = V(if last then 0 elseif index % 2 == 0 then 0.35 else -0.35, 1.25 + lift, if last then -7.3 else -6.4)
 				now.mouth = if t < at then 1 else 0.18
 				now.twist = if t > at and t < at + hold + 0.1 then math.sin((t - at) * 34) * 0.42 else 0 -- рвёт из стороны в сторону
 			end
 		end
-		local roar = ease((t - 3.5) / 0.3)
+		local roar = ease((t - final - 0.9) / 0.3)
 		if roar > 0 then -- поднимает окровавленную морду
 			now.drop, now.pitch, now.mouth, now.look = 3 - 1.6 * roar, -0.36 + 0.5 * roar, 0.18 + 0.82 * roar, { -0.75 + 1.7 * roar, 0 }
 		end
@@ -175,19 +208,30 @@ function Mglets.clip(name: string, t: number, lift: number): { [string]: any }?
 	elseif name == "shake" then
 		local force = ease(t / 0.15) * (1 - ease((t - 1.3) / 0.25))
 		return { drop = 1, pitch = 0.12, mouth = 0.3, twist = math.sin(t * 21) * 0.55 * force, look = { 0.3, math.sin(t * 10.5) * 1.25 * force }, prey = { kind = "carry", into = 1 } }
-	elseif name:find("^swipe") then -- лапа взлетает и бьёт наискось
-		local index = if name == "swipeL" then 1 else 2
-		local side = if index == 1 then -1 else 1
-		local high, low = C(2.9 * side, 9, -4.2) * A(0.9, 0, -0.5 * side), C(-1.7 * side, 2.6 + lift, -6.3) * A(-0.7, 0.5 * side, 0.5 * side)
-		local part = ease((t - 0.12) / 0.16)
-		local weight = ease(t / 0.12) * (1 - ease((t - 0.42) / 0.22))
-		return { drop = 0.3 + part, pitch = 0.22 - 0.4 * part, roll = 0.14 * side * (1 - part * 2), mouth = 1, twist = 0.25 * side, feet = { [index] = { high:Lerp(low, part), weight } }, curl = -0.45 }
+	elseif name == "ram" then -- обеими руками в дверь, за ними всё тело
+		local up, hit = ease(t / 0.16), ease((t - 0.16) / 0.1)
+		local weight = up * (1 - ease((t - 0.5) / 0.22))
+		local hands = {}
+		for index, side in { -1, 1 } do
+			hands[index] = { (C(1.5 * side, 8.4, -2.9) * A(0.7, 0, 0)):Lerp(C(0.9 * side, 4.7, -5.1) * A(math.pi / 2 - 0.25, 0, 0), hit), weight }
+		end
+		return { drop = 1.6, rear = 0.5 * weight * (1 - hit * 0.55), pitch = -0.1 * hit, mouth = 0.5 * up, twist = 0.2, look = { -0.35, 0 }, feet = hands, curl = -0.1 }
+	elseif name == "knock" then -- костяшкой, почти вежливо
+		local near = 0
+		for _, at in Mglets.KNOCKS do
+			near = math.max(near, 1 - math.abs(t - at) / 0.13)
+		end
+		local weight = ease(t / 0.2) * (1 - ease((t - 1.2) / 0.35))
+		return { drop = 1.8, mouth = 0, twist = 0.9 * ease(t / 0.5), look = { -0.3, 0 }, feet = { [2] = { C(0.5, 4.9, -4.2 - 0.75 * ease(near)) * A(math.pi / 2, 0, 0), weight } }, curl = 0.8 }
 	end
 	return nil
 end
--- Где жертва: lying - место лежащего (в мире), head - голова монстра
+-- Где жертва: lying - место лежащего (в мире), lifted - поднятого в руках, carried - в пасти (head - голова монстра)
 function Mglets.lying(base: CFrame, high: number): CFrame
 	return base * C(Mglets.LIE + V(0, high, 0)) * CFrame.fromMatrix(Vector3.zero, -Vector3.xAxis, -Vector3.zAxis, -Vector3.yAxis)
+end
+function Mglets.lifted(base: CFrame, prey: { [string]: any }): CFrame
+	return base * C(prey.at * Mglets.SIZE) * A(0, math.pi, prey.roll or 0)
 end
 function Mglets.carried(head: CFrame): CFrame -- поперёк туловища между половинами пасти, лицом к монстру
 	local mouth = head * (V(0, -0.1, -1.55) * Mglets.SIZE)

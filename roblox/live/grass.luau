@@ -159,15 +159,12 @@ local function cover(x, z, high, slope)
 	if fields() then
 		return grass -- на полях сплошная трава
 	elseif valley() then
-		local road = Land.road(x, z) + spot * 5
 		if high < Land.WATER + 1.5 + spot * 3 then
 			return mud
-		elseif road < 5 then
-			return if spot > 0.15 then mud else soil
 		elseif slope > 1.3 + spot * 0.5 then
 			return if spot > 0 then Enum.Material.Slate else rock
-		elseif Land.clear(x, z) > 4 and spot > 0.2 then
-			return leaves
+		elseif spot > 0.12 then -- прелая листва и голая земля под деревьями, дорог нет
+			return if spot > 0.34 then soil else leaves
 		end
 		return grass
 	end

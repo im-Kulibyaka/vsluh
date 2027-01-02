@@ -126,6 +126,95 @@ for kind, info in KINDS do
 	end
 	folder.Parent = kit
 end
+-- Деревья «Мглистого лога»: готовые модели с настоящими ветками, список и размеры в Land.WOODS. Какая не загрузилась, ту заменяет сосна набора
+local Land = require(game:GetService("ReplicatedStorage"):WaitForChild("Land"))
+local Insert = game:GetService("InsertService")
+local packs = {}
+local function fetch(id)
+	if packs[id] == nil then
+		local ok, result = pcall(Insert.LoadAsset, Insert, id)
+		packs[id] = ok and result
+		if not ok then
+			warn(`[Живое] дерево {id}: {result}`)
+		end
+	end
+	return packs[id] or nil
+end
+local function grown(info) -- детали дерева: ствол твёрдый, ветви и хвоя нет
+	local model = Instance.new("Model")
+	local trunk
+	if info.mesh then
+		local ok, part = pcall(Insert.CreateMeshPartAsync, Insert, "rbxassetid://" .. info.mesh, Enum.CollisionFidelity.Default, Enum.RenderFidelity.Automatic)
+		if ok then
+			trunk, part.TextureID, part.Material, part.Color, part.Parent = part, "rbxassetid://" .. info.skin, Enum.Material.Wood, Color3.fromRGB(150, 146, 140), model
+		end
+	else
+		local source = fetch(info.pack)
+		for _, item in if source then source:GetDescendants() else {} do
+			local solid = item:IsA("Model") and item:FindFirstChild("Trunk")
+			if item:IsA("Model") and (item.Name == info.name or info.trunk and solid and math.abs(solid.Size.X - info.trunk) < 0.2) then
+				for _, part in item:GetDescendants() do
+					local skin = part:IsA("MeshPart") and part:FindFirstChildOfClass("SurfaceAppearance")
+					if skin then
+						local copy = part:Clone()
+						for _, child in copy:GetChildren() do
+							if not child:IsA("SurfaceAppearance") then
+								child:Destroy()
+							end
+						end
+						if skin.AlphaMode ~= Enum.AlphaMode.Transparency then
+							trunk = copy
+						end
+						copy.Parent = model
+					end
+				end
+				break
+			end
+		end
+	end
+	if not trunk then
+		model:Destroy()
+		return nil
+	end
+	local low = math.huge
+	for _, part in model:GetChildren() do
+		part.Name = if part == trunk then "Trunk" else "Crown"
+		part.Anchored, part.CanTouch, part.CanCollide, part.CanQuery, part.CastShadow, part.CollisionGroup = true, false, part == trunk, part == trunk, part == trunk, "Trees"
+		local at = part.CFrame
+		low = math.min(low, at.Y - (math.abs(at.RightVector.Y) * part.Size.X + math.abs(at.UpVector.Y) * part.Size.Y + math.abs(at.LookVector.Y) * part.Size.Z) / 2)
+	end
+	local shift = info.shift or Vector2.zero
+	model.WorldPivot = CFrame.new(trunk.Position.X + shift.X, low, trunk.Position.Z + shift.Y)
+	return model
+end
+for kind, list in Land.WOODS or {} do
+	local folder = Instance.new("Folder")
+	folder.Name = kind
+	for index, info in list do
+		local model = grown(info)
+		local scale = info.scale
+		if not model then
+			model, scale = kit.pine:GetChildren()[1]:Clone(), 1
+			for _, part in model:GetChildren() do
+				if part.Name == "Limb" then
+					part:Destroy()
+				end
+			end
+		end
+		model.Name = `{index}`
+		model:ScaleTo(model:GetScale() * scale)
+		model:PivotTo(CFrame.identity)
+		model:SetAttribute("Sink", info.sink or 1.2)
+		model.Parent = folder
+		count += 1
+	end
+	folder.Parent = kit
+end
+for _, item in packs do
+	if item then
+		item:Destroy()
+	end
+end
 pack.Parent:Destroy()
 kit:SetAttribute("Steps", Vector2.new(STEPS[1], STEPS[2]))
 kit:SetAttribute("Reach", REACH)

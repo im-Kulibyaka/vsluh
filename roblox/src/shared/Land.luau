@@ -65,29 +65,12 @@ local function meadow(x: number, z: number, mark: number): number
 	return LEVEL + math.max(wide + hills + bumps, -5) * smooth((math.sqrt(x * x + z * z) - 14) / 120)
 end
 
--- «Мглистый лог»: котловина в горах. Места режима: ровная площадка { x, z, радиус, высота }
+-- «Мглистый лог»: котловина в горах, лес без единой тропы. Ровные площадки { x, z, радиус, высота }
 Land.PLACES = {
-	camp = { 0, 0, 62, 26 }, -- лагерь лесников, здесь появляются
-	station = { -540, -500, 74, 118 }, -- метеостанция на горе
-	lower = { -600, 250, 52, 34 }, -- нижняя станция канатной дороги
-	quarry = { 400, -470, 46, 34 }, -- контора над затопленным карьером
-	tunnel = { 470, 420, 56, 30 }, -- старый тоннель в гряде
+	glade = { 0, 0, 12, 26 }, -- прогалина, начало карты
+	house = { 84, -62, 27, 27 }, -- единственный дом
 }
-Land.PIT = { 560, -560, 150 } -- сам карьер: x, z, радиус
-local ROADS = { { 0, 0, -250, 130 }, { -250, 130, -600, 250 }, { 0, 0, 170, -260 }, { 170, -260, 400, -470 }, { 0, 0, 210, 250 }, { 210, 250, 470, 420 }, { -250, 130, -330, -210 }, { -330, -210, -540, -500 }, { -330, -210, 170, -260 } }
-function Land.road(x: number, z: number): number -- до середины ближайшей тропы
-	local least = math.huge
-	local sway = math.noise(x / 90, z / 90, 3.3) * 22 -- тропы петляют
-	for _, line in ROADS do
-		local dx, dz = line[3] - line[1], line[4] - line[2]
-		local part = math.clamp(((x - line[1]) * dx + (z - line[2]) * dz) / (dx * dx + dz * dz), 0, 1)
-		local bend = sway * math.sin(part * math.pi)
-		local long = math.sqrt(dx * dx + dz * dz)
-		local px, pz = line[1] + dx * part - dz / long * bend, line[2] + dz * part + dx / long * bend
-		least = math.min(least, math.sqrt((x - px) ^ 2 + (z - pz) ^ 2))
-	end
-	return least
-end
+Land.PIT = { 560, -560, 150 } -- затопленный карьер: x, z, радиус
 function Land.clear(x: number, z: number): number -- до края ближайшей площадки, меньше нуля - на ней
 	local least = math.huge
 	for _, spot in Land.PLACES do
@@ -100,7 +83,7 @@ local function hollowed(x: number, z: number): number
 	local bumps = math.noise(x / 46, z / 46, 23.9) * 7
 	local peak = smooth(1 - math.sqrt((x + 540) ^ 2 + (z + 500) ^ 2) / 420) * 92 -- гора метеостанции
 	local ridge = smooth(1 - math.abs((x - 470) * 0.35 + (z - 470) * 0.94 - math.noise(x / 120, 5.1, 2.2) * 30) / 90) * 58 * smooth((x - 180) / 150)
-	local high = 20 + hills * (1 - smooth(peak / 60)) + peak + ridge + bumps * smooth((Land.road(x, z) - 4) / 26)
+	local high = 20 + hills * (1 - smooth(peak / 60)) + peak + ridge + bumps
 	local rim = smooth((math.max(math.abs(x), math.abs(z)) - 730 - math.noise(x / 150, z / 150, 6.6) * 90) / 240)
 	high += rim * (120 + (1 - math.min(math.abs(math.noise(x / 130, z / 130, 8.8)) * 2.4, 1)) * 90)
 	local pit = math.sqrt((x - Land.PIT[1]) ^ 2 + (z - Land.PIT[2]) ^ 2) + math.noise(x / 40, z / 40, 4.4) * 22
@@ -165,28 +148,44 @@ function Land.seat(layer: number, cx: number, cz: number, step: number): (Random
 	local x = (cx + 0.5 + dice:NextNumber(-0.33, 0.33)) * step
 	return dice, x, (cz + 0.5 + dice:NextNumber(-0.33, 0.33)) * step
 end
--- «Мглистый лог»: лес гуще, под ним сплошной подлесок; тропы, площадки и карьер свободны
+-- Большие деревья лога: готовые модели, которые взял себе владелец (заготовки собирает live/woods.luau). Порядок важен: по нему и сервер,
+-- и телефоны одинаково решают, какое дерево где стоит. scale - во сколько раз крупнее, wide - толщина ствола для монстра,
+-- climb - ровный ствол, по которому он лазает, shift - ось ствола в самой модели, sink - посадка в землю
+Land.WOODS = {
+	fir = {
+		{ pack = 130515502281374, name = "Ponderosa 6", scale = 3.2, wide = 2, climb = true },
+		{ pack = 130515502281374, name = "Ponderosa 4", scale = 3.5, wide = 2.9, climb = true, shift = Vector2.new(0.4, 0.1) },
+		{ pack = 130515502281374, name = "Ponderosa 5", scale = 3.7, wide = 2, climb = true },
+		{ pack = 130515502281374, name = "Ponderosa 9", scale = 3.4, wide = 2.7, climb = true },
+		{ pack = 130515502281374, name = "Ponderosa 12", scale = 3.9, wide = 1.8, climb = true, shift = Vector2.new(0.1, -0.2) },
+		{ pack = 130515502281374, name = "Ponderosa 1", scale = 4, wide = 2, climb = true },
+	},
+	oak = { { mesh = 1805940800, skin = 1805428183, scale = 1.15, wide = 3.6, shift = Vector2.new(3, 3.7) }, { mesh = 1805940800, skin = 1805428183, scale = 1.45, wide = 4.4, shift = Vector2.new(3, 3.7) } },
+	dead = { { pack = 15113312104, trunk = 14, scale = 1.7, wide = 3.2 }, { pack = 15113312104, trunk = 16.7, scale = 1.7, wide = 3.6 }, { pack = 15113312104, trunk = 22.3, scale = 1.5, wide = 3.8 }, { pack = 15113312104, trunk = 27.2, scale = 1.3, wide = 4.6 } },
+}
+-- «Мглистый лог»: лес стоит стеной, под ним сплошной подлесок; свободны только прогалина, двор дома и карьер
 function Land.sow(dice: Random, layer: number, x: number, z: number): (string?, number)
-	local road, open, high = Land.road(x, z), Land.clear(x, z), Land.height(x, z)
+	local open, high = Land.clear(x, z), Land.height(x, z)
 	local slope = math.max(math.abs(Land.height(x + 4, z) - high), math.abs(Land.height(x, z + 4) - high)) / 4
 	local thick, kind = Land.forest(x, z)
 	local luck, sort = dice:NextNumber(), dice:NextNumber()
-	if high < Land.WATER + 0.8 or open < 6 then
+	if high < Land.WATER + 0.8 or open < 3 then
 		return nil, high
 	elseif layer == 1 then
-		if road < 20 or open < 16 or slope > 1 then
+		if open < 9 or slope > 1 then
 			return if slope > 1 and luck < 0.35 then "stone" else nil, high
+		elseif luck > 0.6 + thick * 0.4 then
+			return nil, high
 		end
-		return if luck < 0.45 + thick * 0.55 then (if kind + (sort - 0.5) * 0.7 > 0 then "pine" else "leafy") else nil, high
-	elseif road < 9 or slope > 1.3 then
+		local bare = kind + (sort - 0.5) * 0.9 -- где-то бор, где-то мёртвый лес
+		return if bare > -0.02 then "fir" elseif bare > -0.24 then "oak" else "dead", high
+	elseif slope > 1.3 then
 		return nil, high
-	elseif road < 20 then -- вдоль тропы кусты и папоротник стеной
-		return if sort < 0.6 then "bush" elseif sort < 0.9 then "fern" else "flower", high
 	end
-	return if sort < 0.46 then "bush" elseif sort < 0.72 then "fern" elseif sort < 0.82 then "young" elseif sort < 0.89 then "low" elseif sort < 0.95 then "log" elseif sort < 0.98 then "stone" else "flower", high
+	return if sort < 0.5 then "bush" elseif sort < 0.74 then "fern" elseif sort < 0.82 then "young" elseif sort < 0.87 then "low" elseif sort < 0.95 then "log" elseif sort < 0.98 then "stone" else "flower", high
 end
 -- Большие деревья лога списком: монстр за ними прячется и по ним лазает (live/mglets.luau)
-function Land.trees(): { { at: Vector3, wide: number } }
+function Land.trees(): { { at: Vector3, wide: number, climb: boolean } }
 	local list, step = {}, Land.STEPS.X
 	local wide = math.ceil(Land.VALLEY / step)
 	for cx = -wide, wide - 1 do
@@ -194,9 +193,25 @@ function Land.trees(): { { at: Vector3, wide: number } }
 			local dice, x, z = Land.seat(1, cx, cz, step)
 			if math.abs(x) < Land.VALLEY - 30 and math.abs(z) < Land.VALLEY - 30 then
 				local kind, high = Land.sow(dice, 1, x, z)
-				if kind == "pine" or kind == "leafy" then
-					table.insert(list, { at = Vector3.new(x, high, z), wide = if kind == "pine" then 2.4 else 2.1 })
+				local sorts = kind and Land.WOODS[kind]
+				if sorts then
+					local sort = sorts[dice:NextInteger(1, #sorts)] -- тем же броском модель выбирает Woods.client
+					table.insert(list, { at = Vector3.new(x, high, z), wide = sort.wide, climb = sort.climb == true })
 				end
+			end
+		end
+	end
+	return list
+end
+-- Кусты вокруг места: в них он устраивает засады
+function Land.bushes(at: Vector3, far: number): { Vector3 }
+	local list, step = {}, Land.STEPS.Y
+	for cx = (at.X - far) // step, (at.X + far) // step do
+		for cz = (at.Z - far) // step, (at.Z + far) // step do
+			local dice, x, z = Land.seat(2, cx, cz, step)
+			local kind, high = Land.sow(dice, 2, x, z)
+			if kind == "bush" or kind == "low" then
+				table.insert(list, Vector3.new(x, high, z))
 			end
 		end
 	end

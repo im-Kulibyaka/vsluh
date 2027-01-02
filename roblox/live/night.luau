@@ -154,11 +154,16 @@ api.onStop(function()
 		Lighting[name] = value
 	end
 end)
--- Режим «Мглистый лог» ведёт время сам; выбор владельца при этом не переписывается
+-- Режим «Мглистый лог» ведёт время сам; выбор владельца при этом не переписывается и возвращается, когда карту сменили
+local own
 api.connect(workspace:GetAttributeChangedSignal("HourAsk"), function()
 	local part = workspace:GetAttribute("HourAsk")
 	if type(part) == "number" then
+		own = own or goal
 		set(math.clamp(part, 0, 100), 8)
+	elseif own then
+		set(own, 8)
+		own = nil
 	end
 end)
 local ok, last = pcall(store.GetAsync, store, "dayHour")

@@ -35,17 +35,20 @@ for b,a,c in(('Neck',n,t_),('Throat',t_,h)):
     d=unit(c-a); u=unit(UP-d*(UP@d))
     for s in(-1,1): cap(b,a+V(s*.24,0,0)-u*.1,c+V(s*.2,0,0)+u*.04,.075,.07,.06); cap(b,a+V(s*.13,0,0)+u*.24,c+V(s*.1,0,0)+u*.2,.08,.07,.06)
     for q in range(4): e=a+(c-a)*(q+.5)/4; cap(b,e+u*.18,e+u*.4+V(0,0,.08),.085,.035,.05); ell(b,e-u*.24,V(.11,.05,.05),.05) # остистые отростки и кольца гортани
-# --- голова: длинный череп, расколотый сверху донизу; глазницы, скулы, дёсны
-ell('Head',h+V(0,.02,.12),V(.36,.46,.42),.2)
+# --- голова: почти человеческое лицо, расколотое сверху донизу. Закрытое - бледная маска с провалами глаз и швом из зубов
+ell('Head',h+V(0,.16,.1),V(.4,.52,.5),.2); ell('Head',h+V(0,.34,.42),V(.34,.36,.44),.2)
+SOCKET,NOSE=V(.285,.1,-1.0),V(.07,-.17,-1.13)
 for s,b in((-1,'JawL'),(1,'JawR')):
     j=P_(b); q=lambda x,y,z:j+V(s*x,y,z)
-    ell(b,q(.24,.2,-.42),V(.24,.5,.62),.12); cap(b,q(.22,.32,-.4),q(.11,-.02,-2.1),.27,.1,.1); cap(b,q(.2,-.22,-.15),q(.1,-.3,-1.95),.19,.08,.1) # череп, верх морды, низ
-    cap(b,q(.4,.36,-.55),q(.2,.3,-1.25),.1,.06,.06); cap(b,q(.42,.36,-.55),q(.36,.52,-.05),.1,.07,.06) # надбровье
-    cap(b,q(.46,.0,-.35),q(.27,-.05,-1.3),.09,.06,.06); cap(b,q(.4,-.02,-.2),q(.3,-.34,-.1),.1,.1,.08) # скула, желвак
-    for y0,y1 in((.06,-.1),(-.16,-.26)): cap(b,q(.1,y0,-.5),q(.06,y1,-2.0),.07,.05,.04)      # дёсны
-    for k in range(3): cap(b,q(.36-.05*k,.5-.05*k,-.1-.28*k),q(.34-.05*k,.66-.06*k,.05-.28*k),.06,.025,.05)
-    _f.HOLES.append((q(.5,.17,-.82),V(.12,.11,.15))); _f.HOLES.append((q(.24,.1,-1.62),V(.035,.05,.13)))
-_f.HOLES.append((h+V(0,-.02,-1.35),V(.055,1.2,1.42))) # щель между половинами
+    ell(b,q(.2,.34,-.34),V(.3,.46,.56),.14); ell(b,q(.17,.5,-.62),V(.24,.3,.32),.12) # свод черепа, лоб
+    cap(b,q(.46,.24,-.62),q(.1,.25,-1.05),.1,.075,.06); cap(b,q(.47,-.04,-.4),q(.25,-.16,-.98),.095,.085,.06) # надбровье, скула
+    cap(b,q(.07,.16,-1.04),q(.07,-.1,-1.13),.075,.05,.05); cap(b,q(.14,-.2,-.9),q(.08,-.4,-1.02),.13,.1,.07) # переносица, верхняя челюсть
+    cap(b,q(.4,-.1,-.15),q(.34,-.5,-.42),.1,.09,.07); cap(b,q(.34,-.5,-.42),q(.09,-.83,-.9),.09,.1,.06); ell(b,q(.1,-.82,-.88),V(.12,.12,.13),.05) # угол и край нижней челюсти, подбородок
+    for x in(.3,.2): cap(b,q(x+.08,-.1,-.62),q(x,-.58,-.72),.035,.03,.05) # жилы в провале щеки
+    cap(b,q(.05,.42,-1.0),q(.05,-.8,-.98),.055,.055,.05) # рваный край разреза
+    _f.HOLES.append((j+SOCKET*V(s,1,1),V(.135,.125,.2))); _f.HOLES.append((j+NOSE*V(s,1,1),V(.04,.1,.13))); _f.HOLES.append((q(.34,-.33,-.78),V(.09,.13,.1)))
+_f.HOLES.append((h+V(0,-.1,-.85),V(.042,1.15,.98))) # щель между половинами
+_f.HOLES.append((V(-.34,7.15,.9),V(.13,.2,.36))) # рваная рана на боку
 # --- конечности: кость, обтянутая кожей, сухие мышцы, сухожилия, узлы суставов
 def limb(g):
     f=1. if g[0]=='F' else .92; s=SIDE[g]; a,k,t=P_('Thigh'+g),P_('Shin'+g),P_('Foot'+g); out=unit(k-(a+t)/2)
@@ -97,12 +100,16 @@ def paint(v,W,fib,crack):
     for g in LEGS:
         for b,r in(('Shin'+g,.38),('Foot'+g,.3),('Thigh'+g,.5)): j=np.maximum(j,np.exp(-(np.linalg.norm(v-P_(b),axis=1)/r)**2))
     c=mix(c,C(104,58,50),j*.5*(.5+.5*m)) # суставы стёрты докрасна
-    hd=grp(W,['JawL','JawR','Head']); c=mix(c,C(164,154,134),hd*(.35+.35*n)*(1-crack)) # череп светлее
-    eye=np.zeros(len(v)); jaw=grp(W,['JawL','JawR'])
-    for s,b in((-1,'JawL'),(1,'JawR')): eye=np.maximum(eye,np.exp(-(np.linalg.norm((v-P_(b)-V(s*.44,.17,-.82))/V(.17,.17,.2),axis=1))**4)); eye=np.maximum(eye,np.exp(-(np.linalg.norm((v-P_(b)-V(s*.22,.1,-1.62))/V(.08,.08,.16),axis=1))**4))
-    c=mix(c,C(10,8,8),eye*.95)
-    inner=jaw*np.exp(-(np.abs(v[:,0])/.1)**4)*(v[:,2]<-4.95); st=np.sin(v[:,1]*31+v[:,2]*17+noise(v*4,95)*4)*.5+.5; flesh=mix(np.tile(C(92,14,16),(len(v),1)),C(150,52,48),st*.7); c=c*(1-inner[:,None])+flesh*inner[:,None] # мокрое мясо внутри
-    low=grp(W,[b for b in HANDS if b[4]=='F']); gore=np.clip(fbm(v*1.9,78)*2.2+.35,0,1); blood=np.maximum(jaw*np.clip((-5.7-v[:,2])/.9,0,1)*gore,np.clip(low+np.clip((2.2-v[:,1])/2,0,1)*(v[:,2]<.4)*.5,0,1)*gore*.85); c=mix(c,C(64,6,8),blood*.85) # старая кровь на морде и руках
+    hd=grp(W,['JawL','JawR','Head']); c=mix(c,C(186,178,164),hd*(.5+.35*n)*(1-crack*.6)) # лицо бледнее тела
+    eye=np.zeros(len(v)); jaw=grp(W,['JawL','JawR']); red=np.zeros(len(v))
+    for s,b in((-1,'JawL'),(1,'JawR')):
+        q=P_(b)
+        for w,r in((SOCKET,V(.16,.15,.24)),(NOSE,V(.06,.12,.16))): eye=np.maximum(eye,np.exp(-(np.linalg.norm((v-q-w*V(s,1,1))/r,axis=1))**4))
+        red=np.maximum(red,np.exp(-(np.linalg.norm((v-q-SOCKET*V(s,1,1))/V(.27,.24,.3),axis=1))**4))
+    c=mix(c,C(104,48,44),red*hd*.55); tear=hd*np.exp(-((np.abs(v[:,0])-.3-.03*np.sin(v[:,1]*9))/.05)**2)*(v[:,1]<7.5)*(v[:,2]<-5.5)*np.clip((v[:,1]-6.5)/.9,0,1); c=mix(c,C(34,10,12),tear*.8) # воспалённые веки, тёмные потёки из глаз
+    c=mix(c,C(8,6,6),eye*.97)
+    inner=jaw*np.exp(-(np.abs(v[:,0])/.085)**4)*(v[:,2]<-4.95); wound=np.exp(-(np.linalg.norm((v-V(-.34,7.15,.9))/V(.24,.3,.48),axis=1))**4); inner=np.maximum(inner,wound); st=np.sin(v[:,1]*31+v[:,2]*17+noise(v*4,95)*4)*.5+.5; flesh=mix(np.tile(C(92,14,16),(len(v),1)),C(150,52,48),st*.7); c=c*(1-inner[:,None])+flesh*inner[:,None] # мокрое мясо внутри
+    low=grp(W,[b for b in HANDS if b[4]=='F']); gore=np.clip(fbm(v*1.9,78)*2.2+.35,0,1); seam=jaw*np.exp(-(np.abs(v[:,0])/.2)**2)*(v[:,2]<-5.3)*np.clip((7.75-v[:,1])/.8,0,1); blood=np.maximum(np.maximum(seam*(.45+.55*gore),wound*.5),np.clip(low+np.clip((2.2-v[:,1])/2,0,1)*(v[:,2]<.4)*.5,0,1)*gore*.9); c=mix(c,C(64,6,8),blood*.9) # старая кровь на пасти и руках
     mud=np.clip((1.9-v[:,1])/1.9,0,1)*(v[:,2]>.4); c=mix(c,C(30,24,19),mud*.75)
     paint.wet=np.clip(.25+inner*.7+blood*.6+mud*.3+np.clip(fib,0,1)*.1+eye*.4-back*.15,0,1); return np.clip(c,0,1)
 # --- твёрдое: зубы, когти, обломанные сучья, мох прядями
@@ -111,11 +118,14 @@ def spike(a,d,n,L,r,b,k=1,sides=7,seg=10,bend=.15):
 def hard():
     rg=np.random.default_rng(11); out=[]
     for s,b in((-1,'JawL'),(1,'JawR')):
-        j=P_(b); q=lambda x,y,z:j+V(s*x,y,z)
-        for y0,y1,kk,lo in((.06,-.1,17,.2),(-.16,-.26,15,.17),(.3,.06,9,.13)): # три ряда тонких кривых зубов навстречу другой половине
-            for i in range(kk): t=(i+.5)/kk; L=(lo+.16*rg.random()+(.16 if i in(kk-2,kk-3) else 0)); out.append(spike(q(.1-.04*t,y0+(y1-y0)*t+rg.uniform(-.03,.03),-.45-1.6*t),unit(V(-s,rg.uniform(-.35,.35),rg.uniform(-.1,.45))),V(0,0,1),L,.026+.05*L,b,1,6,7,.35))
-        for i in range(3): out.append(spike(q(.05,-.02-.11*i,-2.06+.02*i),unit(V(-s*.25,-.35+.3*i,-1)),V(-s,0,.3),.3-.05*i,.045,b,1,6,7,.5)) # клыки на конце
-        for i in range(5): out.append(spike(q(.36-.03*i,.6-.03*i,.12-.24*i),unit(V(s*.35,.7,.75)),V(0,.2,1),.34+.3*rg.random(),.035,b,2,5,6,.3)) # щетина сучков на затылке
+        j=P_(b); q=lambda x,y,z:j+V(s*x,y,z); arc=lambda t:(.36-1.16*t,-1.03-.09*np.sin(t*3.)+.1*t*t) # край разреза: высота и глубина
+        for row,(kk,deep,lo) in enumerate(((19,0,.13),(13,.2,.18),(9,.42,.2))): # зубы сходятся, как застёжка; в глубине ещё два ряда
+            for i in range(kk):
+                t=(i+(.5 if s>0 else .0)+.1)/kk; y,z=arc(t); L=lo+.1*rg.random()+(.09 if row==0 and i in(9,13) else 0)
+                out.append(spike(q(.075+.03*row,y+rg.uniform(-.012,.012),z+deep+.03),unit(V(-s,rg.uniform(-.2,.12),rg.uniform(-.22,.12))),V(0,-.5,1),L,.02+.06*L,b,1,6,7,.3))
+    for i in range(44): # мокрые космы с темени и затылка
+        an=rg.uniform(-2.3,2.3); r0=rg.uniform(.15,.95); p=h+V(.37*np.sin(an)*r0,.72-.3*r0**2,.18+.42*np.cos(an)*r0); side_=1 if p[0]>0 else -1; L=rg.uniform(.9,2.1); T=np.linspace(0,1,8); w=rg.uniform(0,6)
+        out.append((*cone([p+V(side_*.3*min(t*3,1)+.07*np.sin(t*5+w),-t*t*L*1.05-.08*t,.16*t+.07*np.cos(t*4+w)) for t in T],.026*(1-T*.8)+.003,4,0,.4),'Head',6))
     def twig(a,d,L,r,b,depth=1):
         T=np.linspace(0,1,10); w=V(*rg.uniform(-.4,.4,3)); way=[a+d*t*L+w*np.sin(t*3)*L*.2+V(0,-.28,.3)*t*t*L for t in T]; out.append((*cone(way,r*(1-.8*T)*(1+.12*np.sin(T*19))+.004,7,.09),b,2))
         if depth:
@@ -128,11 +138,12 @@ def hard():
         rows=[('Thigh'+g,P_('Thigh'+g),k,5),('Shin'+g,k,P_('Foot'+g),7)]
         for b,a,c,cnt in rows: # пряди мха и лоскуты свисают вниз
             for q in range(cnt): y=rg.uniform(.2,.85); p=a*(1-y)+c*y+V(rg.uniform(-.1,.1),-.1,rg.uniform(-.1,.1)); L=rg.uniform(.25,.75); T=np.linspace(0,1,5); out.append((*cone([p+V(.06*np.sin(t*4+q),-t*L,.05*np.cos(t*5+q)) for t in T],.028*(1-T*.85)+.003,4,0,.35),b,6))
+    for q in range(30): z=rg.uniform(-1.5,2.4); b='Chest' if z<.2 else 'Belly' if z<1.7 else 'Pelvis'; p=V(rg.uniform(-.16,.16),9.1-.42*(z+1.5)**1.1,z); e=rg.choice([-1,1]); L=rg.uniform(.7,1.7); T=np.linspace(0,1,7); out.append((*cone([p+V(e*(.5*min(t*2.5,1)*(.8+.3*np.sin(q)))+.05*np.sin(t*5+q),-t*t*L,.12*t) for t in T],.026*(1-T*.8)+.003,4,0,.4),b,6)) # грива вдоль хребта
     for q in range(16): z=rg.uniform(-1.6,2.3); b='Chest' if z<.2 else 'Belly' if z<1.7 else 'Pelvis'; s=rg.choice([-1,1]); p=V(s*rg.uniform(.2,.6),7.0-.1*z,z); L=rg.uniform(.4,1.2); T=np.linspace(0,1,6); out.append((*cone([p+V(.08*np.sin(t*4+q),-t*L,.06*np.cos(t*5+q)) for t in T],.035*(1-T*.85)+.003,4,0,.35),b,6))
     return out
 def paint_hard(v,b,kind):
     t=np.arange(len(v))/max(len(v)-1,1); n=fbm(v*4.,71)*.5+.5
-    if kind==6: return mix(np.tile(C(22,24,17),(len(v),1)),C(56,60,40),n)
+    if kind==6: return mix(np.tile(C(12,12,11),(len(v),1)),C(40,38,32),n*.8)
     if kind==1: c=mix(np.tile(C(96,38,30),(len(v),1)),C(206,194,158),np.clip(t*3-.35,0,1)); return mix(c,C(120,70,46),n*.35)
     if kind==3: c=mix(np.tile(C(52,40,34),(len(v),1)),C(22,18,17),np.clip(t*1.6,0,1)); return mix(c,C(70,8,8),np.clip(n*1.5-.5,0,1)*(.7 if 'F' in b[4] else .1))
     return mix(mix(np.tile(C(24,23,21),(len(v),1)),C(60,55,46),n),C(112,104,88),np.clip(t*1.6-.9,0,1)*.6)

@@ -77,12 +77,8 @@ local function stand(at, way) -- на земле, лицом по way; по ск
 	me.face = if me.face.Magnitude > 0.05 then me.face.Unit else way.Unit
 	place(CFrame.lookAlong(Vector3.new(at.X, floor(at.X, at.Z, at.Y), at.Z), me.face))
 end
-local function folk() -- за кем охотится: игроки, а при проверках из чата ещё и куклы (shared.MgletsBait)
-	local list = Players:GetPlayers()
-	for _, item in shared.MgletsBait or {} do
-		table.insert(list, item)
-	end
-	return list
+local function folk() -- за кем охотится: игроки, а при проверках из чата только куклы (shared.MgletsBait)
+	return shared.MgletsBait or Players:GetPlayers()
 end
 local function body(player)
 	local character = player.Character
@@ -619,7 +615,7 @@ function PLANS.tree(root)
 			task.spawn(pcall, shared.SlamFx, goal, 0.5)
 		end
 		act("stand")
-		local hit = ((root.Position - me.at) * FLAT).Magnitude < 10 and math.abs(root.Position.Y - me.at.Y) < 9 and attack(me.prey, 55, 45, 0.55) -- упал сверху: чаще сразу хватает
+		local hit = ((root.Position - me.at) * FLAT).Magnitude < 10 and math.abs(root.Position.Y - me.at.Y) < 9 and attack(me.prey, 55, 45, 0.35) -- упал сверху: чаще сразу хватает
 		if me then
 			finish("tree", hit)
 		end
@@ -661,7 +657,7 @@ function PLANS.back(root, delta)
 	move(root.Position + root.AssemblyLinearVelocity * FLAT * 0.25, if workspace:GetAttribute("MgletsOn") == 2 then RUN * 1.15 else RUN, delta)
 	if ((root.Position - me.at) * FLAT).Magnitude < 9 and math.abs(root.Position.Y - me.at.Y) < 9 then
 		act("stand")
-		local hit = attack(me.prey, 45, 55, 0.25)
+		local hit = attack(me.prey, 45, 55, 0.15)
 		if me then
 			finish("back", hit)
 		end

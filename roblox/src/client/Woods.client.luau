@@ -78,16 +78,14 @@ local function plant(layer: number, cell: Vector3)
 	end
 	local source = list[dice:NextInteger(1, #list)] :: Model
 	local model = source:Clone()
-	local lean = if kind == "stone" then 0.25 else 0.03
+	local lean = if kind == "stone" then 0.25 elseif Land.valley() and layer == 1 then 0 else 0.03 -- по стволам лога лазает монстр: сервер считает их прямыми
 	-- Толстый ствол на склоне сажаем глубже, чтобы нижний край не висел
 	local tilt = if layer == 1 and kind ~= "stone" then math.max(math.abs(Land.height(x + 8, z) - Land.height(x - 8, z)), math.abs(Land.height(x, z + 8) - Land.height(x, z - 8))) / 2 else 0
 	model:PivotTo(CFrame.new(x, high - tilt - (source:GetAttribute("Sink") :: any or 0), z)
 		* CFrame.Angles(dice:NextNumber(-lean, lean), dice:NextNumber(0, 2 * math.pi), dice:NextNumber(-lean, lean)))
 	local limbs = {}
 	for _, part in model:GetChildren() do
-		if part.Name == "Limb" and Land.valley() then
-			part:Destroy() -- приделанные ветки владельцу не понравились: в логе деревья без них
-		elseif part.Name == "Limb" then
+		if part.Name == "Limb" then
 			table.insert(limbs, part :: BasePart)
 		end
 	end
