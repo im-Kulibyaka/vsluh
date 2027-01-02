@@ -597,7 +597,9 @@ local fear, gore, seized, black = 0, 0, 0, 0
 local mine -- { character, cue, dead - когда умер }
 local zoom
 local lamp = Instance.new("PointLight") -- слабый холодный свет: чтобы лицо было видно
-lamp.Range, lamp.Color, lamp.Shadows, lamp.Brightness = 13, Color3.fromRGB(196, 214, 226), false, 0
+lamp.Range, lamp.Color, lamp.Shadows, lamp.Brightness, lamp.Enabled = 13, Color3.fromRGB(196, 214, 226), false, 0, false
+local stand = Instance.new("Attachment") -- подставка света одна навсегда: с удалённой он пропал бы сам
+lamp.Parent, stand.Parent = stand, workspace.Terrain
 local function unzoom(camera)
 	if zoom then
 		camera.FieldOfView, zoom = zoom, nil
@@ -678,14 +680,7 @@ local function look(camera, delta)
 			end
 			mine.cue = passed
 		end
-		lamp.Parent = mine.stand or nil
-		if not mine.stand then
-			mine.stand = Instance.new("Attachment")
-			mine.stand.Parent = workspace.Terrain
-			lamp.Parent = mine.stand
-			Debris:AddItem(mine.stand, 30)
-		end
-		mine.stand.WorldPosition = from:Lerp(face, 0.35) + Vector3.new(0, 0.9, 0)
+		stand.WorldPosition = from:Lerp(face, 0.35) + Vector3.new(0, 0.9, 0)
 	end
 	mine.view = view
 	view *= CFrame.Angles(math.noise(clock * 6, 1) * wild, math.noise(clock * 6, 9) * wild, math.noise(clock * 4, 17) * wild * 1.8)
