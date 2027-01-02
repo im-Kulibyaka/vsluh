@@ -323,6 +323,12 @@ local function arrive(player, character)
 	task.wait()
 	local stand = humanoid.HipHeight + root.Size.Y / 2
 	local place = Vector3.new(random:NextNumber(-5, 5), FLOOR + stand + 0.2, random:NextNumber(-3, 5))
+	local bed = shared.Bed and shared.Bed(player, stand) -- спальный мешок в бэкрумс: sleepbag.luau
+	if bed then
+		character:PivotTo(bed)
+		setLevel(player, 0)
+		return
+	end
 	if workspace:GetAttribute("Map") then -- поля: просто на траву
 		local x, z = random:NextNumber(-9, 9), random:NextNumber(-9, 9)
 		local rays = RaycastParams.new()
