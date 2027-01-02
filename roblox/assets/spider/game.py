@@ -22,16 +22,13 @@ for o_ in (g,hi): # нормали наружу
     bpy.context.view_layer.objects.active=o_; bpy.ops.object.select_all(action='DESELECT'); o_.select_set(True); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False)
     if o_ is g: bpy.ops.uv.smart_project(angle_limit=1.15,island_margin=.002,area_weight=.3); 
     bpy.ops.object.mode_set(mode='OBJECT')
-if HARD and 'zoom' in globals(): # лицу места на рисунке больше
+if HARD and 'zoom' in globals(): # мелким частям на виду - больше места на рисунке
     ul=g.data.uv_layers.active.data; big=zoom(H); o_=0
     for (v,f,b,k),z in zip(H,big):
         for p in range(o_,o_+len(f)):
             for i in g.data.polygons[p].loop_indices: ul[i].uv=ul[i].uv*z
         o_+=len(f)
     bpy.context.view_layer.objects.active=g; bpy.ops.object.select_all(action='DESELECT'); g.select_set(True); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=.0015,rotate=True,shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')
-    ul=g.data.uv_layers.active.data; spot=face_uv(len(H[0][0])) # лицо (первое) - ровной сеткой в своей полосе, остальное под ним
-    for p in g.data.polygons:
-        for i,v_ in zip(p.loop_indices,p.vertices): ul[i].uv=spot[v_ if p.index<len(H[0][1])-SIDE else v_%(len(H[0][0])//2)] if p.index<len(H[0][1]) else (ul[i].uv[0],ul[i].uv[1]*.69)
 log('развёртка')
 mh=bpy.data.materials.new('h'); mh.use_nodes=True; nt=mh.node_tree; e=nt.nodes.new('ShaderNodeEmission'); a=nt.nodes.new('ShaderNodeVertexColor'); a.layer_name='c'; ao=nt.nodes.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value=.7; ao.samples=6; mx=nt.nodes.new('ShaderNodeMixRGB'); mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=.65
 nt.links.new(a.outputs[0],mx.inputs[1]); nt.links.new(ao.outputs['AO'],mx.inputs[2]); nt.links.new(mx.outputs[0],e.inputs[0]); nt.links.new(e.outputs[0],nt.nodes['Material Output'].inputs[0]); hi.data.materials.append(mh)

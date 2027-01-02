@@ -17,7 +17,7 @@ else:
     for n in('skin','bones'):
         with bpy.data.libraries.load(S+n+'.blend') as (a,b): b.objects=[x for x in a.objects if x.startswith(('Rig','Spider'))]
         for o in b.objects: sc.collection.objects.link(o); rigs+=[o] if o.type=='ARMATURE' else []
-    CAM={'all':((9,9,-26),(0,7.6,-1),42),'front':((0,8,-30),(0,7.7,0),48),'top':((3,13.5,-9),(0,12.6,0),50),'face':((1.5,11.9,-7.5),(0,11.9,-2.4),62),'side':((28,8,-4),(0,7.4,-2),44),'back':((-7,13,10),(0,11.5,0),48),'hand':((6,4.5,-7),(2.7,2.4,-1),48)}
+    CAM={'all':((9,9,-26),(0,7.6,-1),42),'front':((0,8,-30),(0,7.7,0),48),'top':((3,13.5,-9),(0,12.6,0),50),'face':((2.5,15.2,-7.5),(0,14,-1.6),50),'side':((28,8,-4),(0,7.4,-2),44),'back':((-7,13,10),(0,11.5,0),48),'hand':((6,4.5,-7),(2.7,2.4,-1),48)}
     im=[]
     for p in poses:
         pz,c=p.split(':')

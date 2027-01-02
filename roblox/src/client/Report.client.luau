@@ -80,6 +80,6 @@ remote.OnClientEvent:Connect(function()
 		ambient = ambient, said = Gait.said,
 		camera = if camera and camera.CameraSubject then `{camera.CameraSubject:GetFullName()}, своё {character ~= nil and camera.CameraSubject:IsDescendantOf(character)}` else "нет",
 		screen = if camera then `{camera.ViewportSize.X // 1}x{camera.ViewportSize.Y // 1}` else "",
-		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, build = build, seen = seen, slider = slider and slider.Text, list = game:GetService("StarterGui"):GetCoreGuiEnabled(Enum.CoreGuiType.PlayerList), body = body, motion = Gait.info, haze = Gait.fog, deep = Gait.deep, vr = Gait.vr, first = Gait.first, woods = Gait.woods, scare = Gait.scare, climb = Gait.climb, grapple = Gait.grapple, sting = Gait.sting, beast = Gait.beast, spider = Gait.spider, shaders = Gait.shaders, sky = Gait.sky, ghost = Gait.ghost, hook = Gait.hook, rooms = Gait.rooms,
+		fps = math.round(1 / frame), fog = Lighting.FogEnd, buttons = buttons, build = build, seen = seen, slider = slider and slider.Text, list = game:GetService("StarterGui"):GetCoreGuiEnabled(Enum.CoreGuiType.PlayerList), body = body, motion = Gait.info, haze = Gait.fog, deep = Gait.deep, vr = Gait.vr, first = Gait.first, woods = Gait.woods, scare = Gait.scare, climb = Gait.climb, grapple = Gait.grapple, sting = Gait.sting, beast = Gait.beast, spider = Gait.spider, lance = Gait.lance, shaders = Gait.shaders, sky = Gait.sky, ghost = Gait.ghost, hook = Gait.hook, rooms = Gait.rooms,
 	}))
 end)

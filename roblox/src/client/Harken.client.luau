@@ -32,7 +32,7 @@ end
 local function animate(model, character, root, delta)
 	local rig = rigs[model]
 	if not rig then
-		rig = { skins = {}, leap = Leap.new(), phase = 0, moving = 0, pace = 0, turn = 0, heading = nil, drop = { 0, 0, 0 }, pose = {}, start = 0, seconds = 0.2, style = Enum.EasingStyle.Sine, text = nil }
+		rig = { skins = {}, leap = Leap.new(), phase = 0, moving = 0, pace = 0, turn = 0, heading = nil, reach = 0, hold = 0, goal = nil, drop = { 0, 0, 0 }, pose = {}, start = 0, seconds = 0.2, style = Enum.EasingStyle.Sine, text = nil }
 		rigs[model] = rig
 	end
 	local soft = 1 - math.exp(-delta * 8)
@@ -56,7 +56,25 @@ local function animate(model, character, root, delta)
 	Strike.read(rig, model)
 	Strike.apply(rig, angles)
 
+	-- Захват: рука тянется к добыче (Prey), схваченная (HarkenGrip) переходит в ладонь и держится в ней
+	local prey, grip = model:FindFirstChild("Prey"), root:FindFirstChild("HarkenGrip")
+	local body = prey and prey.Value
+	rig.reach = math.clamp(rig.reach + delta / 0.28 * (if body and not grip then 1 else -1), 0, 1)
+	rig.hold = if grip then math.min(rig.hold + delta / 0.3, 1) else 0
+	if grip then
+		rig.from = rig.from or root.CFrame * grip.C0
+	else
+		rig.from = nil
+	end
 	local base = CFrame.new(root.Position) * CFrame.Angles(0, heading, 0) * CFrame.new(0, -STAND, 0)
+	local hold = rig.hold * rig.hold * (3 - 2 * rig.hold)
+	local goal = if grip then rig.from.Position elseif body then body.Position else nil
+	rig.goal = if goal then goal else rig.goal
+	if rig.goal and rig.reach + rig.hold > 0 then
+		local spot = base:PointToObjectSpace(rig.goal)
+		local share = if grip then 1 - hold else rig.reach * rig.reach * (3 - 2 * rig.reach)
+		angles.Reach = { spot.X, spot.Y, spot.Z, share }
+	end
 	local parts = Harken.solve(base, angles, rig.drop, clock)
 	-- Земля под ногами и кистью своя: склоны. Место берётся из этого кадра, высота - к следующему
 	local near = (workspace.CurrentCamera.CFrame.Position - root.Position).Magnitude < 400
@@ -69,6 +87,11 @@ local function animate(model, character, root, delta)
 		rig.drop[index] += (floor - rig.drop[index]) * (1 - math.exp(-16 * delta))
 	end
 	local back = root.CFrame:Inverse()
+	if grip then
+		local shake = if grip:GetAttribute("Squeeze") then 0.16 else 0 -- бьётся в сжатом кулаке
+		local palm = Harken.palm(parts) + Vector3.new(math.noise(clock * 14, 1), math.noise(clock * 14, 5), math.noise(clock * 14, 9)) * shake * 2
+		grip.C0 = back * rig.from:Lerp(CFrame.new(palm) * base.Rotation * CFrame.Angles(0, math.pi, 0), hold)
+	end
 	for _, title in { "Skin", "Horn" } do
 		local skin = model:FindFirstChild(title)
 		if skin and skin:IsA("BasePart") and not rig.skins[title] then
@@ -92,7 +115,7 @@ local function animate(model, character, root, delta)
 		seat.C0 = back * parts.Head * CFrame.new(0, 0.7 * SIZE, -0.6 * SIZE)
 	end
 	if character == player.Character then
-		Gait.spider = `harken: сеток {count}, отстаёт {math.round(worst * 100) / 100}, скорость {math.round(speed)}, бег {math.round(rig.pace * 10) / 10}, в воздухе {math.round(rig.leap.air * 10) / 10}, рука вперёд {math.round((angles.RightShoulder or { 0 })[1])}, рот {math.round(angles.Mouth[1])}, макушка {math.round((parts.Head * Vector3.new(0, 1.6 * SIZE, 0)).Y - base.Y)}, ступни {math.round(math.min(parts.ToeL.Y, parts.ToeR.Y) * 10 - base.Y * 10) / 10}`
+		Gait.spider = `harken: сеток {count}, отстаёт {math.round(worst * 100) / 100}, скорость {math.round(speed)}, бег {math.round(rig.pace * 10) / 10}, в воздухе {math.round(rig.leap.air * 10) / 10}, рука вперёд {math.round((angles.RightShoulder or { 0 })[1])}, рот {math.round(angles.Mouth[1])}, до добычи {if body then math.round((Harken.palm(parts) - body.Position).Magnitude * 10) / 10 else "-"}, макушка {math.round((parts.Head * Vector3.new(0, 1.6 * SIZE, 0)).Y - base.Y)}, ступни {math.round(math.min(parts.ToeL.Y, parts.ToeR.Y) * 10 - base.Y * 10) / 10}`
 	end
 end
 RunService.PreSimulation:Connect(function(delta)

@@ -42,7 +42,8 @@ RunService:BindToRenderStep("Pinned", Enum.RenderPriority.Last.Value, function()
 	share = 1 - (1 - share) ^ 3
 	local back = from.LookVector * Vector3.new(1, 0, 1)
 	back = if back.Magnitude > 0.1 then back.Unit else -Vector3.zAxis
-	local goal = CFrame.lookAt(point - back * 15 + Vector3.new(0, 13, 0), point)
+	local side = player:GetAttribute("PinnedFrom") -- откуда смотреть, если важно видеть сбоку: live/harken.luau
+	local goal = if typeof(side) == "Vector3" then CFrame.lookAt(side, point + Vector3.new(0, 3.5, 0)) else CFrame.lookAt(point - back * 15 + Vector3.new(0, 13, 0), point)
 	camera.CFrame = from:Lerp(goal, share)
 	Gait.vr = `камера жертвы от головы {(camera.CFrame.Position - point).Magnitude // 0.1 / 10}`
 	local character = player.Character

@@ -8,14 +8,13 @@ Harken.STAND = 3 -- высота корня персонажа над землё
 Harken.SIZE = 3 -- во сколько раз крупнее размеров ниже: во весь рост 46 студов, Organator - 31
 local THIGH, SHIN, UPPER, FORE, CLAW = 4.6, 4.6, 5, 5.2, 0.9
 local PELVIS = 8.4
+local PALM = 1.15 -- от запястья до середины ладони
 
 -- Поза сшивания: кости стоят ровно по осям, у каждой только место. DIR - куда кость смотрит
 local BIND: { [string]: Vector3 }, DIR: { [string]: Vector3 } = {}, {}
 Harken.BIND = BIND
 BIND.Pelvis, BIND.Belly, BIND.Chest = V(0, PELVIS, 0), V(0, 9.5, 0.15), V(0, 11.1, -0.1)
 BIND.Neck, BIND.Head, BIND.Jaw = V(0, 12.5, -0.25), V(0, 13.8, -0.5), V(0, 13.95, -0.4)
-BIND.Stub, BIND.Rag = V(-1.05, 11.75, 0), V(-1.35, 10.5, 0)
-DIR.Stub, DIR.Rag = V(-0.3, -1.25, 0).Unit, V(-0.05, -1, 0).Unit
 DIR.Upper, DIR.Fore = V(0.3, -0.94, 0.12).Unit, V(0.1, -0.98, -0.12).Unit
 DIR.Hand = DIR.Fore
 BIND.Shoulder = V(1.05, 11.75, 0)
@@ -70,7 +69,7 @@ for index, name in { "L", "R" } do
 	LEGS[index] = { name = name, role = if index == 1 then "Left" else "Right", hip = BIND["Thigh" .. name] - BIND.Pelvis, thigh = thigh, shin = tilt(thigh, DIR["Shin" .. name], DOWN) }
 end
 -- Где все кости. base - точка на земле под монстром, лицом вперёд; angles - роль -> { x, y, z } в градусах, ещё Mouth { раскрыта }
--- и Claw { сжаты, растопырены }; ground - насколько выше или ниже земля под левой, правой ногой и рукой; clock - время
+-- и Claw { сжаты, растопырены }; Reach { x, y, z, доля } - куда тянется ладонь (студы, от base); ground - насколько выше или ниже земля под левой, правой ногой и рукой; clock - время
 function Harken.solve(base: CFrame, angles: { [string]: { number } }, ground: { number }, clock: number): { [string]: CFrame }
 	local out: { [string]: CFrame } = {}
 	local function turn(role: string, share: number): CFrame
@@ -114,7 +113,19 @@ function Harken.solve(base: CFrame, angles: { [string]: { number } }, ground: { 
 	local elbow = shoulder + upper * DIR.Upper * UPPER
 	local wrist = elbow + fore * DIR.Fore * FORE
 	local aim = fist * DIR.Hand
-	local raise = ground[3] + math.max(0.7 - wrist.Y, 0.2 - (wrist + aim * 2.4).Y)
+	local reach = angles.Reach
+	local share = if reach then reach[4] else 0
+	if share > 0 then -- рука идёт точно к добыче, куда бы ни смотрело тело
+		local goal = V(reach[1], reach[2], reach[3]) / Harken.SIZE
+		local way = (goal - shoulder).Unit
+		local pole = elbow - shoulder:Lerp(wrist, 0.5)
+		elbow, wrist = bend(shoulder, wrist:Lerp(goal - way * PALM, share), UPPER, FORE, if pole.Magnitude > 0.2 then pole else chest.Rotation * V(0.5, 0, 1))
+		upper = tilt(upper, DIR.Upper, (elbow - shoulder).Unit)
+		fore = tilt(fore, DIR.Fore, (wrist - elbow).Unit)
+		fist = tilt(fist, DIR.Hand, aim:Lerp(way, share).Unit)
+		aim = fist * DIR.Hand
+	end
+	local raise = if share > 0.3 then 0 else ground[3] + math.max(0.7 - wrist.Y, 0.2 - (wrist + aim * 2.4).Y)
 	if raise > 0 then
 		local pole = elbow - shoulder:Lerp(wrist, 0.5)
 		elbow, wrist = bend(shoulder, wrist + V(0, raise, 0), UPPER, FORE, if pole.Magnitude > 0.2 then pole else chest.Rotation * V(0.5, 0, 1))
@@ -132,13 +143,14 @@ function Harken.solve(base: CFrame, angles: { [string]: { number } }, ground: { 
 		local near = tilt(fist, DIR["Claw" .. index], a)
 		out["Claw" .. index], out["Talon" .. index] = C(root) * near, C(root + a * CLAW) * tilt(near, DIR["Talon" .. index], b)
 	end
-	-- Обрубок левой руки ходит вместе с плечом, вполсилы
-	out.Stub = chest * C(BIND.Stub - BIND.Chest) * turn("LeftShoulder", 0.55) * A(0, 0, rad(math.sin(clock * 2.7) * 3 - 5))
-	out.Rag = out.Stub * C(BIND.Rag - BIND.Stub) * turn("LeftElbow", 0.35) * A(rad(math.sin(clock * 1.9) * 6), 0, rad(math.sin(clock * 2.7 - 0.9) * 5))
 	for name, place in out do
 		out[name] = base * (C(place.Position * Harken.SIZE) * place.Rotation)
 	end
 	return out
+end
+-- Середина ладони между когтями: здесь держит добычу
+function Harken.palm(parts: { [string]: CFrame }): Vector3
+	return parts.Hand * (DIR.Hand * PALM * Harken.SIZE)
 end
 -- Кожа: bone.Transform = before * место кости относительно корня * after
 function Harken.skin(mesh: BasePart): (CFrame, { [string]: { bone: Bone, before: CFrame, after: CFrame } }, number)

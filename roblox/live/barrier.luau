@@ -132,7 +132,7 @@ local BREAK = {
 }
 local ATTACKS = {
 	MonsterAttack = 0.3, MonsterHeavy = 0.5, MonsterGrab = 0.35, MonsterPierce = 0.4, MonsterHead = 0.3, MonsterDash = 0.15, HeadBite = 0.3, HeadFar = 0.3, StingerStab = 0.1, BeastStrike = 0.25, BeastTail = 0.3,
-	HarkenSwipe = 0.55, HarkenPound = 0.92, HarkenDash = 0.15, SpiderGrab = 0.5, SpiderStab = 0.5, SpiderImpale = 0.5, SpiderBite = 0.44, -- через сколько секунд после кнопки приходится удар
+	HarkenSwipe = 0.55, HarkenPound = 0.92, HarkenDash = 0.15, HarkenGrab = 0.35, HarkenStomp = 0.6, SpiderGrab = 0.5, SpiderStab = 0.5, SpiderImpale = 0.5, SpiderBite = 0.44, -- через сколько секунд после кнопки приходится удар
 }
 local function monster(player)
 	local character = player.Character

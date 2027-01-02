@@ -367,5 +367,28 @@ end
 local worst, sunk, float = strays()
 check(`Harken одинаков в любую сторону ({worst}) и стоит на земле ({sunk}, {float})`, worst < 0.01 and sunk > -0.1 and float < 0.2)
 
+-- Дальняя атака Harken: тело не проваливается и под конец висит на иглых, а те пришли и воткнуты в землю
+local Lance = part("src/shared/Lance.luau")
+local frame = roblox.CFrame.new
+local joints = { { "таз" }, { "грудь", "таз", frame(0, 0.2, 0), frame(0, -0.8, 0), "Waist" }, { "голова", "грудь", frame(0, 0.8, 0), frame(0, -0.6, 0), "Neck" },
+	{ "бедро", "таз", frame(-0.5, -0.2, 0), frame(0, 0.42, 0), "LeftHip" }, { "голень", "бедро", frame(0, -0.4, 0), frame(0, 0.38, 0), "LeftKnee" } }
+local deep, hung = 9, Lance.body(joints, 2.4, Lance.LONG)
+for step = 0, 48 do
+	for _, place in Lance.body(joints, 2.4, step / 10) do
+		deep = math.min(deep, place.Y)
+	end
+end
+local stuck = 0
+for index in Lance.SPEARS do
+	local tip, top = Lance.spear(index, Lance.LONG).Y, Lance.spear(index, 0).Y
+	stuck += if tip < -1 and tip > -9 and top > 50 then 1 else 0
+end
+check(`иглы Harken: тело не под землёй ({deep}), висит ({hung["таз"].Y}), воткнуто {stuck}`, deep > 0.3 and hung["таз"].Y > 1.9 and hung["голень"].Y > 1.5 and stuck == #Lance.SPEARS)
+-- Длинная рука дотягивается ладонью до добычи
+local Gaits = Gait.idle(0)
+Gaits.Root, Gaits.Waist, Gaits.Reach = { -20, 0, 0 }, { -54, 0, 0 }, { 1, 3, -20, 1 }
+local miss = (Harken.palm(Harken.solve(frame(), Gaits, { 0, 0, 0 }, 0)) - roblox.Vector3.new(1, 3, -20)).Magnitude
+check(`рука Harken достаёт до добычи ({miss})`, miss < 0.2)
+
 print(`Пройдено: {passed}, ошибок: {failed}`)
 require("@lune/process").exit(if failed > 0 then 1 else 0)
