@@ -11,7 +11,7 @@
       "StarterPlayerScripts": { "Bridge": { "$path": "src/client" } }
     },
     "ReplicatedFirst": { "NoScreen": { "$path": "src/first/NoScreen.client.luau" } },
-    "ReplicatedStorage": { "Land": { "$path": "src/shared/Land.luau" }, "Mosquito": { "$path": "src/shared/Mosquito.luau" }, "Beast": { "$path": "src/shared/Beast.luau" }, "Rooms": { "$path": "src/shared/Rooms.luau" } },
+    "ReplicatedStorage": { "Land": { "$path": "src/shared/Land.luau" }, "Mosquito": { "$path": "src/shared/Mosquito.luau" }, "Beast": { "$path": "src/shared/Beast.luau" }, "Rooms": { "$path": "src/shared/Rooms.luau" }, "Spider": { "$path": "src/shared/Spider.luau" } },
     "ServerStorage": { "InfiniteYield": { "$path": "src/vendor/InfiniteYield.client.luau" }, "FlyGui": { "$path": "src/vendor/FlyGui.client.luau" }, "Hub": { "$path": "src/hub" } },
     "TextChatService": { "$properties": { "ChatVersion": "TextChatService" } },
     "Workspace": {

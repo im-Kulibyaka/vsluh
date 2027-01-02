@@ -44,6 +44,7 @@ local KINDS = {
 	stinger = { float = true, size = 0.45, speed = 38, jump = 95, health = 100, howl = pick({ 9118851498 }), growl = pick({ 9113976170, 9113977085 }) },
 	-- Зверь на четырёх лапах: тело и урон в live/beast.luau, бег в src/client/Beast
 	beast = { float = true, size = 1, speed = 38, jump = 95, health = 300, howl = pick({ 9113985604 }), growl = pick({ 9113980480 }) },
+	spider = { float = true, size = 1, speed = 14, jump = 32, health = 300, howl = LOCUST_GROWLS, growl = LOCUST_GROWLS }, -- live/spider.luau
 	head = { float = true, speed = 38, jump = 95, health = 300, howl = pick({ 132283738952435 }), growl = LOCUST_GROWLS },
 }
 -- MainModule, 2sweett4me: require(MODULE).MorphMonster(имя, монстр) заменяет персонажа целиком
@@ -51,7 +52,7 @@ local MODULE = 119819780800418
 local MODULE_PROPS = { heart = true, liver = true, lungs = true, brain = true } -- реквизит, виден только в сценах модуля
 local HAIR = "locust_body3" -- карточки волос: рисунок прозрачен, только если сама деталь чуть прозрачна
 -- Кнопка меню -> вид монстра
-local TOGGLES = { MonsterToggle = "wendigo", LocustToggle = "locust", OrganatorToggle = "organator", HeadToggle = "head", StingerToggle = "stinger", BeastToggle = "beast" }
+local TOGGLES = { MonsterToggle = "wendigo", LocustToggle = "locust", OrganatorToggle = "organator", HeadToggle = "head", StingerToggle = "stinger", BeastToggle = "beast", SpiderToggle = "spider" }
 local whisper = pick({ 70525327802740, 126345131543916, 118418749738550, 108563959125577, 90703536163927, 103337369532698, 80809195155515 })
 local THUMP = "rbxassetid://365001429"
 local AMBIENCE = "rbxassetid://109550779401749"

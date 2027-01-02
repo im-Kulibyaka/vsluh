@@ -172,7 +172,7 @@ api.eachPlayer(function(player)
 	local lights = {}
 	for index, info in {
 		{ "MonsterToggle", "Вендиго", "wendigo" }, { "LocustToggle", "Locust", "locust" }, { "OrganatorToggle", "Organator", "organator" },
-		{ "HeadToggle", "Голова", "head" }, { "StingerToggle", "Жало", "stinger" }, { "BeastToggle", "Гончая", "beast" }, { "PossessToggle", "Вселиться" },
+		{ "HeadToggle", "Голова", "head" }, { "StingerToggle", "Жало", "stinger" }, { "BeastToggle", "Гончая", "beast" }, { "SpiderToggle", "Паук", "spider" }, { "PossessToggle", "Вселиться" },
 	} do
 		local item = button(beasts, info[1], {
 			Text = info[2], TextSize = 13, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34),
