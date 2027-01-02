@@ -48,9 +48,16 @@ local hide
 do
 	local bind, got = ReplicatedStorage:FindFirstChild("SpiderBind"), {}
 	for title, id in SKINS do
-		local ok, pack = pcall(function()
-			return game:GetService("InsertService"):LoadAsset(id)
-		end)
+		local ok, pack
+		for attempt = 1, 4 do -- Roblox иногда не отдаёт с первого раза
+			ok, pack = pcall(function()
+				return game:GetService("InsertService"):LoadAsset(id)
+			end)
+			if ok then
+				break
+			end
+			task.wait(attempt)
+		end
 		local mesh = ok and bind and pack:FindFirstChildWhichIsA("MeshPart", true)
 		if mesh then
 			local place, _, count = Spider.skin(mesh, require(bind))

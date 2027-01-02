@@ -186,8 +186,19 @@ local function build(info, source, kit, kitBase, sequences)
 	model.Parent = bodies
 end
 
+local function load(id) -- Roblox иногда не отдаёт с первого раза
+	local ok, result
+	for attempt = 1, 4 do
+		ok, result = pcall(InsertService.LoadAsset, InsertService, id)
+		if ok then
+			break
+		end
+		task.wait(attempt)
+	end
+	return ok, result
+end
 api.spawn(function()
-	local ok, loaded = pcall(InsertService.LoadAsset, InsertService, KIT)
+	local ok, loaded = load(KIT)
 	if not ok then
 		warn("[Тела] набор не загрузился:", loaded)
 		return
@@ -205,7 +216,8 @@ api.spawn(function()
 	end
 	for _, info in BODIES do
 		local done, problem = pcall(function()
-			local model = InsertService:LoadAsset(info.asset)
+			local got, model = load(info.asset)
+			assert(got, model)
 			build(info, model, kit, kitBase, sequences)
 			model:Destroy()
 		end)

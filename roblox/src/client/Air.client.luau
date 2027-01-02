@@ -31,8 +31,8 @@ local mist = cloud("Mist", Vector3.new(70, 2, 70), {
 RunService:BindToRenderStep("Air", Enum.RenderPriority.Camera.Value + 30, function()
 	local camera = workspace.CurrentCamera
 	local here = camera ~= nil and Land.valley()
-	dust.Parent = if here then camera else nil
-	mist.Parent = if here then camera else nil
+	dust.Parent = if here then workspace.Terrain else nil -- не в камере: её могут заменить, и тогда они пропали бы с ней
+	mist.Parent = dust.Parent
 	if here then
 		local at = (camera :: Camera).CFrame
 		dust.CFrame = at * CFrame.new(0, 0, -12)
