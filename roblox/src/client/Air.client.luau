@@ -20,11 +20,12 @@ end
 local function veiled(clear: number): NumberSequence -- появляется и тает плавно
 	return NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, clear), NumberSequenceKeypoint.new(0.7, clear), NumberSequenceKeypoint.new(1, 1) })
 end
-local dust = cloud("Dust", Vector3.new(16, 9, 22), {
+-- Не "Mist": туман с таким именем рассеивает фонарь (Senses)
+local dust = cloud("ValleyDust", Vector3.new(16, 9, 22), {
 	Rate = 16, Lifetime = NumberRange.new(3, 5), Speed = NumberRange.new(0.1, 0.5), SpreadAngle = Vector2.new(180, 180), Size = NumberSequence.new(0.07), Transparency = veiled(0.35),
 	Color = ColorSequence.new(Color3.fromRGB(190, 190, 180)),
 })
-local mist = cloud("Mist", Vector3.new(70, 2, 70), {
+local mist = cloud("ValleyMist", Vector3.new(70, 2, 70), {
 	Rate = 2.2, Lifetime = NumberRange.new(7, 10), Speed = NumberRange.new(0.3, 1.1), SpreadAngle = Vector2.new(180, 20), Size = NumberSequence.new(9, 17), Transparency = veiled(0.93),
 	Color = ColorSequence.new(Color3.fromRGB(150, 156, 160)), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-5, 5),
 })

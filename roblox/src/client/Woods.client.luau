@@ -121,13 +121,18 @@ local function undermined(eye: Vector3)
 end
 
 -- Как далеко рисовать: все детали и только большие деревья. В тумане - с запасом на свет фонаря (Senses)
-local function reach(): (number, number)
+local function reach(eye: Vector3): (number, number)
 	local limit = (kit and kit:GetAttribute("Reach") or Vector2.new(260, 900)) :: any
 	local fog = workspace:GetAttribute("FogNear")
 	if Land.fields() then
 		return -math.huge, -math.huge -- на полях леса нет: он ждёт вне мира
 	end
 	local hidden = math.huge
+	if Land.valley() then -- за чёрным туманом всё равно ничего не видно; 40 - ветви и запас. Камера владельца бывает далеко от тела
+		local camera = workspace.CurrentCamera
+		hidden = math.max(Lighting.FogEnd, 45) + 40 + (if camera then (camera.CFrame.Position - eye).Magnitude else 0)
+		return math.min(limit.X, hidden), math.min(limit.Y, hidden)
+	end
 	local clearing = if type(fog) == "number" then fog + (70 + fog * 1.2) * Land.lamp(workspace:GetAttribute("LampClear")) else 0
 	if clearing > 0 and (workspace:GetAttribute("FogAmount") or 0) :: any >= 1 and Lighting.FogEnd < clearing + 20 then
 		hidden = clearing + 100
@@ -136,7 +141,7 @@ local function reach(): (number, number)
 end
 local function look(eye: Vector3)
 	table.clear(changes)
-	local full, far = reach()
+	local full, far = reach(eye)
 	for key, square in squares do
 		-- до ближнего края квадрата; чуть дальше, чтобы не переключать туда и обратно
 		local dx = math.max(math.abs((key.X + 0.5) * SIDE - eye.X) - SIDE / 2, 0)
