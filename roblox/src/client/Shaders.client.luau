@@ -21,7 +21,8 @@ local function put(source: Instance): Pack
 		local item = origin:Clone()
 		table.insert(pack.items, item)
 		if item:IsA("ScreenGui") then
-			item.Name, item.DisplayOrder, item.IgnoreGuiInset, item.ResetOnSpawn, item.Enabled = "Shader" .. source.Name, -100, true, false, true
+			item.Name, item.DisplayOrder, item.ResetOnSpawn, item.Enabled = "Shader" .. source.Name, -100, false, true
+			item.ScreenInsets = Enum.ScreenInsets.None -- весь экран телефона, вместе с вырезом камеры
 			for _, part in item:GetDescendants() do
 				if part:IsA("GuiObject") then
 					part.Active, part.Interactable = false, false -- касания проходят насквозь

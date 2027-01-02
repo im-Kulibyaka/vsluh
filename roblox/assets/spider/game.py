@@ -5,6 +5,8 @@ from mathutils import Matrix,Vector
 T=view.T
 sc=view.scene(); h=np.load(S+'high.npz'); mid=np.load(S+'mid.npz')
 lo=view.mesh('lo',mid['v'],mid['f']); md=lo.modifiers.new('d','DECIMATE'); md.ratio=BUDGET/len(mid['f']); md.use_symmetry=False
+if 'focus' in globals(): # важным местам - больше граней
+    need=focus(mid['v'],weights(mid['v'],mid['f'],it=3)); vg=lo.vertex_groups.new(name='need'); [vg.add([int(i) for i in np.nonzero((need*20).astype(int)==k)[0]],k/20,'REPLACE') for k in range(21)]; md.vertex_group='need'; md.invert_vertex_group=True; md.vertex_group_factor=FOCUS
 bpy.context.view_layer.objects.active=lo; lo.select_set(True); bpy.ops.object.modifier_apply(modifier='d')
 m=lo.data; n=len(m.vertices); co=np.empty(n*3); m.vertices.foreach_get('co',co); co=co.reshape(-1,3); lv=np.stack([co[:,0],co[:,2],-co[:,1]],1); m.calc_loop_triangles(); lf=np.array([t.vertices[:] for t in m.loop_triangles])
 W=weights(lv,lf,it=3); H=hard(); log('низкая',len(lf))
@@ -16,8 +18,8 @@ for v,f,b,k in H if HARD else []:
 V0=np.concatenate(vs);F0=np.concatenate(fs);W0=np.concatenate(ws)
 # не больше 4 костей на вершину
 ix=np.argsort(-W0,1)[:,4:]; np.put_along_axis(W0,ix,0,1); W0[W0<.01]=0; W0/=W0.sum(1,keepdims=True)
-bpy.data.objects.remove(lo); g=view.mesh('Spider_'+NAME,V0,F0)
-hi=view.mesh('hi',np.concatenate(hvs),np.concatenate(hfs)); ca=hi.data.color_attributes.new('c','FLOAT_COLOR','POINT'); cc=np.concatenate(hcs); rr=cc[:,3]; cc=cc[:,:3]; cb=hi.data.color_attributes.new('r','FLOAT_COLOR','POINT'); cb.data.foreach_set('color',np.c_[np.zeros(len(rr)),rr,np.zeros(len(rr)),np.ones(len(rr))].ravel().astype(np.float32)); cl=np.where(cc<=.04045,cc/12.92,((cc+.055)/1.055)**2.4); ca.data.foreach_set('color',np.c_[cl,np.ones(len(cl))].ravel().astype(np.float32))
+bpy.data.objects.remove(lo); SPREAD='apart' in globals() and not HARD; g=view.mesh('Spider_'+NAME,apart(V0,W0) if SPREAD else V0,F0)
+hi=view.mesh('hi',apart(h['v'],weights(h['v'],h['f'],it=12)) if SPREAD else np.concatenate(hvs),np.concatenate(hfs)); ca=hi.data.color_attributes.new('c','FLOAT_COLOR','POINT'); cc=np.concatenate(hcs); rr=cc[:,3]; cc=cc[:,:3]; cb=hi.data.color_attributes.new('r','FLOAT_COLOR','POINT'); cb.data.foreach_set('color',np.c_[np.zeros(len(rr)),rr,np.zeros(len(rr)),np.ones(len(rr))].ravel().astype(np.float32)); cl=np.where(cc<=.04045,cc/12.92,((cc+.055)/1.055)**2.4); ca.data.foreach_set('color',np.c_[cl,np.ones(len(cl))].ravel().astype(np.float32))
 for o_ in (g,hi): # нормали наружу
     bpy.context.view_layer.objects.active=o_; bpy.ops.object.select_all(action='DESELECT'); o_.select_set(True); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False)
     if o_ is g: bpy.ops.uv.smart_project(angle_limit=1.15,island_margin=.002,area_weight=.3); 
@@ -51,6 +53,7 @@ if HARD: g.data.materials[0]=ml
 sr=nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(img['rough'].outputs[0],sr.inputs[0]); nt.links.new(sr.outputs[1],bs.inputs['Roughness']); nt.links.new(sr.outputs[2],bs.inputs['Metallic'])
 nm=nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(img['color'].outputs[0],bs.inputs['Base Color']); nt.links.new(img['normal'].outputs[0],nm.inputs['Color']); nt.links.new(nm.outputs[0],bs.inputs['Normal'])
 bpy.data.objects.remove(hi)
+if SPREAD: g.data.vertices.foreach_set('co',np.stack(T(V0),-1).ravel().astype(np.float32)); g.data.update()
 # кости: каждая точно на своей палке
 ar=bpy.data.armatures.new('Rig'); ro=bpy.data.objects.new('Rig',ar); sc.collection.objects.link(ro); bpy.context.view_layer.objects.active=ro; bpy.ops.object.mode_set(mode='EDIT')
 cv=np.array([[1,0,0],[0,0,-1],[0,1,0]],float)

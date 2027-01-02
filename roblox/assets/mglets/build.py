@@ -47,6 +47,9 @@ for s,b in((-1,'JawL'),(1,'JawR')):
     for x in(.3,.2): cap(b,q(x+.08,-.1,-.62),q(x,-.58,-.72),.035,.03,.05) # жилы в провале щеки
     cap(b,q(.05,.42,-1.0),q(.05,-.8,-.98),.055,.055,.05) # рваный край разреза
     _f.HOLES.append((j+SOCKET*V(s,1,1),V(.135,.125,.2))); _f.HOLES.append((j+NOSE*V(s,1,1),V(.04,.1,.13))); _f.HOLES.append((q(.34,-.33,-.78),V(.09,.13,.1)))
+    for dp,r_,x_ in((.2,.07,.12),(.42,.085,.15)): # дёсны под внутренними рядами зубов
+        g_=[q(x_,.36-1.16*t,-1.03-.09*np.sin(t*3.)+.1*t*t+dp+.05) for t in np.linspace(.02,1,9)]; [cap(b,c,d,r_,r_,.05) for c,d in zip(g_,g_[1:])]
+    _f.HOLES.append((j+V(0,.14,-.34),V(.19,.38,.33))) # нёбо: половины внутри вогнутые
 _f.HOLES.append((h+V(0,-.1,-.85),V(.042,1.15,.98))) # щель между половинами
 _f.HOLES.append((V(-.34,7.15,.9),V(.13,.2,.36))) # рваная рана на боку
 # --- конечности: кость, обтянутая кожей, сухие мышцы, сухожилия, узлы суставов
@@ -90,7 +93,7 @@ def detail(v,W): # кожа, высохшая до коры: борозды вд
     hands=grp(W,HANDS); rest=1-grp(W,[b for b,_,_ in LINES])-hands; m=noise(v*V(3.2,3.2,1.1),21)*.7+noise(v*V(7,7,2.4),23)*.4; fib+=np.clip(rest,0,1)*(1-np.abs(m)*2.4)
     d+=np.minimum(fib,0)*.034+np.maximum(fib,0)*.018; cr=np.abs(fbm(v*V(2.2,1.7,2.2),33)); crack=np.exp(-(cr/.03)**2)*(1-hands*.7); d-=crack*.035
     sc_=noise(v*V(6,3.5,6),91); scab=np.clip(sc_-.2,0,1); d+=scab*.05*(1-hands); d+=wrinkles(v,W)*.008
-    pore=noise(v*17,51); d-=np.clip(pore-.25,0,1)*.014; d+=noise(v*9,52)*.005; detail.scab=scab; return d,fib,crack
+    pore=noise(v*17,51); d-=np.clip(pore-.25,0,1)*.014; d+=noise(v*9,52)*.005; nb_=grp(W,['JawL','JawR'])*np.exp(-(np.abs(v[:,0])/.2)**4)*(v[:,2]<-4.95); d+=nb_*np.sin((v[:,2]*.8+v[:,1]*.55)*44+noise(v*4,95)*2.5)*.012; detail.scab=scab; return d,fib,crack
 def paint(v,W,fib,crack):
     n=fbm(v*1.1,61)*.5+.5; m=fbm(v*3.1,62)*.5+.5; c=mix(np.tile(C(92,88,80),(len(v),1)),C(128,122,110),n); c=mix(c,C(74,66,62),m*.55) # серая мёртвая кожа
     vein=np.exp(-(np.abs(fbm(v*V(1.7,1.3,1.7),35))/.022)**2); c=mix(c,C(52,44,56),vein*.45)
@@ -104,14 +107,21 @@ def paint(v,W,fib,crack):
     eye=np.zeros(len(v)); jaw=grp(W,['JawL','JawR']); red=np.zeros(len(v))
     for s,b in((-1,'JawL'),(1,'JawR')):
         q=P_(b)
-        for w,r in((SOCKET,V(.16,.15,.24)),(NOSE,V(.06,.12,.16))): eye=np.maximum(eye,np.exp(-(np.linalg.norm((v-q-w*V(s,1,1))/r,axis=1))**4))
+        for w,r in((SOCKET+V(0,0,.05),V(.165,.155,.34)),(NOSE,V(.06,.12,.18))): eye=np.maximum(eye,np.exp(-(np.linalg.norm((v-q-w*V(s,1,1))/r,axis=1))**4))
         red=np.maximum(red,np.exp(-(np.linalg.norm((v-q-SOCKET*V(s,1,1))/V(.27,.24,.3),axis=1))**4))
     c=mix(c,C(104,48,44),red*hd*.55); tear=hd*np.exp(-((np.abs(v[:,0])-.3-.03*np.sin(v[:,1]*9))/.05)**2)*(v[:,1]<7.5)*(v[:,2]<-5.5)*np.clip((v[:,1]-6.5)/.9,0,1); c=mix(c,C(34,10,12),tear*.8) # воспалённые веки, тёмные потёки из глаз
-    c=mix(c,C(8,6,6),eye*.97)
-    inner=jaw*np.exp(-(np.abs(v[:,0])/.085)**4)*(v[:,2]<-4.95); wound=np.exp(-(np.linalg.norm((v-V(-.34,7.15,.9))/V(.24,.3,.48),axis=1))**4); inner=np.maximum(inner,wound); st=np.sin(v[:,1]*31+v[:,2]*17+noise(v*4,95)*4)*.5+.5; flesh=mix(np.tile(C(92,14,16),(len(v),1)),C(150,52,48),st*.7); c=c*(1-inner[:,None])+flesh*inner[:,None] # мокрое мясо внутри
+    c=mix(c,C(5,4,4),eye*.99)
+    hol=np.zeros(len(v))
+    for b in('JawL','JawR'): hol=np.maximum(hol,np.exp(-(np.linalg.norm((v-P_(b)-V(0,.14,-.34))/V(.26,.47,.42),axis=1))**6))
+    hol=np.maximum(hol,np.exp(-(np.linalg.norm((v-h-V(0,-.03,-.2))/V(.3,.5,.5),axis=1))**6))
+    inner=np.maximum(jaw*np.exp(-(np.abs(v[:,0])/.085)**4)*(v[:,2]<-4.95),hol*hd); wound=np.exp(-(np.linalg.norm((v-V(-.34,7.15,.9))/V(.24,.3,.48),axis=1))**4); inner=np.maximum(inner,wound)
+    st=np.sin((v[:,2]*.8+v[:,1]*.55)*44+noise(v*4,95)*2.5)*.5+.5; flesh=mix(np.tile(C(38,13,14),(len(v),1)),C(92,48,44),st*.6); flesh=mix(flesh,C(7,5,6),np.clip(hol*1.15,0,1)**2*.93); c=c*(1-inner[:,None])+flesh*inner[:,None] # внутри темно: складки нёба и чёрный провал
     low=grp(W,[b for b in HANDS if b[4]=='F']); gore=np.clip(fbm(v*1.9,78)*2.2+.35,0,1); seam=jaw*np.exp(-(np.abs(v[:,0])/.2)**2)*(v[:,2]<-5.3)*np.clip((7.75-v[:,1])/.8,0,1); blood=np.maximum(np.maximum(seam*(.45+.55*gore),wound*.5),np.clip(low+np.clip((2.2-v[:,1])/2,0,1)*(v[:,2]<.4)*.5,0,1)*gore*.9); c=mix(c,C(64,6,8),blood*.9) # старая кровь на пасти и руках
     mud=np.clip((1.9-v[:,1])/1.9,0,1)*(v[:,2]>.4); c=mix(c,C(30,24,19),mud*.75)
     paint.wet=np.clip(.25+inner*.7+blood*.6+mud*.3+np.clip(fib,0,1)*.1+eye*.4-back*.15,0,1); return np.clip(c,0,1)
+FOCUS=6.
+def focus(v,W): return np.clip(grp(W,['JawL','JawR','Head'])+grp(W,HANDS)*.35,0,1) # где сетка нужна гуще: лицо видно в упор
+def apart(v,W): o=v.copy(); o[:,0]+=1.3*(W[:,ID['JawR']]-W[:,ID['JawL']]); return o # половины лица врозь, иначе при запекании одна попадает в рисунок другой
 # --- твёрдое: зубы, когти, обломанные сучья, мох прядями
 def spike(a,d,n,L,r,b,k=1,sides=7,seg=10,bend=.15):
     T=np.linspace(0,1,seg); return (*cone([a-d*L*.12+d*t*L+n*(t**2)*L*bend for t in T],r*(1-T**1.5)*(1+.08*np.sin(T*23)*(1-T))+.003,sides,.07,.8),b,k)

@@ -7,7 +7,6 @@ local Land = require(game:GetService("ReplicatedStorage"):WaitForChild("Land"))
 local random = Random.new()
 local M = Enum.Material
 local WOOD, DARKWOOD, ROT, RUST, IRON = Color3.fromRGB(74, 62, 50), Color3.fromRGB(46, 38, 31), Color3.fromRGB(58, 56, 48), Color3.fromRGB(78, 50, 38), Color3.fromRGB(44, 46, 48)
-local SPLAT, DRIP = "rbxassetid://77749439180014", "rbxassetid://86841404795169" -- свои картинки крови (assets/mglets/blood.py)
 local DOOR_BACK = 180 -- через сколько секунд выбитая дверь снова цела
 
 local world -- папка построек
@@ -32,9 +31,29 @@ local function noise(part, id, volume, pitch, far)
 	sound:Play()
 	Debris:AddItem(sound, 7)
 end
-local function stain(part, face, image, clear)
-	local item = Instance.new("Decal")
-	item.Texture, item.Face, item.Transparency, item.Parent = image, face, clear or 0.1, part
+-- Старая кровь: плоские круги внахлёст, по краю мелкие капли. frame - середина пятна, Y смотрит от поверхности; long - вытянуто по Z
+local function stain(frame, wide, long, drops)
+	local function round(x, z, size, lift)
+		local k = random:NextNumber(0.75, 1.2)
+		block(Vector3.new(0.02, size, size), frame * CFrame.new(x, 0.012 + lift * 0.004, z) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(58 * k, 7 * k, 7 * k), M.SmoothPlastic, { Name = "OldBlood", Shape = Enum.PartType.Cylinder, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Reflectance = 0.03 })
+	end
+	for index = 1, 9 do
+		local turn, far = random:NextNumber(0, 6.28), random:NextNumber(0, 0.34)
+		round(math.cos(turn) * far * wide, math.sin(turn) * far * long, wide * random:NextNumber(0.28, 0.55), index)
+	end
+	for _ = 1, drops do
+		local turn, far = random:NextNumber(0, 6.28), random:NextNumber(0.45, 0.85)
+		round(math.cos(turn) * far * wide, math.sin(turn) * far * long, wide * random:NextNumber(0.03, 0.12), 0)
+	end
+end
+local function drip(frame, count, tall) -- потёки по стене: -Z смотрит от стены, вниз по -Y
+	for _ = 1, count do
+		local long, thin = tall * random:NextNumber(0.3, 1), random:NextNumber(0.08, 0.2)
+		local x = random:NextNumber(-1, 1) * count * 0.17
+		local k = random:NextNumber(0.75, 1.2)
+		block(Vector3.new(thin, long, 0.02), frame * CFrame.new(x, -long / 2, -0.02), Color3.fromRGB(58 * k, 7 * k, 7 * k), M.SmoothPlastic, { Name = "OldBlood", CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Reflectance = 0.03 })
+		block(Vector3.new(0.02, thin * 1.5, thin * 1.5), frame * CFrame.new(x, -long, -0.022) * CFrame.Angles(0, math.pi / 2, 0), Color3.fromRGB(58 * k, 7 * k, 7 * k), M.SmoothPlastic, { Name = "OldBlood", Shape = Enum.PartType.Cylinder, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
+	end
 end
 -- Стена вдоль X из досок, с проёмами { середина, ширина, низ, верх }
 local ROW = 1.15
@@ -240,7 +259,7 @@ local function house(at, wide, deep)
 	end
 	-- Крыльцо
 	block(Vector3.new(10, 0.5, 6), at * CFrame.new(0, -0.35, -deep / 2 - 3.2), aged(ROT, 0.1), M.WoodPlanks)
-	block(Vector3.new(8, 0.8, 2), at * CFrame.new(0, -1, -deep / 2 - 7), aged(ROT, 0.1), M.WoodPlanks)
+	block(Vector3.new(8, 0.8, 2), at * CFrame.new(0, -0.82, -deep / 2 - 7), aged(ROT, 0.1), M.WoodPlanks)
 	for _, x in { -4.4, 4.4 } do
 		block(Vector3.new(0.6, 9.4, 0.6), at * CFrame.new(x, 4.4, -deep / 2 - 5.6), DARKWOOD, M.Wood)
 	end
@@ -254,7 +273,7 @@ local function furnish(at, wide, deep) -- дом бросили в спешке,
 	-- Кровать у дальней стены: голый матрас в бурых пятнах
 	put(Vector3.new(5.2, 0.6, 8), x0 - 4, 1.3, z1 - 5, 0, DARKWOOD, M.Wood)
 	local bed = put(Vector3.new(4.8, 0.8, 7.6), x0 - 4, 1.95, z1 - 5, 2, Color3.fromRGB(104, 98, 84), M.Fabric)
-	stain(bed, Enum.NormalId.Top, SPLAT, 0.05)
+	stain(bed.CFrame * CFrame.new(0.3, 0.4, -0.6), 3.6, 4.6, 8)
 	put(Vector3.new(5.2, 3.6, 0.4), x0 - 4, 2, z1 - 1, 0, DARKWOOD, M.WoodPlanks)
 	-- Печь с трубой
 	put(Vector3.new(4, 4.4, 4), -x0 + 3.2, 2.2, z1 - 3.2, 0, Color3.fromRGB(62, 56, 52), M.Brick)
@@ -262,7 +281,7 @@ local function furnish(at, wide, deep) -- дом бросили в спешке,
 	put(Vector3.new(1.5, 20, 1.5), -x0 + 3.2, 14, z1 - 3.2, 0, Color3.fromRGB(56, 50, 47), M.Brick)
 	-- Стол, упавший стул, шкаф
 	local top = put(Vector3.new(6, 0.4, 3.4), -4, 2.9, 0.5, 12, aged(WOOD, 0.1), M.WoodPlanks)
-	stain(top, Enum.NormalId.Top, SPLAT, 0.2)
+	stain(top.CFrame * CFrame.new(1.2, 0.2, 0), 2.2, 1.8, 6)
 	for _, x in { -2.5, 2.5 } do
 		block(Vector3.new(0.4, 2.8, 2.8), top.CFrame * CFrame.new(x, -1.5, 0), DARKWOOD, M.Wood)
 	end
@@ -272,19 +291,17 @@ local function furnish(at, wide, deep) -- дом бросили в спешке,
 	put(Vector3.new(2, 7.2, 0.25), -x0 + 2.9, 3.7, -4.7, 30, aged(WOOD, 0.1), M.WoodPlanks) -- приоткрытая створка
 	put(Vector3.new(9, 0.06, 6), 0, 0.04, -3, 8, Color3.fromRGB(62, 40, 36), M.Fabric)
 	-- Кровь: лужа у кровати и след волоком к двери, брызги и потёки на стене
-	local pool = put(Vector3.new(7, 0.05, 6), x0 - 8, 0.05, z1 - 7, 20, Color3.new(), M.SmoothPlastic)
-	pool.Transparency, pool.CanCollide, pool.CanQuery = 1, false, false
-	stain(pool, Enum.NormalId.Top, SPLAT, 0)
-	for index = 0, 3 do
-		local part = index / 3
-		local trail = put(Vector3.new(2.6, 0.05, 6), (x0 - 8) * (1 - part), 0.07 + index * 0.004, (z1 - 9) * (1 - part) + (-z1 + 2) * part, 30 - 20 * part, Color3.new(), M.SmoothPlastic)
-		trail.Transparency, trail.CanCollide, trail.CanQuery = 1, false, false
-		stain(trail, Enum.NormalId.Top, DRIP, 0.15)
+	stain(at * CFrame.new(x0 - 8, 0.02, z1 - 7), 6.5, 6, 16)
+	for index = 0, 11 do
+		local part = index / 11
+		local x, z = (x0 - 8) * (1 - part) ^ 1.4, (z1 - 9) * (1 - part) + (-z1 + 1.5) * part
+		stain(at * CFrame.new(x, 0.03, z) * CFrame.Angles(0, math.rad(35 - 30 * part), 0), random:NextNumber(1.2, 2), 3.6, 3)
 	end
-	for _, info in { { x0 - 0.45, 5.5, z1 - 6, -90, SPLAT, 8, 5 }, { x0 - 0.46, 6.4, z1 - 11, -90, DRIP, 7, 6 }, { 4, 6.2, z1 - 0.45, 0, DRIP, 8, 6 } } do
-		local sheet = put(Vector3.new(info[6], info[7], 0.05), info[1], info[2], info[3], info[4], Color3.new(), M.SmoothPlastic)
-		sheet.Transparency, sheet.CanCollide, sheet.CanQuery = 1, false, false
-		stain(sheet, Enum.NormalId.Front, info[5], 0.1)
+	-- Стены у кровати и у двери: брызги веером, из них потёки
+	for _, info in { { CFrame.new(x0 - 0.42, 5.6, z1 - 6) * CFrame.Angles(0, math.pi / 2, 0), 4, 7 }, { CFrame.new(5.4, 5.4, -z1 + 0.42) * CFrame.Angles(0, math.pi, 0), 2, 4 }, { CFrame.new(5, 6.4, z1 - 0.42), 3.4, 6 } } do
+		local sheet = at * info[1]
+		stain(sheet * CFrame.Angles(-math.pi / 2, 0, 0), info[2], info[2] * 0.75, 22)
+		drip(sheet * CFrame.new(0, -info[2] * 0.15, 0), info[3], 3.6)
 	end
 	for index = 0, 3 do -- четыре борозды от когтей: на двери снаружи и на стене у кровати
 		block(Vector3.new(0.12, 4.6 - index * 0.4, 0.08), at * CFrame.new(3.4 + index * 0.42, 4.6, -deep / 2 - 0.36) * CFrame.Angles(0, 0, 0.35), Color3.fromRGB(16, 12, 10), M.Wood, { CanCollide = false, CanQuery = false })

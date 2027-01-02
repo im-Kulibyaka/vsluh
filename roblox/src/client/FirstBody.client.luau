@@ -79,7 +79,7 @@ RunService:BindToRenderStep("FirstBody", Enum.RenderPriority.Last.Value + 1, fun
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	-- Камера на другом теле (контроль над игроком) - не вмешиваемся
 	local mine = camera and camera.CameraSubject and character and (camera.CameraSubject :: Instance):IsDescendantOf(character)
-	if not character or not root or not humanoid or not camera or not close or not mine or humanoid.Health <= 0 then
+	if not character or not root or not humanoid or not camera or not close or not mine or humanoid.Health <= 0 or Gait.seized then -- в лапах Мглеца камеру ведёт Mglets.client
 		release()
 		place, Gait.first = nil, nil
 		return

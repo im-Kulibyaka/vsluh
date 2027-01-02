@@ -34,7 +34,7 @@ local out = {
 	bind = {}, dir = {}, idle = pose({}), run = pose({ moving = 1, pace = 1, phase = 0.15, stride = 7, look = { 0.25, 0 } }), sneak = pose({ drop = 2.4, moving = 1, phase = 0.4, stride = 3 }),
 	rear = pose({ rear = 1, mouth = 1, look = { 0.3, 0 } }),
 	maul = pose({ drop = 3, pitch = -0.38, mouth = 0.8, biting = 1, bite = V(0, 1.2, -7), feet = put({ C(-1.1, 1.3, -5.4) * A(-0.2, -0.3, 0), C(1.1, 1.3, -5.4) * A(-0.2, 0.3, 0) }), curl = { 0.7, 0.7, 0, 0 } }),
-	tall = pose({ rear = 1, drop = 0.2, twist = 0.4, look = { -0.55, 0 }, feet = put({ C(-1.45, 3.5, -3) * A(-1.3, 0, 0), C(1.45, 3.5, -3) * A(-1.3, 0, 0) }), curl = { 0.2, 0.2, 0, 0 } }),
+	tall = pose({ rear = 1.5, drop = -0.3, twist = 0.5, look = { 0.3, 0 }, feet = put({ C(-1.9, 2.6, -1.2) * A(-1.45, 0, 0), C(1.9, 2.6, -1.2) * A(-1.45, 0, 0) }), curl = { 0.25, 0.25, 0, 0 } }),
 	bush = pose({ drop = 4.3, pitch = 0.05, look = { 0.1, 0 } }), crawl = pose({ drop = 3.7, moving = 1, phase = 0.3, stride = 3, twist = 0.7 }),
 }
 for name, info in { stare = { "face", 0.9 }, scream = { "face", 1.25 }, bite = { "face", 1.5 }, ram = { "ram", 0.3 }, knock = { "knock", 0.62 } } do

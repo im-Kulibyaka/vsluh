@@ -220,6 +220,20 @@ source.Parent = channel
 channel.Parent = place:GetService("TextChatService")
 
 stored.kept = { boot = { at = 1, code = 'workspace:SetAttribute("Boot", true)' }, broken = { at = 0, code = "error(1" } }
+-- Код, вшитый в версию: новый ставится и сохраняется, более старый уступает сохранённому
+local pack = Instance.new("Folder")
+pack.Name = "LivePack"
+for name, at in { fresh = 50, boot = 0 } do
+	local item = Instance.new("Folder")
+	item.Name = name
+	item:SetAttribute("At", at)
+	for part, code in { `workspace:SetAttribute("{name}", `, '"вшито")' } do
+		local piece = Instance.new("StringValue")
+		piece.Name, piece.Value, piece.Parent = `Part{part}`, code, item
+	end
+	item.Parent = pack
+end
+pack.Parent = place:GetService("ServerStorage")
 local gameFolder = place:GetService("ServerScriptService"):FindFirstChild("Live")
 run(gameFolder:FindFirstChild("Main"))
 task.wait(0.1)
@@ -238,6 +252,7 @@ end
 
 check("чистая карта", world:FindFirstChild("Baseplate") ~= nil and world:FindFirstChild("SpawnLocation") ~= nil and world:FindFirstChild("Map") == nil)
 check("новый сервер получил сохранённое", world:GetAttribute("Boot") == true)
+check("код из версии", world:GetAttribute("fresh") == "вшито" and stored.kept.fresh.at == 50 and world:GetAttribute("boot") == nil and stored.kept.boot.at == 1)
 for _, player in players do
 	check("ничего нет у " .. player.Name, #player.PlayerGui:GetChildren() == 0 and #player.Backpack:GetChildren() == 0 and player:FindFirstChild("leaderstats") == nil and player:GetAttribute("Rank") == nil)
 end
@@ -258,6 +273,8 @@ live({ Data = '{"id":"l1","list":true}' })
 check("список изменений", answer().text:find("two") ~= nil and answer().text:find("fly") ~= nil)
 live({ Data = '{"id":"s2","stop":"two"}' })
 check("отмена сохранённого", answer().text == "Отменено" and stored.kept.two == nil)
+live({ Data = '{"id":"s3","stop":"fresh"}' })
+check("отменённое не вернётся из версии", stored.kept.fresh.code == "" and stored.kept.fresh.at > 50)
 
 check("пример", send("example", example) and vasya.PlayerGui:FindFirstChild("LaunchGui") ~= nil)
 local y = vasya.Character.HumanoidRootPart.Position.Y

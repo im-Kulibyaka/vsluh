@@ -15,6 +15,8 @@ python3 tools/roblox.py keep new.luau      внести и сохранить д
 python3 tools/roblox.py stop new           отменить
 python3 tools/roblox.py list               что работает и кто в игре
 python3 tools/roblox.py publish            новая версия самой игры
+python3 tools/roblox.py publish live/a.luau live/b.luau   то же, и вшить живой код: новые серверы запустят и сохранят его сами
+python3 tools/roblox.py journal            ошибки и показания, которые игра записала сама
 ```
 
 - Каждый сервер отвечает, получилось ли, и присылает список игроков.

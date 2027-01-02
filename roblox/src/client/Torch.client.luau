@@ -62,6 +62,9 @@ RunService:BindToRenderStep("Torch", Enum.RenderPriority.Camera.Value + 8, funct
 		end
 		local aim = CFrame.lookAlong(root.Position + EYES, torch.way)
 		torch.part.CFrame = aim * CFrame.new(0.35, -0.25, -0.9)
+		if other == player then
+			torch.beam.Brightness = POWER * (1 - 0.8 * (Report.dim or 0)) -- рядом с Мглецом лампочка садится (Mglets.client)
+		end
 		-- Сам фонарь в руке поворачивается туда же
 		local hold = tool:FindFirstChild("Steady", true)
 		if hold and hold:IsA("Weld") then
@@ -69,7 +72,7 @@ RunService:BindToRenderStep("Torch", Enum.RenderPriority.Camera.Value + 8, funct
 		end
 	end
 	local mine = torches[player]
-	if mine and os.clock() - sent > 0.12 and look:Dot(last) < 0.9995 then
+	if valley and os.clock() - sent > 0.12 and look:Dot(last) < 0.9995 then -- и без фонаря: Мглец чует, что на него смотрят
 		sent, last = os.clock(), look
 		remote:FireServer("gaze", "", look)
 	end

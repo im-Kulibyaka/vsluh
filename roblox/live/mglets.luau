@@ -1,14 +1,21 @@
--- Ум Мглеца, монстра «Мглистого лога». Он не бежит напролом, а выбирает план: красться за стволами, засада на дереве, бросок со спины,
--- осада дома, отход и заход с другой стороны. Какой план удаётся, тот выбирает чаще. Деревья сервер знает из Land.trees.
--- Тело едет без физики: сервер двигает корень, а src/client/Mglets сглаживает и шевелит кости по атрибутам Act, Aim, Cling.
--- Режим (live/valley.luau) включает его атрибутом workspace.MgletsOn: 0 спит, 1 ночь, 2 Мгла. shared.Homes - дома { at, size, windows, doors }.
+-- Ум Мглеца, монстра «Мглистого лога». Он не охотится по одному плану: каждый раз выбирается сцена, и две подряд не повторяются.
+-- Чаще он только пугает: стоит на границе видимости, выглядывает из-за ствола или угла дома, проносится вдали, кричит, ходит по веткам над
+-- головой, крадётся следом и рвёт обратно в лес, едва на него посмотрят. Чем дольше тихо, тем вероятнее нападение: из куста, с дерева, со
+-- спины без звука, с криком напролом или через выбитую дверь. Схваченный погибает сразу - или его уносят далеко и бросают живым.
+-- Переносится с места на место, только когда его никто не видит, поэтому там, где он выглядывал, остаётся одна темнота.
+-- Тело едет без физики: сервер двигает корень, а src/client/Mglets шевелит кости по атрибутам Act, Aim, Cling, Trunk, Lean, Clip.
+-- Режим (live/valley.luau) включает его атрибутом workspace.MgletsOn: 0 спит, 1 ночь, 2 Мгла. shared.Homes - дом { at, size, windows, doors, door }.
+-- Для проверок из чата: shared.MgletsBait - кукла вместо игроков, shared.MgletsScene - какую сцену играть, shared.MgletsDeath - какую расправу.
 local api = ...
-local Players, ReplicatedStorage, Pathfinding = game:GetService("Players"), game:GetService("ReplicatedStorage"), game:GetService("PathfindingService")
+local Players, ReplicatedStorage = game:GetService("Players"), game:GetService("ReplicatedStorage")
 local Land, Mglets = require(ReplicatedStorage:WaitForChild("Land")), require(ReplicatedStorage:WaitForChild("Mglets"))
-local SKINS = { Skin = 126450750977205, Bones = 102120095616002 }
+local SKINS = { Skin = 78976357401712, Bones = 113642108905832 }
 local FLAT, STAND = Vector3.new(1, 0, 1), Mglets.STAND
-local WALK, SNEAK, RUN, CLIMB = 11, 8, 31, 17
-local PERCH = { 24, 36 } -- на какой высоте сидит на стволе
+local SNEAK, RUN, RUSH, CLIMB = 10, 42, 54, 30
+local VIEW = 108 -- дальше чёрный туман: его не видно
+local EYES = Vector3.new(0, 1.5, 0)
+local PERCH = { 22, 34 } -- на какой высоте сидит на стволе
+local STOP, GONE = "стоп", "добычи нет" -- чем обрывается сцена
 local random = Random.new()
 
 local trees, grid, SIDE = {}, {}, 64
@@ -28,7 +35,7 @@ end
 local solid = RaycastParams.new()
 solid.FilterType, solid.IgnoreWater, solid.RespectCanCollide = Enum.RaycastFilterType.Exclude, true, true
 local function floor(x, z, from) -- пол под местом: земля или настил
-	local hit = workspace:Raycast(Vector3.new(x, from + 7, z), Vector3.new(0, -40, 0), solid)
+	local hit = workspace:Raycast(Vector3.new(x, from + 3.4, z), Vector3.new(0, -40, 0), solid) -- выше колена не шагает: на стену не влезет
 	return if hit then hit.Position.Y else Land.height(x, z)
 end
 -- Видно ли одно место из другого: мешают земля, стены и стволы
@@ -50,14 +57,13 @@ local function open(a, b)
 	return true
 end
 
-local me -- { model, root, at, face, state, ... }
-local skills = { creep = 1, tree = 1.2, back = 1, siege = 1 } -- насколько удаётся план
+local me -- { model, root, at, face, tree, ... }
 local function act(name)
 	if me.model:GetAttribute("Act") ~= name then
 		me.model:SetAttribute("Act", name)
 	end
 end
-local function voice(kind) -- звук играет устройство: call, hiss, growl, scream, creak, strike, tear, pain
+local function voice(kind) -- звук играет устройство (VOICES в src/client/Mglets)
 	me.voices = (me.voices or 0) + 1
 	me.model:SetAttribute("Voice", `{kind} {me.voices}`)
 end
@@ -83,20 +89,10 @@ end
 local function body(player)
 	local character = player.Character
 	local root, humanoid = character and character:FindFirstChild("HumanoidRootPart"), character and character:FindFirstChildOfClass("Humanoid")
-	if root and humanoid and humanoid.Health > 0 and not player:GetAttribute("IsMonster") and not player:GetAttribute("GodOn") and root:IsDescendantOf(workspace) then
+	if root and humanoid and humanoid.Health > 0 and not player:GetAttribute("IsMonster") and not player:GetAttribute("GodOn") and not player.Character:FindFirstChildOfClass("ForceField") and root:IsDescendantOf(workspace) then
 		return root, humanoid
 	end
 	return nil
-end
-local function looks(root, at) -- смотрит ли игрок в сторону места: -1 спиной .. 1 прямо
-	local way = (at - root.Position) * FLAT
-	return if way.Magnitude > 0.1 then way.Unit:Dot((root.CFrame.LookVector * FLAT).Unit) else 1
-end
-local function lamp(player) -- горит ли фонарь в руках
-	local tool = player.Character and player.Character:FindFirstChild("Фонарик")
-	local lens = tool and tool:FindFirstChild("Lens")
-	local light = lens and lens:FindFirstChildWhichIsA("Light")
-	return light ~= nil and light.Enabled
 end
 local function home(at) -- в каком доме это место
 	for _, item in shared.Homes or {} do
@@ -107,90 +103,164 @@ local function home(at) -- в каком доме это место
 	end
 	return nil
 end
--- Кого замечает: свет фонаря виден издалека, бег слышно, присевшего в зарослях - почти вплотную
-local function notice()
-	local best, most = nil, 0
-	local angry = workspace:GetAttribute("MgletsOn") == 2
+
+-- Куда смотрит игрок: его устройство присылает направление камеры (src/client/Torch)
+local function facing(player, root, at) -- косинус между взглядом и местом: 1 - прямо на него
+	local way = at - root.Position - EYES
+	local look = player:GetAttribute("Gaze") or root.CFrame.LookVector
+	return if way.Magnitude > 0.1 then way.Unit:Dot(look) else 1
+end
+local function sees(player, root, at, wide) -- видит ли он того, кто стоит в этом месте
+	local high = at + Vector3.new(0, 7, 0)
+	return (high - root.Position).Magnitude < VIEW and facing(player, root, high) > (wide or 0.5) and open(root.Position + EYES, high)
+end
+local function watched(at, wide)
 	for _, player in folk() do
-		local root, humanoid = body(player)
-		if root then
-			local far = (root.Position - me.at).Magnitude
-			local speed = (root.AssemblyLinearVelocity * FLAT).Magnitude
-			local hear = if speed > 18 then 130 elseif speed > 6 then 60 else 16
-			local see = (if lamp(player) then 210 else 95) * (if Land.forest(root.Position.X, root.Position.Z) > 0.6 then 0.7 else 1)
-			if speed < 9 and humanoid.HipHeight < 1.2 then
-				see *= 0.5
-			end
-			local range = math.max(hear, if open(me.at + Vector3.new(0, 9, 0), root.Position + Vector3.new(0, 1, 0)) then see else 0) * (if angry then 1.5 else 1)
-			if far < range then
-				local alone = 200
-				for _, other in folk() do
-					local friend = other ~= player and body(other)
-					alone = if friend then math.min(alone, (friend.Position - root.Position).Magnitude) else alone
-				end
-				local score = (1 - far / range) + alone / 200 * 0.7 + (1 - humanoid.Health / humanoid.MaxHealth) * 0.5 + (if me.prey == player then 0.4 else 0)
-				if score > most then
-					best, most = player, score
-				end
-			end
+		local root = body(player)
+		if root and ((root.Position - at).Magnitude < 14 or sees(player, root, at, wide)) then
+			return player, root
 		end
 	end
-	return best
+	return nil
+end
+local function nearest(at)
+	local best, least = nil, math.huge
+	for _, player in folk() do
+		local root = body(player)
+		local gap = if root then ((root.Position - at) * FLAT).Magnitude else math.huge
+		if gap < least then
+			best, least = root, gap
+		end
+	end
+	return least, best
 end
 
--- Движение к цели по земле. Стены обходит по пути движка, каждый вызов - один шаг
+-- Время сцены: ждёт кадр или сколько сказано. Монстра убрали - сцена обрывается
+local function refresh()
+	local people = { me.model }
+	for _, item in workspace:GetChildren() do
+		if item:IsA("Model") and item:FindFirstChildOfClass("Humanoid") then
+			table.insert(people, item)
+		end
+	end
+	solid.FilterDescendantsInstances = people
+	me.fresh = os.clock() + 0.5
+end
+local function beat(seconds)
+	local mine, began = me, os.clock()
+	task.wait(seconds)
+	if not me or me ~= mine or not me.root.Parent then
+		error(STOP, 0)
+	elseif os.clock() > me.fresh then
+		refresh()
+	end
+	return math.min(os.clock() - began, 0.1)
+end
+local function alive(player) -- добыча ещё здесь; иначе сцена кончается
+	local root, humanoid = body(player)
+	if not root then
+		error(GONE, 0)
+	end
+	me.model:SetAttribute("Aim", root.Position)
+	return root, humanoid
+end
+-- Дом обходит по углам: вернёт угол, через который ближе, или саму цель, если дом не на пути
+local function detour(goal)
+	for _, item in shared.Homes or {} do
+		local x, z = item.size.X / 2, item.size.Z / 2
+		local a, b = item.at:PointToObjectSpace(me.at), item.at:PointToObjectSpace(goal)
+		a, b = Vector2.new(a.X, a.Z), Vector2.new(b.X, b.Z)
+		local function blocked(from, to, pad) -- отрезок задевает стены
+			local low, high = 0, 1
+			for _, side in { { from.X, to.X - from.X, x + pad }, { from.Y, to.Y - from.Y, z + pad } } do
+				if math.abs(side[2]) < 1e-3 then
+					if math.abs(side[1]) > side[3] then
+						return false
+					end
+				else
+					local one, two = (-side[3] - side[1]) / side[2], (side[3] - side[1]) / side[2]
+					low, high = math.max(low, math.min(one, two)), math.min(high, math.max(one, two))
+				end
+			end
+			return low < high
+		end
+		if home(goal) ~= item and blocked(a, b, 2.4) then
+			local corners, best, least = {}, nil, math.huge
+			for _, sx in { -1, 1 } do
+				for _, sz in { -1, 1 } do
+					table.insert(corners, Vector2.new(sx * (x + 5.4), sz * (z + 5.4)))
+				end
+			end
+			for _, first in corners do
+				if (first - a).Magnitude > 0.8 then
+					local way = (first - a).Magnitude + (if blocked(a, first, 1.2) then 200 else 0)
+					local rest = if blocked(first, b, 2.4) then math.huge else (b - first).Magnitude
+					for _, second in corners do
+						if second ~= first and not blocked(first, second, 2.4) then
+							rest = math.min(rest, (second - first).Magnitude + (b - second).Magnitude + (if blocked(second, b, 2.4) then 60 else 0))
+						end
+					end
+					if way + rest < least then
+						best, least = first, way + rest
+					end
+				end
+			end
+			if best then
+				return item.at * Vector3.new(best.X, 0, best.Y)
+			end
+		end
+	end
+	return goal
+end
+-- Движение к цели по земле: каждый вызов - один шаг. Дом обходит, стволы огибает
 local function move(goal, speed, delta)
-	local way = (goal - me.at) * FLAT
-	if way.Magnitude < 1.5 then
+	if ((goal - me.at) * FLAT).Magnitude < 1.5 then
 		return true
 	end
-	local ahead = workspace:Raycast(me.at + Vector3.new(0, 4, 0), way.Unit * math.min(way.Magnitude, 16), solid)
-	local step = goal
-	if ahead and ahead.Instance ~= workspace.Terrain then
-		if not me.path or os.clock() - me.pathAt > 1.5 then
-			me.pathAt = os.clock()
-			local path = Pathfinding:CreatePath({ AgentRadius = 4, AgentHeight = 10, AgentCanJump = true })
-			local ok = pcall(path.ComputeAsync, path, me.at + Vector3.yAxis, goal)
-			me.path, me.point = if ok and path.Status == Enum.PathStatus.Success then path:GetWaypoints() else {}, 2
-		end
-	end
-	if me.path then
-		local point = me.path[me.point]
-		if point and ((point.Position - me.at) * FLAT).Magnitude < 3 then
-			me.point += 1
-			point = me.path[me.point]
-		end
-		if point then
-			step = point.Position
-		elseif os.clock() - me.pathAt > 1.5 then
-			me.path = nil
-		end
-	end
-	way = (step - me.at) * FLAT
+	local way = (detour(goal) - me.at) * FLAT
 	if way.Magnitude > 0.1 then
-		-- Стволы огибает
 		local turn = way.Unit
 		for _, tree in near(me.at + turn * 5, 7) do
 			local off = (me.at - tree.at) * FLAT
-			if off.Magnitude > 0.1 and off.Magnitude < 7 and -off.Unit:Dot(turn) > 0.3 and (goal - tree.at).Magnitude > 5 then
-				turn = (turn + off.Unit * (7 - off.Magnitude) / 7 + off.Unit:Cross(Vector3.yAxis) * 0.4).Unit
+			local wide = tree.wide + 4
+			if off.Magnitude > 0.1 and off.Magnitude < wide and -off.Unit:Dot(turn) > 0.3 and ((goal - tree.at) * FLAT).Magnitude > wide then
+				turn = (turn + off.Unit * (wide - off.Magnitude) / wide + off.Unit:Cross(Vector3.yAxis) * 0.5).Unit
 			end
 		end
 		stand(me.at + turn * math.min(speed * delta, way.Magnitude), turn)
 	end
 	return false
 end
-local function frames(seconds, each) -- плавное движение: each(доля); прерывается, если монстра убрали
-	local mine, began = me, os.clock()
-	while me == mine and mine.root.Parent do
+local function glide(goal, speed, delta, face) -- напрямик, без обхода: в доме, по крыше, пятясь. face - куда смотрит
+	local way = (goal - me.at) * FLAT
+	if way.Magnitude < 0.6 then
+		return true
+	end
+	stand(me.at + way.Unit * math.min(speed * delta, way.Magnitude), face or way)
+	return false
+end
+local function go(goal, speed, name, limit, each) -- идёт, пока не дойдёт; each может остановить раньше
+	local began = os.clock()
+	act(name)
+	while os.clock() - began < (limit or 8) do
+		if move(goal, speed, beat()) then
+			return true
+		elseif each and each() then
+			return false
+		end
+	end
+	return false
+end
+local function frames(seconds, each) -- плавное движение: each(доля)
+	local began = os.clock()
+	while true do
 		local part = math.min((os.clock() - began) / seconds, 1)
 		each(part)
 		if part >= 1 then
-			return true
+			return
 		end
-		task.wait()
+		beat()
 	end
-	return false
 end
 -- Место на стволе: брюхом к коре, головой вверх (или вниз, когда высматривает добычу)
 local function bark(tree, high, side, down)
@@ -198,44 +268,56 @@ local function bark(tree, high, side, down)
 	local at = tree.at + Vector3.new(0, high, 0) + out * tree.wide * 0.8
 	return CFrame.fromMatrix(at, (if down then -Vector3.yAxis else Vector3.yAxis):Cross(out), out)
 end
+local function cling(tree, high, side) -- сразу на стволе
+	grasp(tree)
+	me.model:SetAttribute("Cling", true)
+	me.tree, me.side, me.high = tree, side, high
+	place(bark(tree, high, side))
+	act("perch")
+end
 local function climb(tree, side)
-	local foot = tree.at + side.Unit * (tree.wide + 4)
 	local from = me.root.CFrame * CFrame.new(0, -STAND, 0)
 	local low, high = bark(tree, 5, side), random:NextNumber(PERCH[1], PERCH[2])
 	act("climb")
 	grasp(tree)
 	me.model:SetAttribute("Cling", true)
-	if not frames(0.45, function(part)
+	frames(0.35, function(part)
 		place(from:Lerp(low, part))
-	end) then
-		return
-	end
+	end)
 	frames((high - 5) / CLIMB, function(part)
 		place(bark(tree, 5 + (high - 5) * part, side))
 	end)
-	me.tree, me.side, me.high, me.foot = tree, side, high, foot
-	act("perch")
+	cling(tree, high, side)
 end
 -- Прыжок дугой из одного места в другое
 local function leap(goal, height, seconds, name)
 	local from = me.root.CFrame * CFrame.new(0, -STAND, 0)
 	act(name or "leap")
-	return frames(seconds, function(part)
+	frames(seconds, function(part)
 		place(from:Lerp(goal, part) + Vector3.new(0, height * 4 * part * (1 - part), 0))
 	end)
 end
 local function hop(tree) -- с дерева на дерево
 	local side = (me.tree.at - tree.at) * FLAT
-	local high = random:NextNumber(PERCH[1], PERCH[2])
-	local far = side.Magnitude
+	local high, far = random:NextNumber(PERCH[1], PERCH[2]), side.Magnitude
 	me.model:SetAttribute("Cling", false)
-	if leap(bark(tree, high, side), 5 + far * 0.1, 0.35 + far / 75) then
-		grasp(tree)
-		me.model:SetAttribute("Cling", true)
-		me.tree, me.side, me.high = tree, side, high
-		voice("creak")
-		act("perch")
+	leap(bark(tree, high, side), 5 + far * 0.1, 0.3 + far / 85)
+	cling(tree, high, side)
+	voice("creak")
+end
+local function off() -- больше не на дереве
+	if me.tree then
+		me.tree = nil
+		me.model:SetAttribute("Cling", false)
 	end
+end
+local function jump(goal, height, seconds, name) -- прыжок к месту на земле
+	goal = Vector3.new(goal.X, floor(goal.X, goal.Z, goal.Y), goal.Z)
+	local way = (goal - me.at) * FLAT
+	way = if way.Magnitude > 0.5 then way.Unit else me.face
+	off()
+	leap(CFrame.lookAlong(goal, way), height, seconds, name)
+	me.face = way
 end
 local function down() -- слезть без шума
 	if not me.tree then
@@ -243,18 +325,87 @@ local function down() -- слезть без шума
 	end
 	local tree, side, high = me.tree, me.side, me.high
 	act("climb")
-	frames((high - 4) / CLIMB / 1.4, function(part)
+	frames((high - 4) / CLIMB, function(part)
 		place(bark(tree, high - (high - 4) * part, side, true))
 	end)
-	me.tree = nil
-	me.model:SetAttribute("Cling", false)
-	local at = tree.at + side.Unit * (tree.wide + 5)
-	leap(CFrame.lookAlong(Vector3.new(at.X, floor(at.X, at.Z, at.Y), at.Z), side.Unit), 1, 0.35)
-	me.face = side.Unit
+	jump(tree.at + side.Unit * (tree.wide + 5), 1, 0.3)
 end
 
--- КРОВЬ И РАСПРАВА. Удар лапой рвёт и отбрасывает; добитого, раненого или просто попавшегося Мглец хватает: прижимает к земле и грызёт,
--- утаскивает в темноту или затаскивает на дерево. Кровь - общая с «Пауком» (shared.Gore)
+-- Появиться и исчезнуть. Место меняется мгновенно, но только если его не видят ни здесь, ни там
+local function appear(at, face)
+	if watched(at, 0.42) or watched(me.at, 0.42) then
+		return false
+	end
+	off()
+	grasp(nil)
+	me.face = if face then (face * FLAT).Unit else me.face
+	stand(at, me.face)
+	me.hop = (me.hop or 0) + 1 -- устройство не тянет тело через весь лес, а ставит заново
+	me.model:SetAttribute("Hop", me.hop)
+	return true
+end
+local function bolt(limit) -- рвёт в темноту от тех, кто рядом, пока не скроется
+	local _, root = nearest(me.at)
+	local way = if root then (me.at - root.Position) * FLAT else me.face
+	way = CFrame.Angles(0, random:NextNumber(-0.7, 0.7), 0) * (if way.Magnitude > 1 then way.Unit else me.face)
+	off()
+	local edge, began = Land.VALLEY - 250, os.clock()
+	act("run")
+	while os.clock() - began < (limit or 4) do
+		local goal = me.at + way * 40
+		move(Vector3.new(math.clamp(goal.X, -edge, edge), me.at.Y, math.clamp(goal.Z, -edge, edge)), RUSH, beat())
+		if os.clock() - began > 0.5 and not watched(me.at, 0.35) then
+			break
+		end
+	end
+end
+local function around(root, turn, far) -- место на земле: turn градусов от взгляда игрока, far шагов от него
+	local look = root.CFrame.LookVector * FLAT
+	look = if look.Magnitude > 0.05 then look.Unit else Vector3.zAxis
+	local at = root.Position + CFrame.Angles(0, math.rad(turn), 0) * look * far
+	local edge = Land.VALLEY - 240
+	local x, z = math.clamp(at.X, -edge, edge), math.clamp(at.Z, -edge, edge)
+	return Vector3.new(x, Land.height(x, z) + 2, z)
+end
+local function firm(at) -- не в воде и не внутри дома
+	return Land.height(at.X, at.Z) > Land.WATER + 1 and not home(at + Vector3.new(0, 3, 0))
+end
+local function hide() -- уйти с глаз совсем: далеко от всех
+	local began = os.clock()
+	while watched(me.at, 0.42) do
+		bolt(3)
+		if os.clock() - began > 9 then
+			return
+		end
+	end
+	act("still")
+	for _ = 1, 20 do
+		local _, root = nearest(me.at)
+		local at = if root then around(root, random:NextNumber(0, 360), random:NextNumber(150, 210)) else me.at
+		if firm(at) and nearest(at) > 125 and appear(at) then
+			return
+		end
+	end
+end
+-- Дерево вокруг игрока: на расстоянии from..to, лучшее по score (nil - не годится)
+local function pick(root, from, to, score)
+	local best, most = nil, -math.huge
+	for _, tree in near(root.Position, to) do
+		local gap = ((tree.at - root.Position) * FLAT).Magnitude
+		local value = gap > from and firm(tree.at) and score(tree, gap)
+		if value and value + random:NextNumber(0, 0.7) > most then
+			best, most = tree, value + random:NextNumber(0, 0.7)
+		end
+	end
+	return best
+end
+local function behind(tree, root, extra) -- место за стволом, если смотреть от игрока
+	local out = ((tree.at - root.Position) * FLAT).Unit
+	return tree.at + out * (tree.wide + (extra or 3.4)), out
+end
+
+-- КРОВЬ И РАСПРАВА. Кого достал, тот погиб: поднимает к лицу и раскрывается, прижимает к земле и грызёт, утаскивает в темноту
+-- или на дерево. Иногда уносит далеко от остальных и бросает живым. Кровь - общая с «Пауком» (shared.Gore)
 local function splash(at, count, far, way)
 	if shared.Gore then
 		task.spawn(pcall, shared.Gore.splash, at, count, far, way)
@@ -269,21 +420,6 @@ local function jolt(character, power)
 	if shared.Gore then
 		task.spawn(pcall, shared.Gore.shake, character, power)
 	end
-end
-local function slash(player, amount, push)
-	local root, humanoid = body(player)
-	if not root or player.Character:FindFirstChildOfClass("ForceField") then
-		return false
-	end
-	voice("strike")
-	local way = (root.Position - me.at) * FLAT
-	way = if way.Magnitude > 0.1 then way.Unit else me.face
-	splash(root.Position, 12, 18, way * 0.9)
-	bleed(root, 30)
-	jolt(player.Character, 2.5)
-	humanoid:TakeDamage(amount * (if workspace:GetAttribute("MgletsOn") == 2 then 1.3 else 1))
-	root.AssemblyLinearVelocity = way * push + Vector3.new(0, push * 0.5, 0)
-	return true
 end
 local held -- { character, root, humanoid }
 local function release(at, push) -- отпустить: тело падает туда, где было в сцене
@@ -319,71 +455,88 @@ local function kill(at, push)
 		bleed(prey.root, 60)
 	end
 end
-local function wait_(seconds) -- ждать посреди сцены; ложь - сцена сорвалась
-	local mine, till = me, os.clock() + seconds
-	while os.clock() < till do
-		task.wait()
-		if me ~= mine or not me then
-			return false
-		end
-	end
+local function until_(began, at) -- ждать посреди расправы до её секунды at; ложь - добыча вырвалась
+	repeat
+		beat()
+	until os.clock() - began >= at
 	return held ~= nil and held.root.Parent ~= nil and held.humanoid.Health > 0
 end
 local function seize(player)
 	local root, humanoid = body(player)
-	if not root or player.Character:FindFirstChildOfClass("ForceField") then
+	if not root or ((root.Position - me.at) * FLAT).Magnitude > 16 then
 		return false
 	end
+	off()
+	stand(me.at, root.Position - me.at)
+	me.face = ((root.Position - me.at) * FLAT).Magnitude > 0.5 and ((root.Position - me.at) * FLAT).Unit or me.face
+	stand(me.at, me.face)
 	humanoid:UnequipTools()
 	humanoid.PlatformStand, root.Anchored = true, true
 	held = { character = player.Character, root = root, humanoid = humanoid }
 	me.model.Prey.Value = player.Character
-	voice("scream")
 	return true
 end
 local function mouth() -- где сейчас пасть (на сервере костей нет, поэтому примерно)
 	return me.root.CFrame * CFrame.new(0, 5.2, -7.6)
 end
+local function under() -- земля под ним
+	return me.root.CFrame * CFrame.new(0, -STAND, 0)
+end
 local DEATHS = {}
-function DEATHS.maul(player) -- прижал к земле и грызёт
+function DEATHS.face(_player) -- поднимает к самому лицу, разглядывает - и раскрывается
+	local cue, began = Mglets.FACE, os.clock()
+	clip("face")
+	act("stand")
+	local lifted = Mglets.lifted(under(), (Mglets.clip("face", cue.scream, 0) :: any).prey)
+	held.root.CFrame = lifted
+	if until_(began, cue.scream - 0.05) and held then
+		voice("shriek")
+		if until_(began, cue.bite) then
+			voice("tear")
+			splash(lifted.Position + Vector3.yAxis, 16, 22, me.face * 0.5)
+			bleed(held.root, 60)
+			held.humanoid.Health = math.min(held.humanoid.Health, 1)
+			jolt(held.character, 3)
+			if until_(began, cue.throw) then
+				local side = me.root.CFrame.RightVector * (if random:NextNumber() < 0.5 then -1 else 1)
+				kill(lifted, side * 34 + me.face * 12 + Vector3.new(0, 12, 0))
+				clip(nil)
+			end
+		end
+	end
+end
+function DEATHS.maul(_player) -- прижал к земле и грызёт
 	clip("maul")
 	act("stand")
+	voice("scream")
 	local began = os.clock()
-	local spot = (me.root.CFrame * CFrame.new(0, -STAND, 0) * CFrame.new(Mglets.LIE)).Position
-	local high = floor(spot.X, spot.Z, me.at.Y) - me.at.Y
-	local lying = Mglets.lying(me.root.CFrame * CFrame.new(0, -STAND, 0), high)
+	local spot = (under() * CFrame.new(Mglets.LIE)).Position
+	local lying = Mglets.lying(under(), floor(spot.X, spot.Z, me.at.Y) - me.at.Y)
 	held.root.CFrame = lying
 	for index, at in Mglets.BITES do
-		if not wait_(at - (os.clock() - began)) then
+		if not until_(began, at) then
 			release(lying)
 			return
 		elseif index == #Mglets.BITES then
 			kill(lying)
-			clip(nil)
-			me.model:SetAttribute("Clip", `maul {workspace:GetServerTimeNow() - at}`) -- доигрывает: поднимает морду и ревёт
-			task.wait(0.8)
-			if me then
-				voice("call")
-				task.wait(Mglets.FEED - at - 0.8)
-			end
+			me.model:SetAttribute("Clip", `maul {workspace:GetServerTimeNow() - at}`) -- доигрывает: поднимает морду и кричит
+			beat(0.9)
+			voice("call")
+			beat(Mglets.FEED - at - 0.9)
 		else
 			voice(if index == 1 then "strike" else "tear")
 			splash(lying.Position + lying.UpVector * 1.2, 9, 15)
 			bleed(held.root, 34)
 			jolt(held.character, 3)
-			held.humanoid.Health -= math.min(held.humanoid.MaxHealth * 0.12, held.humanoid.Health - 1) -- добивает последний укус
+			held.humanoid.Health = math.max(held.humanoid.Health - held.humanoid.MaxHealth * 0.4, 1) -- добивает последний укус
 		end
-	end
-	if me then
-		clip(nil)
 	end
 end
 local function rend() -- мотает в пасти и отшвыривает
 	clip("shake")
 	local began = os.clock()
 	for _, at in Mglets.SHAKES do
-		if not wait_(at - (os.clock() - began)) then
-			release(mouth())
+		if not until_(began, at) then
 			return
 		end
 		voice("strike")
@@ -394,103 +547,102 @@ local function rend() -- мотает в пасти и отшвыривает
 	local side = me.root.CFrame.RightVector * (if random:NextNumber() < 0.5 then -1 else 1)
 	kill(mouth(), side * 55 + Vector3.new(0, 22, 0))
 end
-function DEATHS.drag(player) -- уносит в темноту от остальных, за ним тянется кровь
-	clip("carry")
-	act("run")
-	local away = Vector3.zero
+local function away(player) -- куда нести: подальше от остальных и от дома
+	local way = me.face * 0.01
 	for _, other in folk() do
 		local friend = other ~= player and body(other)
 		if friend then
-			local way = (me.at - friend.Position) * FLAT
-			away += way.Unit / math.max(way.Magnitude, 5)
+			local gap = (me.at - friend.Position) * FLAT
+			way += gap / math.max(gap.Magnitude, 1) ^ 2
 		end
 	end
-	away = if away.Magnitude > 1e-3 then away.Unit else CFrame.Angles(0, random:NextNumber(-1, 1), 0) * -me.face
-	local began, dripped, moan = os.clock(), 0, 1.4
-	me.path = nil
-	while os.clock() - began < 3.6 do
-		move(me.at + away * 40, RUN * 0.75, task.wait())
-		if not me then
-			release()
-			return
-		elseif not held or not held.root.Parent or held.humanoid.Health <= 0 then
-			break
-		elseif os.clock() - began > dripped then
+	for _, item in shared.Homes or {} do
+		local gap = (me.at - item.at.Position) * FLAT
+		way += gap / math.max(gap.Magnitude, 1) ^ 2
+	end
+	return CFrame.Angles(0, random:NextNumber(-0.6, 0.6), 0) * way.Unit
+end
+local function haul(player, seconds, speed, drops) -- бежит с добычей в пасти
+	clip("carry")
+	act("run")
+	local way, began, dripped = away(player), os.clock(), 0.2
+	local edge = Land.VALLEY - 250
+	while os.clock() - began < seconds and held and held.root.Parent and held.humanoid.Health > 0 do
+		local goal = me.at + way * 40
+		if math.abs(goal.X) > edge or math.abs(goal.Z) > edge then
+			way = (-me.at * FLAT).Unit
+		end
+		move(goal, speed, beat())
+		held.root.CFrame = mouth()
+		if drops and os.clock() - began > dripped then
 			dripped += 0.3
 			splash(mouth().Position, 2, 9)
 		end
-		if os.clock() - began > moan then
-			moan = math.huge
-			voice("growl")
-		end
 	end
-	if held then
+	return held ~= nil
+end
+function DEATHS.drag(player) -- уносит в темноту, за ним тянется кровь
+	voice("scream")
+	if haul(player, 3, RUN * 0.8, true) then
 		act("stand")
 		rend()
 	end
 end
 function DEATHS.snatch(player, tree) -- тащит на дерево: сверху капает, потом падает тело
+	if not tree then
+		DEATHS.face(player)
+		return
+	end
+	voice("scream")
 	clip("carry")
 	local side = (me.at - tree.at) * FLAT
 	side = if side.Magnitude > 1 then side else -me.face
-	local goal, began = tree.at + side.Unit * (tree.wide + 4), os.clock()
-	act("run")
-	while me and held and os.clock() - began < 3 and not move(goal, RUN * 0.9, task.wait()) do
-	end
-	if me and held then
-		climb(tree, side)
-	end
-	if me and held then
-		splash(mouth().Position, 6, 45)
-		if wait_(0.7) then
-			rend()
-		end
-	end
+	go(tree.at + side.Unit * (tree.wide + 4), RUN, "run", 3)
+	climb(tree, side)
 	if held then
-		release(me and mouth())
-	end
-	if me then
+		splash(mouth().Position, 6, 45)
+		beat(0.5)
+		rend()
 		act("perch")
-		task.wait(1.6)
-	end
-	if me then
+		beat(1.4)
 		voice("call")
-		down()
 	end
 end
--- Удар по дотянувшейся добыче: лапой или сразу расправа. Возвращает, попал ли
-local function attack(player, amount, push, chance)
-	local root, humanoid = body(player)
-	if not root then
-		return false
-	end
-	local angry = workspace:GetAttribute("MgletsOn") == 2
-	local final = humanoid.Health <= amount * (if angry then 1.3 else 1) or random:NextNumber() < chance + (if angry then 0.2 else 0)
-	if not final then
-		clip(if (me.root.CFrame:PointToObjectSpace(root.Position)).X < 0 then "swipeL" else "swipeR")
-		task.wait(Mglets.SWIPE)
-		local hit = me and root.Parent and ((root.Position - me.at) * FLAT).Magnitude < 14 and math.abs(root.Position.Y - me.at.Y) < 10 and slash(player, amount, push)
-		task.wait(0.42)
-		if me then
-			clip(nil)
+function DEATHS.abduct(player) -- уносит далеко от остальных и бросает живым. Одного, в темноте
+	voice("growl")
+	if haul(player, random:NextNumber(6.5, 9), RUN * 1.15, false) then
+		clip(nil)
+		act("stand")
+		beat(0.25)
+		local at = (me.root.CFrame * CFrame.new(0, 1.5, -7)).Position
+		release(CFrame.new(at) * CFrame.Angles(0, random:NextNumber(0, 6), 0), me.face * 6)
+		act("tall")
+		local began = os.clock()
+		while os.clock() - began < random:NextNumber(1.6, 2.6) do
+			beat()
+			stand(me.at, alive(player).Position - me.at)
 		end
-		return hit and true or false
+		voice("hiss")
+		bolt(4)
 	end
-	if ((root.Position - me.at) * FLAT).Magnitude > 15 or not seize(player) then
+end
+-- Дотянулся. Возвращает, схватил ли
+local function strike(player, list)
+	if not seize(player) then
 		return false
 	end
 	local tree, close = nil, 42
 	for _, item in near(me.at, close) do
 		local gap = ((item.at - me.at) * FLAT).Magnitude
-		if gap < close and gap > 5 then
+		if item.climb and gap < close and gap > 5 then
 			tree, close = item, gap
 		end
 	end
-	local pick = shared.MgletsDeath or if home(me.at) then "maul" else ({ "maul", "drag", if tree then "snatch" else "drag" })[random:NextInteger(1, 3)]
-	workspace:SetAttribute("MgletsDeath", pick)
-	local ok, problem = pcall(DEATHS[pick], player, tree)
+	local choice = shared.MgletsDeath or list[random:NextInteger(1, #list)]
+	workspace:SetAttribute("MgletsDeath", choice)
+	local ok, problem = pcall(DEATHS[choice], player, tree)
 	if held then
-		release(me and mouth())
+		release(if me then mouth() else nil)
 	end
 	if me then
 		clip(nil)
@@ -498,321 +650,680 @@ local function attack(player, amount, push, chance)
 	if not ok then
 		error(problem, 0)
 	end
+	me.fed = true
 	return true
 end
-local function learn(plan, good)
-	skills[plan] = math.clamp(skills[plan] * (if good then 1.35 else 0.75), 0.35, 3)
-	workspace:SetAttribute("MgletsMind", `{plan} {if good then "удался" else "сорвался"}; крадётся {math.round(skills.creep * 100) / 100}, дерево {math.round(skills.tree * 100) / 100}, спина {math.round(skills.back * 100) / 100}, осада {math.round(skills.siege * 100) / 100}`)
-end
-local function flee(from, seconds) -- уйти из виду и вернуться с другой стороны
-	me.plan, me.fleeing, me.scared = "away", os.clock() + seconds, from
-	me.path = nil
-end
-local function finish(plan, hit)
-	learn(plan, hit)
-	local root = me.prey and body(me.prey)
-	flee(if root then root.Position else me.at, if hit then random:NextNumber(5, 9) else random:NextNumber(7, 12))
+local OUT = { "face", "face", "face", "maul", "maul", "drag", "snatch", "abduct", "abduct" } -- под открытым небом
+local IN = { "face", "face", "maul" } -- в доме
+local function reach(root, far) -- достаёт ли
+	return ((root.Position - me.at) * FLAT).Magnitude < (far or 8.5) and math.abs(root.Position.Y - me.at.Y) < 10
 end
 
-local PLANS = {}
--- Красться: от ствола к стволу, только когда добыча смотрит в сторону; под взглядом стоит за деревом и выглядывает
-function PLANS.creep(root, delta)
-	local far = ((root.Position - me.at) * FLAT).Magnitude
-	local seen = looks(root, me.at) > 0.45 and open(root.Position + Vector3.new(0, 1.5, 0), me.at + Vector3.new(0, 7, 0))
-	if far < 30 and not seen then
-		me.plan, me.since = "back", os.clock()
-		return
-	end
-	if not me.cover or os.clock() > me.hold and not seen then -- следующий ствол: ближе к добыче, но сам за ним не виден
-		local best, least = nil, math.huge
-		for _, tree in near(me.at, 75) do
-			local gap, hop_ = ((tree.at - root.Position) * FLAT).Magnitude, ((tree.at - me.at) * FLAT).Magnitude
-			if gap > 20 and gap < far - 4 and tree ~= me.cover then
-				local score = gap * 0.8 + hop_ * 0.6 + random:NextNumber(0, 14) + math.max(looks(root, tree.at), 0) * 25
-				if score < least then
-					best, least = tree, score
-				end
-			end
-		end
-		me.cover, me.hold = best, os.clock() + random:NextNumber(3, 6)
-		if not best then -- дальше открытое место: обходит его по опушке, пока не окажется за спиной
-			if not seen and far < 100 and looks(root, me.at) < 0 then
-				me.plan, me.since = "back", os.clock()
-				return
-			end
-			for _, tree in near(root.Position, 130) do
-				local score = looks(root, tree.at) * 60 + ((tree.at - me.at) * FLAT).Magnitude * 0.5 + ((tree.at - root.Position) * FLAT).Magnitude * 0.4
-				if score < least and ((tree.at - root.Position) * FLAT).Magnitude > 20 then
-					best, least = tree, score
-				end
-			end
-			me.cover = best
-			if not best then
-				me.plan, me.since = "back", os.clock()
-				return
-			elseif os.clock() - me.since > 50 then -- не подобраться: попробует иначе
-				finish("creep", false)
-				return
-			end
-		end
-	end
-	local behind = (me.cover.at - root.Position) * FLAT
-	local spot = me.cover.at + behind.Unit * (me.cover.wide + 4)
-	if ((spot - me.at) * FLAT).Magnitude > 2.5 then
-		act("sneak")
-		move(spot, if seen then RUN * 0.8 else SNEAK * 1.6, delta) -- заметили на открытом месте - мигом за ствол
-	else
-		stand(me.at, root.Position - me.at)
-		grasp(me.cover) -- рука на стволе, из-за которого выглядывает
-		act(if seen then "still" else "peek")
-	end
-end
--- Засада: забраться на дерево впереди на пути добычи, перепрыгивать за ней и упасть сверху
-function PLANS.tree(root)
-	local way = root.AssemblyLinearVelocity * FLAT
-	local ahead = root.Position + (if way.Magnitude > 4 then way.Unit * 42 else -(root.CFrame.LookVector * FLAT).Unit * 12)
-	if not me.tree then
-		local best, least = nil, math.huge
-		for _, tree in near(me.at, 60) do
-			local score = ((tree.at - me.at) * FLAT).Magnitude + ((tree.at - ahead) * FLAT).Magnitude * 0.8
-			if score < least and ((tree.at - root.Position) * FLAT).Magnitude > 22 then
-				best, least = tree, score
-			end
-		end
-		if not best then
-			me.plan = "creep"
-			return
-		end
-		local side = (best.at - root.Position) * FLAT
-		me.climbing = best
-		local goal = best.at + side.Unit * (best.wide + 3)
-		act("run")
+-- НАПАДЕНИЯ
+local SCENES = {}
+-- Напролом, с криком или молча. fake - в последний миг проносится мимо
+local function charge(player, fake, silent)
+	local root = alive(player)
+	if not silent then
+		act("tall")
+		voice("scream")
 		local began = os.clock()
-		while me and me.plan == "tree" and os.clock() - began < 7 and not move(goal, RUN * 0.75, task.wait()) do
-		end
-		if me and me.plan == "tree" then
-			climb(best, side)
-			me.hold = os.clock() + random:NextNumber(1, 2)
-		end
-		return
-	end
-	local gap = (root.Position - me.tree.at) * FLAT
-	local drop = me.at.Y - root.Position.Y
-	if gap.Magnitude < 25 and drop > 6 and home(root.Position) == nil and (looks(root, me.at) < 0.75 or gap.Magnitude < 15) then
-		voice("hiss")
-		act("crouch")
-		task.wait(0.35)
-		if not me or not root.Parent then
-			return
-		end
-		local at = root.Position + root.AssemblyLinearVelocity * FLAT * 0.45
-		local goal = Vector3.new(at.X, floor(at.X, at.Z, root.Position.Y), at.Z)
-		me.tree = nil
-		me.model:SetAttribute("Cling", false)
-		leap(CFrame.lookAlong(goal, ((goal - me.at) * FLAT).Unit), 3, 0.55, "drop")
-		me.face = me.root.CFrame.LookVector * FLAT
-		if shared.SlamFx then
-			task.spawn(pcall, shared.SlamFx, goal, 0.5)
-		end
-		act("stand")
-		local hit = ((root.Position - me.at) * FLAT).Magnitude < 10 and math.abs(root.Position.Y - me.at.Y) < 9 and attack(me.prey, 55, 45, 0.35) -- упал сверху: чаще сразу хватает
-		if me then
-			finish("tree", hit)
-		end
-	elseif os.clock() > me.hold then
-		me.hold = os.clock() + random:NextNumber(0.9, 2)
-		local best, least = nil, ((me.tree.at - ahead) * FLAT).Magnitude - 8
-		for _, tree in near(me.tree.at, 62) do
-			local score = ((tree.at - ahead) * FLAT).Magnitude
-			if tree ~= me.tree and score < least then
-				best, least = tree, score
-			end
-		end
-		if best then
-			hop(best)
-		elseif gap.Magnitude > 110 or os.clock() - me.since > (if gap.Magnitude > 45 then 14 else 40) then -- добыча ушла или стоит: искать другой подход
-			down()
-			learn("tree", false)
-			me.plan, me.since = "creep", os.clock()
+		while os.clock() - began < random:NextNumber(0.5, 0.9) do
+			beat()
+			stand(me.at, alive(player).Position - me.at)
 		end
 	end
-end
--- Со спины: быстрый тихий подход; если обернулись издали - отскок в тень, а не погоня
-function PLANS.back(root, delta)
-	local way = (root.Position - me.at) * FLAT
-	local seen = looks(root, me.at) > 0.5
-	if seen and way.Magnitude > 34 and os.clock() - me.since > 0.8 then
-		voice("hiss")
-		learn("back", false)
-		me.plan, me.cover, me.since = "creep", nil, os.clock()
-		return
-	elseif home(root.Position) then
-		me.plan, me.since, me.window = "siege", os.clock(), nil
-		return
-	elseif os.clock() - me.since > 14 then
-		finish("back", false)
-		return
-	end
+	local began = os.clock()
 	act("run")
-	move(root.Position + root.AssemblyLinearVelocity * FLAT * 0.25, if workspace:GetAttribute("MgletsOn") == 2 then RUN * 1.15 else RUN, delta)
-	if ((root.Position - me.at) * FLAT).Magnitude < 9 and math.abs(root.Position.Y - me.at.Y) < 9 then
-		act("stand")
-		local hit = attack(me.prey, 45, 55, 0.15)
-		if me then
-			finish("back", hit)
+	while os.clock() - began < 8 do
+		local delta = beat()
+		root = alive(player)
+		if home(root.Position) then
+			break -- успел в дом
+		elseif fake and reach(root, 19) then
+			local way = (root.Position - me.at) * FLAT
+			local side = way.Unit:Cross(Vector3.yAxis) * (if random:NextNumber() < 0.5 then -7 else 7)
+			voice("hiss")
+			go(root.Position + side + way.Unit * 30, RUSH * 1.1, "run", 1.4)
+			bolt(3)
+			return false
+		elseif reach(root) then
+			act("stand")
+			return strike(player, OUT)
+		end
+		move(root.Position + root.AssemblyLinearVelocity * FLAT * 0.2, RUSH, delta)
+	end
+	bolt(4)
+	return false
+end
+function SCENES.charge(player)
+	local root = alive(player)
+	local at = around(root, random:NextNumber(-75, 75), random:NextNumber(70, 95))
+	if not firm(at) or not appear(at, root.Position - at) then
+		at = around(root, random:NextNumber(110, 250), random:NextNumber(55, 90))
+		if not firm(at) or not appear(at, root.Position - at) then
+			return false
 		end
 	end
+	charge(player, random:NextNumber() < 0.35)
+	return true
 end
--- Осада: обойти окна, заглянуть в каждое, потом ждать сбоку от двери и напасть на выходе (или войти, если дверь открыта)
-function PLANS.siege(root, delta)
-	local house = home(root.Position)
-	if not house then
-		me.plan, me.since = if ((root.Position - me.at) * FLAT).Magnitude < 34 then "back" else "creep", os.clock()
-		me.window = nil
-		return
+-- Крадётся следом. Посмотрели - замирает и рвёт обратно в лес, но не всегда
+local function stalk(player, bold)
+	local root = alive(player)
+	local at
+	for _ = 1, 8 do
+		at = around(root, random:NextNumber(125, 235), random:NextNumber(38, 62))
+		if firm(at) and appear(at, root.Position - at) then
+			break
+		end
+		at = nil
+		beat()
 	end
-	me.visited = me.visited or {}
-	if not me.window then
-		local best, least = nil, math.huge
-		for _, window in house.windows do
-			local score = ((window.Position - me.at) * FLAT).Magnitude + (me.visited[window] or 0) * 60
-			if score < least then
-				best, least = window, score
+	if not at then
+		return false
+	end
+	local began, nerve = os.clock(), random:NextNumber()
+	local stop = if bold then 0 else random:NextNumber(11, 22) -- не нападает: подойдёт так близко и уйдёт
+	act("sneak")
+	while os.clock() - began < 34 do
+		local delta = beat()
+		root = alive(player)
+		if home(root.Position) then
+			return true
+		elseif sees(player, root, me.at, 0.62) then
+			act("still")
+			local till = os.clock() + random:NextNumber(0.25, 1.3)
+			while os.clock() < till do
+				beat()
+				root = alive(player)
+				stand(me.at, root.Position - me.at)
+			end
+			if bold and nerve < 0.3 then
+				charge(player, false, nerve < 0.12)
+			else
+				if random:NextNumber() < 0.5 then
+					voice("hiss")
+				end
+				bolt(4)
+			end
+			return true
+		elseif bold and reach(root) then
+			act("stand")
+			return strike(player, OUT)
+		elseif not bold and reach(root, stop) then
+			if random:NextNumber() < 0.5 then
+				voice("breath")
+			end
+			beat(random:NextNumber(0.4, 1.2))
+			if not watched(me.at, 0.42) then -- обернётся - а там никого
+				hide()
+			else
+				bolt(4)
+			end
+			return true
+		end
+		local pace = (root.AssemblyLinearVelocity * FLAT).Magnitude
+		move(root.Position, math.min(SNEAK + pace * 0.95, 30), delta)
+	end
+	hide()
+	return true
+end
+function SCENES.stalk(player)
+	return stalk(player, true)
+end
+-- Засада в кусте на пути: лежит и ждёт. Рядом с ним не слышно ничего
+function SCENES.bush(player)
+	local root = alive(player)
+	local way = root.AssemblyLinearVelocity * FLAT
+	way = if way.Magnitude > 3 then way.Unit else (root.CFrame.LookVector * FLAT).Unit
+	local best, most = nil, -math.huge
+	for _, at in Land.bushes(root.Position, 60) do
+		local gap = (at - root.Position) * FLAT
+		if gap.Magnitude > 20 and firm(at) then
+			local score = gap.Unit:Dot(way) * 1.4 - math.abs(gap.Magnitude - 32) / 30 + random:NextNumber(0, 0.5)
+			if score > most and not watched(at, 0.5) then
+				best, most = at, score
 			end
 		end
-		me.window, me.hold = best, nil
-		if not best or (me.visited[best] or 0) >= 1 and os.clock() - me.since > 22 then
-			me.window = nil
-			local door = house.doors[1]
-			local spot = (door * CFrame.new(7, 0, -6)).Position
-			act("sneak")
-			if move(spot, SNEAK * 1.5, delta) then
-				stand(me.at, door.Position - me.at)
-				act("still")
-				if os.clock() - me.since > 45 then
-					voice("call")
-					if open(door.Position + door.LookVector * 3, root.Position) then
-						me.plan, me.since = "back", os.clock()
-						act("run")
-						while me and os.clock() - me.since < 5 and ((root.Position - me.at) * FLAT).Magnitude > 9 and home(root.Position) do
-							move(root.Position, RUN, task.wait())
-						end
-						if me and ((root.Position - me.at) * FLAT).Magnitude < 11 then
-							act("stand")
-							local hit = attack(me.prey, 40, 40, 0.35)
-							if me then
-								finish("siege", hit)
-							end
-						end
-					else
-						finish("siege", false)
+	end
+	if not best or not appear(best + Vector3.new(0, 2, 0), root.Position - best) then
+		return false
+	end
+	act("bush")
+	local began, stared, loud = os.clock(), 0, random:NextNumber() < 0.55
+	while os.clock() - began < 28 do
+		local delta = beat()
+		root = alive(player)
+		local gap = ((root.Position - me.at) * FLAT).Magnitude
+		stand(me.at, root.Position - me.at)
+		stared += if gap < 34 and sees(player, root, me.at, 0.95) then delta else 0
+		if gap < 15 and not home(root.Position) or stared > 2.6 and gap < 30 then
+			if loud then
+				voice("scream")
+			else
+				voice("rustle")
+			end
+			local goal = root.Position + root.AssemblyLinearVelocity * FLAT * 0.3
+			local short = (goal - me.at) * FLAT
+			jump(me.at + short.Unit * math.max(short.Magnitude - 5.5, 1), 2.5, 0.16 + short.Magnitude / 90)
+			root = alive(player)
+			if reach(root, 11) then
+				act("stand")
+				return strike(player, OUT)
+			end
+			charge(player, random:NextNumber() < 0.3, true)
+			return true
+		elseif gap > 85 then
+			break
+		end
+	end
+	hide()
+	return true
+end
+-- Засада на дереве: ждёт над тропой добычи, перепрыгивает за ней и падает сверху
+function SCENES.drop(player)
+	local root = alive(player)
+	local way = root.AssemblyLinearVelocity * FLAT
+	local ahead = root.Position + (if way.Magnitude > 3 then way.Unit * 30 else Vector3.zero)
+	local tree = pick(root, 16, 62, function(item, gap)
+		return item.climb and 2 - ((item.at - ahead) * FLAT).Magnitude / 30 - (if watched(item.at, 0.5) then 1.2 else 0) or nil
+	end)
+	if not tree then
+		return false
+	end
+	local side = (tree.at - root.Position) * FLAT
+	if not appear(behind(tree, root, 4.5), -side) then
+		return false
+	end
+	climb(tree, side)
+	local began, cue = os.clock(), random:NextInteger(1, 3)
+	local nextHop = os.clock() + random:NextNumber(1.5, 4)
+	while os.clock() - began < 34 do
+		beat()
+		root = alive(player)
+		local gap = ((root.Position - me.tree.at) * FLAT).Magnitude
+		if home(root.Position) then
+			break
+		elseif gap < 19 then
+			if cue == 1 then -- ветка хрустнула, но бежать уже поздно
+				voice("creak")
+				beat(random:NextNumber(0.3, 0.6))
+			elseif cue == 2 then
+				voice("scream")
+				act("crouch")
+				beat(0.18)
+			end
+			root = alive(player)
+			local goal = root.Position + root.AssemblyLinearVelocity * FLAT * 0.4
+			local short = (goal - me.at) * FLAT
+			jump(me.at * FLAT + Vector3.new(0, root.Position.Y, 0) + (if short.Magnitude > 1 then short.Unit else me.face) * math.max(short.Magnitude - 5, 0.5), 2, 0.5, "drop")
+			voice("thump")
+			if shared.SlamFx then
+				task.spawn(pcall, shared.SlamFx, me.at, 0.4)
+			end
+			act("stand")
+			root = alive(player)
+			if reach(root, 11.5) then
+				return strike(player, OUT)
+			end
+			charge(player, random:NextNumber() < 0.3, true)
+			return true
+		elseif gap > 75 then
+			break
+		elseif os.clock() > nextHop then
+			nextHop = os.clock() + random:NextNumber(1.6, 5)
+			local best, least = nil, gap - 7
+			for _, item in near(me.tree.at, 66) do
+				local far = ((item.at - root.Position) * FLAT).Magnitude
+				if item.climb and item ~= me.tree and far < least then
+					best, least = item, far
+				end
+			end
+			if best then
+				hop(best)
+			end
+		end
+	end
+	if watched(me.at, 0.42) then
+		down()
+	end
+	hide()
+	return true
+end
+
+-- СТРАХ. Почти все эти сцены кончаются тем, что его уже нет
+-- Стоит на задних лапах на границе видимости и смотрит
+function SCENES.stare(player)
+	local root = alive(player)
+	local tree = pick(root, 50, 86, function(item, gap)
+		local face = facing(player, root, item.at + Vector3.new(0, 7, 0))
+		return if face > 0.3 then face + gap / 160 else nil
+	end)
+	if not tree then
+		return false
+	end
+	local at, out = behind(tree, root)
+	if not appear(at, root.Position - at) then
+		return false
+	end
+	local step = at + out:Cross(Vector3.yAxis) * (if random:NextNumber() < 0.5 then -1 else 1) * (tree.wide + 3.5)
+	act("tall")
+	local began, noticed, patience, last = os.clock(), 0, random:NextNumber(0.9, 3.6), random:NextNumber(10, 20)
+	local arrived = false
+	while os.clock() - began < last do
+		local delta = beat()
+		root = alive(player)
+		arrived = arrived or glide(step, 5, delta, root.Position - me.at)
+		if arrived then
+			stand(me.at, root.Position - me.at)
+		end
+		noticed += if sees(player, root, me.at, 0.88) then delta else 0
+		if noticed > patience or reach(root, 40) then
+			break
+		end
+	end
+	local end_ = random:NextNumber()
+	if noticed == 0 then
+		if end_ < 0.3 then
+			return stalk(player, true)
+		end
+	elseif end_ < 0.4 then -- пятится за ствол, не отводя глаз
+		local back = os.clock()
+		while os.clock() - back < 4 and not glide(at + out * 4, 6, beat(), alive(player).Position - me.at) do
+		end
+	elseif end_ < 0.72 then
+		bolt(4)
+	elseif end_ < 0.86 then
+		return charge(player, true) or true
+	else
+		return charge(player, false) or true
+	end
+	hide()
+	return true
+end
+-- Выглядывает из-за ствола или из-за угла дома. Заметили - прячется, и за стволом уже никого
+function SCENES.corner(player)
+	local root = alive(player)
+	local at, post, lean
+	local house = (shared.Homes or {})[1]
+	if house and not home(root.Position) and ((house.at.Position - root.Position) * FLAT).Magnitude < 62 and random:NextNumber() < 0.6 then
+		local best, least = nil, math.huge
+		for _, sx in { -1, 1 } do
+			for _, sz in { -1, 1 } do
+				local x, z = house.size.X / 2, house.size.Z / 2
+				local edge = house.at * Vector3.new(sx * (x + 0.5), -house.size.Y / 2, sz * (z + 0.5))
+				for _, spot in { house.at * Vector3.new(sx * (x - 4), -house.size.Y / 2, sz * (z + 3.8)), house.at * Vector3.new(sx * (x + 3.8), -house.size.Y / 2, sz * (z - 4)) } do
+					local gap = ((edge - root.Position) * FLAT).Magnitude
+					if gap > 18 and gap < least and not open(root.Position + EYES, spot + Vector3.new(0, 6, 0)) then
+						best, least, post = spot, gap, edge
 					end
 				end
 			end
-			return
+		end
+		at = best
+	end
+	if not at then
+		local tree = pick(root, 22, 44, function(item)
+			local face = facing(player, root, item.at + Vector3.new(0, 7, 0))
+			return if face > 0.1 and face < 0.9 then 1 - math.abs(face - 0.55) else nil
+		end)
+		if not tree then
+			return false
+		end
+		at, post = behind(tree, root, 2.6), nil
+		me.cover = tree
+	end
+	if not appear(at, root.Position - at) then
+		return false
+	end
+	if post then
+		me.model:SetAttribute("Trunk", Vector3.new(post.X, 0.6, post.Z))
+		lean = if ((root.Position - at) * FLAT).Unit:Cross(Vector3.yAxis):Dot((post - at) * FLAT) > 0 then 1 else -1
+	else
+		grasp(me.cover)
+		lean = if random:NextNumber() < 0.5 then -1 else 1
+	end
+	me.model:SetAttribute("Lean", lean)
+	act("hide")
+	beat(0.5)
+	act("peek")
+	local began, noticed, patience, last = os.clock(), 0, random:NextNumber(0.3, 1.1), random:NextNumber(7, 15)
+	while os.clock() - began < last do
+		local delta = beat()
+		root = alive(player)
+		stand(me.at, root.Position - me.at)
+		local head = me.at + me.root.CFrame.RightVector * lean * 4
+		noticed += if sees(player, root, head, 0.9) then delta else 0
+		if noticed > patience or reach(root, 15) then
+			break
 		end
 	end
-	local spot = (me.window * CFrame.new(0, 0, -6)).Position -- снаружи, LookVector окна смотрит на улицу
-	if not me.hold then
-		act("sneak")
-		if move(spot, SNEAK * 1.5, delta) then
-			me.hold = os.clock() + random:NextNumber(3.5, 7)
-			me.visited[me.window] = (me.visited[me.window] or 0) + 1
-			if random:NextNumber() < 0.5 then
-				voice("creak")
+	if reach(root, 15) and random:NextNumber() < 0.14 then
+		return charge(player, false, true) or true
+	end
+	act("hide")
+	beat(0.45)
+	hide()
+	return true
+end
+-- Проносится поперёк на границе видимости
+function SCENES.streak(player)
+	local root = alive(player)
+	local side, far = if random:NextNumber() < 0.5 then -1 else 1, random:NextNumber(54, 82)
+	local at = around(root, side * 72, far)
+	if not firm(at) or not appear(at, root.CFrame.RightVector * side) then
+		return false
+	end
+	local cry = random:NextNumber() < 0.3
+	act("run")
+	local began = os.clock()
+	local middle, last = around(root, side * 18, far * 0.92), around(root, -side * 74, far)
+	for _, goal in { middle, last } do
+		go(goal, RUSH, "run", 3)
+		if cry then
+			voice("hiss")
+			cry = false
+		end
+	end
+	hide()
+	return os.clock() - began > 0.5
+end
+function SCENES.shadow(player) -- подкрадывается, но не нападает
+	return stalk(player, false)
+end
+-- Ходит по веткам над головой
+function SCENES.branches(player)
+	local root = alive(player)
+	local tree = pick(root, 24, 56, function(item)
+		return item.climb and (if watched(item.at, 0.5) then 0 else 1) or nil
+	end)
+	if not tree or not appear(behind(tree, root, 4.5), root.Position - tree.at) then
+		return false
+	end
+	climb(tree, (tree.at - root.Position) * FLAT)
+	voice("creak")
+	for _ = 1, random:NextInteger(2, 4) do
+		beat(random:NextNumber(1.2, 3.4))
+		root = alive(player)
+		local best, least = nil, math.huge
+		for _, item in near(me.tree.at, 64) do
+			local far = math.abs(((item.at - root.Position) * FLAT).Magnitude - 24)
+			if item.climb and item ~= me.tree and far < least then
+				best, least = item, far
 			end
 		end
-	else
-		stand(me.at, me.window.Position - me.at)
-		act("window")
-		if os.clock() > me.hold then
-			me.window, me.hold = nil, nil
+		if not best then
+			break
 		end
+		hop(best)
 	end
+	beat(random:NextNumber(0.5, 2))
+	if watched(me.at, 0.42) then
+		down()
+	end
+	hide()
+	return true
 end
-function PLANS.away(root, delta)
-	if os.clock() > me.fleeing then
-		me.plan, me.prey, me.cover = nil, nil, nil
+function SCENES.howl() -- крик вдалеке
+	hide()
+	voice("call")
+	beat(random:NextNumber(3, 6))
+	return true
+end
+
+-- ДОМ. Обходит окна, стучит, скребёт, ходит по крыше; потом либо уходит, либо выбивает дверь
+local function entry(player, house) -- внутрь
+	local door, frame = house.door, house.doors[1]
+	local front, inner = (frame * CFrame.new(0, 0, -6.6)).Position, (frame * CFrame.new(0, 0, 4)).Position
+	go(front, SNEAK * 2, "sneak", 9)
+	local began = os.clock()
+	while os.clock() - began < 0.5 do
+		beat()
+		stand(me.at, frame.Position - me.at)
+	end
+	if door and not door.open and not door.broken then
+		for index = 1, random:NextInteger(2, 5) do
+			if door.open or door.broken then
+				break
+			end
+			clip("ram")
+			beat(Mglets.RAM)
+			door.hit(0.6 + index * 0.25)
+			beat(0.5)
+			clip(nil)
+			if random:NextNumber() < 0.4 then
+				voice("growl")
+			end
+			beat(random:NextNumber(0.1, 1.5))
+		end
+		if home(alive(player).Position) ~= house then
+			return
+		end
+		clip("ram")
+		beat(Mglets.RAM)
+		door.smash()
+		voice("scream")
+		beat(0.3)
+		clip(nil)
+	end
+	act("crawl")
+	began = os.clock()
+	local doubt = random:NextNumber() < 0.2 -- постоит на пороге и уйдёт
+	while not glide(if doubt then frame.Position else inner, if doubt then 5 else 17, beat()) and os.clock() - began < 3 do
+	end
+	if doubt then
+		began = os.clock()
+		while os.clock() - began < 3.2 do
+			beat()
+			stand(me.at, alive(player).Position - me.at)
+		end
+		began = os.clock()
+		while not glide(front, 9, beat(), alive(player).Position - me.at) and os.clock() - began < 3 do
+		end
 		return
 	end
-	local way = (me.at - me.scared) * FLAT
-	local out = if way.Magnitude > 1 then way.Unit else me.face
-	local swing = CFrame.Angles(0, math.rad(50) * (me.swing or 1), 0) * out -- уходит дугой: вернётся сбоку
-	act("run")
-	local goal = me.at + swing * 30
-	local edge = Land.VALLEY - 260
-	move(Vector3.new(math.clamp(goal.X, -edge, edge), 0, math.clamp(goal.Z, -edge, edge)), RUN, delta)
-end
-local function decide(root) -- какой план лучше здесь и сейчас
-	if home(root.Position) then
-		return "siege"
+	while os.clock() - began < 9 do
+		local delta = beat()
+		local root = alive(player)
+		if home(root.Position) ~= house then -- выскочил
+			go(front, RUN, "run", 1)
+			charge(player, false, true)
+			return
+		elseif reach(root, 8) then
+			act("stand")
+			strike(player, IN)
+			break
+		end
+		glide(root.Position, 24, delta)
 	end
-	local many = #near(root.Position, 60)
-	local behind = looks(root, me.at) < 0
-	local far = (root.Position - me.at).Magnitude
-	local score = {
-		tree = skills.tree * math.min(many / 5, 1.4) * (if (root.AssemblyLinearVelocity * FLAT).Magnitude > 4 then 1.2 else 0.8),
-		creep = skills.creep * (if many >= 3 then 1 else 0.3) * (if far > 50 then 1.2 else 0.8),
-		back = skills.back * (if behind and far < 60 then 1.3 else 0.3) * (if many < 3 then 2 else 1),
-	}
-	local best, most = "back", 0
-	for name, value in score do
-		value *= random:NextNumber(0.7, 1.3)
+	act("crawl")
+	began = os.clock()
+	while not glide(front, 20, beat()) and os.clock() - began < 3 do
+	end
+end
+function SCENES.siege(player)
+	local house = home(alive(player).Position)
+	if not house then
+		return false
+	end
+	hide()
+	local function still() -- добыча ещё в доме
+		return home(alive(player).Position) == house
+	end
+	local low = -house.size.Y / 2
+	local start = house.at * Vector3.new(random:NextNumber(-40, 40), low, if random:NextNumber() < 0.5 then -44 else 44)
+	if not appear(start, house.at.Position - start) then
+		return false
+	end
+	for _ = 1, random:NextInteger(2, 5) do
+		if not still() then
+			break
+		end
+		local luck = random:NextNumber()
+		if luck < 0.42 then -- окно
+			local window = house.windows[random:NextInteger(1, #house.windows)]
+			if go((window * CFrame.new(0, 0, -5.6)).Position, SNEAK * 1.9, "sneak", 11) then
+				act("window")
+				local began, seen, last = os.clock(), 0, random:NextNumber(4, 10)
+				if random:NextNumber() < 0.3 then
+					voice("breath")
+				end
+				while os.clock() - began < last and seen < 1.1 do
+					local delta = beat()
+					local root = alive(player)
+					stand(me.at, window.Position - me.at)
+					seen += if facing(player, root, window.Position) > 0.9 then delta else 0
+				end
+				act("bush") -- мигом вниз, под подоконник
+				beat(random:NextNumber(0.5, 1.6))
+			end
+		elseif luck < 0.6 and house.door and not house.door.broken and not house.door.open then -- стучит, как человек
+			local frame = house.doors[1]
+			if go((frame * CFrame.new(0, 0, -6.4)).Position, SNEAK * 1.5, "sneak", 11) then
+				stand(me.at, frame.Position - me.at)
+				beat(0.4)
+				stand(me.at, frame.Position - me.at)
+				clip("knock")
+				voice("knock")
+				beat(1.7)
+				clip(nil)
+				act("hide")
+				beat(random:NextNumber(3, 7))
+			end
+		elseif luck < 0.76 then -- шаги по крыше
+			hide()
+			local half, sign = house.size.X * 0.36, if random:NextNumber() < 0.5 then -1 else 1
+			local function ridge(part) -- по коньку: доски рваные, поэтому высота своя, а не под ногами
+				return house.at * CFrame.new(half * sign * (part * 2 - 1), house.size.Y / 2 + 7.3, 0) * CFrame.Angles(0, -sign * math.pi / 2, 0)
+			end
+			if appear(ridge(0).Position, ridge(0).LookVector) then
+				act("bush")
+				place(ridge(0))
+				voice("thump")
+				local heard = 0
+				frames(random:NextNumber(4, 7), function(part) -- с остановками, будто прислушивается
+					local walked = math.clamp(part + math.sin(part * math.pi * 6) / (math.pi * 6), 0, 1)
+					place(ridge(walked))
+					if part * 5 > heard + 1 then
+						heard += 1
+						voice("thump")
+					end
+				end)
+				me.face = ridge(1).LookVector
+				local front = (house.doors[1] * CFrame.new(random:NextNumber(-9, 9), 0, -13)).Position
+				jump(front, 2, 0.6)
+				voice("thump")
+			end
+		elseif luck < 0.9 then -- скребёт стену
+			local window = house.windows[random:NextInteger(1, #house.windows)]
+			if go((window * CFrame.new(7, 0, -4.4)).Position, SNEAK * 1.9, "sneak", 11) then
+				voice("scratch")
+				local began = os.clock()
+				local goal = (window * CFrame.new(-7, 0, -4.4)).Position
+				while os.clock() - began < 3.5 and not glide(goal, 4, beat(), window.Position - me.at) do
+				end
+			end
+		else -- тишина
+			act("hide")
+			beat(random:NextNumber(5, 10))
+		end
+	end
+	if still() and (random:NextNumber() < 0.55 or house.door and (house.door.open or house.door.broken) and random:NextNumber() < 0.8) then
+		entry(player, house)
+	end
+	hide()
+	return true
+end
+
+-- РЕЖИССЁР. Помнит, сколько каждого не трогали, и не повторяется
+local SCARES = { stare = 1.2, corner = 1.5, streak = 1, shadow = 1.3, branches = 0.9, howl = 0.5 }
+local ATTACKS = { stalk = 1.3, bush = 1.1, drop = 1.3, charge = 0.9 }
+local memory = setmetatable({}, { __mode = "k" }) -- игрок -> { character, calm - с какого времени не трогали }
+local recent = {}
+local function victim()
+	local best, most = nil, 0
+	for _, player in folk() do
+		local root = body(player)
+		if root then
+			local own = memory[player]
+			if not own or own.character ~= player.Character then -- появился заново
+				own = { character = player.Character, calm = os.clock() }
+				memory[player] = own
+			end
+			local alone = 200
+			for _, other in folk() do
+				local friend = other ~= player and body(other)
+				alone = if friend then math.min(alone, (friend.Position - root.Position).Magnitude) else alone
+			end
+			local score = (0.5 + alone / 200 + math.min((os.clock() - own.calm) / 90, 1.5)) * random:NextNumber(0.6, 1.4)
+			if score > most then
+				best, most = player, score
+			end
+		end
+	end
+	return best
+end
+local function choose(list)
+	local best, most = nil, 0
+	for name, weight in list do
+		local value = weight * random:NextNumber(0.3, 1) * (if recent[1] == name then 0.05 elseif recent[2] == name then 0.45 else 1)
 		if value > most then
 			best, most = name, value
 		end
 	end
 	return best
 end
--- Яркий свет в морду: фонарь прямо на него несколько секунд или горящий фальшфейер рядом
-local function dazzled(delta)
-	for _, flare in game:GetService("CollectionService"):GetTagged("Flare") do
-		if flare:IsDescendantOf(workspace) and (flare.Position - me.at).Magnitude < 42 then
-			return flare.Position
-		end
+local function live()
+	local player = victim()
+	if not player then -- никого: уходит подальше и ждёт
+		workspace:SetAttribute("MgletsPlan", "ждёт")
+		act("still")
+		beat(1)
+		return
 	end
-	for _, player in folk() do
-		local root = body(player)
-		if root and lamp(player) and (root.Position - me.at).Magnitude < 38 and looks(root, me.at) > 0.93 and open(root.Position, me.at + Vector3.new(0, 7, 0)) then
-			me.glare = (me.glare or 0) + delta
-			if me.glare > 2.6 then
-				me.glare = 0
-				return root.Position
-			end
-			return nil
-		end
+	local root = alive(player)
+	local own = memory[player]
+	local calm = os.clock() - own.calm
+	local bold = if workspace:GetAttribute("MgletsOn") == 2 then 1.6 else 1
+	local name = shared.MgletsScene
+	if name then
+		-- проверка из чата
+	elseif home(root.Position) then
+		name = if random:NextNumber() < 0.75 * bold then "siege" else "howl"
+	elseif random:NextNumber() < math.clamp((calm - 20) / 120, 0, 0.7) * bold then
+		name = choose(ATTACKS)
+	else
+		name = choose(SCARES)
 	end
-	me.glare = math.max((me.glare or 0) - delta * 0.5, 0)
-	return nil
-end
-local function roam(delta)
-	if not me.goal or move(me.goal, WALK, delta) or os.clock() > me.roamed then
-		local people = {}
-		for _, player in folk() do
-			local root = body(player)
-			if root then
-				table.insert(people, root.Position)
-			end
-		end
-		-- Обходит места режима, а иногда идёт примерно туда, где люди
-		local spot
-		if #people > 0 and random:NextNumber() < 0.55 then
-			spot = people[random:NextInteger(1, #people)] + Vector3.new(random:NextNumber(-130, 130), 0, random:NextNumber(-130, 130))
-		else
-			local list = {}
-			for _, item in Land.PLACES do
-				table.insert(list, item)
-			end
-			local item = list[random:NextInteger(1, #list)]
-			local turn = random:NextNumber(0, 2 * math.pi)
-			spot = Vector3.new(item[1] + math.cos(turn) * (item[3] + 25), 0, item[2] + math.sin(turn) * (item[3] + 25))
-		end
-		me.goal, me.roamed = spot, os.clock() + 45
-		if random:NextNumber() < 0.35 then
-			voice("call")
-		end
+	workspace:SetAttribute("MgletsPlan", name)
+	me.fed = false
+	local ok, result = pcall(SCENES[name], player)
+	if not ok and result == STOP then
+		error(STOP, 0)
+	elseif not ok and result ~= GONE then
+		warn("[Мглец]", name, result)
 	end
-	act("walk")
+	if not me then
+		error(STOP, 0)
+	end
+	clip(nil)
+	me.model:SetAttribute("Lean", nil)
+	workspace:SetAttribute("MgletsLast", `{name}: {if ok then (if me.fed then "схватил " .. tostring(workspace:GetAttribute("MgletsDeath")) elseif result then "прошла" else "негде") else result}`)
+	if ok and not result then
+		beat(0.2) -- негде сыграть: сразу другая
+		return
+	end
+	table.insert(recent, 1, name)
+	recent[4] = nil
+	if me.fed then
+		own.calm = os.clock() + 10 -- наелся: какое-то время только пугает
+	end
+	hide()
+	workspace:SetAttribute("MgletsPlan", "нигде")
+	-- Тишина между сценами бывает и мгновенной, и долгой
+	local luck = random:NextNumber()
+	beat(if shared.MgletsScene then 1 elseif me.fed then random:NextNumber(10, 24) elseif luck < 0.25 then random:NextNumber(0.5, 2) elseif luck < 0.8 then random:NextNumber(4, 13) / bold else random:NextNumber(14, 30) / bold)
 end
 
 -- Тело
@@ -837,7 +1348,7 @@ local function dress(at)
 	prey.Name, prey.Parent = "Prey", model
 	model:SetAttribute("Act", "walk")
 	model:SetAttribute("Cling", false)
-	me = { model = model, root = root, at = at, face = -Vector3.zAxis, since = os.clock(), swing = 1 }
+	me = { model = model, root = root, at = at, face = -Vector3.zAxis, fresh = 0 }
 	stand(at, Vector3.zAxis)
 	solid.FilterDescendantsInstances = { model }
 	model.Parent = workspace
@@ -853,73 +1364,15 @@ local function remove()
 	workspace:SetAttribute("MgletsPlan", nil)
 end
 api.onStop(remove)
-api.connect(workspace:GetAttributeChangedSignal("MgletsNoise"), function() -- запущенный маяк слышно далеко
-	local at = workspace:GetAttribute("MgletsNoise")
-	if me and not me.prey and at then
-		me.goal, me.roamed = at, os.clock() + 50
-	end
-end)
-local function think(delta)
-	local people = { me.model }
-	for _, item in workspace:GetChildren() do
-		if item:IsA("Model") and item:FindFirstChildOfClass("Humanoid") then
-			table.insert(people, item)
+local function wanted()
+	return (workspace:GetAttribute("MgletsOn") or 0) > 0 and Land.valley()
+end
+for _, name in { "MgletsOn", "Map" } do
+	api.connect(workspace:GetAttributeChangedSignal(name), function()
+		if me and not wanted() then
+			remove()
 		end
-	end
-	solid.FilterDescendantsInstances = people
-	local scared = dazzled(delta)
-	if scared and me.plan ~= "away" then
-		voice("pain")
-		act("rear")
-		task.wait(0.8)
-		if not me then
-			return
-		end
-		down()
-		if me then
-			learn(if skills[me.plan] then me.plan else "creep", false)
-			me.swing = -me.swing
-			flee(scared, random:NextNumber(9, 14))
-		end
-		return
-	end
-	if me.plan ~= "away" and os.clock() > (me.sense or 0) then
-		me.sense = os.clock() + 0.4
-		local prey = notice()
-		if prey then
-			me.prey, me.lost = prey, os.clock()
-		elseif me.prey and os.clock() - me.lost > 12 then -- след потерян: идёт туда, где видел
-			down()
-			me.goal, me.roamed = me.last, os.clock() + 30
-			me.prey, me.plan, me.cover = nil, nil, nil
-		end
-	end
-	local root = me.prey and body(me.prey)
-	if me.plan == "away" then
-		PLANS.away(root, delta)
-	elseif root then
-		me.last = root.Position
-		if not me.plan then
-			me.plan, me.since, me.cover, me.window, me.visited, me.hold = decide(root), os.clock(), nil, nil, nil, 0
-			if me.plan == "siege" then
-				me.hold = nil
-			end
-		end
-		PLANS[me.plan](root, delta)
-	else
-		if me.tree then
-			down()
-		end
-		if me then
-			me.prey, me.plan = nil, nil
-			roam(delta)
-		end
-	end
-	if me then
-		local target = me.prey and body(me.prey)
-		me.model:SetAttribute("Aim", if target then target.Position else nil)
-		workspace:SetAttribute("MgletsPlan", `{me.plan or "бродит"} {me.model:GetAttribute("Act")}{if me.tree then " на дереве" else ""}`)
-	end
+	end)
 end
 api.spawn(function()
 	for title, id in SKINS do
@@ -936,9 +1389,10 @@ api.spawn(function()
 		raw:Destroy()
 	end
 	while true do
-		local delta = task.wait()
-		local on = (workspace:GetAttribute("MgletsOn") or 0) > 0 and Land.valley()
-		if on and not me then
+		task.wait()
+		if not wanted() then
+			task.wait(0.3)
+		elseif not me then
 			if #trees == 0 then
 				trees = Land.trees()
 				for _, tree in trees do
@@ -947,18 +1401,15 @@ api.spawn(function()
 					table.insert(grid[key], tree)
 				end
 			end
-			local spot = workspace:GetAttribute("MgletsAt") or Vector3.new(-330, 0, -210)
+			local spot = workspace:GetAttribute("MgletsAt") or Vector3.new(-190, 0, 150)
 			dress(Vector3.new(spot.X, Land.height(spot.X, spot.Z) + 2, spot.Z))
-		elseif not on and me then
-			remove()
-		elseif me then
-			local ok, problem = pcall(think, delta)
-			if not ok then
+		else
+			local ok, problem = pcall(live)
+			if not ok and problem ~= STOP and problem ~= GONE then
 				warn("[Мглец]", problem)
-				task.wait(0.5)
-				if me then
-					me.plan, me.tree = nil, nil
-				end
+			end
+			if held then
+				release()
 			end
 		end
 	end

@@ -8,6 +8,7 @@ local InsertService = game:GetService("InsertService")
 local MessagingService = game:GetService("MessagingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 
 local TOPIC = "ClaudeLive"
 
@@ -27,6 +28,7 @@ local reportRemote = remote("Report")
 local hubRemote = remote("Hub") -- прицел и клавиши для live/hub.luau
 hubRemote.OnServerEvent:Connect(function() end)
 reportRemote.OnServerEvent:Connect(function() end) -- опоздавшие ответы не копятся в очереди
+remote("Journal") -- ошибки с устройств, см. Journal.server
 folder.Parent = ReplicatedStorage
 
 local Live = {}
@@ -224,9 +226,30 @@ end
 local function setKept(name: string, code: string?)
 	store():UpdateAsync("kept", function(old)
 		local kept = if type(old) == "table" then old else {}
-		kept[name] = if code then { code = code, at = os.time() } else nil
+		-- Отменённое, которое вшито в версию, помечаем пустым: иначе новый сервер взял бы его оттуда снова
+		local pack = ServerStorage:FindFirstChild("LivePack")
+		kept[name] = if code then { code = code, at = os.time() } elseif pack and pack:FindFirstChild(name) then { code = "", at = os.time() } else nil
 		return kept
 	end)
+end
+
+-- Живой код, вшитый в саму версию игры (roblox.py publish live/x.luau): приходит вместе с ней, поэтому одно без другого не бывает.
+-- Если он новее сохранённого, сервер берёт его и сохраняет; более поздний keep снова главнее.
+local function packed(kept: any): { string }
+	local fresh = {}
+	local pack = ServerStorage:FindFirstChild("LivePack")
+	for _, item: any in if pack then pack:GetChildren() else {} do
+		local at = item:GetAttribute("At") or 0
+		if not kept[item.Name] or kept[item.Name].at < at then
+			local code = ""
+			for part = 1, #item:GetChildren() do
+				code ..= item[`Part{part}`].Value
+			end
+			kept[item.Name] = { code = code, at = at }
+			table.insert(fresh, item.Name)
+		end
+	end
+	return fresh
 end
 
 local function runKept()
@@ -242,9 +265,11 @@ local function runKept()
 		warn(`[Живое] сохранённое не прочитано, попытка {attempt}:`, kept)
 		task.wait(math.min(attempt * 2, 10))
 	end
-	if not ok or type(kept) ~= "table" then
+	if not ok then
 		return
 	end
+	kept = if type(kept) == "table" then kept else {}
+	local fresh = packed(kept)
 	local names = {}
 	for name in kept do
 		table.insert(names, name)
@@ -253,11 +278,27 @@ local function runKept()
 		return kept[a].at < kept[b].at
 	end)
 	for _, name in names do
-		if not active[name] then
+		if not active[name] and kept[name].code ~= "" then
 			local done, text = Live.run(name, kept[name].code)
 			if not done then
 				warn(`[Живое] сохранённое «{name}» не запустилось:`, text)
 			end
+		end
+	end
+	if #fresh > 0 then
+		local saved, err = pcall(function()
+			store():UpdateAsync("kept", function(old)
+				local all = if type(old) == "table" then old else {}
+				for _, name in fresh do
+					if not all[name] or all[name].at < kept[name].at then
+						all[name] = kept[name]
+					end
+				end
+				return all
+			end)
+		end)
+		if not saved then
+			warn("[Живое] код из версии не сохранён:", err)
 		end
 	end
 end

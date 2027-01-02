@@ -7,6 +7,8 @@
   python3 tools/roblox.py stop new             отменить изменение и убрать из сохранённых
   python3 tools/roblox.py list                 какие изменения работают и кто в игре
   python3 tools/roblox.py publish              собрать и опубликовать (для новых серверов)
+  python3 tools/roblox.py publish live/a.luau  то же и вшить живой код: новые серверы сами его запустят и сохранят
+  python3 tools/roblox.py journal [сколько]    ошибки и показания, которые игра записала сама
 
 Переменные: ROBLOX_UNIVERSE_ID, ROBLOX_PLACE_ID (для publish), ROBLOX_API_KEY.
 Права ключа: universe-messaging-service:publish, universe-datastores.objects:read,
@@ -24,6 +26,7 @@ import uuid
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = os.environ.get("ROBLOX_API_URL", "https://apis.roblox.com")
 LIMIT = 900  # Roblox принимает сообщение до 1 КБ
+PIECE = 50000  # знаков живого кода в одной строке: предел Roblox 200 000 байт
 
 
 def env(name, default=None):
@@ -102,10 +105,50 @@ def wait_result(ident):
     sys.exit(0 if any(answer["ok"] for answer in servers.values()) else 1)
 
 
-def publish():
+def project(files):
+    """Проект для сборки; вшитый живой код лежит в ServerStorage.LivePack строками."""
+    path = os.path.join(ROOT, "default.project.json")
+    if not files:
+        return path
+    with open(path, encoding="utf-8") as file:
+        tree = json.load(file)
+    pack = {"$className": "Folder"}
+    for order, name in enumerate(files):  # запускаются в том же порядке
+        with open(name, encoding="utf-8") as file:
+            code = slim(file.read())
+        parts = [code[at:at + PIECE] for at in range(0, len(code), PIECE)]
+        pack[os.path.splitext(os.path.basename(name))[0]] = {
+            "$className": "Folder", "$attributes": {"At": int(time.time()) + order},
+            **{f"Part{index}": {"$className": "StringValue", "$properties": {"Value": part}} for index, part in enumerate(parts, 1)}}
+    tree["tree"]["ServerStorage"]["LivePack"] = pack
+    path = os.path.join(ROOT, "pack.project.json")
+    with open(path, "w", encoding="utf-8") as file:
+        json.dump(tree, file, ensure_ascii=False)
+    return path
+
+
+def build(files, output):
+    path = project(files)
+    try:
+        subprocess.run(["rojo", "build", path, "-o", output], check=True)
+    finally:
+        if files:
+            os.remove(path)
+
+
+def journal(count):
+    raw = call("GET", universe() + "/data-stores/Live_v1/entries/journal", missing_ok=True)
+    value = json.loads(raw).get("value") if raw else {}
+    for item in sorted((value.get("errors") or {}).values(), key=lambda item: item["last"])[-count:]:
+        print(time.strftime("%d.%m %H:%M", time.gmtime(item["last"])), f"v{item['version']} ×{item['count']} [{item['who']}]", item["text"])
+    for item in (value.get("reports") or [])[-count:]:
+        print(time.strftime("%d.%m %H:%M", time.gmtime(item["at"])), f"v{item['version']}", item["text"])
+
+
+def publish(files):
     place = env("ROBLOX_PLACE_ID")
     output = os.path.join(ROOT, "kulibyaka-basplate.rbxl")
-    subprocess.run(["rojo", "build", os.path.join(ROOT, "default.project.json"), "-o", output], check=True)
+    build(files, output)
     with open(output, "rb") as file:
         data = file.read()
     path = f"/universes/v1/{env('ROBLOX_UNIVERSE_ID')}/places/{place}/versions?versionType=Published"
@@ -114,8 +157,10 @@ def publish():
 
 def main():
     args, ident = sys.argv[1:], uuid.uuid4().hex[:10]
-    if args == ["publish"]:
-        publish()
+    if args[:1] == ["publish"]:
+        publish(args[1:])
+    elif args[:1] == ["journal"]:
+        journal(int(args[1]) if len(args) > 1 else 40)
     elif len(args) == 2 and args[0] in ("run", "code", "keep"):
         if args[0] == "run":
             name, code = "run", args[1]
