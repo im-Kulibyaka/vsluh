@@ -302,5 +302,40 @@ local function lost(seed)
 end
 check("в лабиринте нет запертых мест", lost(73792) == 0 and lost(65600) == 0 and lost(123136) == 0)
 
+-- Кожа паука: куда бы он ни смотрел и что бы ни делал, соседние кости не скручиваются друг относительно друга
+local function part(path)
+	return luau.load(luau.compile(fs.readFile(path)), { environment = { Vector3 = roblox.Vector3, CFrame = roblox.CFrame, Color3 = roblox.Color3 }, injectGlobals = true })()
+end
+local Spider, Bind = part("src/shared/Spider.luau"), part("src/shared/SpiderBind.luau")
+local function twisted()
+	local worst, pairs = 0, { { "Shoulder", "Upper" }, { "Upper", "Elbow" }, { "Elbow", "Fore" }, { "Fore", "Wrist" }, { "Wrist", "Prong1" }, { "Maw", "Jaw1" } }
+	for index = 1, 6 do
+		for _, names in { { "Coxa", "Knuckle" }, { "Knuckle", "Femur" }, { "Femur", "Knee" }, { "Knee", "Tibia" }, { "Tibia", "Toe" } } do
+			table.insert(pairs, { names[1] .. index, names[2] .. index })
+		end
+	end
+	for _, yaw in { 0, 90, 180, 270 } do
+		for _, clip in { "idle", "stab", "split", "seize", "rip", "bite", "hit" } do
+			local base, feet, long = roblox.CFrame.Angles(0, math.rad(yaw), 0), {}, Spider.length(clip)
+			for index, info in Spider.LIMBS do
+				feet[index] = base * (info.rest + roblox.Vector3.new(0, 0.75, 0))
+			end
+			for step = 0, 6 do
+				local pose = Spider.clip(clip, long * step / 6)
+				pose.target = base * roblox.Vector3.new(1, 3, -9)
+				local parts = Spider.solve(base, feet, pose, 0)
+				Spider.flesh(parts, Bind)
+				for _, names in pairs do
+					local a, b = parts[names[1]].Rotation * Bind[names[1]].Rotation:Inverse(), parts[names[2]].Rotation * Bind[names[2]].Rotation:Inverse()
+					local turn = a:Inverse() * b
+					worst = math.max(worst, math.deg(math.acos(math.clamp((turn.XVector.X + turn.YVector.Y + turn.ZVector.Z - 1) / 2, -1, 1))))
+				end
+			end
+		end
+	end
+	return worst
+end
+check("кожа паука не скручивается", twisted() < 75)
+
 print(`Пройдено: {passed}, ошибок: {failed}`)
 require("@lune/process").exit(if failed > 0 then 1 else 0)

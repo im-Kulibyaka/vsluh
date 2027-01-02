@@ -498,6 +498,68 @@ function Spider.solve(base: CFrame, feet: { Vector3 }, pose: { [string]: any }, 
 	end
 	return out, ends
 end
+-- Повороты костей для кожи. Палкам не важно, как они закручены вокруг своей оси, а шарики суставов вовсе не поворачиваются, и
+-- кожа от этого скручивалась бы. Поэтому поворот идёт по цепочке от тела: каждая кость только наклоняется вслед за своей палкой,
+-- а сустав берёт середину между соседями. Меняет parts
+local function tilt(turn: CFrame, from: Vector3, to: Vector3): CFrame -- довернуть turn так, чтобы from смотрел вдоль to
+	local now = turn * from
+	local axis, along = now:Cross(to), now:Dot(to)
+	if axis.Magnitude < 1e-5 then
+		return turn
+	end
+	return CFrame.fromAxisAngle(axis.Unit, math.atan2(axis.Magnitude, along)) * turn
+end
+local function tip(parts: { [string]: CFrame }): (CFrame, Vector3) -- шип целиком
+	local way = (parts.Prong1.YVector + parts.Prong2.YVector + parts.Prong3.YVector).Unit
+	local x = parts.Prong1.XVector
+	x = (x - way * x:Dot(way)).Unit
+	return CFrame.fromMatrix(Vector3.zero, x, way, x:Cross(way)), way
+end
+function Spider.flesh(parts: { [string]: CFrame }, bind: { [string]: CFrame })
+	local function turnOf(name: string): CFrame -- насколько палка повёрнута от позы сшивания
+		return parts[name].Rotation * bind[name].Rotation:Inverse()
+	end
+	local function put(name: string, turn: CFrame)
+		parts[name] = CFrame.new(parts[name].Position) * turn * bind[name].Rotation
+	end
+	local function follow(turn: CFrame, name: string): CFrame
+		local result = tilt(turn, bind[name].YVector, parts[name].YVector)
+		put(name, result)
+		return result
+	end
+	local chest = turnOf("Chest")
+	local upper = follow(turnOf("Spine"), "Upper")
+	put("Shoulder", turnOf("Spine"):Lerp(upper, 0.5))
+	local fore = follow(upper, "Fore")
+	put("Elbow", upper:Lerp(fore, 0.5))
+	-- Шип крутится вокруг себя вместе с предплечьем: доли одинаковые, на вид это незаметно
+	local now, way = tip(parts)
+	local sewn, before = tip(bind)
+	local spike = tilt(fore, before, way)
+	put("Wrist", fore:Lerp(spike, 0.5))
+	local roll, wrist = spike * (now * sewn:Inverse()):Inverse(), parts.Wrist.Position
+	for index = 1, 3 do
+		local prong = parts["Prong" .. index]
+		parts["Prong" .. index] = CFrame.new(wrist) * roll * CFrame.new(-wrist) * prong
+	end
+	for index = 1, 4 do
+		follow(follow(turnOf("Maw"), "Jaw" .. index), "Fang" .. index)
+	end
+	for index = 1, 6 do
+		local coxa = follow(if index == 3 or index == 4 then turnOf("Hips") else chest, "Coxa" .. index)
+		local femur = follow(coxa, "Femur" .. index)
+		put("Knuckle" .. index, coxa:Lerp(femur, 0.5))
+		local tibia = follow(femur, "Tibia" .. index)
+		put("Knee" .. index, femur:Lerp(tibia, 0.5))
+		local a, b, c = "Finger" .. index .. 1, "Finger" .. index .. 2, "Finger" .. index .. 3
+		local foot = tilt(tibia, (bind[a].YVector + bind[b].YVector + bind[c].YVector).Unit, (parts[a].YVector + parts[b].YVector + parts[c].YVector).Unit)
+		put("Toe" .. index, tibia:Lerp(foot, 0.5))
+		for _, name in { a, b, c } do
+			follow(foot, name)
+		end
+	end
+end
+
 -- Кожа: одна сетка, кости которой стоят на палках. place - место сетки относительно точки на полу; по bones двигают кости:
 -- bone.Transform = before * место палки относительно корня * after
 function Spider.skin(mesh: BasePart, bind: { [string]: CFrame }): (CFrame, { [string]: { bone: Bone, before: CFrame, after: CFrame } }, number)

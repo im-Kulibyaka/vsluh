@@ -699,9 +699,13 @@ local function animate(model: Instance, root: BasePart, delta: number)
 			end
 		end
 	end
+	local flesh = table.clone(parts)
+	if next(body.skins) then
+		Spider.flesh(flesh, Bind)
+	end
 	for _, bones in body.skins do
 		for name, item in bones do
-			item.bone.Transform = item.before * (back * parts[name]) * item.after
+			item.bone.Transform = item.before * (back * flesh[name]) * item.after
 		end
 	end
 	local gap = 0 -- насколько кисти не на добыче
