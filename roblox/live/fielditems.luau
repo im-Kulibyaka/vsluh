@@ -8,8 +8,8 @@ local function extra(item, player)
 	if workspace:GetAttribute("Map") == "rooms" then -- в бэкрумс нечего копать
 		return item.Name == "Лопата" and not item:GetAttribute("Given")
 	end
-	if workspace:GetAttribute("Map") == "valley" then -- в «Мглистом логе» у игроков нет ничего, даже фонаря
-		return item:IsA("Tool") and not item:GetAttribute("Given") and (player.UserId ~= game.CreatorId or USUAL[item.Name] or KEEP[item.Name])
+	if workspace:GetAttribute("Map") == "valley" then -- в «Мглистом логе» у игроков есть только слабый фонарь
+		return item:IsA("Tool") and item.Name ~= "Фонарик" and not item:GetAttribute("Given") and (player.UserId ~= game.CreatorId or USUAL[item.Name] or KEEP[item.Name])
 	end
 	return item:IsA("Tool") and not KEEP[item.Name] and not item:GetAttribute("Given") and (player.UserId ~= game.CreatorId or USUAL[item.Name])
 end

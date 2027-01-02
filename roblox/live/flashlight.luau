@@ -1,5 +1,7 @@
 -- Фонарик каждому игроку. Нажатие включает и выключает свет, после возрождения выдаётся снова.
--- У игроков из LAMPS фонарь мощный, светит во все стороны, а пока он в руках, видно меню цвета и мощности.
+-- В «Мглистом логе» у всех фонарь слабый и светит туда, куда смотрит камера: луч рисует src/client/Torch, а отсюда он берёт, включён ли фонарь
+-- (SpotLight в Lens) и куда смотрят другие (атрибут игрока Gaze). Яркость там своя, ползунок LampBright её не меняет.
+-- На других картах у игроков из LAMPS фонарь мощный, светит во все стороны, а пока он в руках, видно меню цвета и мощности.
 local api = ...
 local LAMPS = { NIKILS_112232 = true }
 local COLORS = {
@@ -133,6 +135,9 @@ local function steady(tool)
 	end)
 end
 
+local function dim() -- карта со слабыми фонарями
+	return workspace:GetAttribute("Map") == "valley"
+end
 local function give(player)
 	local backpack = player:WaitForChild("Backpack", 10)
 	if not backpack or backpack:FindFirstChild("Фонарик") then
@@ -153,6 +158,9 @@ local function give(player)
 	steady(tool)
 	local lamp = lamps[player]
 	if lamp then
+		lamp.tool = nil
+	end
+	if lamp and not dim() then
 		local light = Instance.new("PointLight")
 		light.Parent = lens
 		lamp.tool = tool
@@ -181,6 +189,10 @@ local function give(player)
 	glow.Range, glow.Brightness = 10, 0.8 * boost()
 	glow.Color = beam.Color
 	glow.Parent = lens
+	if dim() then
+		beam.Brightness, beam.Shadows, glow.Range, glow.Brightness = 0, false, 5, 0.25
+		tool:SetAttribute("Weak", true)
+	end
 	tool.Activated:Connect(function()
 		beam.Enabled = not beam.Enabled
 		glow.Enabled = beam.Enabled
@@ -207,6 +219,22 @@ end)
 api.connect(game:GetService("Players").PlayerRemoving, function(player)
 	lamps[player] = nil
 end)
+api.connect(workspace:GetAttributeChangedSignal("Map"), function() -- на новой карте фонарь другой
+	for _, player in game:GetService("Players"):GetPlayers() do
+		for _, place in { player:FindFirstChildOfClass("Backpack") or false, player.Character or false } do
+			local tool = place and place:FindFirstChild("Фонарик")
+			if tool and (tool:GetAttribute("Weak") == true) ~= dim() then
+				tool:Destroy()
+				task.spawn(give, player)
+			end
+		end
+	end
+end)
+api.onInput(function(player, kind, _, way) -- куда смотрит камера игрока: остальным, чтобы видели его луч
+	if kind == "gaze" and way and math.abs(way.Magnitude - 1) < 0.1 then
+		player:SetAttribute("Gaze", way.Unit)
+	end
+end)
 -- Насколько фонари рассеивают туман: ползунок LampClear владельца, 0 - никак, 50 - обычно, 100 - втрое (считает Senses)
 workspace:SetAttribute("LampClear", 50)
 local clearUnsaved, clearTouched = false, false
@@ -221,7 +249,7 @@ api.connect(workspace:GetAttributeChangedSignal("LampBright"), function()
 		for _, place in { player:FindFirstChildOfClass("Backpack") or false, player.Character or false } do
 			local tool = place and place:FindFirstChild("Фонарик")
 			local beam = tool and tool:FindFirstChild("Lens") and tool.Lens:FindFirstChildOfClass("SpotLight")
-			if beam then
+			if beam and not tool:GetAttribute("Weak") then
 				beam.Brightness, tool.Lens.PointLight.Brightness = 8 * boost(), 0.8 * boost()
 			end
 		end

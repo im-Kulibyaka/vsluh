@@ -91,7 +91,7 @@ local function apply(name: string)
 	elseif name == "FogColor" and wanted.FogColor == nil and hazy() and not Land.rooms() then
 		value = workspace:GetAttribute("FogTint") or if workspace:GetAttribute("IsDay") then Color3.fromRGB(150, 156, 164) else Color3.fromRGB(38, 41, 49)
 	end
-	if name == "FogEnd" and lit > 0 then
+	if name == "FogEnd" and lit > 0 and not Land.valley() then -- слабый фонарь лога чёрный туман не раздвигает
 		value += (70 + value * 1.2) * lit * Land.lamp(workspace:GetAttribute("LampClear"))
 	end
 	if deep > 0 and BURIED[name] ~= nil then
