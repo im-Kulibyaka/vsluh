@@ -9,6 +9,8 @@ local Land = require(game:GetService("ReplicatedStorage"):WaitForChild("Land"))
 -- floor, roof - верх пола и низ потолка; center - свободное место посередине, оно станет точкой появления
 local MAPS = {
 	{ id = 10581711055, name = "Nico's Nextbots", floor = 1, roof = 13, center = Vector3.new(256, 0, 357.33) },
+	-- Kane Pixels - по сути шаблон без стен: залы с колоннами. ЗАДУМКА владельца: найти к нему готовые стены и генерировать
+	-- из этого карты (пол, потолок и лампы отсюда, раскладка стен - как в src/shared/Rooms).
 	{ id = 9964385474, name = "Kane Pixels", floor = 0.6, roof = 12.5, center = Vector3.new(476, 0, -285.6) },
 	{ id = 8899142492, name = "Level 0 The Lobby", floor = 62.4, roof = 76.2, center = Vector3.new(141.07, 0, -122.67) },
 }
