@@ -446,7 +446,7 @@ local function refresh(player)
 		end
 		gui.MonsterGrab.BackgroundTransparency = if info.acting then 0.8 else 0.5
 		gui.MonsterHide.Visible = info.active and (hands or player:GetAttribute("MenuOpen") ~= true)
-		gui.MonsterHide.Position = if info.kind ~= "head" then UDim2.new(1, -190, 1, -132) else UDim2.new(1, -316, 1, -292) -- у головы там джойстик
+		gui.MonsterHide.Position = if info.kind == "head" then UDim2.new(1, -316, 1, -292) elseif info.kind == "spider" then UDim2.new(1, -184, 1, -178) else UDim2.new(1, -190, 1, -132) -- у головы там джойстик
 		gui.MonsterHide.Text = if info.hidden then "ПОЯВИТЬСЯ" else "СКРЫТЬСЯ"
 		gui.MonsterAttack.Visible = hands
 		gui.MonsterCrouch.Visible = info.active and info.skin ~= nil

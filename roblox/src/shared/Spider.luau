@@ -9,28 +9,31 @@ Spider.BODY = 7.4 -- высота тела над полом
 Spider.STAND = 3 -- высота корня персонажа над опорой
 -- Через сколько секунд после начала движения удар: руки, шип, щипцы сомкнулись, челюсти, бросок
 Spider.HIT = { attack = 0.74, stab = 0.5, grab = 0.58, bite = 0.44, eat = 0.5, throw = 0.42 }
-local UPPER, FORE, PRONG = 4.2, 4.4, 1.75 -- верхняя рука: плечо, предплечье, половина шипа
-Spider.SHOULDER = V(0, 1.2, 0.3) -- от середины тела
-Spider.REACH = UPPER + FORE + PRONG * 2 -- докуда достаёт шип
+local UPPER, FORE, PRONG = 4.2, 4.4, 3.8 -- верхняя рука: плечо, предплечье, шип
+Spider.ANKLE, Spider.TOE = 0.75, 1.35 -- щиколотка над опорой, длина пальца ноги
+Spider.PRONG, Spider.CONE = PRONG, 0.62 -- радиус шипа у запястья
+Spider.SHOULDER = V(0, 0.8, 0.3) -- от середины тела
+Spider.REACH = UPPER + FORE + PRONG -- докуда достаёт шип
 -- Конечности: 1-4 ноги (перёд лево, перёд право, зад лево, зад право), 5-6 руки - они не шагают. hip - откуда растёт, out - куда торчит первая
 -- палка, long - длины двух остальных, rest - где стоит, turn - когда шагает, lift - как высоко поднимает
 local function limb(hip, out, a, b, rest, walk, run, lift, pole)
 	return { hip = hip, out = out, a = a, b = b, rest = rest, walk = walk, run = run, lift = lift, pole = pole }
 end
 Spider.LIMBS = {
-	limb(V(-1.3, 0, -1.7), V(-1.5, -2.1, -0.5), 4.1, 6.9, V(-8, 0, -6), 0.5, 0.5, 2.2, V(-0.5, 1, -0.3)),
-	limb(V(1.3, 0, -1.7), V(1.5, -2.1, -0.5), 4.1, 6.9, V(8, 0, -6), 0, 0, 2.2, V(0.5, 1, -0.3)),
-	limb(V(-1.2, 0.1, 2.3), V(-1.4, -2, 0.7), 4.1, 6.9, V(-7.8, 0, 6.4), 0.27, 0.08, 2, V(-0.5, 1, 0.3)),
-	limb(V(1.2, 0.1, 2.3), V(1.4, -2, 0.7), 4.1, 6.9, V(7.8, 0, 6.4), 0.77, 0.58, 2, V(0.5, 1, 0.3)),
-	limb(V(-0.9, -0.5, -2.5), V(-0.35, -1.3, -0.3), 3, 5.4, V(-2.5, 3.2, -6.6), 0.66, 0.3, 1.5, V(-0.5, 1, 0.2)),
-	limb(V(0.9, -0.5, -2.5), V(0.35, -1.3, -0.3), 3, 5.4, V(2.5, 3.2, -6.6), 0.16, 0.8, 1.5, V(0.5, 1, 0.2)),
+	limb(V(-0.9, 0, -1.7), V(-1.5, -2.1, -0.5), 4.1, 6.9, V(-8, 0, -6), 0.5, 0.5, 2.2, V(-0.5, 1, -0.3)),
+	limb(V(0.9, 0, -1.7), V(1.5, -2.1, -0.5), 4.1, 6.9, V(8, 0, -6), 0, 0, 2.2, V(0.5, 1, -0.3)),
+	limb(V(-0.8, 0.1, 2), V(-1.4, -2, 0.7), 4.1, 6.9, V(-7.8, 0, 6.4), 0.27, 0.08, 2, V(-0.5, 1, 0.3)),
+	limb(V(0.8, 0.1, 2), V(1.4, -2, 0.7), 4.1, 6.9, V(7.8, 0, 6.4), 0.77, 0.58, 2, V(0.5, 1, 0.3)),
+	limb(V(-0.8, -0.4, -2.2), V(-0.35, -1.3, -0.3), 3, 5.4, V(-2.5, 3.2, -6.6), 0.66, 0.3, 1.5, V(-0.5, 1, 0.2)),
+	limb(V(0.8, -0.4, -2.2), V(0.35, -1.3, -0.3), 3, 5.4, V(2.5, 3.2, -6.6), 0.16, 0.8, 1.5, V(0.5, 1, 0.2)),
 }
--- Палки: имя, толщина, длина, цвет. Ось палки - Y
+-- Палки: имя, размер, цвет, шар ли. Ось палки - Y, в суставах шары, чтобы нигде не было щелей
 local GREY, YELLOW, GREEN, DARK, BONE = Color3.fromRGB(150, 148, 150), Color3.fromRGB(190, 186, 104), Color3.fromRGB(96, 196, 128), Color3.fromRGB(104, 102, 106), Color3.fromRGB(222, 212, 186)
 Spider.STICKS = {
-	{ "Hips", V(1.9, 1.7, 1.5), GREEN }, { "Spine", V(1.6, 1.9, 1.5), GREEN }, { "Chest", V(2.3, 2, 1.8), GREEN },
+	{ "Hips", V(1.9, 1.7, 1.5), GREEN }, { "Spine", V(1.6, 1.8, 3), GREEN }, { "Chest", V(2.3, 2, 1.8), GREEN },
 	{ "Maw", V(1.5, 1.4, 0.7), Color3.fromRGB(92, 24, 26) },
-	{ "Upper", V(0.95, UPPER, 0.95), GREEN }, { "Fore", V(0.7, FORE, 0.7), GREEN }, { "Wrist", V(0.85, 0.7, 0.85), DARK },
+	{ "Upper", V(0.95, UPPER, 0.95), GREEN }, { "Fore", V(0.7, FORE, 0.7), GREEN }, { "Wrist", V(1.15, 1.15, 1.15), DARK, true },
+	{ "Shoulder", V(1.3, 1.3, 1.3), DARK, true }, { "Elbow", V(1.05, 1.05, 1.05), DARK, true },
 }
 for index, info in Spider.LIMBS do
 	local arm = index > 4
@@ -40,17 +43,19 @@ for index, info in Spider.LIMBS do
 	} do
 		table.insert(Spider.STICKS, { piece[1] .. index, V(piece[2], piece[3], piece[2]), piece[4] })
 	end
-	for finger = 1, if arm then 3 else 0 do
-		table.insert(Spider.STICKS, { `Finger{index}{finger}`, V(0.14, 0.9, 0.14), DARK })
+	table.insert(Spider.STICKS, { "Knuckle" .. index, Vector3.one * (if arm then 0.72 else 0.95), DARK, true })
+	table.insert(Spider.STICKS, { "Knee" .. index, Vector3.one * (wide + 0.14), DARK, true })
+	table.insert(Spider.STICKS, { "Toe" .. index, Vector3.one * (wide * 0.8 + 0.06), DARK, true })
+	for finger = 1, 3 do -- у рук пальцы, у ног цепкие когти
+		table.insert(Spider.STICKS, { `Finger{index}{finger}`, if arm then V(0.14, 0.9, 0.14) else V(0.24, Spider.TOE, 0.24), DARK })
 	end
 end
 for index = 1, 4 do -- челюсти: толстый корень и загнутый внутрь клык
 	table.insert(Spider.STICKS, { "Jaw" .. index, V(0.55, 1.7, 0.55), GREY })
 	table.insert(Spider.STICKS, { "Fang" .. index, V(0.34, 1.7, 0.34), BONE })
 end
-for index = 1, 3 do -- три части шипа
-	table.insert(Spider.STICKS, { "Prong" .. index, V(0.36, PRONG, 0.36), GREY })
-	table.insert(Spider.STICKS, { "Point" .. index, V(0.2, PRONG, 0.2), BONE })
+for index = 1, 3 do -- шип - конус из трёх цельных долей: форму вырезает live/spider.luau, место - у основания на оси конуса, а не в середине
+	table.insert(Spider.STICKS, { "Prong" .. index, V(0.5, PRONG, 0.5), BONE })
 end
 
 -- Палка от a к b
@@ -221,11 +226,66 @@ local function bend(from: Vector3, goal: Vector3, a: number, b: number, pole: Ve
 	return from + along * near + side * math.sqrt(math.max(a * a - near * near, 0)), from + along * far
 end
 
--- Где сейчас все палки. base - опора под монстром, лицом вперёд, верх от опоры; pose.target - куда тянется верхняя рука; feet - шесть мест концов ног и рук в мире; pose - поза; clock - время
+-- Колено, которое не заходит в стену: если прямо нельзя, конечность выгибается в другую сторону. bow - память поворота
+local TURNS = { 0, 22, -22, 45, -45, 70, -70, 100, -100, 135, -135, 180 }
+local function joint(pose: { [string]: any }, key: any, from: Vector3, goal: Vector3, a: number, b: number, pole: Vector3): (Vector3, Vector3)
+	local clear = pose.clear
+	if not clear then
+		return bend(from, goal, a, b, pole)
+	end
+	local axis = goal - from
+	axis = if axis.Magnitude > 0.01 then axis.Unit else Vector3.yAxis
+	local function try(angle: number): (boolean, Vector3, Vector3)
+		local knee, tip = bend(from, goal, a, b, CFrame.fromAxisAngle(axis, rad(angle)) * pole)
+		return clear(from, knee + (knee - from).Unit * 0.5) and clear(knee, knee:Lerp(tip, 0.94)), knee, tip
+	end
+	local bow = pose.bow[key] or 0
+	local want, found = bow, false
+	for _ = 1, 3 do
+		for _, angle in TURNS do
+			if try(angle) then
+				want, found = angle, true
+				break
+			end
+		end
+		if found or type(key) == "number" and key <= 4 then
+			break
+		end
+		goal = from:Lerp(goal, 0.6) -- рука нигде не проходит: поджимает её
+	end
+	local near = bow + (want - bow) * 0.3
+	local good, knee, tip = try(near)
+	if not good then
+		near = want
+		good, knee, tip = try(near)
+	end
+	pose.bow[key] = near
+	return knee, tip
+end
+
+-- Где сейчас все палки. base - опора под монстром, лицом вперёд, верх от опоры; pose.target - куда тянется верхняя рука;
+-- pose.block и pose.clear - проверки стен, pose.lag - отставание от рывков тела; feet - шесть мест концов ног и рук в мире; pose - поза; clock - время
 function Spider.solve(base: CFrame, feet: { Vector3 }, pose: { [string]: any }, clock: number): ({ [string]: CFrame }, { Vector3 })
 	local out: { [string]: CFrame }, ends = {}, {}
 	local breath = math.sin(clock * 1.9) * 0.07
 	local body = base * C(0, Spider.BODY + pose.y + breath, pose.z) * A(0, rad(pose.yaw), 0) * A(rad(pose.pitch), 0, rad(pose.roll))
+	local block, lag = pose.block, pose.lag or Vector3.zero
+	body += lag * 0.22
+	if block then -- пасть не входит в стену
+		local front = body * V(0, 0, -5.4)
+		body += block(body.Position, front, 0.2) - front
+	end
+	-- Тело тянется за ногами: ни одна не отрывается от опоры оттого, что не достаёт
+	for _ = 1, 3 do
+		for index = 1, 4 do
+			local info = Spider.LIMBS[index]
+			local way = feet[index] - (body * (info.hip + info.out * 0.8))
+			local lack = way.Magnitude - (info.a + info.b - 0.3)
+			if lack > 0 and pose.curl < 0.05 then
+				body += way.Unit * math.min(lack, 2)
+			end
+		end
+	end
 	out.Chest = body * C(0, 0.05, -1.75) * A(rad(-6), 0, 0)
 	out.Spine = body * C(0, 0.25, 0.1)
 	out.Hips = body * C(0, 0.1, 1.9) * A(rad(7), 0, 0)
@@ -238,25 +298,30 @@ function Spider.solve(base: CFrame, feet: { Vector3 }, pose: { [string]: any }, 
 		local target = pose.target or base * V(0, 3, -10.5)
 		local straight = target - shoulder
 		straight = if straight.Magnitude > 0.1 then straight.Unit else way
-		wrist = wrist:Lerp(target - straight * (PRONG * 2 - 0.9 * (1 - pose.open)), pose.aim)
+		wrist = wrist:Lerp(target - straight * (PRONG - 0.9 * (1 - pose.open) - 0.8 * pose.open), pose.aim)
 		way = way:Lerp(straight, pose.aim).Unit
 	end
+	wrist += lag * (1 - pose.aim)
+	if block then -- ни запястье, ни остриё не входят в стену
+		wrist = block(shoulder, wrist, 0.7)
+		local tip = wrist + way * (PRONG + 0.6)
+		wrist += (block(wrist, tip, 0.1) - tip) * (1 - pose.aim)
+	end
 	local elbow
-	elbow, wrist = bend(shoulder, wrist, UPPER, FORE, body.Rotation * V(0, 0.7, 1))
+	elbow, wrist = joint(pose, "top", shoulder, wrist, UPPER, FORE, body.Rotation * V(0, 0.7, 1))
+	out.Shoulder, out.Elbow = CFrame.new(shoulder), CFrame.new(elbow)
 	out.Upper, out.Fore = rod(shoulder, elbow), rod(elbow, wrist)
-	out.Wrist = rod(wrist - way * 0.35, wrist + way * 0.35)
+	out.Wrist = CFrame.new(wrist)
 	local side = body.RightVector
 	side = (side - way * side:Dot(way)).Unit
 	local tall = side:Cross(way)
-	for index = 1, 3 do -- сомкнуты - один шип, раскрыты - щипцы с загнутыми внутрь концами
+	for index = 1, 3 do -- сомкнуты - один конус, раскрыты - щипцы: каждая доля отгибается у основания целиком
 		local angle = (index - 1) / 3 * math.pi * 2 + math.pi / 2
 		local outward = side * math.cos(angle) + tall * math.sin(angle)
-		local wide, bent = rad(52 * pose.open), rad(-50 * pose.open - 4)
-		local from = wrist + way * 0.2 + outward * 0.18
-		local joint = from + (way * math.cos(wide) + outward * math.sin(wide)) * PRONG
-		out["Prong" .. index], out["Point" .. index] = rod(from, joint), rod(joint, joint + (way * math.cos(bent) + outward * math.sin(bent)) * PRONG)
+		local wide = rad(40 * pose.open)
+		out["Prong" .. index] = CFrame.fromMatrix(wrist + way * 0.3, outward * math.cos(wide) - way * math.sin(wide), way * math.cos(wide) + outward * math.sin(wide))
 	end
-	local grip = wrist + way * 2.5 -- середина добычи в щипцах, лицом к пасти
+	local grip = wrist + way * 2.7 -- середина добычи в щипцах, лицом к пасти
 	out.Grip = base.Rotation * A(0, math.pi, 0) + grip
 	-- Пасть: четыре челюсти крест-накрест
 	local maw = body * C(0, 0.05, -2.75)
@@ -275,18 +340,31 @@ function Spider.solve(base: CFrame, feet: { Vector3 }, pose: { [string]: any }, 
 		local foot = feet[index]
 		if index > 4 then
 			local hand, weight = if index == 5 then pose.l else pose.r, if index == 5 then pose.al else pose.ar
-			foot = foot:Lerp(base * hand, weight)
+			foot = foot:Lerp(base * hand, weight) + lag * 0.6
+			if block then
+				foot = block(body.Position, foot, 0.9)
+			end
 		elseif pose.curl > 0 then -- поджать под себя
-			foot = foot:Lerp(base * (info.rest * V(0.34, 0, 0.3)), pose.curl)
+			foot = foot:Lerp(base * (info.rest * V(0.34, 0, 0.3) + V(0, Spider.ANKLE, 0)), pose.curl)
+			if block then
+				foot = block(body.Position, foot, 0.1)
+			end
 		end
 		local hip = body * info.hip
 		-- Первая палка немного поворачивается за концом ноги
 		local usual, now = (body.Rotation * info.out).Unit, (foot - hip)
 		now = if now.Magnitude > 1e-3 then now.Unit else usual
 		local knuckle = hip + usual:Lerp(now, 0.28).Unit * info.out.Magnitude
-		local knee, tip = bend(knuckle, foot, info.a, info.b, body.Rotation * info.pole)
+		local knee, tip = joint(pose, index, knuckle, foot, info.a, info.b, body.Rotation * info.pole)
 		out["Coxa" .. index], out["Femur" .. index], out["Tibia" .. index] = rod(hip, knuckle), rod(knuckle, knee), rod(knee, tip)
+		out["Knuckle" .. index], out["Knee" .. index], out["Toe" .. index] = CFrame.new(knuckle), CFrame.new(knee), CFrame.new(tip)
 		ends[index] = tip
+		for finger = 1, if index > 4 then 0 else 3 do -- палец к точке, за которую держится
+			local claws = pose.claws and pose.claws[index]
+			local turn = A(0, rad((finger - 2) * 75 + (if info.rest.X > 0 then -60 else 60)), 0)
+			local toward = if claws then claws[finger] else base.Rotation * (turn * V(0, -0.55, -0.84))
+			out[`Finger{index}{finger}`] = rod(tip, tip + toward * Spider.TOE)
+		end
 		for finger = 1, if index > 4 then 3 else 0 do
 			local along = (base.Rotation * A(0, rad((finger - 2) * -38), 0)).LookVector
 			local lifted = math.clamp(base:PointToObjectSpace(tip).Y / 2, 0, 1) -- поднятая кисть свисает

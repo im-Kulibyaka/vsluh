@@ -8,6 +8,39 @@ local WALK, RUN = 14, 36
 local DAMAGE = { attack = 45, stab = 60, bite = 35, eat = 40, throw = 25 }
 local SLOW = { attack = 3, alert = 2, light = 5, hit = 4, stab = 6, grab = 8, bite = 8, eat = 5, throw = 6 } -- скорость, пока идёт движение
 
+-- Шип - настоящий конус, разрезанный вдоль на три цельные доли. Долю вырезаем из бруска: лишнее снимают повёрнутые кубы.
+-- shard: { деталь, место относительно оси конуса }
+local shard
+do
+	local long, wide = Spider.PRONG, Spider.CONE
+	local brick = Instance.new("Part")
+	brick.Size, brick.CFrame = Vector3.new(wide * 2, Spider.PRONG, wide * 2), CFrame.new(0, long / 2, 0)
+	local cuts = {}
+	local function cut(normal, point) -- убрать всё, что снаружи плоскости
+		local cube = Instance.new("Part")
+		cube.Size, cube.CFrame = Vector3.one * 12, CFrame.lookAlong(point + normal * 6, normal)
+		table.insert(cuts, cube)
+	end
+	local slope = math.atan2(wide * math.cos(math.rad(12)), long)
+	for index = -2, 2 do -- бок: пять граней по 24 градуса
+		local angle = math.rad(index * 24)
+		cut(Vector3.new(math.cos(angle) * math.cos(slope), math.sin(slope), math.sin(angle) * math.cos(slope)), Vector3.new(0, long, 0))
+	end
+	for side = -1, 1, 2 do -- разрезы до оси
+		local angle = math.rad(side * 150)
+		cut(Vector3.new(math.cos(angle), 0, math.sin(angle)), Vector3.zero)
+	end
+	local ok, piece = pcall(function()
+		return game:GetService("GeometryService"):SubtractAsync(brick, cuts, { CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = Enum.RenderFidelity.Precise, SplitApart = false })[1]
+	end)
+	if ok then
+		piece.UsePartColor = true
+		shard = { piece, piece.CFrame }
+	else
+		warn("Шип не вырезался: " .. tostring(piece))
+	end
+end
+
 local now -- { player, character, model, extras, gui, running, till, clip, hurt, lit, health, held }
 local function fx()
 	return shared.MonsterFx
@@ -137,15 +170,24 @@ function start(player)
 	local base = CFrame.new(0, -Spider.STAND, 0)
 	local feet = {}
 	for index, info in Spider.LIMBS do
-		feet[index] = base * info.rest
+		feet[index] = base * (info.rest + Vector3.new(0, if index > 4 then 0 else Spider.ANKLE, 0))
 	end
 	local places = Spider.solve(base, feet, Spider.clip("idle", 0), 0)
 	for _, stick in Spider.STICKS do
-		local part = make("Part", nil, {
-			Name = stick[1], Size = stick[2], Color = stick[3], Material = Enum.Material.SmoothPlastic, CanCollide = false, CanTouch = false, CanQuery = false,
-			Massless = true, CFrame = root.CFrame * places[stick[1]], CastShadow = stick[2].Y > 1,
-		})
-		make("Motor6D", part, { Name = "Hold", Part0 = root, Part1 = part, C0 = places[stick[1]] })
+		local cone = shard and stick[1]:sub(1, 5) == "Prong"
+		local at = places[stick[1]] * (if cone then shard[2] else CFrame.identity)
+		local part = if cone then shard[1]:Clone() else Instance.new("Part")
+		if not cone then
+			part.Size, part.Shape = stick[2], if stick[4] then Enum.PartType.Ball else Enum.PartType.Block
+		end
+		for name, value in {
+			Name = stick[1], Color = stick[3], Material = Enum.Material.SmoothPlastic, CanCollide = false, CanTouch = false, CanQuery = false, Anchored = false,
+			Massless = true, CFrame = root.CFrame * at, CastShadow = stick[2].Y > 1,
+		} do
+			part[name] = value
+		end
+		part:SetAttribute("Offset", if cone then shard[2] else nil)
+		make("Motor6D", part, { Name = "Hold", Part0 = root, Part1 = part, C0 = at })
 		part.Parent = model
 	end
 	model.Parent = character
@@ -222,7 +264,7 @@ local function prey(session, root)
 		if model:IsA("Model") then
 			local _, body = soul(session, model)
 			local way = body and body.Position - shoulder
-			if body and way.Magnitude < near and root.CFrame:PointToObjectSpace(body.Position).Z < 2 then
+			if body and way.Magnitude < near and root.CFrame:PointToObjectSpace(body.Position).Z < 7 then
 				params.FilterDescendantsInstances, params.RespectCanCollide = { session.character, model }, true
 				if not workspace:Raycast(shoulder, way, params) then
 					best, near = body, way.Magnitude

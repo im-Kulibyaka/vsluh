@@ -12,10 +12,10 @@ local player = Players.LocalPlayer
 
 local STAND = Spider.STAND
 local WALK, RUN = 16, 34 -- на какой скорости шаг становится бегом
-type Foot = { at: Vector3, from: Vector3, swinging: boolean, hurry: number? }
+type Foot = { at: Vector3, from: Vector3, swinging: boolean, hurry: boolean, step: number, down: number, up: Vector3, claws: { Vector3 } }
 type Body = {
-	holds: { [string]: Motor6D }, held: number, feet: { Foot }, base: CFrame?, face: Vector3, phase: number, run: number, lean: number, calm: number,
-	still: number, idle: number, look: number, sound: Sound, air: number,
+	holds: { [string]: { hold: Motor6D, part: BasePart, offset: CFrame } }, count: number, bow: { [any]: number }, lag: Vector3, rush: Vector3, before: Vector3, held: number, feet: { Foot }, base: CFrame?, face: Vector3, phase: number, run: number, lean: number, calm: number,
+	still: number, idle: number, sound: Sound, air: number,
 }
 local bodies: { [Instance]: Body } = {}
 local solid = RaycastParams.new()
@@ -38,15 +38,6 @@ local function scan()
 	solid.FilterDescendantsInstances = people
 end
 
--- Ход владельца. cling - нормаль опоры, за которую держатся лапы; spine - куда сейчас смотрит спина, догоняет cling плавно
-local cling: Vector3? = nil
-local spine, facing, pace = Vector3.yAxis, -Vector3.zAxis, Vector3.zero
-local pressed, hover = Vector3.zero, Vector3.zero
-local edge: RaycastResult?, edgeTill = nil, 0 -- грань, на которую заворачивает через край
-local fly, free = Vector3.zero, 0 -- скорость в воздухе; до какого времени после прыжка не цепляется
-local turnedAt = 0 -- когда перешёл на другую опору: в углу не мечется между стеной и потолком
-local active, controls = false, nil :: any
-local notes = { jumps = 0, turns = 0 }
 local AROUND: { Vector3 } = {}
 for x = -1, 1 do
 	for y = -1, 1 do
@@ -64,6 +55,82 @@ local function flatten(way: Vector3, normal: Vector3, spare: Vector3): Vector3
 	end
 	return if flat.Magnitude > 0.001 then flat.Unit elseif math.abs(normal.X) < 0.9 then normal:Cross(Vector3.xAxis).Unit else normal:Cross(Vector3.zAxis).Unit
 end
+-- Ход владельца. Паук держится не за одну плоскость, а за всё вокруг сразу: чем ближе поверхность, тем сильнее она поворачивает спину.
+-- Поэтому у стены он заранее поднимает перёд и заходит на неё по дуге, а угол и край стены проходит не рывком.
+local cling: Vector3? = nil -- общая нормаль опоры
+local spine, facing, pace = Vector3.yAxis, -Vector3.zAxis, Vector3.zero
+local heading: Vector3?, lastStick, lastYaw = nil, Vector3.zero, 0 -- куда ведёт джойстик, вдоль опоры
+local fly, free = Vector3.zero, 0 -- скорость в воздухе; до какого времени после прыжка не цепляется
+local active, controls = false, nil :: any
+local notes = { jumps = 0, low = 99, frames = 0, loose = 0, bad = 0, lag = 0, torn = 0, air = 0, who = "-", why = "-", key = nil :: any } -- за время между отчётами
+local FAR, SOFT = 11, 2.4 -- докуда чувствует поверхности и насколько плавно их складывает
+local overlap = OverlapParams.new()
+overlap.FilterType, overlap.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+pcall(function()
+	overlap.CollisionGroup = "Beasts"
+end)
+type Touch = { point: Vector3, normal: Vector3, far: number }
+local function plainBlock(item: Instance): boolean
+	return item:IsA("Part") and item.Shape == Enum.PartType.Block
+end
+-- Все поверхности рядом: ближайшая точка каждой детали, у рельефа и моделей - лучами
+local function surfaces(at: Vector3): { Touch }
+	local found: { Touch } = {}
+	local rough = workspace:GetAttribute("Map") ~= "rooms"
+	overlap.FilterDescendantsInstances = solid.FilterDescendantsInstances
+	for _, part in workspace:GetPartBoundsInRadius(at, FAR, overlap) do
+		if plainBlock(part) then
+			local half, spot = part.Size / 2, part.CFrame:PointToObjectSpace(at)
+			local near = Vector3.new(math.clamp(spot.X, -half.X, half.X), math.clamp(spot.Y, -half.Y, half.Y), math.clamp(spot.Z, -half.Z, half.Z))
+			local far = (spot - near).Magnitude
+			if far > 0.01 then
+				table.insert(found, { point = part.CFrame * near, normal = part.CFrame:VectorToWorldSpace((spot - near) / far), far = far })
+			else -- оказался внутри: наружу через ближайшую грань
+				local gap, way = half - Vector3.new(math.abs(spot.X), math.abs(spot.Y), math.abs(spot.Z)), Vector3.yAxis
+				local least = math.min(gap.X, gap.Y, gap.Z)
+				way = if least == gap.X then Vector3.xAxis * math.sign(spot.X) elseif least == gap.Z then Vector3.zAxis * math.sign(spot.Z) else Vector3.yAxis * math.sign(spot.Y)
+				way = part.CFrame:VectorToWorldSpace(way)
+				table.insert(found, { point = at + way * least, normal = way, far = -least })
+			end
+		else
+			rough = true
+		end
+	end
+	if rough then
+		for _, way in AROUND do
+			local hit = workspace:Raycast(at, way * FAR, solid)
+			if hit and not plainBlock(hit.Instance) then
+				local far = (at - hit.Position):Dot(hit.Normal)
+				table.insert(found, { point = at - hit.Normal * far, normal = hit.Normal, far = far })
+			end
+		end
+	end
+	table.sort(found, function(a, b)
+		return a.far < b.far
+	end)
+	return found
+end
+-- Общая нормаль и расстояние. Продолжение той же плоскости (соседняя плитка пола) второй раз не считается
+local function sense(at: Vector3): (Vector3?, number, { Touch })
+	local kept: { Touch } = {}
+	local sum, total = Vector3.zero, 0
+	for _, touch in surfaces(at) do
+		local share = 1
+		for _, other in kept do
+			share = math.min(share, math.clamp(((touch.point - other.point):Dot(other.normal) - 0.15) / 1.2, 0, 1))
+		end
+		if share > 0 and #kept < 8 then
+			table.insert(kept, touch)
+			local weight = share * math.exp(-touch.far / SOFT)
+			sum += touch.normal * weight
+			total += weight
+		end
+	end
+	if total < 1e-6 or sum.Magnitude < total * 0.05 then
+		return nil, FAR, kept
+	end
+	return sum.Unit, -SOFT * math.log(total), kept
+end
 -- Повернуть from к to не больше чем на most
 local function swivel(from: Vector3, to: Vector3, most: number): Vector3
 	local angle = math.acos(math.clamp(from:Dot(to), -1, 1))
@@ -76,22 +143,22 @@ local function swivel(from: Vector3, to: Vector3, most: number): Vector3
 end
 local function crawl(root: BasePart, view: CFrame, stick: Vector3, speed: number, delta: number): Vector3
 	local at, now = root.Position, os.clock()
+	local normal, far, touches = sense(at)
 	local held = cling
-	if not held and now > free then -- падает или прыгнул: хватается за ближайшее
-		local near = STAND + 2
-		for _, way in AROUND do
-			local hit = workspace:Raycast(at, way * near, solid)
-			if hit then
-				near, held = hit.Distance, hit.Normal
-			end
+	if now < free or not normal or far > (if held then STAND + 4 else STAND + 1.5) then
+		if held then
+			fly = pace
 		end
-	end
-	if not held then
 		fly = Vector3.new(fly.X, math.max(fly.Y - 150 * delta, -120), fly.Z)
 		local flat = flatten(view.LookVector, Vector3.yAxis, view.UpVector)
 		local wish = (flat * -stick.Z + flat:Cross(Vector3.yAxis) * stick.X) * math.max(speed, 20)
 		fly = Vector3.new(fly.X, 0, fly.Z):Lerp(wish, math.min(delta * 3, 1)) + Vector3.new(0, fly.Y, 0)
-		cling, hover = nil, Vector3.zero
+		cling, heading = nil, nil
+		for _, touch in touches do -- в полёте не входит в стены
+			if touch.far < STAND and fly:Dot(touch.normal) < 0 then
+				fly -= touch.normal * fly:Dot(touch.normal)
+			end
+		end
 		-- Летит вверх, а там потолок: переворачивается на лету
 		local roof = fly.Y > 15 and workspace:Raycast(at, Vector3.new(0, 14, 0), solid)
 		spine = swivel(spine, if roof then roof.Normal else Vector3.yAxis, delta * 9)
@@ -99,85 +166,67 @@ local function crawl(root: BasePart, view: CFrame, stick: Vector3, speed: number
 		pace = fly
 		return fly
 	end
+	local up = normal :: Vector3
+	if held then -- повернулась опора - вместе с ней поворачивается и направление бега
+		local axis = held:Cross(up)
+		if axis.Magnitude > 1e-4 then
+			local turn = CFrame.fromAxisAngle(axis.Unit, math.acos(math.clamp(held:Dot(up), -1, 1)))
+			heading = if heading then turn * (heading :: Vector3) else nil
+			pace = turn * pace
+		end
+	end
+	cling = up
 	-- Джойстик вдоль опоры: на полу и потолке - куда смотрит камера, на стене «вперёд» значит вверх
-	local ahead, side
-	if math.abs(held.Y) > 0.7 then
-		ahead = flatten(view.LookVector, held, view.UpVector * held.Y)
-		side = flatten(view.RightVector, held, view.LookVector)
-	elseif math.abs(view.RightVector:Dot(held)) < 0.75 then
-		side = flatten(view.RightVector, held, view.LookVector)
-		ahead = flatten(Vector3.yAxis, held, view.UpVector)
-	else -- камера смотрит вдоль стены
-		ahead = flatten(view.LookVector, held, view.UpVector)
-		side = flatten(Vector3.yAxis * -math.sign(view.RightVector:Dot(held)), held, view.UpVector)
-	end
-	local way = ahead * -stick.Z + side * stick.X
-	local running = way.Magnitude > 0.1
-	-- Пока джойстик держат в одну сторону, переход со стены на потолок не разворачивает бег обратно
-	if running and pressed.Magnitude > 0.1 and stick.Unit:Dot(pressed.Unit) > 0.7 and way.Unit:Dot(facing) < -0.2 then
-		way = flatten(facing, held, way) * way.Magnitude
-	end
-	pressed = stick
-	local normal = held
-	local wall = if running then workspace:Raycast(at, way.Unit * (STAND + 0.8 + speed * 0.04), solid) else nil
-	local floor = workspace:Raycast(at + held * 0.3, -held * (STAND + 2.2), solid)
-	local facingWall = wall ~= nil and wall.Normal:Dot(way.Unit) < -0.6
-	if wall and facingWall and now - turnedAt > 0.4 then -- упёрся лбом, а не скользит вдоль: переходит на неё
-		normal, floor = wall.Normal, wall
-	elseif floor then
-		normal = floor.Normal
-	else -- край: заглядывает за него и перелезает
-		local back = if running then way.Unit else facing
-		for _, reach in { STAND + 0.8, STAND + 2 } do
-			floor = floor or workspace:Raycast(at - held * reach + back * 0.8, -back * 6, solid)
-		end
-		if floor then
-			normal = floor.Normal
-			local round = flatten(-held, normal, back)
-			pace, facing, held = round * pace.Magnitude, round, normal
-			if running then
-				way = round * way.Magnitude
-			end
-			edge, edgeTill = floor, now + 0.25
-		elseif edge and now < edgeTill then
-			floor, normal = edge, edge.Normal
-			way = if running then facing * way.Magnitude else way
-		else
-			cling, fly = nil, pace
-			return pace
-		end
-	end
-	if normal:Dot(held) < 0.7 then
-		notes.turns += 1
-		turnedAt = now
-	elseif wall and facingWall then
-		way -= wall.Normal * way:Dot(wall.Normal) -- ещё рано: упирается
-		running = way.Magnitude > 0.1
-	end
-	local touch = floor :: RaycastResult
-	cling = normal
-	spine = swivel(spine, normal, delta * 7)
-	hover = normal * math.clamp((STAND - (at - touch.Position):Dot(normal)) * 12, -45, 45)
+	local running = stick.Magnitude > 0.1
+	local _, yaw = view:ToOrientation()
 	if running then
-		facing = facing:Lerp(way.Unit, math.min(delta * 9, 1))
-	elseif normal.Y > 0.8 then
-		facing = facing:Lerp(flatten(view.LookVector, normal, facing), math.min(delta * 7, 1)) -- на земле стоя смотрит за камерой
-	end
-	facing = flatten(facing, spine, if running then way else view.UpVector)
-	local goal = if running then flatten(way, normal, way) * math.min(way.Magnitude, 1) * speed else Vector3.zero
-	pace = pace:Lerp(goal, math.min(delta * 10, 1))
-	pace -= normal * pace:Dot(normal)
-	-- Телом в стену не влезает, а скользит вдоль неё
-	local move = pace
-	for _ = 1, 2 do
-		if move.Magnitude > 0.5 then
-			local hit = workspace:Spherecast(at + normal * 4 - move.Unit * 0.4, 2, move.Unit * (move.Magnitude * 0.05 + 1), solid)
-			if hit and move:Dot(hit.Normal) < 0 and math.abs(hit.Normal:Dot(normal)) < 0.5 and hit.Normal:Dot(way) > -0.6 * way.Magnitude then
-				move -= hit.Normal * move:Dot(hit.Normal)
+		local ahead, side
+		if math.abs(up.Y) > 0.7 then
+			ahead, side = flatten(view.LookVector, up, view.UpVector * up.Y), flatten(view.RightVector, up, view.LookVector)
+		elseif math.abs(view.RightVector:Dot(up)) < 0.75 then
+			ahead, side = flatten(Vector3.yAxis, up, view.UpVector), flatten(view.RightVector, up, view.LookVector)
+		else -- камера смотрит вдоль стены
+			ahead, side = flatten(view.LookVector, up, view.UpVector), flatten(Vector3.yAxis * -math.sign(view.RightVector:Dot(up)), up, view.UpVector)
+		end
+		local wish = flatten(ahead * -stick.Z + side * stick.X, up, facing)
+		local way = heading
+		if way then
+			-- Со стены на потолок «вперёд» у камеры разворачивается: пока джойстик не отпустили, бежит куда бежал, а поворот пальца добавляется
+			local twist = math.atan2(-stick.X, -stick.Z) - math.atan2(-lastStick.X, -lastStick.Z)
+			twist += if math.abs(up.Y) > 0.7 then yaw - lastYaw else 0
+			twist = (twist + math.pi) % (2 * math.pi) - math.pi
+			way = CFrame.fromAxisAngle(up, twist * (if up.Y < -0.3 then -1 else 1)) * way
+			if way:Dot(wish) > 0.2 then
+				way = way:Lerp(wish, math.min(delta * 14, 1))
+			end
+			way = flatten(way, up, wish)
+		else
+			way = wish
+		end
+		-- Идёт вдоль стены, а не в неё: скользит рядом и не лезет
+		for _, touch in touches do
+			local into = -(way :: Vector3):Dot(touch.normal)
+			if touch.far < 6.5 and into > 0 and into < 0.5 and touch.normal:Dot(up) < 0.75 then
+				way = flatten((way :: Vector3) + touch.normal * into, up, wish)
 			end
 		end
+		heading, lastStick = way, stick
+	else
+		heading = nil
 	end
-	return move + hover
+	lastYaw = yaw
+	spine = swivel(spine, up, delta * 11)
+	if heading then
+		facing = facing:Lerp(heading :: Vector3, math.min(delta * 9, 1))
+	elseif up.Y > 0.9 and (view.Position - root.Position).Magnitude < 9 then -- стоя поворачивается за камерой только от первого лица
+		facing = facing:Lerp(flatten(view.LookVector, up, facing), math.min(delta * 7, 1)) -- на земле стоя смотрит за камерой
+	end
+	facing = flatten(facing, spine, heading or view.UpVector)
+	local goal = if heading then (heading :: Vector3) * math.min(stick.Magnitude, 1) * speed else Vector3.zero
+	pace = pace:Lerp(goal, math.min(delta * 9, 1))
+	pace -= up * pace:Dot(up)
+	notes.low = math.min(notes.low, if touches[1] then touches[1].far else 99)
+	return pace + up * math.clamp((STAND - far) * 12, -45, 45)
 end
 -- Прыжок: с пола вверх (в лабиринте - сразу на потолок), со стены и потолка - прочь от них
 local function leap()
@@ -202,7 +251,7 @@ RunService:BindToRenderStep("Spider", Enum.RenderPriority.Camera.Value + 2, func
 	end
 	scan()
 	if not active then
-		active, spine, facing, pace, fly, free = true, Vector3.yAxis, flatten(root.CFrame.LookVector, Vector3.yAxis, Vector3.xAxis), Vector3.zero, Vector3.zero, 0
+		active, notes.low, spine, facing, pace, fly, free = true, 99, Vector3.yAxis, flatten(root.CFrame.LookVector, Vector3.yAxis, Vector3.xAxis), Vector3.zero, Vector3.zero, 0
 	end
 	if not controls then
 		local module = player:WaitForChild("PlayerScripts"):FindFirstChild("PlayerModule")
@@ -230,36 +279,101 @@ RunService.PreSimulation:Connect(function()
 end)
 
 local function study(model: Instance, root: BasePart): Body
-	local holds: { [string]: Motor6D } = {}
+	local holds: { [string]: { hold: Motor6D, part: BasePart, offset: CFrame } } = {}
+	local count = 0
 	for _, part in model:GetChildren() do
 		local hold = part:FindFirstChild("Hold")
-		if hold and hold:IsA("Motor6D") then
-			holds[part.Name] = hold
+		if part:IsA("BasePart") and hold and hold:IsA("Motor6D") and hold.Part0 and hold.Part1 then
+			holds[part.Name] = { hold = hold, part = part, offset = part:GetAttribute("Offset") :: any or CFrame.identity }
+			count += 1
 		end
 	end
 	local sound = Instance.new("Sound")
 	sound.SoundId, sound.Volume, sound.RollOffMaxDistance, sound.Parent = "rbxassetid://365001429", 0.12, 120, root
 	return {
-		holds = holds, held = 0, feet = {}, face = root.CFrame.LookVector, phase = 0, run = 0, lean = 0, calm = 0, still = 0, idle = 0, look = 0, sound = sound, air = 0,
+		holds = holds, count = count, bow = {}, lag = Vector3.zero, rush = Vector3.zero, before = root.AssemblyLinearVelocity, held = 0, feet = {}, face = root.CFrame.LookVector, phase = 0, run = 0, lean = 0, calm = 0, still = 0, idle = 0, sound = sound, air = 0,
 	}
 end
--- Место для конца ноги: не за стеной и на полу
-local function footing(base: CFrame, spot: Vector3): Vector3
+-- Место для конца ноги: любая поверхность, до которой она дотянется, - пол, стена, потолок, край. Лучи идут от самого тела, поэтому
+-- место всегда по эту сторону стены. Из найденных - ближайшее к тому, где нога стояла бы на ровном
+local REACH = 10.4
+local function hipOf(base: CFrame, rest: Vector3): Vector3
+	return base * Vector3.new(math.sign(rest.X) * 2, Spider.BODY - 2, if rest.Z < 0 then -2 else 2.4)
+end
+local LEVELS = { 0, 2.5, 5.5, 9, -3 }
+local function footing(base: CFrame, rest: Vector3, ahead: Vector3): (Vector3, Vector3, boolean)
 	local up = base.UpVector
-	local from = base.Position + up * 4
-	local goal = spot + up * (from - spot):Dot(up)
-	local wall = workspace:Raycast(from, goal - from, solid)
-	if wall then
-		goal = wall.Position + (from - goal).Unit * 0.4
+	local from, spot = base.Position + up * STAND, base * rest + ahead
+	local hip, heart = hipOf(base, rest), base * Vector3.new(0, Spider.BODY - 0.6, 0)
+	local best, least, side = nil :: Vector3?, 99, up
+	local function offer(hit: RaycastResult?)
+		if hit then
+			local point = hit.Position + hit.Normal * Spider.ANKLE
+			local long = (point - hip).Magnitude
+			local score = (point - spot).Magnitude + math.max(long - REACH, 0) * 8 + math.max(4 - long, 0) * 1.5
+			if score < least and workspace:Raycast(heart, point - heart, solid) then
+				score += 9 -- за углом: нога прошла бы сквозь стену
+			end
+			if score < least then
+				best, least, side = point, score, hit.Normal
+			end
+		end
 	end
-	local floor = workspace:Raycast(goal, -up * 9, solid)
-	return if floor then floor.Position else goal - up * 4
+	for _, level in LEVELS do
+		local way = spot + up * level - from
+		offer(workspace:Raycast(from, way * 1.5, solid))
+	end
+	offer(workspace:Raycast(from, spot:Lerp(base.Position, 0.45) - from - up, solid))
+	if least > 5 then -- край: заглядывает за него
+		local under = spot - up * 2
+		offer(workspace:Raycast(under, (base.Position - up * 2 - under) * 0.9, solid))
+	end
+	if least > 6 then -- рядом с обычным местом ничего: хватается за что угодно в пределах досягаемости
+		for _, way in AROUND do
+			offer(workspace:Raycast(from, way * 14, solid))
+		end
+	end
+	return best or spot + up * 1.2, side, best ~= nil
+end
+-- Куда смотрят три пальца: каждый своим концом на поверхность, на какой бы грани та ни была
+local function claw(foot: Foot, hip: Vector3)
+	local out = flatten(foot.at - hip, foot.up, Vector3.xAxis)
+	for index = 1, 3 do
+		local way = CFrame.fromAxisAngle(foot.up, math.rad((index - 2) * 75)) * out
+		local goal = foot.at + way * 1.1 - foot.up * Spider.ANKLE
+		local hit = workspace:Raycast(foot.at, way * 1.3, solid) or workspace:Raycast(foot.at + way * 1.1, -foot.up * 2, solid) -- стена рядом или опора под пальцем
+		if not hit then -- свисает с края: загибается к нему
+			hit = workspace:Raycast(foot.at + way * 1.1 - foot.up * 1.2, -way * 2, solid)
+		end
+		goal = if hit then hit.Position else goal
+		foot.claws[index] = (goal - foot.at).Unit
+	end
+end
+-- Точка to, если до неё от from нет стены, иначе - перед стеной
+local function block(from: Vector3, to: Vector3, margin: number): Vector3
+	local way = to - from
+	local far = way.Magnitude
+	if far < 0.01 then
+		return to
+	end
+	local hit = workspace:Raycast(from, way * ((far + margin) / far), solid)
+	return if hit then from + way / far * math.max(hit.Distance - margin, 0) else to
+end
+local function clear(from: Vector3, to: Vector3): boolean
+	return workspace:Raycast(from, to - from, solid) == nil
 end
 
 local function animate(model: Instance, root: BasePart, delta: number)
 	local known = bodies[model]
-	if known and not known.sound.Parent then
-		known = nil :: any
+	if known and (not known.sound.Parent or known.count < #Spider.STICKS) then -- палки приходят по сети не разом: пока не все, пересчитываем
+		known.sound:Destroy()
+		local fresh = study(model, root)
+		for key, value in known :: any do
+			if key ~= "holds" and key ~= "count" and key ~= "sound" then
+				(fresh :: any)[key] = value
+			end
+		end
+		known = fresh
 	end
 	local body: Body = known or study(model, root)
 	bodies[model] = body
@@ -275,7 +389,7 @@ local function animate(model: Instance, root: BasePart, delta: number)
 	local spin = math.atan2(body.face:Cross(face):Dot(up), body.face:Dot(face))
 	local turned = if math.abs(spin) < 1 then spin else 0
 	body.face = face
-	local flying = workspace:Raycast(root.Position, -up * (STAND + 2.5), solid) == nil
+	local flying = workspace:Raycast(root.Position, -up * (STAND + 4.5), solid) == nil
 	body.air = ease(body.air, if flying then 1 else 0, 10)
 	body.run = ease(body.run, math.clamp((pace - WALK) / (RUN - WALK), 0, 1), 6)
 	body.lean = ease(body.lean, math.clamp(turned / math.max(delta, 1 / 240), -4, 4), 6)
@@ -284,64 +398,85 @@ local function animate(model: Instance, root: BasePart, delta: number)
 	local near = (workspace.CurrentCamera.CFrame.Position - root.Position).Magnitude < 300
 	if #body.feet == 0 or (body.feet[1].at - base.Position).Magnitude > 30 then -- появился или перенёсся
 		for index, info in Spider.LIMBS do
-			local spot = footing(base, base * info.rest)
-			body.feet[index] = { at = spot, from = spot, swinging = false }
+			local spot, side = base * info.rest, up
+			if index <= 4 then
+				spot, side = footing(base, info.rest, Vector3.zero)
+			end
+			body.feet[index] = { at = spot, from = spot, swinging = false, hurry = false, step = 0, down = 0, up = side, claws = {} }
+			claw(body.feet[index], base.Position)
 		end
 	end
 	local length = 9.5 + 3.5 * body.run -- столько проходит за круг шагов
 	local duty = 0.74 - 0.18 * body.run
-	local rests: { Vector3 }, late = {}, 0
+	local wants: { Vector3 }, loose, late = {}, 0, 0
 	for index, info in Spider.LIMBS do
-		local rest = info.rest
-		rests[index] = base * rest
 		if index <= 4 then
-			local gap = body.feet[index].at - rests[index]
-			late = math.max(late, (gap - up * gap:Dot(up)).Magnitude)
+			wants[index] = (footing(base, info.rest, Vector3.zero))
+			late = math.max(late, (body.feet[index].at - wants[index]).Magnitude)
 		end
+	end
+	if flying then -- в прыжке ноги поджаты, догонять нечего
+		late = 0
 	end
 	local beat = math.max(pace / length, if late > 0.9 then 0.9 else 0, math.min(math.abs(body.lean) * 0.55, 1.6))
 	body.phase = (body.phase + math.min(beat, 3.4) * delta) % 1
-	local feet: { Vector3 } = {}
+	local heart = base * Vector3.new(0, Spider.BODY - 0.6, 0)
+	local feet: { Vector3 }, claws: { { Vector3 } } = {}, {}
 	for index, info in Spider.LIMBS do
 		local foot = body.feet[index]
-		local off = foot.at - rests[index]
-		local gap = (off - up * off:Dot(up)).Magnitude
 		if index > 4 then -- руки наготове, на ходу покачиваются
 			local sway = math.sin((body.phase + (index - 5) * 0.5) * math.pi * 2)
 			foot.at = base * (info.rest + Vector3.new(0, sway * 0.5 + 0.7 * body.run, sway * 0.9 - 0.8 * body.run) * math.clamp(pace / 10, 0, 1))
 		elseif flying then -- в воздухе ноги поджаты и тянутся за телом
 			foot.at = foot.at:Lerp(base * (info.rest * Vector3.new(0.8, 0, 0.8) + Vector3.new(0, 0.5, 0)), 1 - math.exp(-14 * delta))
-			foot.swinging, foot.hurry = false, nil
+			foot.at = block(heart, foot.at, 0.3)
+			foot.swinging, foot.hurry, foot.step, foot.down = false, false, 0, -1 -- приземлится - сразу ищет опору
 		else
-			local s = Spider.swing(index, body.phase, body.run)
-			if gap > 7.5 and not foot.swinging then -- сильно отстала (переход на стену): догоняет вне очереди
-				foot.hurry, foot.swinging, foot.from = os.clock(), true, foot.at
-			end
-			if foot.hurry then
-				s = (os.clock() - foot.hurry) / 0.16
-				if s >= 1 then
-					s, foot.hurry = 0, nil
+			local gap = (foot.at - wants[index]).Magnitude
+			local s, now = Spider.swing(index, body.phase, body.run), os.clock()
+			if not foot.swinging then
+				local lost = gap > 5.5 or foot.down < 0 or gap > 1 and now - foot.down > 0.1 and near
+					and ((foot.at - hipOf(base, info.rest)).Magnitude > 12.2 or workspace:Raycast(heart, foot.at - heart, solid) ~= nil) -- сильно отстала или висела в прыжке: ставит вне очереди
+				if lost or s > 0 and s < 0.4 and (pace > 1 or gap > 0.5) and now - foot.down > 0.12 then
+					foot.swinging, foot.hurry, foot.from, foot.step = true, lost, foot.at, if lost then 0 else s
 				end
-			end
-			if s > 0 and not foot.swinging and (pace > 1 or gap > 0.5) and s < 0.5 then
-				foot.swinging, foot.from = true, foot.at
-			elseif s == 0 and foot.swinging then
-				foot.swinging = false
-				foot.at = footing(base, rests[index] + flat * (duty / math.max(beat, 0.3) * 0.45))
-				if near and pace > 3 then
-					body.sound.Volume, body.sound.PlaybackSpeed = 0.07 + 0.1 * body.run, 2.3 + math.random() * 0.6
-					body.sound:Play()
+			else
+				-- Начатый шаг всегда доводит до опоры, даже если паук остановился
+				foot.step = math.max(foot.step + delta / (if foot.hurry then 0.15 else 0.32), if foot.hurry then 0 elseif s > 0 then s elseif pace > 1 then 1 else 0)
+				if foot.step >= 1 then
+					foot.swinging, foot.hurry, foot.down = false, false, now
+					local found
+					foot.at, foot.up, found = footing(base, info.rest, flat * (duty / math.max(beat, 0.3) * 0.45))
+					if not found then
+						foot.at, foot.up, found = footing(base, info.rest, Vector3.zero)
+					end
+					foot.down = if found then now else -1 -- опоры не нашлось: сразу ищет снова
+					claw(foot, base.Position)
+					if near and pace > 3 then
+						body.sound.Volume, body.sound.PlaybackSpeed = 0.07 + 0.1 * body.run, 2.3 + math.random() * 0.6
+						body.sound:Play()
+					end
 				end
 			end
 			if foot.swinging then
+				s = foot.step
 				-- Опустится там, куда тело придёт к середине опоры
 				local ahead = flat * ((1 - s) * (1 - duty) / math.max(beat, 0.3) + duty / math.max(beat, 0.3) * 0.45)
-				local goal = if near then footing(base, rests[index] + ahead) else rests[index] + ahead
+				local goal, side = wants[index] + ahead, up
+				if near then
+					goal, side = footing(base, info.rest, ahead)
+				end
+				for finger, way in foot.claws do -- в воздухе пальцы поджаты, перед касанием раскрываются
+					foot.claws[finger] = way:Lerp(-side * 0.9 + flatten(foot.at - base.Position, side, up) * 0.3, math.min(delta * 18, 1)).Unit
+				end
+				foot.up = side
 				local share = s * s * (3 - 2 * s)
 				foot.at = foot.from:Lerp(goal, share) + up * math.sin(s * math.pi) * info.lift * (1 + 0.35 * body.run)
+				foot.at = block(heart, foot.at, 0.3)
 			end
 		end
 		feet[index] = foot.at
+		claws[index] = foot.claws
 	end
 
 	-- Поза: ход, стоя - ощупывание, сверху - движение от сервера
@@ -362,11 +497,6 @@ local function animate(model: Instance, root: BasePart, delta: number)
 	pose.head += (math.cos(body.phase * math.pi * 4 + 0.8) * (2 + 5 * body.run) + 8 * body.run) * stride
 	pose.neck += 4 * body.run + 8 * body.air
 	pose.flare = math.max(pose.flare, 0.35 * body.run)
-	if root.Parent == player.Character then -- у себя голова смотрит за камерой
-		local look = base:VectorToObjectSpace(workspace.CurrentCamera.CFrame.LookVector)
-		body.look = ease(body.look, if look.Z < 0.5 and pace > 1 or look.Z < -0.2 then math.clamp(math.deg(math.atan2(-look.X, -look.Z)), -60, 60) else 0, 7)
-		pose.look = pose.look * 0.5 + body.look
-	end
 	-- Держит добычу: рука с щипцами перед собой
 	local grip, prey = root:FindFirstChild("SpiderGrip"), model:FindFirstChild("Prey")
 	body.held = ease(body.held, if grip then 1 else 0, 9)
@@ -386,16 +516,62 @@ local function animate(model: Instance, root: BasePart, delta: number)
 	if aim and aim:IsA("BasePart") and not grip then
 		pose.target = aim.Position
 	end
+	-- Тело, руки и шип отстают от рывков и пружинят обратно
+	local speed = root.AssemblyLinearVelocity
+	local small = math.min(delta, 1 / 30)
+	local jerk = (speed - body.before) / math.max(delta, 1 / 240)
+	body.before = speed
+	jerk = if jerk.Magnitude > 260 then jerk.Unit * 260 else jerk
+	body.rush += (-body.lag * 130 - body.rush * 11 - jerk * 0.9) * small
+	body.lag += body.rush * small
+	body.lag = if body.lag.Magnitude > 2.2 then body.lag.Unit * 2.2 else body.lag
+	pose.lag, pose.bow, pose.claws = body.lag, body.bow, claws
+	if near then
+		pose.block, pose.clear = block, clear
+	end
 	local parts = Spider.solve(base, feet, pose, clock)
 	local back = root.CFrame:Inverse()
-	for name, hold in body.holds do
-		hold.C0 = back * parts[name]
+	local torn = 0 -- насколько палки прошлого кадра не там, где должны быть: для отчёта
+	for name, piece in body.holds do
+		torn = math.max(torn, (piece.part.Position - (root.CFrame * piece.hold.C0).Position).Magnitude)
+		piece.hold.C0 = back * parts[name] * piece.offset
 	end
 	if grip and grip:IsA("Motor6D") then
 		grip.C0 = back * parts.Grip
 	end
 	if root.Parent == player.Character then
-		Report.spider = `скорость {math.round(pace)}, бег {math.round(body.run * 100)}%, отставание {math.round(late * 10) / 10}, движение {playing}, спина {("%.1f %.1f %.1f"):format(up.X, up.Y, up.Z)}, держится {cling ~= nil}, переходов {notes.turns}, прыжков {notes.jumps}, держит {grip ~= nil}, верх {math.round(base:PointToObjectSpace(parts.Point1.Position).Y * 10) / 10}`
+		-- Сквозь стены: отрезки от тела до каждого сустава и конца
+		local through, on = {}, {}
+		for index = 1, 6 do
+			local hip, knee, toe = base * Vector3.new(0, Spider.BODY, 0), parts["Knee" .. index].Position, parts["Toe" .. index].Position
+			if not clear(hip, knee) or not clear(knee, knee:Lerp(toe, 0.95)) then
+				table.insert(through, tostring(index))
+			end
+			local foot = body.feet[index]
+			local hit = if index <= 4 then workspace:Raycast(toe, -foot.up * 1.1, solid) else nil
+			if index <= 4 and not flying and not hit and not Spider.CLIPS[playing:match("%a+") or ""] and (not foot.swinging or body.still > 0.6) then
+				loose += 1
+				notes.why = `{index} до опоры {math.round((toe - foot.at).Magnitude * 10) / 10}, место в {math.round((foot.at - wants[index]).Magnitude * 10) / 10}`
+			end
+			if index <= 4 then
+				table.insert(on, if hit then ("%d%d%d"):format(math.round(hit.Normal.X), math.round(hit.Normal.Y), math.round(hit.Normal.Z)) else "-")
+			end
+		end
+		if not clear(parts.Shoulder.Position, parts.Elbow.Position) or not clear(parts.Elbow.Position, parts.Wrist.Position) or not clear(parts.Wrist.Position, parts.Prong1 * Vector3.new(0, Spider.PRONG, 0)) then
+			table.insert(through, "шип")
+		end
+		notes.frames += 1
+		notes.loose += loose
+		notes.bad += if #through > 0 then 1 else 0
+		notes.air += if flying then 1 else 0
+		notes.lag, notes.torn = math.max(notes.lag, late), math.max(notes.torn, torn)
+		if #through > 0 then
+			notes.who = table.concat(through, ",")
+		end
+		if player:GetAttribute("SpiderCount") ~= notes.key then -- проверка начала новый счёт
+			notes.key, notes.loose, notes.frames, notes.bad, notes.lag, notes.torn, notes.air, notes.low, notes.who = player:GetAttribute("SpiderCount") :: any, 0, 0, 0, 0, 0, 0, 99, "-"
+		end
+		Report.spider = `скорость {math.round(pace)}, ноги на {table.concat(on, " ")}, движение {playing}, спина {("%.1f %.1f %.1f"):format(up.X, up.Y, up.Z)}, держит {grip ~= nil}; кадров {notes.frames}, сквозь стену {notes.bad} ({notes.who}), в воздухе {notes.air}, не касается стоя {notes.loose} ({notes.why}), отставание до {math.round(notes.lag * 10) / 10}, оторвано до {math.round(notes.torn * 100) / 100}, ближе всего {math.round(notes.low * 10) / 10}, палок {body.count} из {#Spider.STICKS}`
 	end
 end
 RunService.PreSimulation:Connect(function(delta)
