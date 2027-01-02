@@ -661,6 +661,7 @@ end
 
 -- НАПАДЕНИЯ
 local SCENES = {}
+local memory = setmetatable({}, { __mode = "k" }) -- игрок -> { character, calm - с какого времени не трогали }
 -- Напролом, с криком или молча. fake - в последний миг проносится мимо
 local function charge(player, fake, silent)
 	local root = alive(player)
@@ -1229,7 +1230,10 @@ function SCENES.siege(player)
 			beat(random:NextNumber(5, 10))
 		end
 	end
-	if still() and (random:NextNumber() < 0.55 or house.door and (house.door.open or house.door.broken) and random:NextNumber() < 0.8) then
+	-- Дом не спасает, но и не приговор: чем дольше игрока не трогали, тем вернее войдёт; в открытую дверь - охотнее
+	local own = memory[player]
+	local ripe = math.clamp((if own then os.clock() - own.calm else 60) / 100, 0.25, 1)
+	if still() and random:NextNumber() < ripe * (if house.door and (house.door.open or house.door.broken) then 0.7 else 0.45) then
 		entry(player, house)
 	end
 	hide()
@@ -1239,8 +1243,8 @@ end
 -- РЕЖИССЁР. Помнит, сколько каждого не трогали, и не повторяется
 local SCARES = { stare = 1.2, corner = 1.5, streak = 1, shadow = 1.3, branches = 0.9, howl = 0.5 }
 local ATTACKS = { stalk = 1.3, bush = 1.1, drop = 1.3, charge = 0.9 }
-local memory = setmetatable({}, { __mode = "k" }) -- игрок -> { character, calm - с какого времени не трогали }
 local recent = {}
+local quiet, grim = 0, false -- когда лес последний раз замолкал; после тишины нападёт наверняка
 local function victim()
 	local best, most = nil, 0
 	for _, player in folk() do
@@ -1291,7 +1295,7 @@ local function live()
 		-- проверка из чата
 	elseif home(root.Position) then
 		name = if random:NextNumber() < 0.75 * bold then "siege" else "howl"
-	elseif random:NextNumber() < math.clamp((calm - 20) / 120, 0, 0.7) * bold then
+	elseif grim or random:NextNumber() < math.clamp((calm - 20) / 120, 0, 0.7) * bold then
 		name = choose(ATTACKS)
 	else
 		name = choose(SCARES)
@@ -1314,6 +1318,7 @@ local function live()
 		beat(0.2) -- негде сыграть: сразу другая
 		return
 	end
+	grim = false
 	table.insert(recent, 1, name)
 	recent[4] = nil
 	if me.fed then
@@ -1323,6 +1328,16 @@ local function live()
 	workspace:SetAttribute("MgletsPlan", "нигде")
 	-- Тишина между сценами бывает и мгновенной, и долгой
 	local luck = random:NextNumber()
+	if not me.fed and luck > 0.72 and os.clock() - quiet > 170 and not shared.MgletsScene then
+		-- Лес замолкает весь: ни веток, ни ветра (на устройствах - Mglets.client). Чем это кончится, неизвестно
+		quiet = os.clock()
+		workspace:SetAttribute("MgletsHush", true)
+		beat(random:NextNumber(13, 30))
+		workspace:SetAttribute("MgletsHush", nil)
+		grim = random:NextNumber() < 0.6
+		beat(if grim then random:NextNumber(0, 3) else random:NextNumber(4, 16))
+		return
+	end
 	beat(if shared.MgletsScene then 1 elseif me.fed then random:NextNumber(10, 24) elseif luck < 0.25 then random:NextNumber(0.5, 2) elseif luck < 0.8 then random:NextNumber(4, 13) / bold else random:NextNumber(14, 30) / bold)
 end
 
@@ -1362,6 +1377,7 @@ local function remove()
 		me = nil
 	end
 	workspace:SetAttribute("MgletsPlan", nil)
+	workspace:SetAttribute("MgletsHush", nil)
 end
 api.onStop(remove)
 local function wanted()
@@ -1376,7 +1392,19 @@ for _, name in { "MgletsOn", "Map" } do
 end
 api.spawn(function()
 	for title, id in SKINS do
-		local raw = game:GetService("InsertService"):LoadAsset(id)
+		local raw
+		for attempt = 1, 40 do -- без модели его не будет на этом сервере вовсе, поэтому просим, пока не дадут
+			local ok, result = pcall(function()
+				return game:GetService("InsertService"):LoadAsset(id)
+			end)
+			if ok then
+				raw = result
+				break
+			elseif attempt % 5 == 1 then
+				warn("[Мглец] модель не загрузилась:", result)
+			end
+			task.wait(math.min(attempt * 2, 15))
+		end
 		local mesh = raw:FindFirstChildWhichIsA("MeshPart", true)
 		local whole = Instance.new("Model")
 		mesh.Parent = whole

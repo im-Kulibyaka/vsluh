@@ -572,6 +572,9 @@ local ODD = {
 }
 local nextOdd, lastOdd, odd = 0, "", 0
 local function strange()
+	if workspace:GetAttribute("MgletsHush") then
+		nextOdd = math.max(nextOdd, os.clock() + 2 + math.random() * 12)
+	end
 	if os.clock() < nextOdd then
 		return
 	elseif nextOdd > 0 then
@@ -723,10 +726,11 @@ RunService:BindToRenderStep("MgletsFear", Enum.RenderPriority.Camera.Value + 20,
 	local fading = if mine and mine.dead then math.clamp(1 - (os.clock() - mine.dead) / 3, 0, 1) else 1
 	hush(heart, (if fear > 0.08 then 0.25 + 1.5 * fear else 0) * fading, delta)
 	heart.PlaybackSpeed = (0.75 + 0.75 * fear) * (0.45 + 0.55 * fading)
-	hush(drone, if night then 0.2 + 0.5 * fear else 0, delta)
-	hush(wind, if here then 0.3 * (1 - fear * 0.6) else 0, delta)
-	hush(presence, if night then 0.16 + 0.1 * math.sin(os.clock() * 0.07) else 0, delta) -- то громче, то почти пропадает
-	hush(forest, if here then 0.3 * (1 - fear) else 0, delta) -- рядом с ним лес замолкает
+	local mute = if workspace:GetAttribute("MgletsHush") then 0 else 1 -- лес замолчал весь
+	hush(drone, if night then 0.2 * mute + 0.5 * fear else 0, delta)
+	hush(wind, if here then 0.3 * (1 - fear * 0.6) * mute else 0, delta)
+	hush(presence, if night then (0.16 + 0.1 * math.sin(os.clock() * 0.07)) * mute else 0, delta) -- то громче, то почти пропадает
+	hush(forest, if here then 0.3 * (1 - fear) * mute else 0, delta) -- рядом с ним лес замолкает
 	local beat = 0.5 + 0.5 * math.sin(os.clock() * (4 + 6 * fear))
 	for _, edge in edges do
 		edge.BackgroundTransparency = 1 - math.clamp((if night then 0.34 else 0) + fear * (0.42 + 0.14 * beat) + gore * 0.3, 0, 0.95)
