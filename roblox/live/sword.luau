@@ -157,6 +157,10 @@ api.eachPlayer(function(player)
 			held.Parent = player.Backpack
 		end
 	end)
+	api.connect(workspace:GetAttributeChangedSignal("Map"), function() -- на полях меч владельца забирается: на другой карте вернуть
+		task.wait(0.6)
+		give(player)
+	end)
 	if player.Character then
 		give(player)
 	end

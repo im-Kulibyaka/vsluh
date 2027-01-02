@@ -1,4 +1,4 @@
--- На полях из предметов только фонарик, барьер и крюкомёт (hookgun.luau): меч, лопата, граплер, F3X и прочее
+-- На полях из предметов только фонарик, барьер, крюкомёт (hookgun.luau), а у игроков ещё и меч: лопата, граплер, F3X и прочее
 -- забираются сразу, как появились, у владельца тоже. Гиры, выданные через меню (catalog.luau, атрибут Given), остаются,
 -- а у владельца остаётся и то, что он взял сам из своих скриптов: забираются предметы, которые выдаются всем и всегда.
 local api = ...
@@ -7,6 +7,9 @@ local USUAL = { ["Building Tools"] = true, ["Лопата"] = true, ["Меч"] =
 local function extra(item, player)
 	if workspace:GetAttribute("Map") == "rooms" then -- в бэкрумс нечего копать
 		return item.Name == "Лопата" and not item:GetAttribute("Given")
+	end
+	if item.Name == "Меч" and player.UserId ~= game.CreatorId then -- им игроки разбивают барьеры; у владельца на полях его нет
+		return false
 	end
 	return item:IsA("Tool") and not KEEP[item.Name] and not item:GetAttribute("Given") and (player.UserId ~= game.CreatorId or USUAL[item.Name])
 end
@@ -47,4 +50,4 @@ api.eachPlayer(function(player)
 		strip(player)
 	end)
 end)
-return "На полях только фонарики, барьеры и крюкомёты"
+return "На полях только фонарики, барьеры, крюкомёты и мечи игроков"
