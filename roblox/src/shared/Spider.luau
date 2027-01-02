@@ -7,14 +7,16 @@ local rad = math.rad
 
 Spider.BODY = 7.4 -- высота тела над полом
 Spider.STAND = 3 -- высота корня персонажа над опорой
--- Через сколько секунд после начала движения удар: руки, шип, щипцы сомкнулись, челюсти, бросок
-Spider.HIT = { attack = 0.74, stab = 0.5, grab = 0.58, bite = 0.44, eat = 0.5, throw = 0.42 }
-local UPPER, FORE, PRONG = 4.2, 4.4, 3.8 -- верхняя рука: плечо, предплечье, шип
-Spider.ANKLE, Spider.TOE = 0.75, 1.35 -- щиколотка над опорой, длина пальца ноги
-Spider.PRONG, Spider.CONE = PRONG, 0.62 -- радиус шипа у запястья
+-- Через сколько секунд после начала движения удар: руки схватили, шип проткнул, наколол, челюсти, руками к пасти, шипом к пасти,
+-- разорвал руками, разорвал шипом, бросил, стряхнул
+Spider.HIT = { seize = 0.5, stab = 0.5, impale = 0.5, bite = 0.44, chew = 0.5, eat = 0.5, rip = 0.6, split = 0.48, toss = 0.42, shed = 0.4 }
+local UPPER, FORE, PRONG = 5.4, 6, 6 -- верхняя рука: плечо, предплечье, шип
+Spider.ANKLE, Spider.TOE, Spider.FINGER = 0.75, 1.35, 1.1 -- щиколотка над опорой, длина пальца ноги и руки
+Spider.DEEP = PRONG * 0.72 -- на каком расстоянии от запястья сидит наколотый
+Spider.PRONG, Spider.CONE = PRONG, 0.66 -- радиус шипа у запястья
 Spider.SHOULDER = V(0, 0.8, 0.3) -- от середины тела
 Spider.REACH = UPPER + FORE + PRONG -- докуда достаёт шип
--- Конечности: 1-4 ноги (перёд лево, перёд право, зад лево, зад право), 5-6 руки - они не шагают. hip - откуда растёт, out - куда торчит первая
+-- Конечности: 1-4 ноги (перёд лево, перёд право, зад лево, зад право), 5-6 руки - пока не заняты, шагают вместе с ногами. hip - откуда растёт, out - куда торчит первая
 -- палка, long - длины двух остальных, rest - где стоит, turn - когда шагает, lift - как высоко поднимает
 local function limb(hip, out, a, b, rest, walk, run, lift, pole)
 	return { hip = hip, out = out, a = a, b = b, rest = rest, walk = walk, run = run, lift = lift, pole = pole }
@@ -24,8 +26,8 @@ Spider.LIMBS = {
 	limb(V(0.9, 0, -1.7), V(1.5, -2.1, -0.5), 4.1, 6.9, V(8, 0, -6), 0, 0, 2.2, V(0.5, 1, -0.3)),
 	limb(V(-0.8, 0.1, 2), V(-1.4, -2, 0.7), 4.1, 6.9, V(-7.8, 0, 6.4), 0.27, 0.08, 2, V(-0.5, 1, 0.3)),
 	limb(V(0.8, 0.1, 2), V(1.4, -2, 0.7), 4.1, 6.9, V(7.8, 0, 6.4), 0.77, 0.58, 2, V(0.5, 1, 0.3)),
-	limb(V(-0.8, -0.4, -2.2), V(-0.35, -1.3, -0.3), 3, 5.4, V(-2.5, 3.2, -6.6), 0.66, 0.3, 1.5, V(-0.5, 1, 0.2)),
-	limb(V(0.8, -0.4, -2.2), V(0.35, -1.3, -0.3), 3, 5.4, V(2.5, 3.2, -6.6), 0.16, 0.8, 1.5, V(0.5, 1, 0.2)),
+	limb(V(-0.8, -0.4, -2.2), V(-0.35, -1.3, -0.3), 3, 5.4, V(-2.9, 0, -7), 0.66, 0.3, 1.5, V(-0.5, 1, 0.2)),
+	limb(V(0.8, -0.4, -2.2), V(0.35, -1.3, -0.3), 3, 5.4, V(2.9, 0, -7), 0.16, 0.8, 1.5, V(0.5, 1, 0.2)),
 }
 -- Палки: имя, размер, цвет, шар ли. Ось палки - Y, в суставах шары, чтобы нигде не было щелей
 local GREY, YELLOW, GREEN, DARK, BONE = Color3.fromRGB(150, 148, 150), Color3.fromRGB(190, 186, 104), Color3.fromRGB(96, 196, 128), Color3.fromRGB(104, 102, 106), Color3.fromRGB(222, 212, 186)
@@ -47,7 +49,7 @@ for index, info in Spider.LIMBS do
 	table.insert(Spider.STICKS, { "Knee" .. index, Vector3.one * (wide + 0.14), DARK, true })
 	table.insert(Spider.STICKS, { "Toe" .. index, Vector3.one * (wide * 0.8 + 0.06), DARK, true })
 	for finger = 1, 3 do -- у рук пальцы, у ног цепкие когти
-		table.insert(Spider.STICKS, { `Finger{index}{finger}`, if arm then V(0.14, 0.9, 0.14) else V(0.24, Spider.TOE, 0.24), DARK })
+		table.insert(Spider.STICKS, { `Finger{index}{finger}`, if arm then V(0.15, Spider.FINGER, 0.15) else V(0.24, Spider.TOE, 0.24), DARK })
 	end
 end
 for index = 1, 4 do -- челюсти: толстый корень и загнутый внутрь клык
@@ -73,7 +75,8 @@ end
 -- Движения по видео. Ключ: время и то, что изменилось: y, z - сдвиг тела, pitch - нос вверх, yaw, roll, neck и head - наклоны верхней руки назад-вверх,
 -- look - поворот верхней руки; l и r - где левая и правая кисть (от пола под телом), al и ar - насколько рука слушается движения;
 -- curl - ноги поджаты, flare - челюсти раскрыты. w - запястье верхней руки от середины тела, d - куда смотрит шип, open - щипцы
--- раскрыты, aim - насколько рука тянется к цели. snap - рывок вместо плавного перехода
+-- раскрыты, aim - насколько верхняя рука тянется к цели, reach - насколько обе кисти; h - где перед телом схваченный руками, lay - повёрнут
+-- поперёк, tear - половины разведены. snap - рывок вместо плавного перехода
 local CLIPS = {
 	alert = { -- вскинулся, осел, насторожился
 		{ 0 },
@@ -83,17 +86,6 @@ local CLIPS = {
 		{ 0.85, y = 0.1, pitch = 3, neck = 2, head = 4, look = 20, l = V(-2, 0, -7.4), r = V(2, 0, -7.4), al = 1, ar = 1, flare = 0.5 },
 		{ 1.15, y = -0.15, pitch = 1, head = -5, look = -22, l = V(-2, 0, -7.4), r = V(2, 0, -7.4), al = 1, ar = 1, flare = 0.5 },
 		{ 1.6 },
-	},
-	attack = { -- занёс обе руки над собой и обрушил далеко вперёд
-		{ 0 },
-		{ 0.2, y = 0.1, z = 0.5, pitch = 3, neck = 3, head = 8, l = V(-2.2, 1.6, -5), r = V(2, 1, -5), al = 1, ar = 1 },
-		{ 0.42, y = 1.1, z = 1.8, pitch = 21, neck = 10, head = 30, l = V(-4, 6.2, -4.2), r = V(2.4, 5, -4.4), al = 1, ar = 1, flare = 1 },
-		{ 0.6, y = 1.2, z = 2, pitch = 23, neck = 12, head = 34, l = V(-4.2, 6.8, -4), r = V(2.4, 5.6, -4.2), al = 1, ar = 1, flare = 1 },
-		{ 0.67, y = -0.4, z = -0.8, pitch = 2, neck = 4, head = 8, l = V(-3.4, 5.4, -8), r = V(1.5, 1.4, -10), al = 1, ar = 1, flare = 1, snap = true },
-		{ 0.74, y = -2.6, z = -2.6, pitch = -13, neck = -6, head = -30, l = V(-1.5, 0.1, -12.2), r = V(1, 0.1, -12), al = 1, ar = 1, flare = 1, snap = true },
-		{ 1.05, y = -2.3, z = -2.4, pitch = -11, neck = -5, head = -27, l = V(-1.5, 0.1, -12.2), r = V(1, 0.1, -12), al = 1, ar = 1, flare = 0.6 },
-		{ 1.28, y = -0.9, z = -0.9, pitch = -4, neck = -2, head = -12, l = V(-1.8, 0.1, -9.4), r = V(1.6, 0.1, -9.4), al = 1, ar = 1, flare = 0.2 },
-		{ 1.55 },
 	},
 	light = { -- свет в глаза: отпрянул, закрылся руками, съёжился
 		{ 0 },
@@ -113,32 +105,95 @@ local CLIPS = {
 		{ 1.2, y = -0.8, z = 0.1, pitch = 2, neck = 2, head = -4, l = V(-1, 0.3, -5.4), r = V(1, 0.1, -5.8), al = 1, ar = 1, curl = 0.25 },
 		{ 1.5 },
 	},
-	idle = { -- стоит: ощупывает воздух то левой рукой, то правой, водит шипом, пробует щипцы
+	idle = { -- стоит: стоит на всех шести, водит шипом, пробует щипцы
 		{ 0 },
-		{ 0.7, y = 0.35, pitch = 4, neck = 2, head = 5, l = V(-2.8, 4, -6.4), r = V(1.9, 2.6, -6.2), al = 1, ar = 1, look = -8 },
-		{ 1.5, y = 0.45, pitch = 5, yaw = -3, roll = -2, neck = 3, head = 7, l = V(-4, 4.8, -6.4), r = V(1.6, 2.2, -5.8), al = 1, ar = 1, look = -20, flare = 0.3 },
-		{ 2.4, y = 0.3, pitch = 3, yaw = -6, roll = -3, neck = 1, head = 2, l = V(-4.9, 4.2, -7), r = V(1.2, 2.6, -6.4), al = 1, ar = 1, look = -26, flare = 0.15, open = 0.5 },
-		{ 2.8, y = 0.2, pitch = 2, yaw = -4, roll = -1, l = V(-4.2, 3.4, -7.2), r = V(1.6, 3, -6.6), al = 1, ar = 1, look = -14, flare = 0.4 },
-		{ 3.4, y = -0.1, yaw = 2, roll = 2, head = -2, l = V(-3, 2.6, -7), r = V(2.6, 3.9, -6.8), al = 1, ar = 1, look = 6, open = 0.6 },
-		{ 4.3, y = -0.2, pitch = -2, yaw = 7, roll = 4, head = 3, l = V(-2, 2.4, -6.4), r = V(3.9, 4.4, -6.6), al = 1, ar = 1, look = 24, flare = 0.35 },
-		{ 5.2, y = 0, yaw = 4, roll = 1, head = -1, l = V(-2.3, 2.8, -6.6), r = V(3, 3.4, -7), al = 1, ar = 1, look = 12 },
+		{ 0.7, y = 0.35, pitch = 4, neck = 2, head = 5, look = -8 },
+		{ 1.5, y = 0.45, pitch = 5, roll = -2, neck = 3, head = 7, look = -20, flare = 0.3 },
+		{ 2.4, y = 0.3, pitch = 3, roll = -3, neck = 1, head = 2, look = -26, flare = 0.15, open = 0.5 },
+		{ 2.8, y = 0.2, pitch = 2, roll = -1, look = -14, flare = 0.4 },
+		{ 3.4, y = -0.1, roll = 2, head = -2, look = 6, open = 0.6 },
+		{ 4.3, y = -0.2, pitch = -2, roll = 4, head = 3, look = 24, flare = 0.35 },
+		{ 5.2, y = 0, roll = 1, head = -1, look = 12 },
 		{ 6.2 },
 	},
-	stab = { -- шип: отвёл руку назад и пронзил цель
+	stab = { -- шип: отвёл руку назад, пронзил насквозь и выдернул
 		{ 0 },
-		{ 0.3, y = 0.3, z = 0.9, pitch = 8, w = V(0, 5.6, 2.6), d = V(0, 0.1, -1), flare = 0.7, l = V(-3, 4, -5.6), r = V(3, 4, -5.6), al = 1, ar = 1 },
-		{ 0.4, y = 0.35, z = 1, pitch = 9, w = V(0, 5.7, 2.8), d = V(0, 0.05, -1), flare = 0.8, l = V(-3, 4, -5.6), r = V(3, 4, -5.6), al = 1, ar = 1 },
-		{ 0.5, y = -0.5, z = -1.2, pitch = -6, w = V(0, 1.5, -7), d = V(0, -0.5, -1), aim = 1, flare = 1, l = V(-3.2, 3, -7), r = V(3.2, 3, -7), al = 1, ar = 1, snap = true },
-		{ 0.72, y = -0.5, z = -1.1, pitch = -6, w = V(0, 1.5, -7), d = V(0, -0.5, -1), aim = 1, flare = 0.6, l = V(-3.2, 3, -7), r = V(3.2, 3, -7), al = 1, ar = 1 },
-		{ 1.15 },
+		{ 0.3, y = 0.3, z = 1, pitch = 8, w = V(0, 6.6, 4), d = V(0, 0.15, -1), flare = 0.7 },
+		{ 0.4, y = 0.35, z = 1.2, pitch = 9, w = V(0, 6.6, 4.4), d = V(0, 0.1, -1), flare = 0.8 },
+		{ 0.5, y = -0.5, z = -1.2, pitch = -6, w = V(0, 1.5, -8), d = V(0, -0.5, -1), aim = 1, flare = 1, snap = true },
+		{ 0.64, y = -0.5, z = -1.1, pitch = -6, w = V(0, 1.5, -8), d = V(0, -0.5, -1), aim = 1, flare = 0.6 },
+		{ 0.78, y = 0.3, z = 0.8, pitch = 6, w = V(0, 7, 2.4), d = V(0, 0.05, -1), flare = 0.3, snap = true },
+		{ 1.2 },
 	},
-	grab = { -- раскрыл щипцы, потянулся, сомкнул
+	impale = { -- то же, но не выдёргивает, а поднимает наколотого над собой
 		{ 0 },
-		{ 0.26, y = 0.3, z = 0.7, pitch = 6, w = V(0, 5.6, 1.4), d = V(0, 0.1, -1), open = 1, flare = 0.5 },
-		{ 0.48, y = -0.4, z = -1, pitch = -5, w = V(0, 1.5, -7), d = V(0, -0.5, -1), aim = 1, open = 1, flare = 0.8, snap = true },
-		{ 0.58, y = -0.4, z = -1, pitch = -5, w = V(0, 1.5, -7), d = V(0, -0.5, -1), aim = 1, open = 0.4, flare = 0.6, snap = true },
-		{ 0.68, y = -0.3, z = -0.8, pitch = -4, w = V(0, 1.5, -7), d = V(0, -0.5, -1), aim = 1, open = 0.4, flare = 0.3 },
-		{ 1.2, open = 0.2 },
+		{ 0.3, y = 0.3, z = 1, pitch = 8, w = V(0, 6.6, 4), d = V(0, 0.15, -1), flare = 0.7 },
+		{ 0.4, y = 0.35, z = 1.2, pitch = 9, w = V(0, 6.6, 4.4), d = V(0, 0.1, -1), flare = 0.8 },
+		{ 0.5, y = -0.5, z = -1.2, pitch = -6, w = V(0, 1.5, -8), d = V(0, -0.5, -1), aim = 1, flare = 1, snap = true },
+		{ 0.68, y = -0.7, z = -1.3, pitch = -7, w = V(0, 1.5, -8), d = V(0, -0.5, -1), aim = 1, flare = 0.8 },
+		{ 1.1, y = 0.3, z = 0.5, pitch = 5, w = V(0, 5.8, -2.6), d = V(0, -0.1, -1), flare = 0.9 },
+		{ 1.5, w = V(0, 6, -3), d = V(0, -0.25, -1) },
+	},
+	split = { -- раскрывает шип внутри наколотого
+		{ 0, w = V(0, 6, -3), d = V(0, -0.25, -1) },
+		{ 0.28, y = 0.2, z = 0.6, pitch = 5, w = V(0, 5.6, -2.8), d = V(0, -0.2, -1), flare = 0.6 },
+		{ 0.36, y = 0.1, z = 0.5, pitch = 4, roll = 2, w = V(0.25, 5.5, -2.9), d = V(0.06, -0.22, -1), open = 0.1, flare = 0.7 },
+		{ 0.44, y = 0.2, z = 0.6, pitch = 5, roll = -2, w = V(-0.25, 5.6, -2.8), d = V(-0.06, -0.2, -1), open = 0.16, flare = 0.8 },
+		{ 0.54, y = -0.2, z = -0.5, pitch = -3, w = V(0, 4.8, -3.8), d = V(0, -0.35, -1), open = 1.5, flare = 1, snap = true },
+		{ 0.9, y = -0.1, z = -0.4, pitch = -2, w = V(0, 4.8, -3.6), d = V(0, -0.35, -1), open = 1.6, flare = 1 },
+		{ 1.5 },
+	},
+	shed = { -- стряхивает наколотого
+		{ 0, w = V(0, 6, -3), d = V(0, -0.25, -1) },
+		{ 0.26, y = 0.4, z = 0.8, pitch = 9, w = V(0, 5.6, 0.2), d = V(0, 0.15, -1), flare = 0.5 },
+		{ 0.4, y = -0.5, z = -0.9, pitch = -7, w = V(0, 4, -6), d = V(0, -0.7, -0.8), flare = 0.8, snap = true },
+		{ 0.55, y = -0.5, z = -0.8, pitch = -6, w = V(0, 4.4, -4.6), d = V(0, -0.7, -0.8), open = 0.3, flare = 0.4 },
+		{ 1 },
+	},
+	eat = { -- подносит наколотого к пасти, перекусывает и треплет
+		{ 0, w = V(0, 6, -3), d = V(0, -0.25, -1) },
+		{ 0.3, y = 0.3, z = 0.5, pitch = 6, flare = 1, w = V(0, 4.8, -2.9), d = V(0, -0.55, -0.85) },
+		{ 0.43, pitch = 1, flare = 1.1, w = V(0, 3.4, -2.3), d = V(0, -0.75, -0.66) },
+		{ 0.5, z = -0.8, pitch = -4, flare = -0.15, w = V(0, 3.3, -2.1), d = V(0, -0.75, -0.66), snap = true },
+		{ 0.66, z = -0.4, pitch = 3, roll = 7, flare = 0.4, w = V(0.2, 3.5, -2.3), d = V(0, -0.75, -0.66) },
+		{ 0.76, z = -0.7, pitch = -3, roll = -7, flare = -0.15, w = V(-0.2, 3.3, -2.1), d = V(0, -0.75, -0.66), snap = true },
+		{ 1, z = 0.4, pitch = 8, roll = 3, flare = -0.1, w = V(0, 3.5, -2.3), d = V(0, -0.72, -0.7) },
+		{ 1.5 },
+	},
+	seize = { -- обе руки врозь и сомкнулись на добыче
+		{ 0 },
+		{ 0.26, y = 0.5, z = 0.9, pitch = 9, l = V(-4, 5.6, -6.2), r = V(4, 5.6, -6.2), al = 1, ar = 1, flare = 0.7 },
+		{ 0.36, y = 0.5, z = 1, pitch = 10, l = V(-4.2, 5.8, -6), r = V(4.2, 5.8, -6), al = 1, ar = 1, flare = 0.9 },
+		{ 0.5, y = -0.8, z = -1.4, pitch = -7, l = V(-1.3, 5, -8.4), r = V(1.3, 5, -8.4), al = 1, ar = 1, reach = 1, flare = 1, snap = true },
+		{ 0.62, y = -0.8, z = -1.3, pitch = -7, l = V(-1.3, 5, -8.4), r = V(1.3, 5, -8.4), al = 1, ar = 1, reach = 1, flare = 0.6 },
+		{ 1.05 },
+	},
+	rip = { -- поворачивает схваченного поперёк, тянет и разрывает пополам
+		{ 0 },
+		{ 0.28, y = 0.5, z = 0.6, pitch = 7, h = V(0, 0.4, -7), lay = 1, flare = 0.7 },
+		{ 0.38, y = 0.4, z = 0.5, pitch = 6, roll = 3, h = V(0.15, 0.4, -7), lay = 1, tear = 0.08, flare = 0.9 },
+		{ 0.47, y = 0.5, z = 0.6, pitch = 8, roll = -3, h = V(-0.15, 0.5, -7), lay = 1, tear = 0.12, flare = 0.9 },
+		{ 0.57, y = 0.6, z = 0.7, pitch = 9, roll = 2, h = V(0, 0.5, -7), lay = 1, tear = 0.17, flare = 1 },
+		{ 0.67, y = 0.8, z = 0.5, pitch = 12, h = V(0, 0.7, -6.6), lay = 1, tear = 1, flare = 1, l = V(-3.6, 8.6, -6), r = V(3.6, 8.6, -6), al = 1, ar = 1, snap = true },
+		{ 1, y = 0.7, z = 0.5, pitch = 11, h = V(0, 0.6, -6.6), lay = 1, tear = 1.1, flare = 1, l = V(-3.8, 8.4, -6), r = V(3.8, 8.4, -6), al = 1, ar = 1 },
+		{ 1.5 },
+	},
+	chew = { -- руками подтягивает к пасти, перекусывает и треплет
+		{ 0 },
+		{ 0.3, y = 0.3, z = 0.6, pitch = 7, flare = 1, h = V(0, -0.3, -7) },
+		{ 0.43, pitch = 2, flare = 1.1, h = V(0, -1.1, -5.9) },
+		{ 0.5, z = -0.8, pitch = -4, flare = -0.15, h = V(0, -1.2, -5.3), snap = true },
+		{ 0.66, z = -0.4, pitch = 3, roll = 7, flare = 0.4, h = V(0, -1.1, -5.6) },
+		{ 0.76, z = -0.7, pitch = -3, roll = -7, flare = -0.15, h = V(0, -1.2, -5.3), snap = true },
+		{ 1, z = 0.4, pitch = 8, roll = 3, flare = -0.1, h = V(0, -1.1, -5.9), l = V(-2, 6.4, -6), r = V(2, 6.4, -6), al = 1, ar = 1 },
+		{ 1.5 },
+	},
+	toss = { -- размахнулся обеими руками и швырнул
+		{ 0 },
+		{ 0.27, y = 0.5, z = 1.4, pitch = 14, h = V(0, 1.6, -5.4), flare = 0.6 },
+		{ 0.42, y = -0.4, z = -1.3, pitch = -9, h = V(0, 0.6, -8.6), flare = 1, l = V(-1.4, 7, -9.4), r = V(1.4, 7, -9.4), al = 1, ar = 1, snap = true },
+		{ 0.55, y = -0.5, z = -1.4, pitch = -9, l = V(-2.4, 6, -9.2), r = V(2.4, 6, -9.2), al = 1, ar = 1, flare = 0.8 },
+		{ 1 },
 	},
 	bite = { -- бросок пастью: челюсти врозь и захлопнулись
 		{ 0 },
@@ -148,27 +203,11 @@ local CLIPS = {
 		{ 0.66, y = -2.7, z = -2.4, pitch = -6, roll = 7, yaw = 6, neck = 3, flare = -0.2, l = V(-1.6, 2.4, -8), r = V(1.6, 2.4, -8), al = 1, ar = 1 },
 		{ 1.1 },
 	},
-	eat = { -- подносит схваченного к пасти и кусает
-		{ 0, w = V(0, 4.4, -5), d = V(0, -0.6, -0.8), open = 0.4 },
-		{ 0.3, y = 0.3, pitch = 5, flare = 1, w = V(0, 3.4, -4.2), d = V(0, -0.7, -0.7), open = 0.4, l = V(-1.6, 6.6, -6.6), r = V(1.6, 6.6, -6.6), al = 1, ar = 1 },
-		{ 0.42, z = -0.3, pitch = 1, flare = 1, w = V(0, 2.3, -3.3), d = V(0, -0.72, -0.7), open = 0.4, l = V(-1.3, 7, -6.2), r = V(1.3, 7, -6.2), al = 1, ar = 1 },
-		{ 0.5, z = -0.8, pitch = -4, flare = -0.1, w = V(0, 2.3, -3.1), d = V(0, -0.72, -0.7), open = 0.4, l = V(-1.3, 7, -6.2), r = V(1.3, 7, -6.2), al = 1, ar = 1, snap = true },
-		{ 0.66, z = -0.4, pitch = 2, roll = 6, flare = 0.5, w = V(0, 2.4, -3.3), d = V(0, -0.72, -0.7), open = 0.4, l = V(-1.3, 7, -6.2), r = V(1.3, 7, -6.2), al = 1, ar = 1 },
-		{ 0.76, z = -0.7, pitch = -3, roll = -5, flare = -0.1, w = V(0, 2.3, -3.1), d = V(0, -0.72, -0.7), open = 0.4, l = V(-1.3, 7, -6.2), r = V(1.3, 7, -6.2), al = 1, ar = 1, snap = true },
-		{ 1.3, w = V(0, 4.4, -5), d = V(0, -0.6, -0.8), open = 0.4 },
-	},
-	throw = { -- размахнулся и швырнул
-		{ 0, w = V(0, 4.4, -5), d = V(0, -0.6, -0.8), open = 0.4 },
-		{ 0.28, y = 0.4, z = 1, pitch = 9, w = V(0, 5.8, 1.2), d = V(0, 0.9, -0.5), open = 0.4, flare = 0.6 },
-		{ 0.42, y = -0.3, z = -1.2, pitch = -7, w = V(0, 3.6, -6.6), d = V(0, 0, -1), open = 0.45, flare = 1, snap = true },
-		{ 0.48, y = -0.4, z = -1.3, pitch = -8, w = V(0, 2.8, -7), d = V(0, -0.3, -1), open = 1, flare = 1 },
-		{ 1 },
-	},
 }
 Spider.CLIPS = CLIPS
-local NUMBERS = { "y", "z", "pitch", "yaw", "roll", "neck", "head", "look", "al", "ar", "curl", "flare", "open", "aim" }
-local REST = { l = Spider.LIMBS[5].rest, r = Spider.LIMBS[6].rest, w = V(0, 5.4, -1.8), d = V(0, -0.25, -1) }
-Spider.HOLD = { w = V(0, 4.4, -5), d = V(0, -0.6, -0.8), open = 0.4 } -- верхняя рука держит добычу
+local NUMBERS = { "y", "z", "pitch", "yaw", "roll", "neck", "head", "look", "al", "ar", "curl", "flare", "open", "aim", "reach", "lay", "tear" }
+local REST = { l = V(-2.5, 3.2, -6.6), r = V(2.5, 3.2, -6.6), w = V(0, 6.6, -1.6), d = V(0, -0.3, -1), h = V(0, -0.2, -7.5) }
+Spider.HOLD = { w = V(0, 6, -3), d = V(0, -0.25, -1) } -- верхняя рука держит наколотого
 function Spider.length(name: string): number
 	local keys = CLIPS[name]
 	return keys[#keys][1]
@@ -191,6 +230,7 @@ function Spider.clip(name: string, t: number): { [string]: any }
 	result.l = (a.l or b.l or REST.l):Lerp(b.l or a.l or REST.l, share)
 	result.r = (a.r or b.r or REST.r):Lerp(b.r or a.r or REST.r, share)
 	result.w, result.d = (a.w or REST.w):Lerp(b.w or REST.w, share), (a.d or REST.d):Lerp(b.d or REST.d, share)
+	result.h = (a.h or REST.h):Lerp(b.h or REST.h, share)
 	return result
 end
 -- Смешать две позы
@@ -200,6 +240,7 @@ function Spider.blend(a: { [string]: any }, b: { [string]: any }, share: number)
 		result[key] = a[key] + (b[key] - a[key]) * share
 	end
 	result.w, result.d = a.w:Lerp(b.w, share), a.d:Lerp(b.d, share)
+	result.h = a.h:Lerp(b.h, share)
 	for hand, weight in { l = "al", r = "ar" } do -- если в одной позе рука шагает, её место берём из другой
 		local wa, wb = a[weight] * (1 - share), b[weight] * share
 		result[hand] = if wa + wb > 1e-3 then a[hand]:Lerp(b[hand], wb / (wa + wb)) else b[hand]
@@ -263,7 +304,8 @@ local function joint(pose: { [string]: any }, key: any, from: Vector3, goal: Vec
 	return knee, tip
 end
 
--- Где сейчас все палки. base - опора под монстром, лицом вперёд, верх от опоры; pose.target - куда тянется верхняя рука;
+-- Где сейчас все палки. base - опора под монстром, лицом вперёд, верх от опоры; pose.target - куда тянутся шип и кисти;
+-- pose.mode - чем держит добычу (arms или spike), pose.from и pose.held - откуда её подхватил и насколько уже подтянул к себе;
 -- pose.block и pose.clear - проверки стен, pose.lag - отставание от рывков тела; feet - шесть мест концов ног и рук в мире; pose - поза; clock - время
 function Spider.solve(base: CFrame, feet: { Vector3 }, pose: { [string]: any }, clock: number): ({ [string]: CFrame }, { Vector3 })
 	local out: { [string]: CFrame }, ends = {}, {}
@@ -271,17 +313,21 @@ function Spider.solve(base: CFrame, feet: { Vector3 }, pose: { [string]: any }, 
 	local body = base * C(0, Spider.BODY + pose.y + breath, pose.z) * A(0, rad(pose.yaw), 0) * A(rad(pose.pitch), 0, rad(pose.roll))
 	local block, lag = pose.block, pose.lag or Vector3.zero
 	body += lag * 0.22
-	if block then -- пасть не входит в стену
-		local front = body * V(0, 0, -5.4)
+	local mode, target = pose.mode, pose.target or base * V(0, 5, -9)
+	if pose.reach > 0 then -- тянется за добычей всем телом
+		local way = target - body * V(0, -1.6, -2.5)
+		body += way.Unit * math.clamp(way.Magnitude - 7.4, 0, 3.5) * pose.reach
+	end
+	if block then -- ни пасть, ни добыча перед ней не входят в стену
+		local front = body * V(0, 0, if mode then -8.4 else -5.4)
 		body += block(body.Position, front, 0.2) - front
 	end
 	-- Тело тянется за ногами: ни одна не отрывается от опоры оттого, что не достаёт
 	for _ = 1, 3 do
-		for index = 1, 4 do
-			local info = Spider.LIMBS[index]
+		for index, info in Spider.LIMBS do
 			local way = feet[index] - (body * (info.hip + info.out * 0.8))
 			local lack = way.Magnitude - (info.a + info.b - 0.3)
-			if lack > 0 and pose.curl < 0.05 then
+			if lack > 0 and pose.curl < 0.05 and (index < 5 or not mode and pose.al + pose.ar + pose.reach < 0.05) then
 				body += way.Unit * math.min(lack, 2)
 			end
 		end
@@ -295,10 +341,9 @@ function Spider.solve(base: CFrame, feet: { Vector3 }, pose: { [string]: any }, 
 	local frame = body * C(S) * A(rad(pose.neck + pose.head * 0.2 - pose.pitch * 0.4 + math.sin(clock * 1.3)), rad(pose.look * 0.6), rad(-pose.roll * 0.6)) * C(-S)
 	local wrist, way = frame * pose.w, (frame.Rotation * A(rad(pose.head * 0.5), rad(pose.look * 0.4), 0) * pose.d).Unit
 	if pose.aim > 0.001 then
-		local target = pose.target or base * V(0, 3, -10.5)
 		local straight = target - shoulder
 		straight = if straight.Magnitude > 0.1 then straight.Unit else way
-		wrist = wrist:Lerp(target - straight * (PRONG - 0.9 * (1 - pose.open) - 0.8 * pose.open), pose.aim)
+		wrist = wrist:Lerp(target - straight * Spider.DEEP, pose.aim)
 		way = way:Lerp(straight, pose.aim).Unit
 	end
 	wrist += lag * (1 - pose.aim)
@@ -321,8 +366,20 @@ function Spider.solve(base: CFrame, feet: { Vector3 }, pose: { [string]: any }, 
 		local wide = rad(40 * pose.open)
 		out["Prong" .. index] = CFrame.fromMatrix(wrist + way * 0.3, outward * math.cos(wide) - way * math.sin(wide), way * math.cos(wide) + outward * math.sin(wide))
 	end
-	local grip = wrist + way * 2.7 -- середина добычи в щипцах, лицом к пасти
-	out.Grip = base.Rotation * A(0, math.pi, 0) + grip
+	-- Добыча: на шипе насквозь или в руках, лицом к пасти. Кисти ставятся от неё, поэтому держат крепко
+	local grip = if mode == "arms" then body * C(pose.h) * A(0, 0, rad(90 * pose.lay)) * A(0, math.pi, 0) else CFrame.lookAt(wrist + way * Spider.DEEP, wrist, body.UpVector)
+	if pose.from then
+		grip = pose.from:Lerp(grip, pose.held)
+	end
+	out.Grip = grip
+	if mode == "arms" then -- половины: верхняя у левой кисти, нижняя у правой
+		local apart = body.RightVector * (2.4 * pose.tear)
+		out.HalfA, out.HalfB = grip - apart, grip + apart
+	else -- половины расходятся вместе с долями шипа
+		local pivot = C(wrist + way * 0.3)
+		out.HalfA = pivot * CFrame.fromAxisAngle(way:Cross(tall), rad(40 * pose.open)) * pivot:Inverse() * grip
+		out.HalfB = pivot * CFrame.fromAxisAngle(way:Cross(tall), rad(-34 * pose.open)) * pivot:Inverse() * grip
+	end
 	-- Пасть: четыре челюсти крест-накрест
 	local maw = body * C(0, 0.05, -2.75)
 	out.Maw = maw
@@ -338,11 +395,17 @@ function Spider.solve(base: CFrame, feet: { Vector3 }, pose: { [string]: any }, 
 	end
 	for index, info in Spider.LIMBS do
 		local foot = feet[index]
-		if index > 4 then
-			local hand, weight = if index == 5 then pose.l else pose.r, if index == 5 then pose.al else pose.ar
-			foot = foot:Lerp(base * hand, weight) + lag * 0.6
-			if block then
-				foot = block(body.Position, foot, 0.9)
+		local weight, holding, half = 0, index > 4 and mode == "arms", if index == 5 then out.HalfA else out.HalfB
+		local sign = if index == 5 then 1 else -1
+		if holding then
+			weight = 1
+			foot = half * V(1.35 * sign, 0.35, -0.2):Lerp(V(0, if index == 5 then 1.1 else -1.2, -0.75), pose.lay)
+		elseif index > 4 then
+			local busy = if index == 5 then pose.al else pose.ar
+			weight = math.max(busy, pose.reach)
+			foot = foot:Lerp(base * (if index == 5 then pose.l else pose.r), busy):Lerp(target - body.RightVector * (1.35 * sign), pose.reach) + lag * (0.6 * busy * (1 - pose.reach))
+			if block and weight > 0 then
+				foot = block(body.Position, foot, 0.9 * weight)
 			end
 		elseif pose.curl > 0 then -- поджать под себя
 			foot = foot:Lerp(base * (info.rest * V(0.34, 0, 0.3) + V(0, Spider.ANKLE, 0)), pose.curl)
@@ -355,20 +418,26 @@ function Spider.solve(base: CFrame, feet: { Vector3 }, pose: { [string]: any }, 
 		local usual, now = (body.Rotation * info.out).Unit, (foot - hip)
 		now = if now.Magnitude > 1e-3 then now.Unit else usual
 		local knuckle = hip + usual:Lerp(now, 0.28).Unit * info.out.Magnitude
-		local knee, tip = joint(pose, index, knuckle, foot, info.a, info.b, body.Rotation * info.pole)
+		local knee, tip
+		if holding then
+			knee, tip = bend(knuckle, foot, info.a, info.b, body.Rotation * info.pole)
+		else
+			knee, tip = joint(pose, index, knuckle, foot, info.a, info.b, body.Rotation * info.pole)
+		end
 		out["Coxa" .. index], out["Femur" .. index], out["Tibia" .. index] = rod(hip, knuckle), rod(knuckle, knee), rod(knee, tip)
 		out["Knuckle" .. index], out["Knee" .. index], out["Toe" .. index] = CFrame.new(knuckle), CFrame.new(knee), CFrame.new(tip)
 		ends[index] = tip
-		for finger = 1, if index > 4 then 0 else 3 do -- палец к точке, за которую держится
+		for finger = 1, 3 do -- палец к точке, за которую держится: врозь, во все стороны
 			local claws = pose.claws and pose.claws[index]
-			local turn = A(0, rad((finger - 2) * 75 + (if info.rest.X > 0 then -60 else 60)), 0)
-			local toward = if claws then claws[finger] else base.Rotation * (turn * V(0, -0.55, -0.84))
-			out[`Finger{index}{finger}`] = rod(tip, tip + toward * Spider.TOE)
-		end
-		for finger = 1, if index > 4 then 3 else 0 do
-			local along = (base.Rotation * A(0, rad((finger - 2) * -38), 0)).LookVector
-			local lifted = math.clamp(base:PointToObjectSpace(tip).Y / 2, 0, 1) -- поднятая кисть свисает
-			out[`Finger{index}{finger}`] = rod(tip, tip + (along + base.UpVector * (0.12 - lifted * 0.9)).Unit * 0.9)
+			local toward = if claws then claws[finger] else base.Rotation * (A(0, rad((finger - 2) * 120 + (if info.rest.X > 0 then -60 else 60)), 0) * V(0, -0.55, -0.84))
+			if holding then -- обхватывают добычу
+				local y = (half:PointToObjectSpace(tip)).Y
+				toward = (half * V(-0.5 * sign * (1 - pose.lay), y + (finger - 2) * 0.5, 0.3) - tip).Unit
+			elseif weight > 0 then -- кисть в воздухе: раскрыта вперёд
+				local open = (base.Rotation * A(0, rad((finger - 2) * -42), 0)).LookVector - base.UpVector * 0.25
+				toward = toward:Lerp(open, weight).Unit
+			end
+			out[`Finger{index}{finger}`] = rod(tip, tip + toward * (if index > 4 then Spider.FINGER else Spider.TOE))
 		end
 	end
 	return out, ends

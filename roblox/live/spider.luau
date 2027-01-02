@@ -3,10 +3,11 @@
 local api = ...
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService, Debris = game:GetService("TweenService"), game:GetService("Debris")
 local Spider = require(ReplicatedStorage:WaitForChild("Spider", 10))
 local WALK, RUN = 14, 36
-local DAMAGE = { attack = 45, stab = 60, bite = 35, eat = 40, throw = 25 }
-local SLOW = { attack = 3, alert = 2, light = 5, hit = 4, stab = 6, grab = 8, bite = 8, eat = 5, throw = 6 } -- скорость, пока идёт движение
+local DAMAGE = { stab = 60, impale = 35, toss = 25, shed = 20 } -- укус и разрыв убивают сразу
+local SLOW = { alert = 2, light = 5, hit = 4, stab = 6, impale = 6, seize = 8, bite = 8, chew = 4, eat = 4, rip = 3, split = 3, toss = 6, shed = 6 } -- скорость, пока идёт движение
 
 -- Шип - настоящий конус, разрезанный вдоль на три цельные доли. Долю вырезаем из бруска: лишнее снимают повёрнутые кубы.
 -- shard: { деталь, место относительно оси конуса }
@@ -42,9 +43,6 @@ do
 end
 
 local now -- { player, character, model, extras, gui, running, till, clip, hurt, lit, health, held }
-local function fx()
-	return shared.MonsterFx
-end
 local function make(class, parent, properties)
 	local item = Instance.new(class)
 	for name, value in properties do
@@ -71,31 +69,72 @@ local function play(session, clip)
 		end
 	end)
 end
--- Отпустить схваченного; push - скорость броска
+local function label(session)
+	local gui, held = session.gui, session.held
+	if not gui.Parent then
+		return
+	end
+	gui.SpiderGrab.Text = if held then "РАЗОРВАТЬ" else "СХВАТИТЬ"
+	gui.SpiderStab.Text = if not held then "ПРОТКНУТЬ" elseif held.mode == "arms" then "БРОСИТЬ" else "СБРОСИТЬ"
+	gui.SpiderImpale.Visible = not held
+end
+local function around(except) -- всё твёрдое, кроме людей и монстров
+	local params, people = RaycastParams.new(), {}
+	for _, item in workspace:GetChildren() do
+		if item:IsA("Model") and item:FindFirstChildOfClass("Humanoid") then
+			table.insert(people, item)
+		end
+	end
+	table.insert(people, except)
+	params.FilterDescendantsInstances, params.RespectCanCollide = people, true
+	return params
+end
+-- Отпустить добычу; push - скорость броска
 local function release(session, push)
 	local held = session.held
 	if not held then
 		return
 	end
 	session.held = nil
-	held.grip:Destroy()
+	session.model:SetAttribute("Hold", nil)
+	for _, grip in held.grips do
+		grip:Destroy()
+	end
 	for part in held.light do
 		part.Massless = false
 	end
-	if session.gui.Parent then
-		session.gui.SpiderGrab.Text = "ХВАТ"
-	end
+	label(session)
 	local root, humanoid = held.root, held.humanoid
 	if not root.Parent or not humanoid.Parent then
 		return
 	end
 	local owner = Players:GetPlayerFromCharacter(held.model)
-	root:SetNetworkOwner(nil) -- пока летит, движение считает сервер
+	for _, part in held.model:GetDescendants() do -- пока летит, движение считает сервер
+		if part:IsA("BasePart") and part:CanSetNetworkOwnership() then
+			part:SetNetworkOwner(nil)
+		end
+	end
+	root.AssemblyLinearVelocity, root.AssemblyAngularVelocity = push or Vector3.zero, Vector3.zero
+	if held.dead then
+		local params = around()
+		local from = session.character:GetPivot() * Vector3.new(0, 2, 0)
+		for _, part in held.model:GetChildren() do -- ничто не остаётся в стене и не проваливается
+			if part:IsA("BasePart") and part.Name ~= "Flesh" then
+				part.CanCollide = part.Transparency < 1
+				part.AssemblyLinearVelocity, part.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
+				local way = part.Position - from
+				local hit = workspace:Raycast(from, way + way.Unit * 1.2, params)
+				if hit then
+					part.CFrame += from + way.Unit * math.max(hit.Distance - 1.6, 0) - part.Position
+				end
+			end
+		end
+		return
+	end
 	local _, yaw = root.CFrame:ToOrientation()
 	root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, yaw, 0)
-	root.AssemblyLinearVelocity, root.AssemblyAngularVelocity = push or Vector3.zero, Vector3.zero
 	task.delay(if push then 1.1 else 0.15, function()
-		if humanoid.Parent and root.Parent then
+		if humanoid.Parent and root.Parent and humanoid.Health > 0 then
 			humanoid.PlatformStand = false
 			humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
 			if owner and owner.Parent then
@@ -139,13 +178,15 @@ local function finish()
 end
 local function panel(player)
 	local gui = make("ScreenGui", nil, { Name = "SpiderPanel", ResetOnSpawn = false })
-	for _, info in { { "SpiderStrike", "УДАР", 110, 36, 76 }, { "SpiderStab", "ШИП", 194, 36, 66 }, { "SpiderGrab", "ХВАТ", 268, 36, 66 }, { "SpiderBite", "УКУС", 110, 120, 66 }, { "SpiderRun", "БЕГ", 184, 110, 58 }, { "SpiderAlert", "КРИК", 250, 110, 58 } } do
+	for _, info in { { "SpiderGrab", "СХВАТИТЬ", 110, 36, 76 }, { "SpiderStab", "ПРОТКНУТЬ", 194, 36, 66 }, { "SpiderImpale", "НАКОЛОТЬ", 268, 36, 66 }, { "SpiderBite", "УКУС", 110, 120, 66 }, { "SpiderRun", "БЕГ", 184, 110, 58 }, { "SpiderAlert", "КРИК", 250, 110, 58 }, { "SpiderFollow", if player:GetAttribute("SpiderFollow") then "КАМЕРА ВКЛ" else "КАМЕРА ВЫКЛ", 250, 176, 54 } } do
 		local button = make("TextButton", gui, {
-			Name = info[1], Text = info[2], Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = Color3.fromHex("#F0F1F4"),
+			Name = info[1], Text = info[2], Font = Enum.Font.GothamBold, TextScaled = true, TextWrapped = true, TextColor3 = Color3.fromHex("#F0F1F4"),
 			BackgroundColor3 = Color3.fromHex("#6B6E75"), BackgroundTransparency = 0.5, AnchorPoint = Vector2.new(1, 1),
 			Position = UDim2.new(1, -info[3], 1, -info[4]), Size = UDim2.fromOffset(info[5], info[5]),
 		})
 		button:SetAttribute("Live", true)
+		make("UITextSizeConstraint", button, { MaxTextSize = 12 })
+		make("UIPadding", button, { PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 5) })
 		make("UICorner", button, { CornerRadius = UDim.new(1, 0) })
 		make("UIStroke", button, { Color = Color3.fromHex("#C9CBD1"), Transparency = 0.5, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
 	end
@@ -207,7 +248,6 @@ function start(player)
 		session.health = health
 		if lost > 2 and health > 0 and os.clock() - session.hurt > 2.5 and os.clock() > session.till and not session.held then
 			session.hurt = os.clock()
-			fx().sound(root, fx().growl(), 1.2)
 			play(session, "hit")
 		end
 	end))
@@ -215,7 +255,7 @@ function start(player)
 		local params = RaycastParams.new()
 		while now == session and model:IsDescendantOf(workspace) do
 			task.wait(0.25)
-			if session.held and (session.held.humanoid.Health <= 0 or not session.held.root.Parent) then
+			if session.held and not session.held.dead and (session.held.humanoid.Health <= 0 or not session.held.root.Parent) then
 				release(session)
 			end
 			-- Светят фонарём в глаза: закрывается
@@ -231,7 +271,6 @@ function start(player)
 					if way.Magnitude < 45 and way.Magnitude > 1 and ((way * Vector3.new(1, 0, 1)).Unit):Dot(head.CFrame.LookVector) > 0.9 and root.CFrame.LookVector:Dot(way) < 0
 						and not session.held and not workspace:Raycast(head.Position, way, params) then
 						session.lit = os.clock()
-						fx().sound(root, fx().growl(), 0.8)
 						play(session, "light")
 					end
 				end
@@ -247,6 +286,208 @@ function start(player)
 	end)
 end
 
+-- КРОВЬ. Брызги из раны, пятна на полу, стенах и потолке вокруг, клочья, кровь на самом пауке
+local BLOOD, DARKER = Color3.fromRGB(112, 5, 9), Color3.fromRGB(62, 2, 5)
+local stains = {}
+local function shade()
+	return BLOOD:Lerp(DARKER, math.random())
+end
+local function blot(at, normal, wide, life)
+	local part = make("Part", workspace, {
+		Name = "SpiderBlood", Shape = Enum.PartType.Cylinder, Material = Enum.Material.SmoothPlastic, Color = shade(), Reflectance = 0.06, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false,
+		Size = Vector3.new(0.05, 0.1, 0.1), CFrame = CFrame.lookAlong(at + normal * (0.02 + math.random() * 0.03), normal) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(math.random() * 6, 0, 0),
+	})
+	TweenService:Create(part, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.05, wide, wide * (0.55 + math.random() * 0.45)) }):Play()
+	TweenService:Create(part, TweenInfo.new(5, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, life - 5), { Transparency = 1 }):Play()
+	Debris:AddItem(part, life)
+	table.insert(stains, part)
+	if #stains > 160 then
+		stains[1]:Destroy()
+		table.remove(stains, 1)
+	end
+end
+-- Пятно неровное: большое, вокруг капли, а со стены ещё и стекает
+local function stain(hit, wide)
+	local normal = hit.Normal
+	local side = if math.abs(normal.Y) < 0.9 then normal:Cross(Vector3.yAxis).Unit else Vector3.xAxis
+	local other = normal:Cross(side)
+	blot(hit.Position, normal, wide, 45)
+	for _ = 1, math.random(2, 4) do
+		local angle, far = math.random() * 6.28, wide * (0.45 + math.random() * 0.7)
+		blot(hit.Position + side * math.cos(angle) * far + other * math.sin(angle) * far, normal, wide * (0.12 + math.random() * 0.3), 45)
+	end
+	if math.abs(normal.Y) < 0.5 and hit.Position.Y > 2 then
+		for _ = 1, 2 do
+			local long, thin = 1.5 + math.random() * 3.5, 0.08 + math.random() * 0.12
+			local top = CFrame.lookAlong(hit.Position + side * (math.random() - 0.5) * wide * 0.7 + normal * 0.03, normal)
+			local drip = make("Part", workspace, { Name = "SpiderBlood", Material = Enum.Material.SmoothPlastic, Color = shade(), Reflectance = 0.06, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(thin, 0.05, 0.05), CFrame = top })
+			TweenService:Create(drip, TweenInfo.new(3 + math.random() * 3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { Size = Vector3.new(thin, long, 0.05), CFrame = top * CFrame.new(0, -long / 2, 0) }):Play()
+			Debris:AddItem(drip, 42)
+		end
+	end
+end
+-- Разлетается во все стороны и остаётся там, куда долетело; way - куда сильнее
+local function splash(center, count, far, way)
+	local params = around()
+	for index = 1, count do
+		local angle, tall = math.random() * 6.28, math.random() * 2 - 1
+		local flat = math.sqrt(1 - tall * tall)
+		local to = Vector3.new(math.cos(angle) * flat, tall - 0.35, math.sin(angle) * flat) + (way or Vector3.zero)
+		local hit = workspace:Raycast(center, if index <= 2 then Vector3.new(to.X, -6, to.Z).Unit * 30 else to.Unit * far, params)
+		if hit then
+			task.delay(hit.Distance / 55, stain, hit, if index <= 2 then 2.5 + math.random() * 2.5 else 0.7 + math.random() * 1.6)
+		end
+	end
+end
+-- Струи из раны толчками, всё слабее: at - место и направление (вверх по Y) относительно детали
+local function gush(part, at, seconds, power)
+	local spot = make("Attachment", part, { Name = "Wound", CFrame = at })
+	local jet = make("ParticleEmitter", spot, {
+		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(BLOOD, DARKER), LightInfluence = 1, Rate = 0, EmissionDirection = Enum.NormalId.Top,
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 0.12) }), Squash = NumberSequence.new(1.4), Orientation = Enum.ParticleOrientation.VelocityParallel,
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.8, 0.1), NumberSequenceKeypoint.new(1, 1) }),
+		Lifetime = NumberRange.new(0.5, 1), Speed = NumberRange.new(power * 0.5, power), SpreadAngle = Vector2.new(16, 16), Acceleration = Vector3.new(0, -70, 0),
+	})
+	local mist = make("ParticleEmitter", spot, {
+		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(BLOOD), LightInfluence = 1, Rate = 0, EmissionDirection = Enum.NormalId.Top,
+		Size = NumberSequence.new(0.5, 2.2), Transparency = NumberSequence.new(0.45, 1), Lifetime = NumberRange.new(0.3, 0.7), Speed = NumberRange.new(2, power * 0.35), SpreadAngle = Vector2.new(70, 70), Drag = 4, RotSpeed = NumberRange.new(-90, 90), Rotation = NumberRange.new(0, 360),
+	})
+	Debris:AddItem(spot, seconds + 1.5)
+	task.spawn(function()
+		task.wait(0.05)
+		local began = os.clock()
+		while spot.Parent and os.clock() - began < seconds do
+			local left = 1 - (os.clock() - began) / seconds
+			jet.Speed = NumberRange.new(power * 0.3 * left, power * (0.35 + 0.65 * left))
+			jet:Emit(math.ceil(34 * left))
+			mist:Emit(math.ceil(8 * left))
+			task.wait(0.28)
+		end
+	end)
+	return spot
+end
+local function gibs(center, count, way)
+	for _ = 1, count do
+		local bit = make("Part", nil, { Name = "SpiderGib", Color = shade(), Material = Enum.Material.SmoothPlastic, Reflectance = 0.05, CanTouch = false, CanQuery = false, Size = Vector3.new(math.random(12, 42), math.random(10, 26), math.random(12, 42)) / 100, CFrame = CFrame.new(center) * CFrame.Angles(math.random() * 6, math.random() * 6, 0) })
+		bit.Parent = workspace
+		bit.AssemblyLinearVelocity = Vector3.new(math.random(-22, 22), math.random(4, 30), math.random(-22, 22)) + (way or Vector3.zero)
+		Debris:AddItem(bit, 9)
+	end
+end
+-- Кровь остаётся на шипе, челюстях или кистях и понемногу сходит
+local function soak(session, prefix)
+	for _, part in session.model:GetChildren() do
+		if part:IsA("BasePart") and part.Name:match("^%a+") == prefix then
+			local clean = part:GetAttribute("Clean") or part.Color
+			part:SetAttribute("Clean", clean)
+			part.Color = clean:Lerp(BLOOD, 0.75 + math.random() * 0.2)
+			TweenService:Create(part, TweenInfo.new(14, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, 16), { Color = clean }):Play()
+		end
+	end
+end
+-- Тело обмякает: конечности свободно гнутся, туловище цело. У новых фигур шаровые суставы уже есть под анимацией, а поясницу и
+-- корень движок после смерти отключает - их сращиваем
+local function limp(model)
+	local ready = {}
+	for _, item in model:GetDescendants() do
+		if item:IsA("BallSocketConstraint") and item.Attachment1 then
+			ready[item.Attachment1.Parent], ready[item.Attachment0.Parent] = true, true
+		end
+	end
+	for _, item in model:GetDescendants() do
+		local rig = item:IsA("AnimationConstraint") and item.Attachment0 and item.Attachment1
+		local name = item.Name
+		if rig or item:IsA("Motor6D") and item.Part0 and item.Part1 then
+			local a, b = if rig then item.Attachment0.Parent else item.Part0, if rig then item.Attachment1.Parent else item.Part1
+			local trunk = name:find("Root") or name:find("Waist")
+			if trunk and rig then
+				make("WeldConstraint", b, { Name = name, Part0 = a, Part1 = b })
+				item:Destroy()
+			elseif not trunk and (rig or name:find("Shoulder") or name:find("Hip") or name:find("Elbow") or name:find("Knee") or name:find("Neck") or name:find("Wrist") or name:find("Ankle")) then
+				if not (rig and ready[a] and ready[b]) then
+					local stiff = name:find("Neck") or name:find("Wrist") or name:find("Ankle")
+					make("BallSocketConstraint", a, {
+						Name = "Limp", LimitsEnabled = true, UpperAngle = if stiff then 30 else 70, TwistLimitsEnabled = true, TwistLowerAngle = -30, TwistUpperAngle = 30, MaxFrictionTorque = 12,
+						Attachment0 = if rig then item.Attachment0 else make("Attachment", a, { CFrame = item.C0 }), Attachment1 = if rig then item.Attachment1 else make("Attachment", b, { CFrame = item.C1 }),
+					})
+				end
+				make("NoCollisionConstraint", a, { Part0 = a, Part1 = b })
+				b.CanCollide = true
+				item:Destroy()
+			end
+		end
+	end
+end
+local function slay(humanoid, model)
+	humanoid.BreakJointsOnDeath, humanoid.RequiresNeck = false, false
+	humanoid.Health = 0
+	limp(model)
+end
+local function wound(humanoid, model, amount)
+	if humanoid.Health <= amount then
+		slay(humanoid, model)
+	else
+		humanoid:TakeDamage(amount)
+	end
+end
+-- Делит тело по поясу: верхняя и нижняя половины, на срезах рана
+local function halve(model)
+	local upper, lower = model:FindFirstChild("UpperTorso"), model:FindFirstChild("LowerTorso")
+	local torso = model:FindFirstChild("Torso")
+	if upper and lower then
+		for _, item in model:GetDescendants() do
+			if (item:IsA("JointInstance") or item:IsA("WeldConstraint") or item:IsA("AnimationConstraint")) and item.Name:find("Waist") then
+				item:Destroy()
+			elseif item:IsA("Constraint") and item.Attachment0 and item.Attachment1 then
+				local a, b = item.Attachment0.Parent, item.Attachment1.Parent
+				if a == upper and b == lower or a == lower and b == upper then
+					item:Destroy()
+				end
+			end
+		end
+	elseif torso then -- у R6 туловище цельное: вместо него два куска
+		local size = torso.Size
+		local function piece(name, y)
+			local part = make("Part", nil, { Name = name, Size = Vector3.new(size.X, size.Y / 2, size.Z), CFrame = torso.CFrame * CFrame.new(0, y * size.Y / 4, 0), Color = torso.Color, Material = torso.Material, CanCollide = true })
+			part.CollisionGroup, part.Parent = torso.CollisionGroup, model
+			return part
+		end
+		upper, lower = piece("TorsoTop", 1), piece("TorsoLow", -1)
+		make("WeldConstraint", lower, { Part0 = lower, Part1 = torso })
+		for _, item in model:GetDescendants() do
+			if item:IsA("Attachment") and item.Parent == torso then
+				local at = item.WorldCFrame
+				item.Parent = if torso.CFrame:PointToObjectSpace(at.Position).Y > -0.2 then upper else lower
+				item.WorldCFrame = at
+			elseif item:IsA("NoCollisionConstraint") and item.Part0 == torso then
+				item:Clone().Parent = item.Parent
+				item.Part0 = upper
+				make("NoCollisionConstraint", lower, { Part0 = lower, Part1 = item.Part1 })
+			end
+		end
+		torso.Transparency, torso.CanCollide = 1, false
+		for _, item in torso:GetChildren() do
+			if item:IsA("Decal") then
+				item.Transparency = 1
+			end
+		end
+	else
+		return nil
+	end
+	for part, sign in { [upper] = -1, [lower] = 1 } do
+		local size = part.Size
+		for index = 1, 6 do -- рваный край
+			local wide = if index == 1 then Vector3.new(size.X * 0.92, 0.16, size.Z * 0.9) else Vector3.new(0.2 + math.random() * 0.4, 0.2 + math.random() * 0.5, 0.2 + math.random() * 0.35)
+			local at = part.CFrame * CFrame.new(if index == 1 then 0 else (math.random() - 0.5) * size.X * 0.7, sign * size.Y / 2, if index == 1 then 0 else (math.random() - 0.5) * size.Z * 0.5)
+			local flesh = make("Part", nil, { Name = "Flesh", Color = shade(), Material = Enum.Material.SmoothPlastic, Reflectance = 0.06, Massless = true, CanCollide = false, CanQuery = false, CanTouch = false, Size = wide, CFrame = at * CFrame.Angles(0, if index == 1 then 0 else math.random() * 6, if index == 1 then 0 else math.random() - 0.5) })
+			make("WeldConstraint", flesh, { Part0 = part, Part1 = flesh })
+			flesh.Parent = model
+		end
+		gush(part, CFrame.new(0, sign * size.Y / 2, 0) * CFrame.Angles(if sign < 0 then math.pi else 0, 0, 0), 4, 26)
+	end
+	return upper, lower
+end
+
 -- Кого можно ударить
 local function soul(session, model)
 	local humanoid, body = model:FindFirstChildOfClass("Humanoid"), model:FindFirstChild("HumanoidRootPart")
@@ -255,36 +496,24 @@ local function soul(session, model)
 	end
 	return nil
 end
--- Ближайший, до кого достаёт верхняя рука: перед пауком, а с потолка и стены - и над спиной, то есть внизу на полу
-local function prey(session, root)
-	local shoulder = root.CFrame * (Spider.SHOULDER + Vector3.new(0, Spider.BODY - Spider.STAND, 0))
-	local best, near = nil, Spider.REACH + 2.5
+-- Ближайший, до кого дотянется, с любой стороны: шип достаёт и назад через спину, к остальным атакам паук поворачивается сам
+local function prey(session, root, far)
+	local middle = root.CFrame * Vector3.new(0, Spider.BODY - Spider.STAND, 0)
+	local best, near = nil, far
 	local params = RaycastParams.new()
 	for _, model in workspace:GetChildren() do
 		if model:IsA("Model") then
 			local _, body = soul(session, model)
-			local way = body and body.Position - shoulder
-			if body and way.Magnitude < near and root.CFrame:PointToObjectSpace(body.Position).Z < 7 then
+			local way = body and body.Position - middle
+			if body and way.Magnitude < near then
 				params.FilterDescendantsInstances, params.RespectCanCollide = { session.character, model }, true
-				if not workspace:Raycast(shoulder, way, params) then
+				if not workspace:Raycast(middle, way, params) then
 					best, near = body, way.Magnitude
 				end
 			end
 		end
 	end
-	return best, near
-end
-local function begin(session, clip, volume)
-	local root = session.character:FindFirstChild("HumanoidRootPart")
-	if root then
-		play(session, clip)
-		fx().sound(root, fx().growl(), volume)
-	end
-	return root
-end
-local function reached(session, clip, root) -- дождаться мига удара
-	task.wait(Spider.HIT[clip])
-	return now == session and session.clip == clip and root.Parent ~= nil
+	return best
 end
 local function shake(model, amount)
 	local victim = Players:GetPlayerFromCharacter(model)
@@ -292,77 +521,43 @@ local function shake(model, amount)
 		api.camera(victim, { Shake = amount })
 	end
 end
--- Удар по всем в коробке перед пауком: at и size - в осях паука
-local function sweep(session, root, clip, at, size, force)
-	local params = OverlapParams.new()
-	params.FilterDescendantsInstances = { session.character }
-	local look, seen = root.CFrame.LookVector, {}
-	for _, part in workspace:GetPartBoundsInBox(root.CFrame * CFrame.new(at), size, params) do
-		local model = part:FindFirstAncestorOfClass("Model")
-		if model and not seen[model] then
-			seen[model] = true
-			if shared.Barriers and model.Parent and model.Parent.Name == "Barriers" then
-				shared.Barriers.smash(model, look, 150)
-				continue
-			end
-			local humanoid, body = soul(session, model)
-			if humanoid then
-				fx().bleed(body, 30)
-				fx().knock(model, humanoid, body, look, DAMAGE[clip], force)
-				shake(model, 2)
-			end
-		end
-	end
-end
--- УДАР: заносит обе руки и обрушивает вперёд
-local function strike(session)
-	local root = begin(session, "attack", 1.3)
-	if root and reached(session, "attack", root) then
-		if root.CFrame.UpVector.Y > 0.7 then
-			fx().dust(root)
-		end
-		fx().sound(root, "rbxassetid://365001429", 1.2)
-		api.camera(session.player, { Shake = 1 })
-		sweep(session, root, "attack", Vector3.new(0, 1, -9), Vector3.new(9, 9, 14), 60)
-	end
-end
--- ШИП: три части сомкнуты, рука пронзает ближайшего
-local function stab(session)
+-- Начать атаку по ближайшему и дождаться удара: корень паука, цель и её тело
+local function lunge(session, clip, far)
 	local root = session.character:FindFirstChild("HumanoidRootPart")
 	if not root then
-		return
+		return nil
 	end
-	local goal = prey(session, root)
+	local goal = prey(session, root, far)
 	session.model.Prey.Value = goal
-	begin(session, "stab", 1)
-	if goal and reached(session, "stab", root) and goal.Parent then
-		local humanoid, body = soul(session, goal.Parent)
-		if humanoid and (body.Position - root.Position).Magnitude < Spider.REACH + 9 then
-			fx().bleed(body, 70)
-			fx().sound(body, fx().splat(), 2)
-			humanoid:TakeDamage(DAMAGE.stab)
-			shake(goal.Parent, 2)
-			api.camera(session.player, { Shake = 0.8 })
-		end
+	play(session, clip)
+	task.wait(Spider.HIT[clip])
+	if now ~= session or session.clip ~= clip or not root.Parent then
+		return nil
 	end
+	local model = goal and goal.Parent
+	local humanoid, body
+	if model then
+		humanoid, body = soul(session, model)
+	end
+	if humanoid and (body.Position - root.Position).Magnitude > far + 7 then -- успел убежать
+		humanoid = nil
+	end
+	return root, humanoid, body, model
 end
--- ХВАТ: щипцы раскрываются и смыкаются на ближайшем
-local function seize(session)
-	local root = session.character:FindFirstChild("HumanoidRootPart")
-	if not root then
-		return
+-- Где добыча и её половины относительно корня паука в миг t движения: то же считает каждый экран
+local function spots(mode, clip, t)
+	local base, feet = CFrame.new(0, -Spider.STAND, 0), {}
+	for index, info in Spider.LIMBS do
+		feet[index] = base * info.rest
 	end
-	local goal = prey(session, root)
-	session.model.Prey.Value = goal
-	begin(session, "grab", 1)
-	if not goal or not reached(session, "grab", root) or not goal.Parent then
-		return
+	local pose = Spider.clip(clip or "idle", t or 0)
+	if not clip and mode == "spike" then
+		pose.w, pose.d = Spider.HOLD.w, Spider.HOLD.d
 	end
-	local model = goal.Parent
-	local humanoid, body = soul(session, model)
-	if not humanoid or (body.Position - root.Position).Magnitude > Spider.REACH + 9 then
-		return
-	end
+	pose.mode = mode
+	return Spider.solve(base, feet, pose, 0)
+end
+local function hold(session, mode, root, humanoid, body, model)
 	local light = {}
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") and not part.Massless then
@@ -371,57 +566,190 @@ local function seize(session)
 	end
 	humanoid.Sit, humanoid.PlatformStand = false, true
 	root.RootPriority = 100
+	session.model:SetAttribute("Hold", mode)
 	-- Место добычи каждый кадр ставит src/client/Spider, у сервера - среднее
 	local grip = make("Motor6D", nil, { Name = "SpiderGrip", Part0 = root, Part1 = body, C0 = root.CFrame:ToObjectSpace(body.CFrame) })
 	grip.Parent = root
 	if not root.Anchored then
 		root:SetNetworkOwner(session.player)
 	end
-	session.held = { model = model, root = body, humanoid = humanoid, grip = grip, light = light }
-	session.gui.SpiderGrab.Text = "БРОСИТЬ"
-	fx().sound(body, fx().splat(), 1)
+	local held = { model = model, root = body, humanoid = humanoid, grips = { grip }, light = light, mode = mode }
+	session.held = held
+	label(session)
 	shake(model, 1.5)
 	task.delay(0.5, function()
 		if grip.Parent then
-			grip.C0 = CFrame.new(0, 7.4, -6.9) * CFrame.Angles(0, math.pi, 0)
+			grip.C0 = spots(mode).Grip
+		end
+	end)
+	return held
+end
+-- Что делать с добычей: сыграть движение и дождаться удара
+local function finisher(session, clip)
+	local held = session.held
+	play(session, clip)
+	task.wait(Spider.HIT[clip])
+	if now ~= session or not held or session.held ~= held or held.dead or not held.root.Parent or held.humanoid.Health <= 0 then
+		return nil
+	end
+	held.grips[1].C0 = spots(held.mode, clip, Spider.HIT[clip]).Grip
+	task.wait(0.03) -- тело перейдёт на новое место
+	return held
+end
+local function drop(session, held, after, push) -- мёртвого выпускает чуть погодя
+	task.delay(after, function()
+		if now == session and session.held == held then
+			release(session, push)
 		end
 	end)
 end
-local function hurl(session)
-	local root, held = begin(session, "throw", 1.2), session.held
-	if root and reached(session, "throw", root) and session.held == held then
-		local humanoid, body = held.humanoid, held.root
-		local look = root.CFrame.LookVector
-		release(session, look * 95 + Vector3.new(0, 28, 0))
-		fx().sound(body, "rbxassetid://365001429", 1)
-		humanoid:TakeDamage(DAMAGE.throw)
-		shake(held.model, 2)
+
+-- ПРОТКНУТЬ: насквозь и обратно
+local function stab(session)
+	local root, humanoid, body, model = lunge(session, "stab", Spider.REACH + 2)
+	if humanoid then
+		local way = (body.Position - root.Position).Unit
+		gush(body, body.CFrame:ToObjectSpace(CFrame.lookAlong(body.Position + way * 0.5, way) * CFrame.Angles(-math.pi / 2, 0, 0)), 2.2, 30)
+		splash(body.Position, 7, 22, way)
+		gibs(body.Position, 3, way * 16)
+		soak(session, "Prong")
+		wound(humanoid, model, DAMAGE.stab)
+		shake(model, 2)
+		api.camera(session.player, { Shake = 0.8 })
+		task.wait(0.16) -- выдернул: кровь с другой стороны
+		if body.Parent then
+			gush(body, body.CFrame:ToObjectSpace(CFrame.lookAlong(body.Position - way * 0.5, -way) * CFrame.Angles(-math.pi / 2, 0, 0)), 1.6, 22)
+		end
 	end
 end
--- УКУС: бросок пастью вперёд, а схваченного подносит к челюстям и кусает дважды
-local function bite(session)
-	local held = session.held
-	if not held then
-		local root = begin(session, "bite", 1)
-		if root and reached(session, "bite", root) then
-			fx().sound(root, fx().splat(), 1)
-			sweep(session, root, "bite", Vector3.new(0, 1, -6.5), Vector3.new(7, 8, 8), 45)
-		end
-		return
-	end
-	local root = begin(session, "eat", 1)
-	if not root or not reached(session, "eat", root) then
-		return
-	end
-	for index = 1, 2 do
-		if session.held ~= held or now ~= session or held.humanoid.Health <= 0 then
+-- НАКОЛОТЬ: остаётся на шипе
+local function impale(session)
+	local root, humanoid, body, model = lunge(session, "impale", Spider.REACH + 2)
+	if humanoid then
+		local way = (body.Position - root.Position).Unit
+		gush(body, CFrame.new(0, 0.2, 0.5) * CFrame.Angles(math.pi / 2, 0, 0), 2.5, 28)
+		splash(body.Position, 7, 22, way)
+		gibs(body.Position, 3, way * 14)
+		soak(session, "Prong")
+		wound(humanoid, model, DAMAGE.impale)
+		api.camera(session.player, { Shake = 0.8 })
+		if humanoid.Health <= 0 then
 			return
 		end
-		fx().bleed(held.root, 50)
-		fx().sound(held.root, fx().splat(), 1.8)
-		held.humanoid:TakeDamage(DAMAGE.eat / 2)
+		local held = hold(session, "spike", root, humanoid, body, model)
+		task.spawn(function() -- пока висит, кровь капает на пол
+			while session.held == held and not held.dead and body.Parent do
+				task.wait(0.55)
+				gush(body, CFrame.new(0, -1, 0) * CFrame.Angles(math.pi, 0, 0), 0.1, 6)
+				local hit = workspace:Raycast(body.Position, Vector3.new(0, -40, 0), around())
+				if hit then
+					blot(hit.Position + Vector3.new(math.random() - 0.5, 0, math.random() - 0.5) * 1.6, hit.Normal, 0.3 + math.random() * 0.7, 30)
+				end
+			end
+		end)
+	end
+end
+-- СХВАТИТЬ: обеими руками
+local function seize(session)
+	local root, humanoid, body, model = lunge(session, "seize", 13)
+	if humanoid then
+		hold(session, "arms", root, humanoid, body, model)
+	end
+end
+-- РАЗОРВАТЬ: руками в стороны или раскрытием шипа внутри
+local function tear(session)
+	local arms = session.held.mode == "arms"
+	local held = finisher(session, if arms then "rip" else "split")
+	if not held then
+		return
+	end
+	held.dead = true
+	local root, body, model = session.character:FindFirstChild("HumanoidRootPart"), held.root, held.model
+	local center = body.Position
+	local middle = body.CFrame
+	slay(held.humanoid, model)
+	local upper, lower = halve(model)
+	if upper and root then
+		local apart = spots(held.mode, if arms then "rip" else "split", 0.9)
+		for name, part in { SpiderHalfA = upper, SpiderHalfB = lower } do
+			local grip = make("Motor6D", nil, { Name = name, Part0 = root, Part1 = part, C0 = apart[name:sub(7)], C1 = part.CFrame:ToObjectSpace(middle) })
+			grip.Parent = root
+			table.insert(held.grips, grip)
+		end
+		held.grips[1]:Destroy()
+	end
+	splash(center, 22, 30)
+	gibs(center, 14)
+	soak(session, if arms then "Finger" else "Prong")
+	soak(session, "Fang")
+	shake(model, 3)
+	api.camera(session.player, { Shake = 1.6 })
+	drop(session, held, if arms then 0.5 else 0.42)
+end
+-- Перекушенный: рана на шее и плечах
+local function bitten(session, humanoid, body, model, way)
+	slay(humanoid, model)
+	local chest = model:FindFirstChild("UpperTorso") or model:FindFirstChild("Torso") or body
+	gush(chest, CFrame.new(0, chest.Size.Y / 2, 0), 3.5, 32)
+	gush(chest, CFrame.new(0, 0, -0.4) * CFrame.Angles(-math.pi / 2, 0, 0), 2.5, 20)
+	splash(body.Position, 16, 26, way)
+	gibs(body.Position + Vector3.yAxis, 9, way)
+	soak(session, "Fang")
+	soak(session, "Jaw")
+	shake(model, 3)
+end
+-- УКУС: убивает сразу. Схваченного подносит к пасти, иначе бросается вперёд
+local function bite(session)
+	if not session.held then
+		local root, humanoid, body, model = lunge(session, "bite", 15)
+		if not root then
+			return
+		end
+		api.camera(session.player, { Shake = 0.8 })
+		if humanoid then
+			bitten(session, humanoid, body, model, root.CFrame.LookVector)
+			if not body.Anchored then
+				body:SetNetworkOwner(nil)
+				body.AssemblyLinearVelocity = root.CFrame.LookVector * 22 + Vector3.new(0, 16, 0)
+			end
+		end
+		if shared.Barriers then
+			for _, part in workspace:GetPartBoundsInBox(root.CFrame * CFrame.new(0, 1, -7), Vector3.new(7, 8, 9)) do
+				local wall = part:FindFirstAncestorOfClass("Model")
+				if wall and wall.Parent and wall.Parent.Name == "Barriers" then
+					shared.Barriers.smash(wall, root.CFrame.LookVector, 150)
+				end
+			end
+		end
+		return
+	end
+	local held = finisher(session, if session.held.mode == "arms" then "chew" else "eat")
+	if held then
+		held.dead = true
+		bitten(session, held.humanoid, held.root, held.model)
+		api.camera(session.player, { Shake = 1 })
+		task.wait(0.26) -- второй раз
+		if held.root.Parent then
+			splash(held.root.Position, 7, 18)
+			gibs(held.root.Position, 5)
+		end
+		drop(session, held, 0.3)
+	end
+end
+-- БРОСИТЬ из рук туда, куда смотрит камера, или СБРОСИТЬ с шипа
+local function throw(session)
+	local arms = session.held.mode == "arms"
+	local held = finisher(session, if arms then "toss" else "shed")
+	local root = session.character:FindFirstChild("HumanoidRootPart")
+	if held and root then
+		local look = root.CFrame.LookVector
+		release(session, if arms then look * 95 + Vector3.new(0, 28, 0) else look * 30 + Vector3.new(0, -12, 0))
+		if not arms then
+			gush(held.root, CFrame.new(0, 0.2, -0.5) * CFrame.Angles(-math.pi / 2, 0, 0), 2, 24)
+			splash(held.root.Position, 8, 22, look)
+		end
+		wound(held.humanoid, held.model, if arms then DAMAGE.toss else DAMAGE.shed)
 		shake(held.model, 2)
-		task.wait(0.26)
 	end
 end
 api.onInput(function(player, kind, value)
@@ -432,26 +760,32 @@ api.onInput(function(player, kind, value)
 		session.running = not session.running
 		session.gui.SpiderRun.Text = if session.running then "ШАГ" else "БЕГ"
 		pace(session)
+	elseif value == "SpiderFollow" then -- поворачиваться ли телом за камерой
+		local on = not player:GetAttribute("SpiderFollow")
+		player:SetAttribute("SpiderFollow", on)
+		session.gui.SpiderFollow.Text = if on then "КАМЕРА ВКЛ" else "КАМЕРА ВЫКЛ"
 	elseif os.clock() < session.till then
 		return
-	elseif value == "SpiderStrike" and not session.held then
-		strike(session)
-	elseif value == "SpiderStab" and not session.held then
-		stab(session)
+	elseif session.held and session.held.dead then
+		return
 	elseif value == "SpiderGrab" then
 		if session.held then
-			hurl(session)
+			tear(session)
 		else
 			seize(session)
 		end
+	elseif value == "SpiderStab" then
+		if session.held then
+			throw(session)
+		else
+			stab(session)
+		end
+	elseif value == "SpiderImpale" and not session.held then
+		impale(session)
 	elseif value == "SpiderBite" then
 		bite(session)
 	elseif value == "SpiderAlert" then
-		local root = session.character:FindFirstChild("HumanoidRootPart")
 		play(session, "alert")
-		if root then
-			fx().sound(root, fx().roar(), 1.6)
-		end
 		api.camera(player, { Shake = 0.8 })
 	end
 end)

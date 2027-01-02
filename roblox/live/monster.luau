@@ -937,7 +937,9 @@ local function change(player, active, kind)
 	humanoid.Health = humanoid.MaxHealth
 	if active and traits.float then
 		conceal(info, character)
-		sound(root, traits.howl(), 2)
+		if info.kind ~= "spider" then -- звуки паука сделаем позже
+			sound(root, traits.howl(), 2)
+		end
 		api.camera(player, { FieldOfView = 90, Shake = 1.5 })
 		task.spawn(function() -- бормочет, пока не прячется
 			while info.active and info.kind == "head" and root.Parent do

@@ -14,10 +14,11 @@ local STAND = Spider.STAND
 local WALK, RUN = 16, 34 -- на какой скорости шаг становится бегом
 type Foot = { at: Vector3, from: Vector3, swinging: boolean, hurry: boolean, step: number, down: number, up: Vector3, claws: { Vector3 } }
 type Body = {
-	holds: { [string]: { hold: Motor6D, part: BasePart, offset: CFrame } }, count: number, bow: { [any]: number }, lag: Vector3, rush: Vector3, before: Vector3, held: number, feet: { Foot }, base: CFrame?, face: Vector3, phase: number, run: number, lean: number, calm: number,
-	still: number, idle: number, sound: Sound, air: number,
+	holds: { [string]: { hold: Motor6D, part: BasePart, offset: CFrame } }, count: number, bow: { [any]: number }, lag: Vector3, rush: Vector3, before: Vector3, feet: { Foot }, base: CFrame?, face: Vector3, phase: number, run: number, lean: number, calm: number,
+	still: number, idle: number, air: number, grip: Instance?, from: CFrame, since: number, carry: number, target: Vector3?,
 }
 local bodies: { [Instance]: Body } = {}
+local GRIPS: { [string]: string } = { SpiderGrip = "Grip", SpiderHalfA = "HalfA", SpiderHalfB = "HalfB" } -- чем добыча привязана к пауку и какое место из Spider.solve ей нужно
 local solid = RaycastParams.new()
 solid.FilterType, solid.IgnoreWater, solid.RespectCanCollide = Enum.RaycastFilterType.Exclude, true, true
 pcall(function()
@@ -59,6 +60,8 @@ end
 -- Поэтому у стены он заранее поднимает перёд и заходит на неё по дуге, а угол и край стены проходит не рывком.
 local cling: Vector3? = nil -- общая нормаль опоры
 local spine, facing, pace = Vector3.yAxis, -Vector3.zAxis, Vector3.zero
+local following = false -- владелец включил поворот за камерой
+local turnTo: Vector3? = nil -- к кому повернуться: руками и пастью назад не достать, остальное делает не поворачиваясь
 local heading: Vector3?, lastStick, lastYaw = nil, Vector3.zero, 0 -- куда ведёт джойстик, вдоль опоры
 local fly, free = Vector3.zero, 0 -- скорость в воздухе; до какого времени после прыжка не цепляется
 local active, controls = false, nil :: any
@@ -131,6 +134,13 @@ local function sense(at: Vector3): (Vector3?, number, { Touch })
 	end
 	return sum.Unit, -SOFT * math.log(total), kept
 end
+-- Спина наклонилась - перёд наклоняется вместе с ней, не поворачиваясь вокруг неё
+local function tilt(before: Vector3)
+	local axis = before:Cross(spine)
+	if axis.Magnitude > 1e-5 then
+		facing = CFrame.fromAxisAngle(axis.Unit, math.acos(math.clamp(before:Dot(spine), -1, 1))) * facing
+	end
+end
 -- Повернуть from к to не больше чем на most
 local function swivel(from: Vector3, to: Vector3, most: number): Vector3
 	local angle = math.acos(math.clamp(from:Dot(to), -1, 1))
@@ -161,8 +171,10 @@ local function crawl(root: BasePart, view: CFrame, stick: Vector3, speed: number
 		end
 		-- Летит вверх, а там потолок: переворачивается на лету
 		local roof = fly.Y > 15 and workspace:Raycast(at, Vector3.new(0, 14, 0), solid)
+		local before = spine
 		spine = swivel(spine, if roof then roof.Normal else Vector3.yAxis, delta * 9)
-		facing = flatten(if wish.Magnitude > 1 then wish else facing, spine, view.UpVector)
+		tilt(before)
+		facing = flatten(facing, spine, view.UpVector)
 		pace = fly
 		return fly
 	end
@@ -215,13 +227,17 @@ local function crawl(root: BasePart, view: CFrame, stick: Vector3, speed: number
 		heading = nil
 	end
 	lastYaw = yaw
+	local before = spine
 	spine = swivel(spine, up, delta * 11)
-	if heading then
-		facing = facing:Lerp(heading :: Vector3, math.min(delta * 9, 1))
-	elseif up.Y > 0.9 and (view.Position - root.Position).Magnitude < 9 then -- стоя поворачивается за камерой только от первого лица
-		facing = facing:Lerp(flatten(view.LookVector, up, facing), math.min(delta * 7, 1)) -- на земле стоя смотрит за камерой
+	tilt(before)
+	if turnTo then
+		local want = flatten(turnTo, spine, facing)
+		local angle = math.atan2(facing:Cross(want):Dot(spine), facing:Dot(want))
+		if math.abs(angle) > (if following then 0.02 else 0.35) then
+			facing = CFrame.fromAxisAngle(spine, math.clamp(angle, -delta * 12, delta * 12)) * facing
+		end
 	end
-	facing = flatten(facing, spine, heading or view.UpVector)
+	facing = flatten(facing, spine, view.UpVector)
 	local goal = if heading then (heading :: Vector3) * math.min(stick.Magnitude, 1) * speed else Vector3.zero
 	pace = pace:Lerp(goal, math.min(delta * 9, 1))
 	pace -= up * pace:Dot(up)
@@ -259,20 +275,45 @@ RunService:BindToRenderStep("Spider", Enum.RenderPriority.Camera.Value + 2, func
 	end
 	local stick = if controls then controls:GetMoveVector() else Vector3.zero
 	stick = player:GetAttribute("StickNow") :: any or stick -- приказ сервера вместо пальца, для проверок
+	local model = character and character:FindFirstChild("Spider")
+	local clip, goal = model and model:GetAttribute("Clip"), model and model:FindFirstChild("Prey") :: ObjectValue?
+	local began = model and model:GetAttribute("Began") :: any or 0
+	local spent, prey = workspace:GetServerTimeNow() - began, goal and goal.Value
+	following = player:GetAttribute("SpiderFollow") == true -- переключатель КАМЕРА в live/spider.luau
+	turnTo = if following then camera.CFrame.LookVector else nil
+	if clip == "toss" and spent < 0.4 then -- бросает туда, куда смотрит камера
+		turnTo = camera.CFrame.LookVector
+	elseif (clip == "seize" or clip == "bite") and spent < 0.5 and prey and prey:IsA("BasePart") then
+		turnTo = prey.Position - root.Position
+	end
 	motor.VectorVelocity = crawl(root, camera.CFrame, stick, motor:GetAttribute("Speed") :: any or WALK, math.min(delta, 0.05))
 	turn.CFrame = CFrame.lookAlong(Vector3.zero, flatten(facing, spine, Vector3.xAxis), spine)
 end)
+local ghosts: { [BasePart]: Instance } = {} -- детали добычи, которым выключили столкновения
 -- Невидимое тело и добыча ни за что не цепляются
 RunService.PreSimulation:Connect(function()
 	local character = player.Character
 	if active and character then
-		local grip = character:FindFirstChild("SpiderGrip", true)
-		local prey = grip and grip:IsA("Motor6D") and grip.Part1
-		for _, body in { character :: Instance, prey and prey.Parent or character } do
+		local held: { Instance } = { character }
+		for _, grip in character:GetDescendants() do
+			if grip:IsA("Motor6D") and GRIPS[grip.Name] and grip.Part1 and grip.Part1.Parent then
+				table.insert(held, grip.Part1.Parent)
+			end
+		end
+		for _, body in held do
 			for _, part in body:GetChildren() do
 				if part:IsA("BasePart") and part.CanCollide then
 					part.CanCollide = false
+					if body ~= character then
+						ghosts[part] = body
+					end
 				end
+			end
+		end
+		for part, body in ghosts do -- отпущенная добыча снова твёрдая, иначе провалится сквозь пол
+			if not table.find(held, body) then
+				ghosts[part] = nil
+				part.CanCollide = part.Transparency < 1
 			end
 		end
 	end
@@ -288,16 +329,17 @@ local function study(model: Instance, root: BasePart): Body
 			count += 1
 		end
 	end
-	local sound = Instance.new("Sound")
-	sound.SoundId, sound.Volume, sound.RollOffMaxDistance, sound.Parent = "rbxassetid://365001429", 0.12, 120, root
 	return {
-		holds = holds, count = count, bow = {}, lag = Vector3.zero, rush = Vector3.zero, before = root.AssemblyLinearVelocity, held = 0, feet = {}, face = root.CFrame.LookVector, phase = 0, run = 0, lean = 0, calm = 0, still = 0, idle = 0, sound = sound, air = 0,
+		holds = holds, count = count, bow = {}, lag = Vector3.zero, rush = Vector3.zero, before = root.AssemblyLinearVelocity, feet = {}, face = root.CFrame.LookVector, phase = 0, run = 0, lean = 0, calm = 0, still = 0, idle = 0, air = 0, grip = nil, from = CFrame.identity, since = 0, carry = 0, target = nil,
 	}
 end
 -- Место для конца ноги: любая поверхность, до которой она дотянется, - пол, стена, потолок, край. Лучи идут от самого тела, поэтому
 -- место всегда по эту сторону стены. Из найденных - ближайшее к тому, где нога стояла бы на ровном
-local REACH = 10.4
+local REACH, HAND = 10.4, 8 -- докуда достают нога и рука
 local function hipOf(base: CFrame, rest: Vector3): Vector3
+	if math.abs(rest.X) < 4 then -- рука
+		return base * Vector3.new(math.sign(rest.X) * 1.1, Spider.BODY - 1.7, -2.5)
+	end
 	return base * Vector3.new(math.sign(rest.X) * 2, Spider.BODY - 2, if rest.Z < 0 then -2 else 2.4)
 end
 local LEVELS = { 0, 2.5, 5.5, 9, -3 }
@@ -305,12 +347,13 @@ local function footing(base: CFrame, rest: Vector3, ahead: Vector3): (Vector3, V
 	local up = base.UpVector
 	local from, spot = base.Position + up * STAND, base * rest + ahead
 	local hip, heart = hipOf(base, rest), base * Vector3.new(0, Spider.BODY - 0.6, 0)
+	local reach = if math.abs(rest.X) < 4 then HAND else REACH
 	local best, least, side = nil :: Vector3?, 99, up
 	local function offer(hit: RaycastResult?)
 		if hit then
 			local point = hit.Position + hit.Normal * Spider.ANKLE
 			local long = (point - hip).Magnitude
-			local score = (point - spot).Magnitude + math.max(long - REACH, 0) * 8 + math.max(4 - long, 0) * 1.5
+			local score = (point - spot).Magnitude + math.max(long - reach, 0) * 8 + math.max(4 - long, 0) * 1.5
 			if score < least and workspace:Raycast(heart, point - heart, solid) then
 				score += 9 -- за углом: нога прошла бы сквозь стену
 			end
@@ -336,14 +379,14 @@ local function footing(base: CFrame, rest: Vector3, ahead: Vector3): (Vector3, V
 	return best or spot + up * 1.2, side, best ~= nil
 end
 -- Куда смотрят три пальца: каждый своим концом на поверхность, на какой бы грани та ни была
-local function claw(foot: Foot, hip: Vector3)
+local function claw(foot: Foot, hip: Vector3, wide: number)
 	local out = flatten(foot.at - hip, foot.up, Vector3.xAxis)
 	for index = 1, 3 do
-		local way = CFrame.fromAxisAngle(foot.up, math.rad((index - 2) * 75)) * out
-		local goal = foot.at + way * 1.1 - foot.up * Spider.ANKLE
-		local hit = workspace:Raycast(foot.at, way * 1.3, solid) or workspace:Raycast(foot.at + way * 1.1, -foot.up * 2, solid) -- стена рядом или опора под пальцем
+		local way = CFrame.fromAxisAngle(foot.up, math.rad((index - 2) * 120)) * out
+		local goal = foot.at + way * wide - foot.up * Spider.ANKLE
+		local hit = workspace:Raycast(foot.at, way * 1.3, solid) or workspace:Raycast(foot.at + way * wide, -foot.up * 2, solid) -- стена рядом или опора под пальцем
 		if not hit then -- свисает с края: загибается к нему
-			hit = workspace:Raycast(foot.at + way * 1.1 - foot.up * 1.2, -way * 2, solid)
+			hit = workspace:Raycast(foot.at + way * wide - foot.up * 1.2, -way * 2, solid)
 		end
 		goal = if hit then hit.Position else goal
 		foot.claws[index] = (goal - foot.at).Unit
@@ -365,11 +408,10 @@ end
 
 local function animate(model: Instance, root: BasePart, delta: number)
 	local known = bodies[model]
-	if known and (not known.sound.Parent or known.count < #Spider.STICKS) then -- палки приходят по сети не разом: пока не все, пересчитываем
-		known.sound:Destroy()
+	if known and known.count < #Spider.STICKS then -- палки приходят по сети не разом: пока не все, пересчитываем
 		local fresh = study(model, root)
 		for key, value in known :: any do
-			if key ~= "holds" and key ~= "count" and key ~= "sound" then
+			if key ~= "holds" and key ~= "count" then
 				(fresh :: any)[key] = value
 			end
 		end
@@ -398,22 +440,17 @@ local function animate(model: Instance, root: BasePart, delta: number)
 	local near = (workspace.CurrentCamera.CFrame.Position - root.Position).Magnitude < 300
 	if #body.feet == 0 or (body.feet[1].at - base.Position).Magnitude > 30 then -- появился или перенёсся
 		for index, info in Spider.LIMBS do
-			local spot, side = base * info.rest, up
-			if index <= 4 then
-				spot, side = footing(base, info.rest, Vector3.zero)
-			end
+			local spot, side = footing(base, info.rest, Vector3.zero)
 			body.feet[index] = { at = spot, from = spot, swinging = false, hurry = false, step = 0, down = 0, up = side, claws = {} }
-			claw(body.feet[index], base.Position)
+			claw(body.feet[index], base.Position, if index > 4 then 0.8 else 1.1)
 		end
 	end
 	local length = 9.5 + 3.5 * body.run -- столько проходит за круг шагов
 	local duty = 0.74 - 0.18 * body.run
 	local wants: { Vector3 }, loose, late = {}, 0, 0
 	for index, info in Spider.LIMBS do
-		if index <= 4 then
-			wants[index] = (footing(base, info.rest, Vector3.zero))
-			late = math.max(late, (body.feet[index].at - wants[index]).Magnitude)
-		end
+		wants[index] = (footing(base, info.rest, Vector3.zero))
+		late = math.max(late, (body.feet[index].at - wants[index]).Magnitude)
 	end
 	if flying then -- в прыжке ноги поджаты, догонять нечего
 		late = 0
@@ -424,10 +461,8 @@ local function animate(model: Instance, root: BasePart, delta: number)
 	local feet: { Vector3 }, claws: { { Vector3 } } = {}, {}
 	for index, info in Spider.LIMBS do
 		local foot = body.feet[index]
-		if index > 4 then -- руки наготове, на ходу покачиваются
-			local sway = math.sin((body.phase + (index - 5) * 0.5) * math.pi * 2)
-			foot.at = base * (info.rest + Vector3.new(0, sway * 0.5 + 0.7 * body.run, sway * 0.9 - 0.8 * body.run) * math.clamp(pace / 10, 0, 1))
-		elseif flying then -- в воздухе ноги поджаты и тянутся за телом
+		local stride = flat * (if index > 4 then 0.55 else 1) -- у рук шаг короче
+		if flying then -- в воздухе ноги поджаты и тянутся за телом
 			foot.at = foot.at:Lerp(base * (info.rest * Vector3.new(0.8, 0, 0.8) + Vector3.new(0, 0.5, 0)), 1 - math.exp(-14 * delta))
 			foot.at = block(heart, foot.at, 0.3)
 			foot.swinging, foot.hurry, foot.step, foot.down = false, false, 0, -1 -- приземлится - сразу ищет опору
@@ -436,7 +471,7 @@ local function animate(model: Instance, root: BasePart, delta: number)
 			local s, now = Spider.swing(index, body.phase, body.run), os.clock()
 			if not foot.swinging then
 				local lost = gap > 5.5 or foot.down < 0 or gap > 1 and now - foot.down > 0.1 and near
-					and ((foot.at - hipOf(base, info.rest)).Magnitude > 12.2 or workspace:Raycast(heart, foot.at - heart, solid) ~= nil) -- сильно отстала или висела в прыжке: ставит вне очереди
+					and ((foot.at - hipOf(base, info.rest)).Magnitude > (if index > 4 then 9 else 12.2) or workspace:Raycast(heart, foot.at - heart, solid) ~= nil) -- сильно отстала или висела в прыжке: ставит вне очереди
 				if lost or s > 0 and s < 0.4 and (pace > 1 or gap > 0.5) and now - foot.down > 0.12 then
 					foot.swinging, foot.hurry, foot.from, foot.step = true, lost, foot.at, if lost then 0 else s
 				end
@@ -446,22 +481,18 @@ local function animate(model: Instance, root: BasePart, delta: number)
 				if foot.step >= 1 then
 					foot.swinging, foot.hurry, foot.down = false, false, now
 					local found
-					foot.at, foot.up, found = footing(base, info.rest, flat * (duty / math.max(beat, 0.3) * 0.45))
+					foot.at, foot.up, found = footing(base, info.rest, stride * (duty / math.max(beat, 0.3) * 0.45))
 					if not found then
 						foot.at, foot.up, found = footing(base, info.rest, Vector3.zero)
 					end
 					foot.down = if found then now else -1 -- опоры не нашлось: сразу ищет снова
-					claw(foot, base.Position)
-					if near and pace > 3 then
-						body.sound.Volume, body.sound.PlaybackSpeed = 0.07 + 0.1 * body.run, 2.3 + math.random() * 0.6
-						body.sound:Play()
-					end
+					claw(foot, base.Position, if index > 4 then 0.8 else 1.1)
 				end
 			end
 			if foot.swinging then
 				s = foot.step
 				-- Опустится там, куда тело придёт к середине опоры
-				local ahead = flat * ((1 - s) * (1 - duty) / math.max(beat, 0.3) + duty / math.max(beat, 0.3) * 0.45)
+				local ahead = stride * ((1 - s) * (1 - duty) / math.max(beat, 0.3) + duty / math.max(beat, 0.3) * 0.45)
 				local goal, side = wants[index] + ahead, up
 				if near then
 					goal, side = footing(base, info.rest, ahead)
@@ -497,11 +528,25 @@ local function animate(model: Instance, root: BasePart, delta: number)
 	pose.head += (math.cos(body.phase * math.pi * 4 + 0.8) * (2 + 5 * body.run) + 8 * body.run) * stride
 	pose.neck += 4 * body.run + 8 * body.air
 	pose.flare = math.max(pose.flare, 0.35 * body.run)
-	-- Держит добычу: рука с щипцами перед собой
-	local grip, prey = root:FindFirstChild("SpiderGrip"), model:FindFirstChild("Prey")
-	body.held = ease(body.held, if grip then 1 else 0, 9)
-	pose.w, pose.d = pose.w:Lerp(Spider.HOLD.w, body.held), pose.d:Lerp(Spider.HOLD.d, body.held)
-	pose.open += (Spider.HOLD.open - pose.open) * body.held
+	-- Держит добычу: в руках или на шипе. Её место каждый миг считается вместе с телом, поэтому она не болтается
+	local grip, prey = nil :: Motor6D?, model:FindFirstChild("Prey")
+	for name in GRIPS do
+		local found = root:FindFirstChild(name)
+		if found and found:IsA("Motor6D") then
+			grip = found
+		end
+	end
+	local mode = if grip then model:GetAttribute("Hold") :: any else nil
+	if not mode then
+		body.grip = nil
+	elseif not body.grip then
+		local first = root:FindFirstChild("SpiderGrip") :: Motor6D?
+		body.grip, body.from, body.since = grip, if first then first.C0 else CFrame.identity, if first then 0 else 1
+	end
+	body.since += delta
+	body.carry = ease(body.carry, if mode == "spike" then 1 else 0, 9)
+	pose.w, pose.d = pose.w:Lerp(Spider.HOLD.w, body.carry), pose.d:Lerp(Spider.HOLD.d, body.carry)
+	pose.open *= 1 - body.carry
 	local clip, began = model:GetAttribute("Clip") :: any, model:GetAttribute("Began") :: any
 	local playing = "-"
 	if Spider.CLIPS[clip] and type(began) == "number" then
@@ -513,8 +558,15 @@ local function animate(model: Instance, root: BasePart, delta: number)
 		end
 	end
 	local aim = if prey and prey:IsA("ObjectValue") then prey.Value else nil
-	if aim and aim:IsA("BasePart") and not grip then
-		pose.target = aim.Position
+	if aim and aim:IsA("BasePart") and not mode then
+		body.target = root.CFrame:PointToObjectSpace(aim.Position)
+	elseif not aim then
+		body.target = nil
+	end
+	pose.target, pose.mode = if body.target then root.CFrame * body.target else nil, mode
+	if mode and body.since < 0.2 then
+		local share = body.since / 0.2
+		pose.from, pose.held = root.CFrame * body.from, share * share * (3 - 2 * share)
 	end
 	-- Тело, руки и шип отстают от рывков и пружинят обратно
 	local speed = root.AssemblyLinearVelocity
@@ -536,8 +588,15 @@ local function animate(model: Instance, root: BasePart, delta: number)
 		torn = math.max(torn, (piece.part.Position - (root.CFrame * piece.hold.C0).Position).Magnitude)
 		piece.hold.C0 = back * parts[name] * piece.offset
 	end
-	if grip and grip:IsA("Motor6D") then
-		grip.C0 = back * parts.Grip
+	local gap = 0 -- насколько кисти не на добыче
+	for name, place in GRIPS do
+		local motor = root:FindFirstChild(name)
+		if motor and motor:IsA("Motor6D") and mode then
+			motor.C0 = back * parts[place]
+			if mode == "arms" then
+				gap = math.max(gap, (parts.Toe5.Position - parts.HalfA.Position).Magnitude, (parts.Toe6.Position - parts.HalfB.Position).Magnitude)
+			end
+		end
 	end
 	if root.Parent == player.Character then
 		-- Сквозь стены: отрезки от тела до каждого сустава и конца
@@ -548,14 +607,12 @@ local function animate(model: Instance, root: BasePart, delta: number)
 				table.insert(through, tostring(index))
 			end
 			local foot = body.feet[index]
-			local hit = if index <= 4 then workspace:Raycast(toe, -foot.up * 1.1, solid) else nil
-			if index <= 4 and not flying and not hit and not Spider.CLIPS[playing:match("%a+") or ""] and (not foot.swinging or body.still > 0.6) then
+			local hit = workspace:Raycast(toe, -foot.up * 1.1, solid)
+			if not flying and not mode and not hit and not Spider.CLIPS[playing:match("%a+") or ""] and (not foot.swinging or body.still > 0.6) then
 				loose += 1
-				notes.why = `{index} до опоры {math.round((toe - foot.at).Magnitude * 10) / 10}, место в {math.round((foot.at - wants[index]).Magnitude * 10) / 10}`
+				notes.why = `{index} до опоры {math.round((toe - foot.at).Magnitude * 10) / 10}, место в {math.round((foot.at - wants[index]).Magnitude * 10) / 10}, шаг {math.round(foot.step * 10) / 10} {foot.swinging}, стоит {math.round(body.still * 10) / 10}`
 			end
-			if index <= 4 then
-				table.insert(on, if hit then ("%d%d%d"):format(math.round(hit.Normal.X), math.round(hit.Normal.Y), math.round(hit.Normal.Z)) else "-")
-			end
+			table.insert(on, if hit then ("%d%d%d"):format(math.round(hit.Normal.X), math.round(hit.Normal.Y), math.round(hit.Normal.Z)) else "-")
 		end
 		if not clear(parts.Shoulder.Position, parts.Elbow.Position) or not clear(parts.Elbow.Position, parts.Wrist.Position) or not clear(parts.Wrist.Position, parts.Prong1 * Vector3.new(0, Spider.PRONG, 0)) then
 			table.insert(through, "шип")
@@ -571,7 +628,7 @@ local function animate(model: Instance, root: BasePart, delta: number)
 		if player:GetAttribute("SpiderCount") ~= notes.key then -- проверка начала новый счёт
 			notes.key, notes.loose, notes.frames, notes.bad, notes.lag, notes.torn, notes.air, notes.low, notes.who = player:GetAttribute("SpiderCount") :: any, 0, 0, 0, 0, 0, 0, 99, "-"
 		end
-		Report.spider = `скорость {math.round(pace)}, ноги на {table.concat(on, " ")}, движение {playing}, спина {("%.1f %.1f %.1f"):format(up.X, up.Y, up.Z)}, держит {grip ~= nil}; кадров {notes.frames}, сквозь стену {notes.bad} ({notes.who}), в воздухе {notes.air}, не касается стоя {notes.loose} ({notes.why}), отставание до {math.round(notes.lag * 10) / 10}, оторвано до {math.round(notes.torn * 100) / 100}, ближе всего {math.round(notes.low * 10) / 10}, палок {body.count} из {#Spider.STICKS}`
+		Report.spider = `скорость {math.round(pace)}, ноги на {table.concat(on, " ")}, движение {playing}, спина {("%.1f %.1f %.1f"):format(up.X, up.Y, up.Z)}, держит {mode} ({math.round(gap * 10) / 10}), лицом {("%.1f %.1f %.1f"):format(face.X, face.Y, face.Z)}; кадров {notes.frames}, сквозь стену {notes.bad} ({notes.who}), в воздухе {notes.air}, не касается стоя {notes.loose} ({notes.why}), отставание до {math.round(notes.lag * 10) / 10}, оторвано до {math.round(notes.torn * 100) / 100}, ближе всего {math.round(notes.low * 10) / 10}, палок {body.count} из {#Spider.STICKS}`
 	end
 end
 RunService.PreSimulation:Connect(function(delta)
@@ -586,7 +643,6 @@ RunService.PreSimulation:Connect(function(delta)
 	for model, body in bodies do
 		if not model:IsDescendantOf(workspace) then
 			bodies[model] = nil
-			body.sound:Destroy()
 		end
 	end
 end)

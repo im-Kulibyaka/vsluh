@@ -19,7 +19,8 @@ local function eyes(character: Model, root: BasePart, look: Vector3): Vector3?
 		return root.Position + look * 8 + Vector3.new(0, 2, 0) -- у морды гончей
 	end
 	if kind == "spider" then
-		return root.CFrame * Vector3.new(0, 6.6, -3.4) -- над пастью, на какой бы стене ни сидел
+		local flat = look - root.CFrame.UpVector * look:Dot(root.CFrame.UpVector) -- тело за камерой не поворачивается, поэтому глаза сдвинуты туда, куда смотрит
+		return root.CFrame * Vector3.new(0, 6.6, 0) + (if flat.Magnitude > 0.1 then flat.Unit else root.CFrame.LookVector) * 3.4
 	end
 	local info = BONES[kind]
 	if info then
