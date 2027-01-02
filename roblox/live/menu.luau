@@ -244,12 +244,15 @@ api.eachPlayer(function(player)
 
 	open[player] = true
 	local function refresh()
+		if not player.Parent then
+			return -- вышел: окна уже нет
+		end
 		card.Visible, show.Visible = open[player], not open[player]
 		player:SetAttribute("MenuOpen", open[player]) -- при открытом меню head и monster убирают джойстики головы
 		for item, usual in actions do -- «Точно?», «Убираю…» и другие ответы
 			item.Text = workspace:GetAttribute(item.Name) or usual
 		end
-		map.Text = `Карты: {({ fields = "поля", rooms = "бэкрумс" })[workspace:GetAttribute("Map")] or "лес и пещера"}`
+		map.Text = `Карты: {({ valley = "лог", fields = "поля", rooms = "бэкрумс" })[workspace:GetAttribute("Map")] or "лес и пещера"}`
 		fog(workspace:GetAttribute("FogOn"))
 		dayRow.Text = `{workspace:GetAttribute("DayPhase") or "День"}  ›`
 		aims(workspace:GetAttribute("TargetsOn"))
