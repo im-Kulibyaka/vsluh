@@ -16,7 +16,7 @@ local REST = { HarkenDash = 2.5, HarkenAlert = 4, HarkenGrab = 1, HarkenStomp = 
 -- Звуки Organator: номер, громкость, скорость
 local SOUNDS = { bark1 = { 7048639810, 2.2, 1 }, bark2 = { 7048641905, 2.2, 1 }, Roar1 = { 557015737, 3, 1 }, Roar2 = { 106179592807464, 3, 1 }, Roar3 = { 2670211312, 3, 0.8 }, dash = { 91804726042928, 3, 0.6 }, thump = { 365001429, 3, 0.8 } }
 
-local SKINS = { Skin = 119343231633704, Horn = 125195235127946 } -- кожа; кирка, шипы и когти
+local SKINS = { Skin = 90391875508250, Horn = 74325289997921 } -- кожа; кирка, шипы и когти
 local meshes = {}
 for title, id in SKINS do
 	local ok, pack = pcall(function()
