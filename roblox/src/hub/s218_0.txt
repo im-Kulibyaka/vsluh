@@ -1,0 +1,375 @@
+local Players = game:GetService("Players")
+
+local player = Players.LocalPlayer
+
+local char = player.Character or player.CharacterAdded:Wait()
+
+local backpack = player:WaitForChild("Backpack")
+
+-- Удаление старого оружия
+
+if backpack:FindFirstChild("M4A1") then
+
+    backpack.M4A1:Destroy()
+
+end
+
+-- Создание инструмента
+
+local tool = Instance.new("Tool")
+
+tool.Name = "M4A1"
+
+tool.RequiresHandle = true
+
+tool.Parent = backpack
+
+-- Загрузка модели
+
+local asset = game:GetObjects("rbxassetid://17324112790")[1]
+
+local mainPart = asset:FindFirstChildWhichIsA("BasePart")
+
+if not mainPart then error("Main Part not found") end
+
+local handle = mainPart:Clone()
+
+handle.Name = "Handle"
+
+handle.Anchored = false
+
+handle.CanCollide = false
+
+handle.Massless = true
+
+handle.Parent = tool
+
+for _, obj in ipairs(asset:GetDescendants()) do
+
+    if obj:IsA("BasePart") and obj ~= mainPart then
+
+        obj.Anchored = false
+
+        obj.CanCollide = false
+
+        obj.Massless = true
+
+        obj.Parent = tool
+
+        local motor = Instance.new("Motor6D")
+
+        motor.Part0 = handle
+
+        motor.Part1 = obj
+
+        motor.C0 = handle.CFrame:inverse() * obj.CFrame
+
+        motor.C1 = CFrame.new()
+
+        motor.Parent = handle
+
+    end
+
+end
+
+tool.Grip = CFrame.Angles(0, math.rad(0), 0) * CFrame.new(0, -0.5, 0)
+
+-- Звуки
+
+local shootSound = Instance.new("Sound", handle)
+
+shootSound.SoundId = "rbxassetid://2920959"
+
+shootSound.Volume = 1
+
+local reloadSound = Instance.new("Sound", handle)
+
+reloadSound.SoundId = "rbxassetid://138084889"
+
+reloadSound.Volume = 1
+
+-- Вспышка
+
+local flash = Instance.new("PointLight", handle)
+
+flash.Enabled = false
+
+flash.Brightness = 6
+
+flash.Color = Color3.fromRGB(255, 255, 0)
+
+flash.Range = 15
+
+-- Интерфейс с патронами
+
+local screenGui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+
+screenGui.Name = "AmmoGUI"
+
+screenGui.ResetOnSpawn = false
+
+screenGui.DisplayOrder = 100
+
+local ammoText = Instance.new("TextLabel", screenGui)
+
+ammoText.Size = UDim2.new(0, 100, 0, 20)
+
+ammoText.Position = UDim2.new(0.5, -50, 1, -120) -- Позиция немного поднята
+
+ammoText.BackgroundTransparency = 1
+
+ammoText.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+ammoText.TextStrokeTransparency = 0.5
+
+ammoText.TextScaled = true
+
+ammoText.Font = Enum.Font.SourceSansBold
+
+ammoText.Text = "50/50"
+
+ammoText.Visible = false -- Скрыто по умолчанию
+
+-- HP система
+
+local localHealth = {}
+
+local ammo = 50
+
+local reloading = false
+
+local function createHPBar(target)
+
+    local head = target:FindFirstChild("Head")
+
+    if head and not head:FindFirstChild("HPBillboard") then
+
+        local billboard = Instance.new("BillboardGui", head)
+
+        billboard.Name = "HPBillboard"
+
+        billboard.Size = UDim2.new(4, 0, 0.5, 0)
+
+        billboard.StudsOffset = Vector3.new(0, 2, 0)
+
+        billboard.AlwaysOnTop = true
+
+        local barBack = Instance.new("Frame", billboard)
+
+        barBack.Size = UDim2.new(1, 0, 1, 0)
+
+        barBack.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+
+        barBack.BorderSizePixel = 0
+
+        local bar = Instance.new("Frame", barBack)
+
+        bar.Name = "Fill"
+
+        bar.Size = UDim2.new(1, 0, 1, 0)
+
+        bar.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+
+        bar.BorderSizePixel = 0
+
+    end
+
+end
+
+local function updateHPBar(target, hp)
+
+    local head = target:FindFirstChild("Head")
+
+    if not head then return end
+
+    local gui = head:FindFirstChild("HPBillboard")
+
+    if not gui then return end
+
+    local fill = gui.Frame:FindFirstChild("Fill")
+
+    if not fill then return end
+
+    if fill.Size.X.Scale == 0 then return end
+
+    if hp <= 0 then
+
+        fill.Size = UDim2.new(0, 0, 1, 0)
+
+        fill.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+
+        if not gui:FindFirstChild("DeadText") then
+
+            local txt = Instance.new("TextLabel", gui)
+
+            txt.Name = "DeadText"
+
+            txt.Size = UDim2.new(1, 0, 2, 0)
+
+            txt.Position = UDim2.new(0, 0, -1.2, 0)
+
+            txt.BackgroundTransparency = 1
+
+            txt.TextColor3 = Color3.new(1, 0, 0)
+
+            txt.Text = "DEAD"
+
+            txt.TextScaled = true
+
+            txt.Font = Enum.Font.SourceSansBold
+
+        end
+
+    else
+
+        fill.Size = UDim2.new(math.clamp(hp / 100, 0, 1), 0, 1, 0)
+
+        if hp <= 25 then
+
+            fill.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+
+        elseif hp <= 50 then
+
+            fill.BackgroundColor3 = Color3.fromRGB(255, 150, 0)
+
+        else
+
+            fill.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+
+        end
+
+    end
+
+end
+
+-- Стрельба
+
+local function fire()
+
+    if ammo <= 0 or reloading then return end
+
+    for i = 1, 2 do
+
+        if ammo <= 0 then break end
+
+        ammo -= 1
+
+        ammoText.Text = ammo .. "/50"
+
+        shootSound:Play()
+
+        flash.Enabled = true
+
+        task.delay(0.05, function() flash.Enabled = false end)
+
+        local mouse = HUB_MOUSE
+
+        local origin = handle.Position
+
+        local direction = (mouse.Hit.Position - origin).Unit * 500
+
+        local raycastParams = RaycastParams.new()
+
+        raycastParams.FilterDescendantsInstances = {char}
+
+        raycastParams.FilterType = Enum.RaycastFilterType.Blacklist
+
+        local result = workspace:Raycast(origin, direction, raycastParams)
+
+        if result and result.Instance then
+
+            local targetChar = result.Instance:FindFirstAncestorOfClass("Model")
+
+            local humanoid = targetChar and targetChar:FindFirstChildOfClass("Humanoid")
+
+            if humanoid and targetChar ~= char then
+
+                local name = targetChar.Name
+
+                local hp = localHealth[name] or 100
+
+                hp -= 15
+
+                createHPBar(targetChar)
+
+                updateHPBar(targetChar, hp)
+
+                if hp <= 0 then
+
+                    targetChar:BreakJoints()
+
+                    localHealth[name] = nil
+
+                else
+
+                    localHealth[name] = hp
+
+                end
+
+            end
+
+        end
+
+        task.wait(0.08)
+
+    end
+
+    if ammo <= 0 then
+
+        reloading = true
+
+        ammoText.Text = "Reloading..."
+
+        reloadSound:Play()
+
+        task.delay(2.5, function()
+
+            ammo = 50
+
+            ammoText.Text = "50/50"
+
+            reloading = false
+
+        end)
+
+    end
+
+end
+
+tool.Activated:Connect(fire)
+
+-- Анимация при удержании
+
+local function loadAnim()
+
+    local hum = char:WaitForChild("Humanoid")
+
+    local animator = hum:WaitForChild("Animator")
+
+    local anim = Instance.new("Animation")
+
+    anim.AnimationId = "rbxassetid://507795826"
+
+    local track = animator:LoadAnimation(anim)
+
+    HUB_TAKE(tool,'Equipped')(function()
+
+        track:Play()
+
+        ammoText.Visible = true  -- Текст виден, когда оружие в руке
+
+    end)
+
+    tool.Unequipped:Connect(function()
+
+        track:Stop()
+
+        ammoText.Visible = false  -- Текст скрыт, когда оружие убрано
+
+    end)
+
+end
+
+loadAnim()
+
+player.CharacterAdded:Connect(loadAnim)

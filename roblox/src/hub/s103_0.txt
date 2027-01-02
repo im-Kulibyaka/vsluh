@@ -1,0 +1,3979 @@
+-- convert by team secret 
+
+-- Version Minions Army from doge amry
+
+local script = game:GetObjects("rbxassetid://3224813865")[1]
+
+local Parent = script:WaitForChild("cloner")
+
+local Player = game:GetService("Players").LocalPlayer
+
+local WALKSPEED = 16
+
+local g = game
+
+local plr = Player
+
+local Mouse = HUB_MOUSE
+
+local C = plr.Character or plr.CharacterAdded:Wait()
+
+local H = C.Humanoid
+
+local cam = HUB_CAMERA
+
+ffc=function(a,b)return a:FindFirstChild(b)end
+
+H.WalkSpeed = WALKSPEED
+
+H.JumpPower = 50
+
+H.MaxHealth = 250
+
+H.Health = 250
+
+local oW = H.WalkSpeed
+
+local healing = false
+
+local DebrisService = g:GetService('Debris')
+
+local LARM = C:WaitForChild("Left Arm")
+
+local RARM = C:WaitForChild("Right Arm")
+
+local LLEG = C:WaitForChild("Left Leg")
+
+local RLEG = C:WaitForChild("Right Leg")
+
+local Head = C.Head
+
+local Torso = C.Torso
+
+local Neck = Torso.Neck
+
+local Root = C.HumanoidRootPart
+
+local RootJ = Root.RootJoint
+
+local speed = (Root.Velocity * Vector3.new(1, 0, 1)).magnitude
+
+local hh = (C['Right Leg'].Size.Y+C.HumanoidRootPart.Size.Y/2)
+
+local velocity = Root.Velocity.y
+
+local Animation = "Idle"
+
+local clonename = 'Clone'.. math.random(0,10000)
+
+local a = 0
+
+local s = 0
+
+print(clonename)
+
+--[[ Base Varibles ]]--
+
+local cn = CFrame.new
+
+local aa = CFrame.Angles
+
+local ud = UDim2.new
+
+local c3 = Color3.new
+
+local sin = math.sin
+
+local sqrt = math.sqrt
+
+local rad = math.rad
+
+local cos = math.cos
+
+local acos = math.acos
+
+local abs = math.abs
+
+local asin = math.asin
+
+local atan = math.atan
+
+local atan2 = math.atan2
+
+local turn = true
+
+local sit = false
+
+local running = false
+
+local emoting = false
+
+local attack = false
+
+local forcetarget = nil
+
+local ticker = false
+
+local triform = false
+
+local NeckCF = cn(0, 1, 0, -1, -0, -0, 0, 0, 1, 0, 1, 0)
+
+local RootCF = aa(-1.57, 0, 3.14)
+
+local RHCF = aa(0, 1.6, 0)
+
+local LHCF = aa(0, -1.6, 0) 
+
+--[[ - Functions - ]]--
+
+local minion1
+
+local minion2
+
+ 
+
+-- credit wiki xd
+
+local PhysicsService = game:GetService("PhysicsService")
+
+local Players = game:GetService("Players").LocalPlayer
+
+ 
+
+local vc = "MinionCollisions"
+
+function collisionGroupExists(name)
+
+    for _,v in pairs(game:GetService("PhysicsService"):GetCollisionGroups()) do
+
+        if v.name == name then
+
+            return true
+
+       end
+
+    end
+
+    return false
+
+end
+
+if not collisionGroupExists(vc) then
+
+end
+
+ 
+
+local previousCollisionGroups = {}
+
+local function setCollisionGroup(object)
+
+  if object:IsA("BasePart") then
+
+    previousCollisionGroups[object] = object.CollisionGroupId
+
+    PhysicsService:SetPartCollisionGroup(object, vc)
+
+  end
+
+end
+
+ 
+
+local function setCollisionGroupRecursive(object)
+
+  setCollisionGroup(object)
+
+  for _, child in ipairs(object:GetChildren()) do
+
+    setCollisionGroupRecursive(child)
+
+  end
+
+end
+
+ 
+
+local function resetCollisionGroup(object)
+
+  local previousCollisionGroupId = previousCollisionGroups[object]
+
+  if not previousCollisionGroupId then return end
+
+  local previousCollisionGroupName = PhysicsService:GetCollisionGroupName(previousCollisionGroupId)
+
+  if not previousCollisionGroupName then return end
+
+  PhysicsService:SetPartCollisionGroup(object, previousCollisionGroupName)
+
+  previousCollisionGroups[object] = nil
+
+end
+
+ 
+
+setCollisionGroupRecursive(C)
+
+-----
+
+ 
+
+local x = 0
+
+local z = 0
+
+local previous = 1
+
+local avilable = {}
+
+function Triformation(reset)
+
+	local Formate = GiveFormate()    if Formate ~= nil then
+
+	   local q = Formate
+
+	   if string.find((avilable[q]),'/',1) then
+
+		  local p = string.find((avilable[q]),'/',1)
+
+		  local mz = string.sub((avilable[q]),p+1)
+
+		  local mx = string.sub((avilable[q]),3, p-1)
+
+		  avilable[q] = mx..'/'..mz
+
+		  return mx, mz
+
+	   end
+
+    elseif Formate == nil then
+
+	x = x + 1
+
+    if x == previous then
+
+       z = z + 1
+
+       previous = previous + 1
+
+       x = -z
+
+    end
+
+	table.insert(avilable, x .. '/' .. z)
+
+    if reset == true then
+
+	   x = 0
+
+	   z = 0
+
+	   previous = 1
+
+	   avilable = {}
+
+    end
+
+    return x, z
+
+	end
+
+end
+
+function RemoveFormate(p)
+
+   for b,v in pairs(avilable) do
+
+      if v == p then
+
+	      avilable[b] = 'D '.. v 
+
+      end
+
+   end
+
+end
+
+function GiveFormate()
+
+   for c,v in pairs(avilable) do
+
+      if string.sub((v),1,2) == 'D ' then -- print('FOUND THIS '..string.sub((v),1,2))
+
+	      return c
+
+      end
+
+   end
+
+   return nil
+
+end
+
+ 
+
+local swait = function()
+
+    g:GetService('RunService').Stepped:wait(0)
+
+end
+
+ 
+
+function newClone(clonetype,pos) --Converted with ttyyuu12345's model to script plugin v4
+
+local sizeFactor = 0.527078032 -- 527078032
+
+if clonetype == 'Archer' then
+
+local mas = Instance.new("Model",game:GetService("Lighting"))
+
+local Model0 = Instance.new("Model")
+
+local Part1 = Instance.new("Part")
+
+local Motor6D2 = Instance.new("Motor6D")
+
+local Part3 = Instance.new("Part")
+
+local Motor6D4 = Instance.new("Motor6D")
+
+local Motor6D5 = Instance.new("Motor6D")
+
+local Motor6D6 = Instance.new("Motor6D")
+
+local Motor6D7 = Instance.new("Motor6D")
+
+local Motor6D8 = Instance.new("Motor6D")
+
+local Part9 = Instance.new("Part")
+
+local SpecialMesh10 = Instance.new("SpecialMesh")
+
+local Weld11 = Instance.new("Weld")
+
+local Part12 = Instance.new("Part")
+
+local SpecialMesh13 = Instance.new("SpecialMesh")
+
+local Weld14 = Instance.new("Weld")
+
+local Part15 = Instance.new("Part")
+
+local SpecialMesh16 = Instance.new("SpecialMesh")
+
+local Weld17 = Instance.new("Weld")
+
+local Part18 = Instance.new("Part")
+
+local Part19 = Instance.new("Part")
+
+local Part20 = Instance.new("Part")
+
+local Part21 = Instance.new("Part")
+
+local Part22 = Instance.new("Part")
+
+local Decal23 = Instance.new("Decal")
+
+local SpecialMesh24 = Instance.new("SpecialMesh")
+
+local BillboardGui25 = Instance.new("BillboardGui")
+
+local TextLabel26 = Instance.new("TextLabel")
+
+local TextLabel27 = Instance.new("TextLabel")
+
+local TextLabel28 = Instance.new("TextLabel")
+
+local Part29 = Instance.new("Part")
+
+local SpecialMesh30 = Instance.new("SpecialMesh")
+
+local Weld31 = Instance.new("Weld")
+
+local Humanoid20 = Instance.new("Humanoid")
+
+local Folder33 = Instance.new("Folder")
+
+local Animation34 = Instance.new("Animation")
+
+local Animation35 = Instance.new("Animation")
+
+local Animation36 = Instance.new("Animation")
+
+local Animation37 = Instance.new("Animation")
+
+local Part38 = Instance.new("Part")
+
+local SpecialMesh39 = Instance.new("SpecialMesh")
+
+local Weld40 = Instance.new("Weld")
+
+Model0.Name = "Clone"
+
+Model0.Parent = mas
+
+Model0.PrimaryPart = Part1
+
+Part1.Name = "HumanoidRootPart"
+
+Part1.Parent = Model0
+
+Part1.CFrame = CFrame.new(2.53584552, 1.58123541, -2.41098809, -0.877025843, 1.00771587e-08, -0.480443209, 3.69235806e-08, 1, -4.64274947e-08, 0.480443209, -5.84577933e-08, -0.877025843)
+
+Part1.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part1.Position = Vector3.new(2.53584552, 1.58123541, -2.41098809)
+
+Part1.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part1.Transparency = 1
+
+Part1.Size = Vector3.new(sizeFactor*2, sizeFactor*2, sizeFactor)
+
+Part1.BottomSurface = Enum.SurfaceType.Smooth
+
+Part1.CanCollide = false
+
+Part1.Material = Enum.Material.SmoothPlastic
+
+Part1.TopSurface = Enum.SurfaceType.Smooth
+
+Motor6D2.Name = "Root Hip"
+
+Motor6D2.Parent = Part1
+
+Motor6D2.MaxVelocity = 0.10000000149012
+
+Motor6D2.C0 = CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+
+Motor6D2.C1 = CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+
+Motor6D2.Part0 = Part1
+
+Motor6D2.Part1 = Part3
+
+Motor6D2.part1 = Part3
+
+Part3.Name = "Torso"
+
+Part3.Parent = Model0
+
+Part3.CFrame = CFrame.new(2.53584552, 1.58123541, -2.41098809, -0.877025843, 1.00771587e-08, -0.480443209, 3.69235806e-08, 1, -4.64274947e-08, 0.480443209, -5.84577933e-08, -0.877025843)
+
+Part3.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part3.Position = Vector3.new(2.53584552, 1.58123541, -2.41098809)
+
+Part3.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part3.Color = Color3.new(0.105882, 0.164706, 0.207843)
+
+Part3.Size = Vector3.new(sizeFactor*2, sizeFactor*2, sizeFactor)
+
+Part3.BottomSurface = Enum.SurfaceType.Smooth
+
+Part3.BrickColor = BrickColor.new("Black")
+
+Part3.Material = Enum.Material.SmoothPlastic
+
+Part3.TopSurface = Enum.SurfaceType.Smooth
+
+Part3.brickColor = BrickColor.new("Black")
+
+Motor6D4.Name = "Neck"
+
+Motor6D4.Parent = Part3
+
+Motor6D4.MaxVelocity = 0.10000000149012
+
+Motor6D4.C0 = CFrame.new(0, sizeFactor, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+
+Motor6D4.C1 = CFrame.new(0, -sizeFactor/2, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+
+Motor6D4.Part0 = Part3
+
+Motor6D4.Part1 = Part22
+
+Motor6D4.part1 = Part22
+
+Motor6D5.Name = "Left Shoulder"
+
+Motor6D5.Parent = Part3
+
+Motor6D5.MaxVelocity = 0.10000000149012
+
+Motor6D5.C0 = CFrame.new(-sizeFactor, sizeFactor, 0, -4.37113883e-08, 0, -1, 0, 0.99999994, 0, 1, 0, -4.37113883e-08)
+
+Motor6D5.C1 = CFrame.new(sizeFactor/2, sizeFactor, 0, -4.37113883e-08, 0, -1, 0, 0.99999994, 0, 1, 0, -4.37113883e-08)
+
+Motor6D5.Part0 = Part3
+
+Motor6D5.Part1 = Part20
+
+Motor6D5.part1 = Part20
+
+Motor6D6.Name = "Right Hip"
+
+Motor6D6.Parent = Part3
+
+Motor6D6.MaxVelocity = 0.10000000149012
+
+Motor6D6.C0 = CFrame.new(sizeFactor, -sizeFactor, 0, -4.37113883e-08, 0, 1, 0, 0.99999994, 0, -1, 0, -4.37113883e-08)
+
+Motor6D6.C1 = CFrame.new(sizeFactor/2, sizeFactor, 0, -4.37113883e-08, 0, 1, 0, 0.99999994, 0, -1, 0, -4.37113883e-08)
+
+Motor6D6.Part0 = Part3
+
+Motor6D6.Part1 = Part19
+
+Motor6D6.part1 = Part19
+
+Motor6D7.Name = "Left Hip"
+
+Motor6D7.Parent = Part3
+
+Motor6D7.MaxVelocity = 0.10000000149012
+
+Motor6D7.C0 = CFrame.new(-sizeFactor, -sizeFactor, 0, -4.37113883e-08, 0, -1, 0, 0.99999994, 0, 1, 0, -4.37113883e-08)
+
+Motor6D7.C1 = CFrame.new(-sizeFactor/2, sizeFactor, 0, -4.37113883e-08, 0, -1, 0, 0.99999994, 0, 1, 0, -4.37113883e-08)
+
+Motor6D7.Part0 = Part3
+
+Motor6D7.Part1 = Part18
+
+Motor6D7.part1 = Part18
+
+Motor6D8.Name = "Right Shoulder"
+
+Motor6D8.Parent = Part3
+
+Motor6D8.MaxVelocity = 0.10000000149012
+
+Motor6D8.C0 = CFrame.new(sizeFactor, sizeFactor/2, 0, -4.37113883e-08, 0, 1, 0, 0.99999994, 0, -1, 0, -4.37113883e-08)
+
+Motor6D8.C1 = CFrame.new(-sizeFactor/2, sizeFactor/2, 0, -4.37113883e-08, 0, 1, 0, 0.99999994, 0, -1, 0, -4.37113883e-08)
+
+Motor6D8.Part0 = Part3
+
+Motor6D8.Part1 = Part21
+
+Motor6D8.part1 = Part21
+
+Part9.Name = "Quiver"
+
+Part9.Parent = Part3
+
+Part9.CFrame = CFrame.new(2.28713441, 1.60308599, -2.70743108, -0.624392927, -0.584840298, -0.51777935, -0.683611929, 0.729845762, -1.52090377e-06, 0.377899915, 0.353959173, -0.855514228)
+
+Part9.Orientation = Vector3.new(0, -148.819992, -43.1299973)
+
+Part9.Position = Vector3.new(2.28713441, 1.60308599, -2.70743108)
+
+Part9.Rotation = Vector3.new(180, -31.1799984, 136.869995)
+
+Part9.Size = Vector3.new(0.469999999, 1.70999956, 0.340000421)
+
+Part9.BottomSurface = Enum.SurfaceType.Smooth
+
+Part9.CanCollide = false
+
+Part9.TopSurface = Enum.SurfaceType.Smooth
+
+SpecialMesh10.Parent = Part9
+
+SpecialMesh10.MeshId = "rbxassetid://871017525"
+
+SpecialMesh10.Scale = Vector3.new(sizeFactor/100, sizeFactor/100, sizeFactor/100)
+
+SpecialMesh10.TextureId = "rbxassetid://871017545"
+
+SpecialMesh10.MeshType = Enum.MeshType.FileMesh
+
+Weld11.Parent = Part9
+
+Weld11.C0 = CFrame.new(-0.0283303261, -0.0564751625, -0.382388592, 0.729168177, -0.683611929, -0.0314426422, 0.682977319, 0.729845762, -0.0294488072, 0.0430798829, -1.47611013e-06, 0.999071658)
+
+Weld11.Part0 = Part9
+
+Weld11.Part1 = Part3
+
+Weld11.part1 = Part3
+
+Part12.Name = "Arrow"
+
+Part12.Parent = Part3
+
+Part12.CFrame = CFrame.new(2.21217513, 1.85426915, -2.64735222, -0.539206862, -0.58789438, -0.603022814, -0.00887503009, -0.712025285, 0.702097952, -0.842126727, 0.383927792, 0.378711224)
+
+Part12.Orientation = Vector3.new(-44.5999985, -57.8699989, -179.289993)
+
+Part12.Position = Vector3.new(2.21217513, 1.85426915, -2.64735222)
+
+Part12.Rotation = Vector3.new(-61.6599998, -37.0900002, 132.529999)
+
+Part12.Size = Vector3.new(0.160000011, 0.390000045, 1.99000001)
+
+Part12.BottomSurface = Enum.SurfaceType.Smooth
+
+Part12.CanCollide = false
+
+Part12.TopSurface = Enum.SurfaceType.Smooth
+
+SpecialMesh13.Parent = Part12
+
+SpecialMesh13.MeshId = "rbxassetid://871018391"
+
+SpecialMesh13.Scale = Vector3.new(0.0022499999, 0.0022499999, 0.0022499999)
+
+SpecialMesh13.TextureId = "rbxassetid://871018398"
+
+SpecialMesh13.MeshType = Enum.MeshType.FileMesh
+
+Weld14.Parent = Part12
+
+Weld14.C0 = CFrame.new(0.0124047995, 0.111714602, -0.244309783, 0.0245043635, 0.0107940137, 0.999641538, 0.998912215, -0.0399495661, -0.0240550637, 0.0396755487, 0.999143481, -0.0117611587)
+
+Weld14.Part0 = Part12
+
+Weld14.Part1 = Part9
+
+Weld14.part1 = Part9
+
+Part15.Name = "Arrow1"
+
+Part15.Parent = Part3
+
+Part15.CFrame = CFrame.new(2.14533949, 1.77332163, -2.60370469, -0.539206862, -0.58789438, -0.603022814, -0.00887503009, -0.712025285, 0.702097952, -0.842126727, 0.383927792, 0.378711224)
+
+Part15.Orientation = Vector3.new(-44.5999985, -57.8699989, -179.289993)
+
+Part15.Position = Vector3.new(2.14533949, 1.77332163, -2.60370469)
+
+Part15.Rotation = Vector3.new(-61.6599998, -37.0900002, 132.529999)
+
+Part15.Size = Vector3.new(0.160000011, 0.390000045, 1.99000001)
+
+Part15.BottomSurface = Enum.SurfaceType.Smooth
+
+Part15.CanCollide = false
+
+Part15.TopSurface = Enum.SurfaceType.Smooth
+
+SpecialMesh16.Parent = Part15
+
+SpecialMesh16.MeshId = "rbxassetid://871018391"
+
+SpecialMesh16.Scale = Vector3.new(0.0022499999, 0.0022499999, 0.0022499999)
+
+SpecialMesh16.TextureId = "rbxassetid://871018398"
+
+SpecialMesh16.MeshType = Enum.MeshType.FileMesh
+
+Weld17.Parent = Part15
+
+Weld17.C0 = CFrame.new(0.0124047995, -0.00197172165, -0.244309902, 0.0245043635, 0.0107940137, 0.999641538, 0.998912215, -0.0399495661, -0.0240550637, 0.0396755487, 0.999143481, -0.0117611587)
+
+Weld17.Part0 = Part15
+
+Weld17.Part1 = Part9
+
+Weld17.part1 = Part9
+
+Part18.Name = "Left Leg"
+
+Part18.Parent = Model0
+
+Part18.CFrame = CFrame.new(2.76697612, 0.527079463, -2.53760362, -0.877025843, 1.00771578e-08, -0.480443209, 3.69235806e-08, 0.999999881, -4.64274947e-08, 0.480443209, -5.84577862e-08, -0.877025843)
+
+Part18.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part18.Position = Vector3.new(2.76697612, 0.527079463, -2.53760362)
+
+Part18.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part18.Size = Vector3.new(sizeFactor, sizeFactor*2, sizeFactor)
+
+Part18.BottomSurface = Enum.SurfaceType.Smooth
+
+Part18.CanCollide = false
+
+Part18.Material = Enum.Material.SmoothPlastic
+
+Part18.TopSurface = Enum.SurfaceType.Smooth
+
+Part19.Name = "Right Leg"
+
+Part19.Parent = Model0
+
+Part19.CFrame = CFrame.new(2.30471492, 0.527079463, -2.28437257, -0.877025843, 1.00771578e-08, -0.480443209, 3.69235806e-08, 0.999999881, -4.64274947e-08, 0.480443209, -5.84577862e-08, -0.877025843)
+
+Part19.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part19.Position = Vector3.new(2.30471492, 0.527079463, -2.28437257)
+
+Part19.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part19.Size = Vector3.new(sizeFactor, sizeFactor*2, sizeFactor)
+
+Part19.BottomSurface = Enum.SurfaceType.Smooth
+
+Part19.CanCollide = false
+
+Part19.Material = Enum.Material.SmoothPlastic
+
+Part19.TopSurface = Enum.SurfaceType.Smooth
+
+Part20.Name = "Left Arm"
+
+Part20.Parent = Model0
+
+Part20.CFrame = CFrame.new(3.22923708, 1.58123541, -2.79083467, -0.877025843, 1.00771578e-08, -0.480443209, 3.69235806e-08, 0.999999881, -4.64274947e-08, 0.480443209, -5.84577862e-08, -0.877025843)
+
+Part20.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part20.Position = Vector3.new(3.22923708, 1.58123541, -2.79083467)
+
+Part20.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part20.Color = Color3.new(0.960784, 0.803922, 0.188235)
+
+Part20.Size = Vector3.new(sizeFactor, sizeFactor*2, sizeFactor)
+
+Part20.BottomSurface = Enum.SurfaceType.Smooth
+
+Part20.BrickColor = BrickColor.new("Bright yellow")
+
+Part20.CanCollide = false
+
+Part20.Material = Enum.Material.SmoothPlastic
+
+Part20.TopSurface = Enum.SurfaceType.Smooth
+
+Part20.brickColor = BrickColor.new("Bright yellow")
+
+Part21.Name = "Right Arm"
+
+Part21.Parent = Model0
+
+Part21.CFrame = CFrame.new(1.84245396, 1.58123553, -2.03114152, -0.877025843, 1.00771578e-08, -0.480443209, 3.69235806e-08, 0.999999881, -4.64274947e-08, 0.480443209, -5.84577862e-08, -0.877025843)
+
+Part21.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part21.Position = Vector3.new(1.84245396, 1.58123553, -2.03114152)
+
+Part21.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part21.Color = Color3.new(0.960784, 0.803922, 0.188235)
+
+Part21.Size = Vector3.new(sizeFactor, sizeFactor*2, sizeFactor)
+
+Part21.BottomSurface = Enum.SurfaceType.Smooth
+
+Part21.BrickColor = BrickColor.new("Bright yellow")
+
+Part21.CanCollide = false
+
+Part21.Material = Enum.Material.SmoothPlastic
+
+Part21.TopSurface = Enum.SurfaceType.Smooth
+
+Part21.brickColor = BrickColor.new("Bright yellow")
+
+Part22.Name = "Head"
+
+Part22.Parent = Model0
+
+Part22.CFrame = CFrame.new(2.53584552, 2.3718524, -2.41098809, -0.877025843, 1.00771587e-08, -0.480443209, 3.69235806e-08, 1, -4.64274947e-08, 0.480443209, -5.84577933e-08, -0.877025843)
+
+Part22.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part22.Position = Vector3.new(2.53584552, 2.3718524, -2.41098809)
+
+Part22.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part22.Color = Color3.new(0.960784, 0.803922, 0.188235)
+
+Part22.Size = Vector3.new(sizeFactor*2, sizeFactor, sizeFactor)
+
+Part22.BottomSurface = Enum.SurfaceType.Smooth
+
+Part22.BrickColor = BrickColor.new("Bright yellow")
+
+Part22.Material = Enum.Material.SmoothPlastic
+
+Part22.TopSurface = Enum.SurfaceType.Smooth
+
+Part22.brickColor = BrickColor.new("Bright yellow")
+
+Decal23.Name = "Face"
+
+Decal23.Parent = Part22
+
+Decal23.Texture = "rbxasset://textures/face.png"
+
+SpecialMesh24.Parent = Part22
+
+SpecialMesh24.Scale = Vector3.new(1.25, 1.25, 1.25)
+
+BillboardGui25.Name = "Gui"
+
+BillboardGui25.Parent = Part22
+
+BillboardGui25.Size = UDim2.new(1.5, 0, 0.300000012, 0)
+
+BillboardGui25.ClipsDescendants = true
+
+BillboardGui25.MaxDistance = 999999
+
+BillboardGui25.StudsOffset = Vector3.new(0, 1, 0)
+
+TextLabel26.Name = "hp"
+
+TextLabel26.Parent = BillboardGui25
+
+TextLabel26.Size = UDim2.new(1, 0, 1, 0)
+
+TextLabel26.BackgroundColor = BrickColor.new("Institutional white")
+
+TextLabel26.BackgroundColor3 = Color3.new(1, 1, 1)
+
+TextLabel26.BorderSizePixel = 0
+
+TextLabel26.Font = Enum.Font.SourceSans
+
+TextLabel26.FontSize = Enum.FontSize.Size14
+
+TextLabel26.Text = "100"
+
+TextLabel26.TextColor = BrickColor.new("Really black")
+
+TextLabel26.TextColor3 = Color3.new(0, 0, 0)
+
+TextLabel26.TextSize = 14
+
+TextLabel26.TextTransparency = 1
+
+TextLabel27.Name = "hplabel"
+
+TextLabel27.Parent = TextLabel26
+
+TextLabel27.Position = UDim2.new(0.125, 0, 0.100000001, 0)
+
+TextLabel27.Size = UDim2.new(0.75, 0, 0.75, 0)
+
+TextLabel27.BackgroundColor = BrickColor.new("Institutional white")
+
+TextLabel27.BackgroundColor3 = Color3.new(1, 1, 1)
+
+TextLabel27.BackgroundTransparency = 1
+
+TextLabel27.BorderSizePixel = 0
+
+TextLabel27.ZIndex = 3
+
+TextLabel27.Font = Enum.Font.SourceSans
+
+TextLabel27.FontSize = Enum.FontSize.Size14
+
+TextLabel27.Text = "25/25"
+
+TextLabel27.TextColor = BrickColor.new("Really black")
+
+TextLabel27.TextColor3 = Color3.new(0, 0, 0)
+
+TextLabel27.TextScaled = true
+
+TextLabel27.TextSize = 14
+
+TextLabel27.TextTransparency = 1
+
+TextLabel27.TextWrap = true
+
+TextLabel27.TextWrapped = true
+
+TextLabel28.Name = "health"
+
+TextLabel28.Parent = TextLabel26
+
+TextLabel28.Size = UDim2.new(1, 0, 1, 0)
+
+TextLabel28.BackgroundColor = BrickColor.new("Lime green")
+
+TextLabel28.BackgroundColor3 = Color3.new(0, 1, 0)
+
+TextLabel28.BorderSizePixel = 0
+
+TextLabel28.ZIndex = 2
+
+TextLabel28.Font = Enum.Font.SourceSans
+
+TextLabel28.FontSize = Enum.FontSize.Size14
+
+TextLabel28.Text = " "
+
+TextLabel28.TextColor = BrickColor.new("Really black")
+
+TextLabel28.TextColor3 = Color3.new(0, 0, 0)
+
+TextLabel28.TextSize = 14
+
+TextLabel28.TextTransparency = 1
+
+Part29.Name = "Hat"
+
+Part29.Parent = Part22
+
+Part29.CFrame = CFrame.new(2.53619504, 2.43341064, -2.39515018, -0.8700248, -1.77635684e-15, -0.493007928, 2.77555756e-15, 1, -3.55271368e-15, 0.493007928, 3.55271368e-15, -0.8700248)
+
+Part29.Orientation = Vector3.new(0, -150.459991, 0)
+
+Part29.Position = Vector3.new(2.53619504, 2.43341064, -2.39515018)
+
+Part29.Rotation = Vector3.new(180, -29.539999, 180)
+
+Part29.Color = Color3.new(0.105882, 0.164706, 0.207843)
+
+Part29.Size = Vector3.new(0.839999616, 0.639999926, 0.590000212)
+
+Part29.BottomSurface = Enum.SurfaceType.Smooth
+
+Part29.BrickColor = BrickColor.new("Black")
+
+Part29.CanCollide = false
+
+Part29.TopSurface = Enum.SurfaceType.Smooth
+
+Part29.brickColor = BrickColor.new("Black")
+
+Part29.FormFactor = Enum.FormFactor.Custom
+
+Part29.formFactor = Enum.FormFactor.Custom
+
+SpecialMesh30.Parent = Part29
+
+SpecialMesh30.MeshId = "http://www.roblox.com/asset/?id=69430030"
+
+SpecialMesh30.Scale = Vector3.new(sizeFactor*1.1, sizeFactor*1.1, sizeFactor*1.1)
+
+SpecialMesh30.MeshType = Enum.MeshType.FileMesh
+
+Weld31.Parent = Part29
+
+Weld31.C0 = CFrame.new(-0.00750398636, -0.0615582466, 0.0139516592, 0.999896586, -3.75875331e-08, -0.014383167, 3.69235806e-08, 1, -4.64274947e-08, 0.014383167, 4.58916141e-08, 0.999896586)
+
+Weld31.Part0 = Part29
+
+Weld31.Part1 = Part22
+
+Weld31.part1 = Part22
+
+Humanoid20.Parent = Model0
+
+Humanoid20.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+
+Humanoid20.Health = 25
+
+Humanoid20.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+
+Humanoid20.LeftLeg = Part18
+
+Humanoid20.MaxHealth = 25
+
+Humanoid20.RightLeg = Part19
+
+Humanoid20.Torso = Part1
+
+Humanoid20.WalkSpeed = 0
+
+Humanoid20.maxHealth = 25
+
+Folder33.Name = "Animations"
+
+Folder33.Parent = Model0
+
+Animation34.Name = "Walk"
+
+Animation34.Parent = Folder33
+
+Animation34.AnimationId = "rbxassetid://28440069"
+
+Animation35.Name = "Fire"
+
+Animation35.Parent = Folder33
+
+Animation35.AnimationId = "http://www.roblox.com/asset/?id=203929952"
+
+Animation36.Name = "Hold"
+
+Animation36.Parent = Folder33
+
+Animation36.AnimationId = "http://www.roblox.com/asset/?id=203929811"
+
+Animation37.Name = "Idle"
+
+Animation37.Parent = Folder33
+
+Animation37.AnimationId = "http://www.roblox.com/asset/?id=203929876"
+
+Part38.Name = "Bow"
+
+Part38.Parent = Model0
+
+Part38.CFrame = CFrame.new(2.06908512, 1.35979867, -2.18506908, 0.877025962, -0.480442971, -3.55271368e-15, -8.86345779e-15, -1.42108547e-14, 0.999999762, -0.480442971, -0.877025962, 1.77635684e-14)
+
+Part38.Orientation = Vector3.new(-89.9599991, -11.3099995, -148.050003)
+
+Part38.Position = Vector3.new(2.06908512, 1.35979867, -2.18506908)
+
+Part38.Rotation = Vector3.new(-90, 0, 28.7099991)
+
+Part38.Size = Vector3.new(0.200000003, 2.73999906, 0.970000386)
+
+Part38.BottomSurface = Enum.SurfaceType.Smooth
+
+Part38.TopSurface = Enum.SurfaceType.Smooth
+
+Part38.FormFactor = Enum.FormFactor.Custom
+
+Part38.formFactor = Enum.FormFactor.Custom
+
+SpecialMesh39.Parent = Part38
+
+SpecialMesh39.MeshId = "http://www.roblox.com/asset/?id=395019777"
+
+SpecialMesh39.Scale = Vector3.new(0.449999988, 0.449999988, 0.449999988)
+
+SpecialMesh39.TextureId = "http://www.roblox.com/asset/?id=395021644"
+
+SpecialMesh39.MeshType = Enum.MeshType.FileMesh
+
+Weld40.Parent = Part38
+
+Weld40.C0 = CFrame.new(-0.272714853, -0.0261151195, 0.221436977, -1, 3.69235629e-08, -2.68220901e-07, -2.68220901e-07, 4.64274983e-08, 1, 3.69235806e-08, 0.999999881, -4.64274947e-08)
+
+Weld40.Part0 = Part38
+
+Weld40.Part1 = Part21
+
+Weld40.part1 = Part21
+
+for i,v in pairs(mas:GetChildren()) do
+
+	v.Parent = Root
+
+	pcall(function() v:MakeJoints() end)
+
+end
+
+mas:Destroy()
+
+setCollisionGroupRecursive(Model0)
+
+local moving = false
+
+local walk = Humanoid20:LoadAnimation(Animation34)
+
+local idle = Humanoid20:LoadAnimation(Animation37)
+
+local fire = Humanoid20:LoadAnimation(Animation35)
+
+local hold = Humanoid20:LoadAnimation(Animation36)
+
+Humanoid20.WalkSpeed = 20
+
+local targeting = false
+
+local cooldown = false
+
+local stoptarget = false
+
+local formated = false
+
+Model0.Name = clonename
+
+local function cool(seconds)
+
+	cooldown = true
+
+	spawn(function()
+
+		wait(seconds)
+
+		cooldown = false
+
+	end)
+
+end
+
+local function secondcool(seconds)
+
+	stoptarget = true
+
+	spawn(function()
+
+		wait(seconds)
+
+		stoptarget = false
+
+	end)
+
+end
+
+Humanoid20.HealthChanged:Connect(function()
+
+	TextLabel28.Size = UDim2.new(Humanoid20.Health/Humanoid20.MaxHealth, 0, 1, 0)
+
+	if Humanoid20.Health == 0 then
+
+	   wait(3)
+
+	   Model0:Destroy()
+
+	end
+
+end)
+
+local nx, nz = Triformation()
+
+spawn(function()
+
+	while wait() do
+
+		local velocity = (Part1.Velocity * Vector3.new(1, 0, 1)).magnitude
+
+		if velocity > 1 then
+
+			moving = true
+
+			formated = false
+
+			if walk.IsPlaying == false then
+
+				walk:Play()
+
+			end
+
+		elseif velocity < 1 then
+
+			walk:Stop()
+
+			moving = false
+
+			if s > 1 and formated == false then
+
+			   formated = true 
+
+			   Humanoid20:MoveTo(Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+			end
+
+			if idle.IsPlaying == false then
+
+				idle:Play()
+
+			end
+
+		end
+
+	end
+
+end)
+
+local canformate = false
+
+local function waitforfomation(s)
+
+	canformate = false
+
+	     wait(s)
+
+	canformate = true
+
+end
+
+Humanoid20:MoveTo(Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+repeat swait() until ticker == true
+
+Part1.CFrame = pos or (Root.CFrame * CFrame.new(0,0,-3))
+
+spawn(function()
+
+	wait(1)
+
+	repeat wait(0.2)
+
+	    local norm = Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4)
+
+		walk:AdjustSpeed(Humanoid20.WalkSpeed / 6)
+
+		if speed > 1 then
+
+		  if targeting == false then
+
+		    Humanoid20:MoveTo(Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+		  end
+
+		end
+
+		  local x = GetNearbyTorsos(Part3,40,Model0,C)
+
+		  local z = nil
+
+		  for i,v in pairs(x) do
+
+		     if v and v.Parent and v.Parent:FindFirstChild('Humanoid') and v.Parent:FindFirstChild('Humanoid').Health ~= 0 and 
+
+		       stoptarget == false then
+
+			      if forcetarget ~= nil then
+
+				     if v == forcetarget then
+
+					    z = v
+
+				     end
+
+			      else
+
+				     z = v
+
+			      end
+
+	         end
+
+          end
+
+          if z and z ~= nil then
+
+             if cooldown == false then
+
+			 targeting = false
+
+			 end
+
+			 --Humanoid20:MoveTo(z.Position + (-z.CFrame.lookVector * 6))
+
+			 if (z.Position - norm).magnitude < 20 and cooldown == false then
+
+			    targeting = true
+
+				fire:Play()
+
+				Part1.CFrame = CFrame.new(Part1.Position, z.Position*Vector3.new(1,0.5,1) + Part1.Position*Vector3.new(0, 1, 0))
+
+				cool(1.6)
+
+				z.Parent:FindFirstChild('Humanoid'):TakeDamage(math.random(14,26))
+
+				if z.Parent.Humanoid.Health == 0 then
+
+					stoptarget = true print('dead')
+
+					targeting = false
+
+					Humanoid20:MoveTo(Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+				end
+
+		     end
+
+		  end
+
+	 		 if (Part3.Position - Torso.Position).magnitude > 15 then
+
+			    stoptarget = true
+
+			    targeting = false
+
+			    secondcool(2)
+
+			    --cool(1)
+
+			    Humanoid20:MoveTo(Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+			 end
+
+	until Humanoid20.Health == 0 or Model0 == nil
+
+	RemoveFormate(nx..'/'..nz)
+
+end)
+
+elseif clonetype == 'SwordMan' then
+
+local mas = Instance.new("Model",game:GetService("Lighting"))
+
+local Model0 = Instance.new("Model")
+
+local Part1 = Instance.new("Part")
+
+local Motor6D2 = Instance.new("Motor6D")
+
+local Part3 = Instance.new("Part")
+
+local Motor6D4 = Instance.new("Motor6D")
+
+local Motor6D5 = Instance.new("Motor6D")
+
+local Motor6D6 = Instance.new("Motor6D")
+
+local Motor6D7 = Instance.new("Motor6D")
+
+local Motor6D8 = Instance.new("Motor6D")
+
+local Part9 = Instance.new("Part")
+
+local Part10 = Instance.new("Part")
+
+local Part11 = Instance.new("Part")
+
+local Part12 = Instance.new("Part")
+
+local Part13 = Instance.new("Part")
+
+local Decal14 = Instance.new("Decal")
+
+local SpecialMesh15 = Instance.new("SpecialMesh")
+
+local BillboardGui16 = Instance.new("BillboardGui")
+
+local TextLabel17 = Instance.new("TextLabel")
+
+local TextLabel18 = Instance.new("TextLabel")
+
+local TextLabel19 = Instance.new("TextLabel")
+
+local Humanoid20 = Instance.new("Humanoid")
+
+local Folder21 = Instance.new("Folder")
+
+local Animation22 = Instance.new("Animation")
+
+local Animation23 = Instance.new("Animation")
+
+local Animation24 = Instance.new("Animation")
+
+local Part25 = Instance.new("Part")
+
+local SpecialMesh26 = Instance.new("SpecialMesh")
+
+local Weld27 = Instance.new("Weld")
+
+Model0.Name = "Clone"
+
+Model0.Parent = mas
+
+Model0.PrimaryPart = Part1
+
+Part1.Name = "HumanoidRootPart"
+
+Part1.Parent = Model0
+
+Part1.CFrame = CFrame.new(-0.0599723458, 1.58123553, -0.988974154, -0.877025843, 1.00771587e-08, -0.480443209, 3.69235806e-08, 1, -4.64274947e-08, 0.480443209, -5.84577933e-08, -0.877025843)
+
+Part1.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part1.Position = Vector3.new(-0.0599723458, 1.58123553, -0.988974154)
+
+Part1.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part1.Transparency = 1
+
+Part1.Size = Vector3.new(1.05415606, 1.05415606, 0.527078032)
+
+Part1.BottomSurface = Enum.SurfaceType.Smooth
+
+Part1.CanCollide = false
+
+Part1.Material = Enum.Material.SmoothPlastic
+
+Part1.TopSurface = Enum.SurfaceType.Smooth
+
+Motor6D2.Name = "Root Hip"
+
+Motor6D2.Parent = Part1
+
+Motor6D2.MaxVelocity = 0.10000000149012
+
+Motor6D2.C0 = CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+
+Motor6D2.C1 = CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+
+Motor6D2.Part0 = Part1
+
+Motor6D2.Part1 = Part3
+
+Motor6D2.part1 = Part3
+
+Part3.Name = "Torso"
+
+Part3.Parent = Model0
+
+Part3.CFrame = CFrame.new(-0.0599723458, 1.58123553, -0.988974154, -0.877025843, 1.00771587e-08, -0.480443209, 3.69235806e-08, 1, -4.64274947e-08, 0.480443209, -5.84577933e-08, -0.877025843)
+
+Part3.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part3.Position = Vector3.new(-0.0599723458, 1.58123553, -0.988974154)
+
+Part3.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part3.Color = Color3.new(0.0156863, 0.686275, 0.92549)
+
+Part3.Size = Vector3.new(sizeFactor*2, sizeFactor*2, sizeFactor)
+
+Part3.BottomSurface = Enum.SurfaceType.Smooth
+
+Part3.BrickColor = BrickColor.new("Cyan")
+
+Part3.Material = Enum.Material.SmoothPlastic
+
+Part3.TopSurface = Enum.SurfaceType.Smooth
+
+Part3.brickColor = BrickColor.new("Cyan")
+
+Motor6D4.Name = "Neck"
+
+Motor6D4.Parent = Part3
+
+Motor6D4.MaxVelocity = 0.10000000149012
+
+Motor6D4.C0 = CFrame.new(0, 0.527078032, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+
+Motor6D4.C1 = CFrame.new(0, -0.263539016, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+
+Motor6D4.Part0 = Part3
+
+Motor6D4.Part1 = Part13
+
+Motor6D4.part1 = Part13
+
+Motor6D5.Name = "Left Shoulder"
+
+Motor6D5.Parent = Part3
+
+Motor6D5.MaxVelocity = 0.10000000149012
+
+Motor6D5.C0 = CFrame.new(-0.527078032, 0.263539016, 0, -4.37113883e-08, 0, -1, 0, 0.99999994, 0, 1, 0, -4.37113883e-08)
+
+Motor6D5.C1 = CFrame.new(0.263539016, 0.263539016, 0, -4.37113883e-08, 0, -1, 0, 0.99999994, 0, 1, 0, -4.37113883e-08)
+
+Motor6D5.Part0 = Part3
+
+Motor6D5.Part1 = Part11
+
+Motor6D5.part1 = Part11
+
+Motor6D6.Name = "Right Hip"
+
+Motor6D6.Parent = Part3
+
+Motor6D6.MaxVelocity = 0.10000000149012
+
+Motor6D6.C0 = CFrame.new(0.527078032, -0.527078032, 0, -4.37113883e-08, 0, 1, 0, 0.99999994, 0, -1, 0, -4.37113883e-08)
+
+Motor6D6.C1 = CFrame.new(0.263539016, 0.527078032, 0, -4.37113883e-08, 0, 1, 0, 0.99999994, 0, -1, 0, -4.37113883e-08)
+
+Motor6D6.Part0 = Part3
+
+Motor6D6.Part1 = Part10
+
+Motor6D6.part1 = Part10
+
+Motor6D7.Name = "Left Hip"
+
+Motor6D7.Parent = Part3
+
+Motor6D7.MaxVelocity = 0.10000000149012
+
+Motor6D7.C0 = CFrame.new(-0.527078032, -0.527078032, 0, -4.37113883e-08, 0, -1, 0, 0.99999994, 0, 1, 0, -4.37113883e-08)
+
+Motor6D7.C1 = CFrame.new(-0.263539016, 0.527078032, 0, -4.37113883e-08, 0, -1, 0, 0.99999994, 0, 1, 0, -4.37113883e-08)
+
+Motor6D7.Part0 = Part3
+
+Motor6D7.Part1 = Part9
+
+Motor6D7.part1 = Part9
+
+Motor6D8.Name = "Right Shoulder"
+
+Motor6D8.Parent = Part3
+
+Motor6D8.MaxVelocity = 0.10000000149012
+
+Motor6D8.C0 = CFrame.new(0.527078032, 0.263539016, 0, -4.37113883e-08, 0, 1, 0, 0.99999994, 0, -1, 0, -4.37113883e-08)
+
+Motor6D8.C1 = CFrame.new(-0.263539016, 0.263539016, 0, -4.37113883e-08, 0, 1, 0, 0.99999994, 0, -1, 0, -4.37113883e-08)
+
+Motor6D8.Part0 = Part3
+
+Motor6D8.Part1 = Part12
+
+Motor6D8.part1 = Part12
+
+Part9.Name = "Left Leg"
+
+Part9.Parent = Model0
+
+Part9.CFrame = CFrame.new(0.171158165, 0.527079582, -1.11558962, -0.877025843, 1.00771578e-08, -0.480443209, 3.69235806e-08, 0.999999881, -4.64274947e-08, 0.480443209, -5.84577862e-08, -0.877025843)
+
+Part9.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part9.Position = Vector3.new(0.171158165, 0.527079582, -1.11558962)
+
+Part9.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part9.Size = Vector3.new(sizeFactor, sizeFactor*2, sizeFactor)
+
+Part9.BottomSurface = Enum.SurfaceType.Smooth
+
+Part9.CanCollide = false
+
+Part9.Material = Enum.Material.SmoothPlastic
+
+Part9.TopSurface = Enum.SurfaceType.Smooth
+
+Part10.Name = "Right Leg"
+
+Part10.Parent = Model0
+
+Part10.CFrame = CFrame.new(-0.291102886, 0.527079582, -0.86235857, -0.877025843, 1.00771578e-08, -0.480443209, 3.69235806e-08, 0.999999881, -4.64274947e-08, 0.480443209, -5.84577862e-08, -0.877025843)
+
+Part10.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part10.Position = Vector3.new(-0.291102886, 0.527079582, -0.86235857)
+
+Part10.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part10.Size = Vector3.new(sizeFactor, sizeFactor*2, sizeFactor)
+
+Part10.BottomSurface = Enum.SurfaceType.Smooth
+
+Part10.CanCollide = false
+
+Part10.Material = Enum.Material.SmoothPlastic
+
+Part10.TopSurface = Enum.SurfaceType.Smooth
+
+Part11.Name = "Left Arm"
+
+Part11.Parent = Model0
+
+Part11.CFrame = CFrame.new(0.633419216, 1.58123553, -1.36882079, -0.877025843, 1.00771578e-08, -0.480443209, 3.69235806e-08, 0.999999881, -4.64274947e-08, 0.480443209, -5.84577862e-08, -0.877025843)
+
+Part11.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part11.Position = Vector3.new(0.633419216, 1.58123553, -1.36882079)
+
+Part11.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part11.Color = Color3.new(0.960784, 0.803922, 0.188235)
+
+Part11.Size = Vector3.new(sizeFactor, sizeFactor*2, sizeFactor)
+
+Part11.BottomSurface = Enum.SurfaceType.Smooth
+
+Part11.BrickColor = BrickColor.new("Bright yellow")
+
+Part11.CanCollide = false
+
+Part11.Material = Enum.Material.SmoothPlastic
+
+Part11.TopSurface = Enum.SurfaceType.Smooth
+
+Part11.brickColor = BrickColor.new("Bright yellow")
+
+Part12.Name = "Right Arm"
+
+Part12.Parent = Model0
+
+Part12.CFrame = CFrame.new(-0.753363907, 1.58123565, -0.609127522, -0.877025843, 1.00771578e-08, -0.480443209, 3.69235806e-08, 0.999999881, -4.64274947e-08, 0.480443209, -5.84577862e-08, -0.877025843)
+
+Part12.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part12.Position = Vector3.new(-0.753363907, 1.58123565, -0.609127522)
+
+Part12.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part12.Color = Color3.new(0.960784, 0.803922, 0.188235)
+
+Part12.Size = Vector3.new(sizeFactor, sizeFactor*2, sizeFactor)
+
+Part12.BottomSurface = Enum.SurfaceType.Smooth
+
+Part12.BrickColor = BrickColor.new("Bright yellow")
+
+Part12.CanCollide = false
+
+Part12.Material = Enum.Material.SmoothPlastic
+
+Part12.TopSurface = Enum.SurfaceType.Smooth
+
+Part12.brickColor = BrickColor.new("Bright yellow")
+
+Part13.Name = "Head"
+
+Part13.Parent = Model0
+
+Part13.CFrame = CFrame.new(-0.0599723384, 2.37185264, -0.988974214, -0.877025843, 1.00771587e-08, -0.480443209, 3.69235806e-08, 1, -4.64274947e-08, 0.480443209, -5.84577933e-08, -0.877025843)
+
+Part13.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part13.Position = Vector3.new(-0.0599723384, 2.37185264, -0.988974214)
+
+Part13.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part13.Color = Color3.new(0.960784, 0.803922, 0.188235)
+
+Part13.Size = Vector3.new(sizeFactor*2, sizeFactor, sizeFactor)
+
+Part13.BottomSurface = Enum.SurfaceType.Smooth
+
+Part13.BrickColor = BrickColor.new("Bright yellow")
+
+Part13.Material = Enum.Material.SmoothPlastic
+
+Part13.TopSurface = Enum.SurfaceType.Smooth
+
+Part13.brickColor = BrickColor.new("Bright yellow")
+
+Decal14.Name = "Face"
+
+Decal14.Parent = Part13
+
+Decal14.Texture = "rbxasset://textures/face.png"
+
+SpecialMesh15.Parent = Part13
+
+SpecialMesh15.Scale = Vector3.new(1.25, 1.25, 1.25)
+
+BillboardGui16.Name = "Gui"
+
+BillboardGui16.Parent = Part13
+
+BillboardGui16.Size = UDim2.new(1.5, 0, 0.300000012, 0)
+
+BillboardGui16.ClipsDescendants = true
+
+BillboardGui16.MaxDistance = 999999
+
+BillboardGui16.StudsOffset = Vector3.new(0, 1, 0)
+
+TextLabel17.Name = "hp"
+
+TextLabel17.Parent = BillboardGui16
+
+TextLabel17.Size = UDim2.new(1, 0, 1, 0)
+
+TextLabel17.BackgroundColor = BrickColor.new("Institutional white")
+
+TextLabel17.BackgroundColor3 = Color3.new(1, 1, 1)
+
+TextLabel17.BorderSizePixel = 0
+
+TextLabel17.Font = Enum.Font.SourceSans
+
+TextLabel17.FontSize = Enum.FontSize.Size14
+
+TextLabel17.Text = "100"
+
+TextLabel17.TextColor = BrickColor.new("Really black")
+
+TextLabel17.TextColor3 = Color3.new(0, 0, 0)
+
+TextLabel17.TextSize = 14
+
+TextLabel17.TextTransparency = 1
+
+TextLabel18.Name = "hplabel"
+
+TextLabel18.Parent = TextLabel17
+
+TextLabel18.Position = UDim2.new(0.125, 0, 0.100000001, 0)
+
+TextLabel18.Size = UDim2.new(0.75, 0, 0.75, 0)
+
+TextLabel18.BackgroundColor = BrickColor.new("Institutional white")
+
+TextLabel18.BackgroundColor3 = Color3.new(1, 1, 1)
+
+TextLabel18.BackgroundTransparency = 1
+
+TextLabel18.BorderSizePixel = 0
+
+TextLabel18.ZIndex = 3
+
+TextLabel18.Font = Enum.Font.SourceSans
+
+TextLabel18.FontSize = Enum.FontSize.Size14
+
+TextLabel18.Text = "25/25"
+
+TextLabel18.TextColor = BrickColor.new("Really black")
+
+TextLabel18.TextColor3 = Color3.new(0, 0, 0)
+
+TextLabel18.TextScaled = true
+
+TextLabel18.TextSize = 14
+
+TextLabel18.TextTransparency = 1
+
+TextLabel18.TextWrap = true
+
+TextLabel18.TextWrapped = true
+
+TextLabel19.Name = "health"
+
+TextLabel19.Parent = TextLabel17
+
+TextLabel19.Size = UDim2.new(1, 0, 1, 0)
+
+TextLabel19.BackgroundColor = BrickColor.new("Lime green")
+
+TextLabel19.BackgroundColor3 = Color3.new(0, 1, 0)
+
+TextLabel19.BorderSizePixel = 0
+
+TextLabel19.ZIndex = 2
+
+TextLabel19.Font = Enum.Font.SourceSans
+
+TextLabel19.FontSize = Enum.FontSize.Size14
+
+TextLabel19.Text = " "
+
+TextLabel19.TextColor = BrickColor.new("Really black")
+
+TextLabel19.TextColor3 = Color3.new(0, 0, 0)
+
+TextLabel19.TextSize = 14
+
+TextLabel19.TextTransparency = 1
+
+Humanoid20.Parent = Model0
+
+Humanoid20.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+
+Humanoid20.Health = 50
+
+Humanoid20.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+
+Humanoid20.LeftLeg = Part9
+
+Humanoid20.MaxHealth = 50
+
+Humanoid20.RightLeg = Part10
+
+Humanoid20.Torso = Part1
+
+Humanoid20.WalkSpeed = 20
+
+Humanoid20.maxHealth = 50
+
+Folder21.Name = "Animations"
+
+Folder21.Parent = Model0
+
+Animation22.Name = "Walk"
+
+Animation22.Parent = Folder21
+
+Animation22.AnimationId = "rbxassetid://28440069"
+
+Animation23.Name = "Idle"
+
+Animation23.Parent = Folder21
+
+Animation23.AnimationId = "rbxassetid://27758613"
+
+Animation24.Name = "Attack"
+
+Animation24.Parent = Folder21
+
+Animation24.AnimationId = "http://www.roblox.com/asset/?id=191123156"
+
+Part25.Name = "Sword"
+
+Part25.Parent = Model0
+
+Part25.CFrame = CFrame.new(-0.233639002, 1.10532618, 0.195097685, 1.00771551e-08, -0.877025843, 0.480443209, 0.999999642, 3.69235806e-08, 4.64274947e-08, -5.8457772e-08, 0.480443209, 0.877025843)
+
+Part25.Orientation = Vector3.new(0, 28.7099991, 90)
+
+Part25.Position = Vector3.new(-0.233639002, 1.10532618, 0.195097685)
+
+Part25.Rotation = Vector3.new(0, 28.7099991, 90)
+
+Part25.Color = Color3.new(0.388235, 0.372549, 0.384314)
+
+Part25.Size = Vector3.new(0.663419068, 0.237829611, 3.5424068)
+
+Part25.BottomSurface = Enum.SurfaceType.Smooth
+
+Part25.BrickColor = BrickColor.new("Dark stone grey")
+
+Part25.CanCollide = false
+
+Part25.Reflectance = 0.40000000596046
+
+Part25.TopSurface = Enum.SurfaceType.Smooth
+
+Part25.brickColor = BrickColor.new("Dark stone grey")
+
+SpecialMesh26.Parent = Part25
+
+SpecialMesh26.MeshId = "rbxasset://fonts/sword.mesh"
+
+SpecialMesh26.Scale = Vector3.new(0.625866413, 0.625866413, 0.625866413)
+
+SpecialMesh26.TextureId = "rbxasset://textures/SwordTexture.png"
+
+SpecialMesh26.MeshType = Enum.MeshType.FileMesh
+
+Weld27.Parent = Part25
+
+Weld27.C0 = CFrame.new(0.47590968, 0.069427669, -0.95502454, 0, 0.999999762, 0, 1, 0, 0, 0, 0, -1)
+
+Weld27.Part0 = Part25
+
+Weld27.Part1 = Part12
+
+Weld27.part1 = Part12
+
+for i,v in pairs(mas:GetChildren()) do
+
+	v.Parent = Root
+
+	pcall(function() v:MakeJoints() end)
+
+end
+
+mas:Destroy()
+
+setCollisionGroupRecursive(Model0)
+
+local moving = false
+
+local walk = Humanoid20:LoadAnimation(Animation22)
+
+local idle = Humanoid20:LoadAnimation(Animation23)
+
+local attack = Humanoid20:LoadAnimation(Animation24)
+
+Humanoid20.WalkSpeed = 20
+
+local randomdist = 2 + math.random()*5
+
+local targeting = false
+
+local cooldown = false
+
+local stoptarget = false
+
+Model0.Name = clonename
+
+local function cool(seconds)
+
+	cooldown = true
+
+	spawn(function()
+
+		wait(seconds)
+
+		cooldown = false
+
+	end)
+
+end
+
+local function secondcool(seconds)
+
+	stoptarget = true
+
+	spawn(function()
+
+		wait(seconds)
+
+		stoptarget = false
+
+	end)
+
+end
+
+Humanoid20.HealthChanged:Connect(function()
+
+	TextLabel19.Size = UDim2.new(Humanoid20.Health/Humanoid20.MaxHealth, 0, 1, 0)
+
+	if Humanoid20.Health == 0 then
+
+	   wait(3)
+
+	   Model0:Destroy()
+
+	end
+
+end)
+
+local nx, nz = Triformation()
+
+spawn(function()
+
+	while wait() do
+
+		local velocity = (Part1.Velocity * Vector3.new(1, 0, 1)).magnitude
+
+		if velocity > 1 then
+
+			moving = true
+
+			formated = false
+
+			if walk.IsPlaying == false then
+
+				walk:Play()
+
+			end
+
+		elseif velocity < 1 then
+
+			walk:Stop()
+
+			moving = false
+
+			if s > 1 and formated == false then
+
+			   formated = true 
+
+			   Humanoid20:MoveTo(Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+			end
+
+			if idle.IsPlaying == false then
+
+				idle:Play()
+
+			end
+
+		end
+
+	end
+
+end)
+
+local canformate = false
+
+local function waitforfomation(s)
+
+	canformate = false
+
+	     wait(s)
+
+	canformate = true
+
+end
+
+Humanoid20:MoveTo(Root.Position +(-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+repeat swait() until ticker == true
+
+Part1.CFrame = pos or (Root.CFrame * CFrame.new(0,0,-3))
+
+spawn(function()
+
+	wait(1)
+
+	repeat wait(0.2)
+
+	    local norm = Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4)
+
+		if triform == true then
+
+			nx, nz = Triformation()
+
+			spawn(function()waitforfomation()end)
+
+		end
+
+		walk:AdjustSpeed(Humanoid20.WalkSpeed / 6)
+
+		if speed > 1 then
+
+		  if targeting == false then
+
+		    Humanoid20:MoveTo(Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+		  end
+
+		end
+
+		  local x = GetNearbyTorsos(Part3,20,Model0,C)
+
+		  local z = nil
+
+		  for i,v in pairs(x) do
+
+		     if v and v.Parent and v.Parent:FindFirstChild('Humanoid') and v.Parent:FindFirstChild('Humanoid').Health ~= 0 and 
+
+		       stoptarget == false then
+
+			      if forcetarget ~= nil then
+
+				     if v == forcetarget then
+
+					    z = v
+
+				     end
+
+			      else
+
+				     z = v
+
+			      end
+
+	         end
+
+          end
+
+          if z and z ~= nil then
+
+             if cooldown == false then
+
+			 targeting = false
+
+			 end
+
+			 Humanoid20:MoveTo(z.Position + (z.CFrame.lookVector * 3))
+
+			 if (z.Position - Part3.Position).magnitude < 6 and cooldown == false then
+
+			    targeting = true
+
+				attack:Play()
+
+				cool(0.8)
+
+				z.Parent:FindFirstChild('Humanoid'):TakeDamage(math.random(8,16))
+
+				if z.Parent.Humanoid.Health == 0 then
+
+					stoptarget = true print('dead')
+
+					targeting = false
+
+					Humanoid20:MoveTo(Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+				end
+
+		     end
+
+		  end
+
+	 		 if (Part3.Position - norm).magnitude > 15 then
+
+			    stoptarget = true
+
+			    targeting = false
+
+			    secondcool(2)
+
+			    --cool(1)
+
+			    Humanoid20:MoveTo(Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+			 end
+
+	until Humanoid20.Health == 0 or Model0 == nil
+
+	RemoveFormate(nx..'/'..nz)
+
+end)
+
+elseif clonetype == 'Wizard' then
+
+local mas = Instance.new("Model",game:GetService("Lighting"))
+
+local Model0 = Instance.new("Model")
+
+local Part1 = Instance.new("Part")
+
+local Motor6D2 = Instance.new("Motor6D")
+
+local Part3 = Instance.new("Part")
+
+local Motor6D4 = Instance.new("Motor6D")
+
+local Motor6D5 = Instance.new("Motor6D")
+
+local Motor6D6 = Instance.new("Motor6D")
+
+local Motor6D7 = Instance.new("Motor6D")
+
+local Motor6D8 = Instance.new("Motor6D")
+
+local Part9 = Instance.new("Part")
+
+local Part10 = Instance.new("Part")
+
+local Part11 = Instance.new("Part")
+
+local Part12 = Instance.new("Part")
+
+local Part13 = Instance.new("Part")
+
+local Part14 = Instance.new("Part")
+
+local ParticleEmitter15 = Instance.new("ParticleEmitter")
+
+local ParticleEmitter16 = Instance.new("ParticleEmitter")
+
+local Weld17 = Instance.new("Weld")
+
+local SpecialMesh18 = Instance.new("SpecialMesh")
+
+local Weld19 = Instance.new("Weld")
+
+local Part20 = Instance.new("Part")
+
+local Decal21 = Instance.new("Decal")
+
+local SpecialMesh22 = Instance.new("SpecialMesh")
+
+local BillboardGui23 = Instance.new("BillboardGui")
+
+local TextLabel24 = Instance.new("TextLabel")
+
+local TextLabel25 = Instance.new("TextLabel")
+
+local TextLabel26 = Instance.new("TextLabel")
+
+local Part27 = Instance.new("Part")
+
+local SpecialMesh28 = Instance.new("SpecialMesh")
+
+local Weld29 = Instance.new("Weld")
+
+local Humanoid20 = Instance.new("Humanoid")
+
+local Folder31 = Instance.new("Folder")
+
+local Animation32 = Instance.new("Animation")
+
+local Animation33 = Instance.new("Animation")
+
+local Animation34 = Instance.new("Animation")
+
+Model0.Name = "Clone"
+
+Model0.Parent = mas
+
+Model0.PrimaryPart = Part1
+
+Part1.Name = "HumanoidRootPart"
+
+Part1.Parent = Model0
+
+Part1.CFrame = CFrame.new(5.08349752, 1.58123541, -3.80661654, -0.877025843, 1.00771569e-08, -0.480443209, 3.69235806e-08, 0.999999762, -4.64274947e-08, 0.480443209, -5.84577791e-08, -0.877025843)
+
+Part1.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part1.Position = Vector3.new(5.08349752, 1.58123541, -3.80661654)
+
+Part1.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part1.Transparency = 1
+
+Part1.Size = Vector3.new(1.05415606, 1.05415606, 0.527078032)
+
+Part1.BottomSurface = Enum.SurfaceType.Smooth
+
+Part1.CanCollide = false
+
+Part1.Material = Enum.Material.SmoothPlastic
+
+Part1.TopSurface = Enum.SurfaceType.Smooth
+
+Motor6D2.Name = "Root Hip"
+
+Motor6D2.Parent = Part1
+
+Motor6D2.MaxVelocity = 0.10000000149012
+
+Motor6D2.C0 = CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+
+Motor6D2.C1 = CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+
+Motor6D2.Part0 = Part1
+
+Motor6D2.Part1 = Part3
+
+Motor6D2.part1 = Part3
+
+Part3.Name = "Torso"
+
+Part3.Parent = Model0
+
+Part3.CFrame = CFrame.new(5.08349752, 1.58123541, -3.80661654, -0.877025843, 1.00771569e-08, -0.480443209, 3.69235806e-08, 0.999999762, -4.64274947e-08, 0.480443209, -5.84577791e-08, -0.877025843)
+
+Part3.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part3.Position = Vector3.new(5.08349752, 1.58123541, -3.80661654)
+
+Part3.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part3.Color = Color3.new(0.803922, 0.803922, 0.803922)
+
+Part3.Size = Vector3.new(sizeFactor*2, sizeFactor*2, sizeFactor)
+
+Part3.BottomSurface = Enum.SurfaceType.Smooth
+
+Part3.BrickColor = BrickColor.new("Mid gray")
+
+Part3.Material = Enum.Material.SmoothPlastic
+
+Part3.TopSurface = Enum.SurfaceType.Smooth
+
+Part3.brickColor = BrickColor.new("Mid gray")
+
+Motor6D4.Name = "Neck"
+
+Motor6D4.Parent = Part3
+
+Motor6D4.MaxVelocity = 0.10000000149012
+
+Motor6D4.C0 = CFrame.new(0, 0.527078032, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+
+Motor6D4.C1 = CFrame.new(0, -0.263539016, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+
+Motor6D4.Part0 = Part3
+
+Motor6D4.Part1 = Part20
+
+Motor6D4.part1 = Part20
+
+Motor6D5.Name = "Left Shoulder"
+
+Motor6D5.Parent = Part3
+
+Motor6D5.MaxVelocity = 0.10000000149012
+
+Motor6D5.C0 = CFrame.new(-0.527078032, 0.263539016, 0, -4.37113883e-08, 0, -1, 0, 0.99999994, 0, 1, 0, -4.37113883e-08)
+
+Motor6D5.C1 = CFrame.new(0.263539016, 0.263539016, 0, -4.37113883e-08, 0, -1, 0, 0.99999994, 0, 1, 0, -4.37113883e-08)
+
+Motor6D5.Part0 = Part3
+
+Motor6D5.Part1 = Part11
+
+Motor6D5.part1 = Part11
+
+Motor6D6.Name = "Right Hip"
+
+Motor6D6.Parent = Part3
+
+Motor6D6.MaxVelocity = 0.10000000149012
+
+Motor6D6.C0 = CFrame.new(0.527078032, -0.527078032, 0, -4.37113883e-08, 0, 1, 0, 0.99999994, 0, -1, 0, -4.37113883e-08)
+
+Motor6D6.C1 = CFrame.new(0.263539016, 0.527078032, 0, -4.37113883e-08, 0, 1, 0, 0.99999994, 0, -1, 0, -4.37113883e-08)
+
+Motor6D6.Part0 = Part3
+
+Motor6D6.Part1 = Part10
+
+Motor6D6.part1 = Part10
+
+Motor6D7.Name = "Left Hip"
+
+Motor6D7.Parent = Part3
+
+Motor6D7.MaxVelocity = 0.10000000149012
+
+Motor6D7.C0 = CFrame.new(-0.527078032, -0.527078032, 0, -4.37113883e-08, 0, -1, 0, 0.99999994, 0, 1, 0, -4.37113883e-08)
+
+Motor6D7.C1 = CFrame.new(-0.263539016, 0.527078032, 0, -4.37113883e-08, 0, -1, 0, 0.99999994, 0, 1, 0, -4.37113883e-08)
+
+Motor6D7.Part0 = Part3
+
+Motor6D7.Part1 = Part9
+
+Motor6D7.part1 = Part9
+
+Motor6D8.Name = "Right Shoulder"
+
+Motor6D8.Parent = Part3
+
+Motor6D8.MaxVelocity = 0.10000000149012
+
+Motor6D8.C0 = CFrame.new(0.527078032, 0.263539016, 0, -4.37113883e-08, 0, 1, 0, 0.99999994, 0, -1, 0, -4.37113883e-08)
+
+Motor6D8.C1 = CFrame.new(-0.263539016, 0.263539016, 0, -4.37113883e-08, 0, 1, 0, 0.99999994, 0, -1, 0, -4.37113883e-08)
+
+Motor6D8.Part0 = Part3
+
+Motor6D8.Part1 = Part12
+
+Motor6D8.part1 = Part12
+
+Part9.Name = "Left Leg"
+
+Part9.Parent = Model0
+
+Part9.CFrame = CFrame.new(5.31462812, 0.527079701, -3.93323207, -0.877025843, 1.0077156e-08, -0.480443209, 3.69235806e-08, 0.999999642, -4.64274947e-08, 0.480443209, -5.8457772e-08, -0.877025843)
+
+Part9.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part9.Position = Vector3.new(5.31462812, 0.527079701, -3.93323207)
+
+Part9.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part9.Size = Vector3.new(sizeFactor, sizeFactor*2, sizeFactor)
+
+Part9.BottomSurface = Enum.SurfaceType.Smooth
+
+Part9.CanCollide = false
+
+Part9.Material = Enum.Material.SmoothPlastic
+
+Part9.TopSurface = Enum.SurfaceType.Smooth
+
+Part10.Name = "Right Leg"
+
+Part10.Parent = Model0
+
+Part10.CFrame = CFrame.new(4.85236692, 0.527079701, -3.68000102, -0.877025843, 1.0077156e-08, -0.480443209, 3.69235806e-08, 0.999999642, -4.64274947e-08, 0.480443209, -5.8457772e-08, -0.877025843)
+
+Part10.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part10.Position = Vector3.new(4.85236692, 0.527079701, -3.68000102)
+
+Part10.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part10.Size = Vector3.new(sizeFactor, sizeFactor*2, sizeFactor)
+
+Part10.BottomSurface = Enum.SurfaceType.Smooth
+
+Part10.CanCollide = false
+
+Part10.Material = Enum.Material.SmoothPlastic
+
+Part10.TopSurface = Enum.SurfaceType.Smooth
+
+Part11.Name = "Left Arm"
+
+Part11.Parent = Model0
+
+Part11.CFrame = CFrame.new(5.77688885, 1.58123541, -4.18646336, -0.877025843, 1.0077156e-08, -0.480443209, 3.69235806e-08, 0.999999642, -4.64274947e-08, 0.480443209, -5.8457772e-08, -0.877025843)
+
+Part11.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part11.Position = Vector3.new(5.77688885, 1.58123541, -4.18646336)
+
+Part11.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part11.Color = Color3.new(0.960784, 0.803922, 0.188235)
+
+Part11.Size = Vector3.new(sizeFactor, sizeFactor*2, sizeFactor)
+
+Part11.BottomSurface = Enum.SurfaceType.Smooth
+
+Part11.BrickColor = BrickColor.new("Bright yellow")
+
+Part11.CanCollide = false
+
+Part11.Material = Enum.Material.SmoothPlastic
+
+Part11.TopSurface = Enum.SurfaceType.Smooth
+
+Part11.brickColor = BrickColor.new("Bright yellow")
+
+Part12.Name = "Right Arm"
+
+Part12.Parent = Model0
+
+Part12.CFrame = CFrame.new(4.3901062, 1.58123553, -3.42676997, -0.877025843, 1.0077156e-08, -0.480443209, 3.69235806e-08, 0.999999642, -4.64274947e-08, 0.480443209, -5.8457772e-08, -0.877025843)
+
+Part12.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part12.Position = Vector3.new(4.3901062, 1.58123553, -3.42676997)
+
+Part12.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part12.Color = Color3.new(0.960784, 0.803922, 0.188235)
+
+Part12.Size = Vector3.new(sizeFactor, sizeFactor*2, sizeFactor)
+
+Part12.BottomSurface = Enum.SurfaceType.Smooth
+
+Part12.BrickColor = BrickColor.new("Bright yellow")
+
+Part12.CanCollide = false
+
+Part12.Material = Enum.Material.SmoothPlastic
+
+Part12.TopSurface = Enum.SurfaceType.Smooth
+
+Part12.brickColor = BrickColor.new("Bright yellow")
+
+Part13.Name = "Staff"
+
+Part13.Parent = Part12
+
+Part13.CFrame = CFrame.new(4.82162428, 1.05095983, -2.80662775, -0.00214299955, 0.500061154, -0.865987539, -0.999990046, -0.00429657428, -6.43408521e-06, -0.00372399902, 0.865979433, 0.500065863)
+
+Part13.Orientation = Vector3.new(0, -60, -90.25)
+
+Part13.Position = Vector3.new(4.82162428, 1.05095983, -2.80662775)
+
+Part13.Rotation = Vector3.new(0, -60, -90.25)
+
+Part13.Color = Color3.new(0, 0.0627451, 0.690196)
+
+Part13.Size = Vector3.new(0.609999895, 3.28000164, 0.340000182)
+
+Part13.BrickColor = BrickColor.new("Dark blue")
+
+Part13.CanCollide = false
+
+Part13.Material = Enum.Material.Marble
+
+Part13.Reflectance = 1
+
+Part13.brickColor = BrickColor.new("Dark blue")
+
+Part13.FormFactor = Enum.FormFactor.Symmetric
+
+Part13.formFactor = Enum.FormFactor.Symmetric
+
+Part14.Name = "Effect"
+
+Part14.Parent = Part13
+
+Part14.CFrame = CFrame.new(5.30063868, 1.06274283, -1.89000785, -0.559976757, 0.828506947, -0.00159839541, -0.0372929573, -0.0271329917, -0.998935223, -0.827668726, -0.559321404, 0.0460913554)
+
+Part14.Orientation = Vector3.new(87.3600006, -1.99000001, -126.040001)
+
+Part14.Position = Vector3.new(5.30063868, 1.06274283, -1.89000785)
+
+Part14.Rotation = Vector3.new(87.3600006, -0.0899999961, -124.049995)
+
+Part14.Color = Color3.new(0.121569, 0.501961, 0.113725)
+
+Part14.Transparency = 1
+
+Part14.Size = Vector3.new(0.100000001, 0.100000001, 0.100000001)
+
+Part14.BottomSurface = Enum.SurfaceType.Smooth
+
+Part14.BrickColor = BrickColor.new("Forest green")
+
+Part14.CanCollide = false
+
+Part14.TopSurface = Enum.SurfaceType.Smooth
+
+Part14.brickColor = BrickColor.new("Forest green")
+
+ParticleEmitter15.Name = "AuraParticles"
+
+ParticleEmitter15.Parent = Part14
+
+ParticleEmitter15.Speed = NumberRange.new(0.5, 0.5)
+
+ParticleEmitter15.Color = ColorSequence.new(Color3.new(0.333333, 1, 0.498039),Color3.new(0.333333, 1, 0.498039))
+
+ParticleEmitter15.LightEmission = 0.25
+
+ParticleEmitter15.Texture = "rbxassetid://499537059"
+
+ParticleEmitter15.Transparency = NumberSequence.new(1,0.875,1)
+
+ParticleEmitter15.Size = NumberSequence.new(0.75,1.5)
+
+ParticleEmitter15.Lifetime = NumberRange.new(1, 1)
+
+ParticleEmitter15.LockedToPart = true
+
+ParticleEmitter15.Rate = 12.5
+
+ParticleEmitter15.SpreadAngle = Vector2.new(180, 180)
+
+ParticleEmitter15.VelocitySpread = 180
+
+ParticleEmitter16.Name = "PlusParticles"
+
+ParticleEmitter16.Parent = Part14
+
+ParticleEmitter16.Speed = NumberRange.new(1.25, 1.25)
+
+ParticleEmitter16.Color = ColorSequence.new(Color3.new(0.333333, 1, 0.498039),Color3.new(0.333333, 1, 0.498039))
+
+ParticleEmitter16.LightEmission = 0.25
+
+ParticleEmitter16.Texture = "rbxassetid://499536783"
+
+ParticleEmitter16.Transparency = NumberSequence.new(1,0,0,1)
+
+ParticleEmitter16.Size = NumberSequence.new(0.10000000149012,0.20000000298023)
+
+ParticleEmitter16.Acceleration = Vector3.new(0, 2.5, 0)
+
+ParticleEmitter16.Lifetime = NumberRange.new(0.80000001192093, 0.80000001192093)
+
+ParticleEmitter16.Rate = 5
+
+ParticleEmitter16.SpreadAngle = Vector2.new(135, 135)
+
+ParticleEmitter16.VelocityInheritance = 0.375
+
+ParticleEmitter16.VelocitySpread = 135
+
+Weld17.Parent = Part14
+
+Weld17.C0 = CFrame.new(1.02733374, 0.116137981, -0.029712081, 0.0415749066, -0.996606469, 0.071044296, 0.0274401847, -0.0699400306, -0.997173786, 0.998758495, 0.0434068739, 0.02443932)
+
+Weld17.Part0 = Part14
+
+Weld17.Part1 = Part13
+
+Weld17.part1 = Part13
+
+SpecialMesh18.Parent = Part13
+
+SpecialMesh18.MeshId = "http://www.roblox.com/asset/?id=276091747"
+
+SpecialMesh18.Scale = Vector3.new(0.5, 0.5, 0.5)
+
+SpecialMesh18.TextureId = "http://www.roblox.com/asset/?id=276091966"
+
+SpecialMesh18.MeshType = Enum.MeshType.FileMesh
+
+Weld19.Parent = Part13
+
+Weld19.C0 = CFrame.new(-0.527037024, -0.755094051, 0.0635738373, 9.02590109e-05, -0.999990404, 0.00429567927, -0.0225126445, -0.00429662131, -0.999737322, 0.99974668, -6.47204661e-06, -0.0225128829)
+
+Weld19.Part0 = Part13
+
+Weld19.Part1 = Part12
+
+Weld19.part1 = Part12
+
+Part20.Name = "Head"
+
+Part20.Parent = Model0
+
+Part20.CFrame = CFrame.new(5.08349752, 2.3718524, -3.80661654, -0.877025843, 1.00771569e-08, -0.480443209, 3.69235806e-08, 0.999999762, -4.64274947e-08, 0.480443209, -5.84577791e-08, -0.877025843)
+
+Part20.Orientation = Vector3.new(0, -151.289993, 0)
+
+Part20.Position = Vector3.new(5.08349752, 2.3718524, -3.80661654)
+
+Part20.Rotation = Vector3.new(180, -28.7099991, -180)
+
+Part20.Color = Color3.new(0.960784, 0.803922, 0.188235)
+
+Part20.Size = Vector3.new(sizeFactor*2, sizeFactor, sizeFactor)
+
+Part20.BottomSurface = Enum.SurfaceType.Smooth
+
+Part20.BrickColor = BrickColor.new("Bright yellow")
+
+Part20.Material = Enum.Material.SmoothPlastic
+
+Part20.TopSurface = Enum.SurfaceType.Smooth
+
+Part20.brickColor = BrickColor.new("Bright yellow")
+
+Decal21.Name = "Face"
+
+Decal21.Parent = Part20
+
+Decal21.Texture = "rbxasset://textures/face.png"
+
+SpecialMesh22.Parent = Part20
+
+SpecialMesh22.Scale = Vector3.new(1.25, 1.25, 1.25)
+
+BillboardGui23.Name = "Gui"
+
+BillboardGui23.Parent = Part20
+
+BillboardGui23.Size = UDim2.new(1.5, 0, 0.300000012, 0)
+
+BillboardGui23.ClipsDescendants = true
+
+BillboardGui23.MaxDistance = 999999
+
+BillboardGui23.StudsOffset = Vector3.new(0, 1, 0)
+
+TextLabel24.Name = "hp"
+
+TextLabel24.Parent = BillboardGui23
+
+TextLabel24.Size = UDim2.new(1, 0, 1, 0)
+
+TextLabel24.BackgroundColor = BrickColor.new("Institutional white")
+
+TextLabel24.BackgroundColor3 = Color3.new(1, 1, 1)
+
+TextLabel24.BorderSizePixel = 0
+
+TextLabel24.Font = Enum.Font.SourceSans
+
+TextLabel24.FontSize = Enum.FontSize.Size14
+
+TextLabel24.Text = "100"
+
+TextLabel24.TextColor = BrickColor.new("Really black")
+
+TextLabel24.TextColor3 = Color3.new(0, 0, 0)
+
+TextLabel24.TextSize = 14
+
+TextLabel24.TextTransparency = 1
+
+TextLabel25.Name = "hplabel"
+
+TextLabel25.Parent = TextLabel24
+
+TextLabel25.Position = UDim2.new(0.125, 0, 0.100000001, 0)
+
+TextLabel25.Size = UDim2.new(0.75, 0, 0.75, 0)
+
+TextLabel25.BackgroundColor = BrickColor.new("Institutional white")
+
+TextLabel25.BackgroundColor3 = Color3.new(1, 1, 1)
+
+TextLabel25.BackgroundTransparency = 1
+
+TextLabel25.BorderSizePixel = 0
+
+TextLabel25.ZIndex = 3
+
+TextLabel25.Font = Enum.Font.SourceSans
+
+TextLabel25.FontSize = Enum.FontSize.Size14
+
+TextLabel25.Text = "25/25"
+
+TextLabel25.TextColor = BrickColor.new("Really black")
+
+TextLabel25.TextColor3 = Color3.new(0, 0, 0)
+
+TextLabel25.TextScaled = true
+
+TextLabel25.TextSize = 14
+
+TextLabel25.TextTransparency = 1
+
+TextLabel25.TextWrap = true
+
+TextLabel25.TextWrapped = true
+
+TextLabel26.Name = "health"
+
+TextLabel26.Parent = TextLabel24
+
+TextLabel26.Size = UDim2.new(1, 0, 1, 0)
+
+TextLabel26.BackgroundColor = BrickColor.new("Lime green")
+
+TextLabel26.BackgroundColor3 = Color3.new(0, 1, 0)
+
+TextLabel26.BorderSizePixel = 0
+
+TextLabel26.ZIndex = 2
+
+TextLabel26.Font = Enum.Font.SourceSans
+
+TextLabel26.FontSize = Enum.FontSize.Size14
+
+TextLabel26.Text = " "
+
+TextLabel26.TextColor = BrickColor.new("Really black")
+
+TextLabel26.TextColor3 = Color3.new(0, 0, 0)
+
+TextLabel26.TextSize = 14
+
+TextLabel26.TextTransparency = 1
+
+Part27.Name = "Hat"
+
+Part27.Parent = Part20
+
+Part27.CFrame = CFrame.new(5.07326508, 2.89960694, -3.84732342, -0.897064269, 0.0300476253, -0.440877378, 1.86517468e-14, 0.997685134, 0.0679963827, 0.441900134, 0.0609971583, -0.89498806)
+
+Part27.Orientation = Vector3.new(-3.89999986, -153.769989, 0)
+
+Part27.Position = Vector3.new(5.07326508, 2.89960694, -3.84732342)
+
+Part27.Rotation = Vector3.new(-175.660004, -26.1599998, -178.080002)
+
+Part27.Size = Vector3.new(1, 1, 1)
+
+Part27.BottomSurface = Enum.SurfaceType.Smooth
+
+Part27.CanCollide = false
+
+Part27.Locked = true
+
+Part27.TopSurface = Enum.SurfaceType.Smooth
+
+Part27.FormFactor = Enum.FormFactor.Symmetric
+
+Part27.formFactor = Enum.FormFactor.Symmetric
+
+SpecialMesh28.Parent = Part27
+
+SpecialMesh28.MeshId = "http://www.roblox.com/asset/?id=106712227    "
+
+SpecialMesh28.TextureId = "http://www.roblox.com/asset/?id=106711972   "
+
+SpecialMesh28.MeshType = Enum.MeshType.FileMesh
+
+Weld29.Parent = Part27
+
+Weld29.C0 = CFrame.new(0.00880908966, -0.523742914, -0.0768289566, 0.999056458, -3.48723574e-08, 0.0434305966, 0.00295316242, 0.997685373, -0.0679323077, -0.0433301032, 0.0679964423, 0.996744215)
+
+Weld29.Part0 = Part27
+
+Weld29.Part1 = Part20
+
+Weld29.part1 = Part20
+
+Humanoid20.Parent = Model0
+
+Humanoid20.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+
+Humanoid20.Health = 30
+
+Humanoid20.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+
+Humanoid20.LeftLeg = Part9
+
+Humanoid20.MaxHealth = 30
+
+Humanoid20.RightLeg = Part10
+
+Humanoid20.Torso = Part1
+
+Humanoid20.WalkSpeed = 0
+
+Humanoid20.maxHealth = 30
+
+Folder31.Name = "Animations"
+
+Folder31.Parent = Model0
+
+Animation32.Name = "Walk"
+
+Animation32.Parent = Folder31
+
+Animation32.AnimationId = "rbxassetid://27759788"
+
+Animation33.Name = "Hit"
+
+Animation33.Parent = Folder31
+
+Animation33.AnimationId = "rbxassetid://168801331"
+
+Animation34.Name = "Idle"
+
+Animation34.Parent = Folder31
+
+Animation34.AnimationId = "rbxassetid://27758613"
+
+for i,v in pairs(mas:GetChildren()) do
+
+	v.Parent = Root
+
+	pcall(function() v:MakeJoints() end)
+
+end
+
+mas:Destroy()	
+
+setCollisionGroupRecursive(Model0)
+
+local moving = false
+
+local walk = Humanoid20:LoadAnimation(Animation32)
+
+local idle = Humanoid20:LoadAnimation(Animation34)
+
+local attack = Humanoid20:LoadAnimation(Animation33)
+
+Humanoid20.WalkSpeed = 20
+
+local randomdist = 2 + math.random()*5
+
+local targeting = false
+
+local cooldown = false
+
+local stoptarget = false
+
+Model0.Name = clonename
+
+local function cool(seconds)
+
+	cooldown = true
+
+	spawn(function()
+
+		wait(seconds)
+
+		cooldown = false
+
+	end)
+
+end
+
+local function secondcool(seconds)
+
+	stoptarget = true
+
+	spawn(function()
+
+		wait(seconds)
+
+		stoptarget = false
+
+	end)
+
+end
+
+Humanoid20.HealthChanged:Connect(function()
+
+	TextLabel26.Size = UDim2.new(Humanoid20.Health/Humanoid20.MaxHealth, 0, 1, 0)
+
+	if Humanoid20.Health == 0 then
+
+	   wait(3)
+
+	   Model0:Destroy()
+
+	end
+
+end)
+
+local nx, nz = Triformation()
+
+spawn(function()
+
+	while wait() do
+
+		local velocity = (Part1.Velocity * Vector3.new(1, 0, 1)).magnitude
+
+		if velocity > 1 then
+
+			moving = true
+
+			formated = false
+
+			if walk.IsPlaying == false then
+
+				walk:Play()
+
+			end
+
+		elseif velocity < 1 then
+
+			walk:Stop()
+
+			moving = false
+
+			if s > 1 and formated == false then
+
+			   formated = true 
+
+			   Humanoid20:MoveTo(Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+			end
+
+			if idle.IsPlaying == false then
+
+				idle:Play()
+
+			end
+
+		end
+
+	end
+
+end)
+
+local canformate = false
+
+local function waitforfomation(s)
+
+	canformate = false
+
+	   wait(s or 2)
+
+	canformate = true
+
+end
+
+Humanoid20:MoveTo(Root.Position +(-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+repeat swait() until ticker == true
+
+Part1.CFrame = pos or (Root.CFrame * CFrame.new(0,0,-3))
+
+spawn(function()
+
+	wait(1)
+
+	repeat wait(0.2)
+
+		--if triform == true then
+
+		--	nx, nz = Triformation()
+
+		--	spawn(function()waitforfomation()end)
+
+		--end
+
+		local norm = Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4)
+
+		walk:AdjustSpeed(Humanoid20.WalkSpeed / 8)
+
+		if speed > 1 then
+
+		  if targeting == false then
+
+		    Humanoid20:MoveTo(Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+		  end
+
+		end
+
+		  local x = GetNearbyTorsos(Part3,20,C,C,Root)
+
+		  local z = nil
+
+		  for i,v in pairs(x) do
+
+		     if v and v.Parent and v.Parent:FindFirstChild('Humanoid') and v.Parent:FindFirstChild('Humanoid').Health ~= 0 and 
+
+		          v.Parent:FindFirstChild('Humanoid').Health ~= v.Parent:FindFirstChild('Humanoid').MaxHealth and stoptarget == false then
+
+				 z = v
+
+	         end
+
+          end
+
+          if z and z ~= nil then
+
+             if cooldown == false then
+
+			    targeting = false
+
+             end
+
+             Humanoid20:MoveTo(Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+			 if (z.Position - Part3.Position).magnitude < 14 and cooldown == false then
+
+				--Humanoid20:MoveTo(z.Position + (z.CFrame.lookVector * 5))
+
+				if Part1.Position ~= z.Position then
+
+					Part1.CFrame = CFrame.new(Part1.Position, z.Position*Vector3.new(1,0,1) + Part1.Position*Vector3.new(0, 1, 0))
+
+				end
+
+				Humanoid20:MoveTo(Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+			    targeting = true
+
+				attack:Play(0.3)
+
+				cool(1.5)
+
+				spawn(function()
+
+					for i=1,50 do swait()
+
+			            z.Parent:FindFirstChild('Humanoid').Health = z.Parent:FindFirstChild('Humanoid').Health + 0.2
+
+					end
+
+					if z.Parent.Humanoid.Health == z.Parent.Humanoid.MaxHealth then
+
+						--Part1.CFrame = CFrame.new(Part1.Position, Root.Position*Vector3.new(1,0,1) + Part1.Position*Vector3.new(0, 1, 0))
+
+						targeting = false
+
+						Humanoid20:MoveTo(Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+					end
+
+					wait(0.25)
+
+					attack:Stop(0.3)
+
+				end)
+
+				chatFunc('20+', 100, BrickColor.new('Bright green'), 20, z.Parent.Head)
+
+		     end
+
+		  end
+
+	 		 if (Part3.Position - norm).magnitude > 15 then
+
+			    stoptarget = true
+
+			    targeting = false
+
+			    secondcool(2)
+
+			    --cool(1)
+
+			    Humanoid20:MoveTo(Root.Position + (-Root.CFrame.lookVector * (nz * 4) + Root.CFrame.rightVector * nx*4))
+
+			 end
+
+	until Humanoid20.Health == 0 or Model0 == nil
+
+	RemoveFormate(nx..'/'..nz)
+
+end)
+
+end
+
+end
+
+spawn(function()
+
+   while true do
+
+       wait()
+
+       ticker = false
+
+       wait(0.125)
+
+       ticker = true
+
+   end
+
+end)
+
+function GetNearbyTorsos(FromPart,range,ignore,mainignore,par) -- Detects both r15 and r6
+
+local Torsos = {}
+
+   local xj = workspace:GetChildren()
+
+   if par ~= nil or par == false then
+
+	 xj = par:GetChildren()
+
+   end
+
+   for x=1,#xj do
+
+	   local cc = range
+
+	   local fromPoint = FromPart
+
+	   if xj[x]:IsA('Model') and (xj[x].Name ~= (ignore.Name)) and (xj[x].Name ~= (mainignore.Name)) then
+
+	       if xj[x]:FindFirstChild('Torso') then
+
+		       local perfectTorso = nil
+
+		       if (fromPoint.Position - xj[x]:FindFirstChild('Torso').Position).magnitude < cc then
+
+			       local perfectTorso =  xj[x]:FindFirstChild('Torso')
+
+			       table.insert(Torsos, perfectTorso)
+
+			   end
+
+	   elseif xj[x]:FindFirstChild('UpperTorso') then
+
+		       local perfectTorso = nil
+
+		       if (fromPoint.Position - xj[x]:FindFirstChild('UpperTorso').Position).magnitude < cc then
+
+			       local perfectTorso =  xj[x]:FindFirstChild('UpperTorso')
+
+			       table.insert(Torsos, perfectTorso)
+
+			   end
+
+	       end
+
+	   end
+
+   end
+
+return Torsos
+
+end
+
+local function DamageFromList(list,takedamage)
+
+  local EgibleParts = list
+
+  if EgibleParts[1] ~= nil then
+
+    for i=1,#EgibleParts do
+
+      if EgibleParts[i] and EgibleParts[i].Parent and EgibleParts[i].Parent:FindFirstChildOfClass('Humanoid') then
+
+        EgibleParts[i].Parent:FindFirstChildOfClass('Humanoid'):TakeDamage(takedamage)
+
+      end
+
+    end
+
+  end
+
+end
+
+local function HealFromList(list,heal)
+
+  local EgibleParts = list
+
+  if EgibleParts[1] ~= nil then
+
+    for i=1,#EgibleParts do
+
+      if EgibleParts[i] and EgibleParts[i].Parent and EgibleParts[i].Parent:FindFirstChildOfClass('Humanoid') then
+
+          local hum = EgibleParts[i].Parent:FindFirstChildOfClass('Humanoid')
+
+          hum.Health = hum.Health + heal
+
+      end
+
+    end
+
+  end
+
+end
+
+--for i=1,1 do newClone('Wizard') end
+
+warn('--// Made by SlayKillerX66 \\--')
+
+warn('--//    Clone master 1.1   \\--')
+
+warn('--//    convert by team secret   \\--')
+
+CI = {
+
+	Sound = {
+
+	 Create = function(id, parent, volume, pitch, play, name, loop, debre, time, position)
+
+	 spawn(function()
+
+       local sound = Instance.new("Sound", parent or workspace)
+
+       sound.Volume = volume or 0.5
+
+       sound.Pitch = pitch or 1
+
+       sound.SoundId = id or 0
+
+       sound.TimePosition = position or 0
+
+	   sound.Looped = loop or false
+
+	   sound.Name = name or "Sound"
+
+        if play == true then sound:play()end
+
+	    if debre == true then 
+
+		g:GetService("Debris"):AddItem(sound,time or 5)end
+
+	   return sound
+
+	 end)
+
+end}}
+
+function CreateShake(RepeatedFor,OffsetDebounce)
+
+    spawn(function()
+
+        local Camera = HUB_CAMERA
+
+        for i=1,RepeatedFor do swait()
+
+            Camera.CFrame = Camera.CFrame * CFrame.new(math.random()*OffsetDebounce,
+
+             math.random()*OffsetDebounce,
+
+             math.random()*OffsetDebounce)
+
+        end
+
+    end)
+
+end
+
+function RayCast(Position, Direction, Range, Ignore)
+
+	local ht = g:service("Workspace"):FindPartOnRay(Ray.new(Position, Direction.unit * Range), Ignore)
+
+	return ht or nil
+
+end
+
+function sphere1(par,anch,name,mat,si,cf,tr,ccol,bcol)
+
+local v3 = Vector3.new
+
+local ins = Instance.new
+
+local sp = ins('Part')
+
+   sp.Size = si
+
+   sp.Transparency = tr
+
+   sp.Anchored = anch
+
+   sp.CanCollide = ccol
+
+   sp.Name = name
+
+   sp.Material = mat
+
+   sp.BrickColor = bcol
+
+   sp.CFrame = cf
+
+   local mesls = ins("SpecialMesh",sp)
+
+   mesls.Scale = v3(0.8, 0.8, 0.8)
+
+   mesls.MeshType = Enum.MeshType.Sphere
+
+   sp.Parent = par
+
+return sp
+
+end
+
+function fixedPoint(t,p,d) -- Requires object to have equal dimensions
+
+    local ranbo1 = math.random(-2,2)
+
+	local ranbo2 = math.random(0,2)
+
+	local ranbo3 = math.random(-2,2)
+
+	t.CFrame = p.Hit * CFrame.new(ranbo1,ranbo2,ranbo3)
+
+	t.CFrame = CFrame.new(t.Position, p.Hit.Position)
+
+end
+
+function fixedPoint1(t,p,d,range)
+
+	local ranbo1
+
+	local ranbo2
+
+	local ranbo3
+
+	if range then
+
+    ranbo1 = math.random(-range,range)
+
+	ranbo2 = math.random(-range,range)
+
+	ranbo3 = math.random(-range,range)
+
+	else
+
+    ranbo1 = math.random(-5,5)/5
+
+	ranbo2 = math.random()*0.5
+
+	ranbo3 = math.random(-5,5)/5
+
+	end
+
+	t.CFrame = p.CFrame * CFrame.new(ranbo1,ranbo2,ranbo3)
+
+	t.CFrame = CFrame.new(t.Position, p.Position)
+
+end
+
+function chatFunc(msg, timr, col, size, par)
+
+spawn(function()
+
+local namebillboard = Instance.new("BillboardGui")
+
+local textt = Instance.new("TextLabel")
+
+namebillboard.Size = UDim2.new(6, 0, 1, 0)
+
+namebillboard.Name = "NameBillboard"
+
+namebillboard.StudsOffset = Vector3.new(0, 0.75, 2)
+
+namebillboard.Parent = par or C.Head
+
+textt.TextWrapped = true
+
+textt.BackgroundTransparency = 1
+
+textt.BackgroundColor3 = Color3.new(1, 1, 1)
+
+textt.TextSize = size or 14
+
+textt.TextScaled = true
+
+textt.Font = Enum.Font.SciFi
+
+textt.Text = msg or ''
+
+textt.TextStrokeTransparency = 0
+
+textt.TextStrokeColor3 = Color3.new(1,1,1)
+
+textt.TextColor = col
+
+textt.Size = UDim2.new(1, 0, 1, 0)
+
+textt.Parent = namebillboard
+
+local RM = math.random(1,2)
+
+local DR = 0
+
+   for i=1,timr do swait()
+
+	  if RM == 1 then
+
+	     DR = DR + 1
+
+	     namebillboard.StudsOffset = Vector3.new(0, 0.75+2.5*math.sin(DR/(timr/2.5)), 2)
+
+	     textt.TextStrokeTransparency = i/timr
+
+	     textt.TextTransparency = i/timr
+
+	     textt.Rotation = 7.5*math.cos(DR/(timr/2))
+
+	   elseif RM == 2 then
+
+	     DR = DR + 1
+
+	     namebillboard.StudsOffset = Vector3.new(0, 0.75+2.5*math.sin(DR/(timr/2.5)), 2)
+
+	     textt.TextStrokeTransparency = i/timr
+
+	     textt.TextTransparency = i/timr
+
+	     textt.Rotation = 7.5*-math.cos(DR/(timr/2))
+
+	   end
+
+   end
+
+   namebillboard:Destroy()
+
+end)
+
+end
+
+function newSpellEff(pos)
+
+   local effect = Instance.new("Part")
+
+   local decal = Instance.new("Decal")
+
+   effect.Size = Vector3.new(5, 0.05, 5)
+
+   effect.Name = "Effect"
+
+   effect.Transparency = 1
+
+   effect.TopSurface = Enum.SurfaceType.Smooth
+
+   effect.BottomSurface = Enum.SurfaceType.Smooth
+
+   effect.Parent = C
+
+   effect.CFrame = pos
+
+   effect.CanCollide = false
+
+   effect.Anchored = true
+
+   decal.Texture = "rbxassetid://884834173"
+
+   decal.Face = Enum.NormalId.Top
+
+   decal.Parent = effect
+
+   return effect
+
+end
+
+local charge = true
+
+function cooldown(time)
+
+	charge = false
+
+	spawn(function()
+
+		wait(time)
+
+		charge = true
+
+	end)
+
+end
+
+plr.Chatted:Connect(function(msg)
+
+   if string.sub((msg),1,6) == 'spawn/' then
+
+       local pos = string.find((msg),'/',7)
+
+       if pos then
+
+          for i=1,tonumber(string.sub((msg),pos+1)) do
+
+              newClone(string.sub((msg),7,pos - 1))
+
+          end
+
+       end
+
+   end
+
+end)
+
+-------------------------------------------------] Joints
+
+-- no anim :)
+
+spawn(function()
+
+	while true do 
+
+	    swait()
+
+		speed = (Root.Velocity * Vector3.new(1, 0, 1)).magnitude
+
+		if speed > 1 then
+
+			s=0
+
+		elseif speed < 1 then
+
+			s=s+0.015
+
+		end
+
+	end
+
+end)
+
+--------- Misc ---------
+
+turn = false
+
+spawn(function()
+
+	local sound = Instance.new('Sound')
+
+	sound.Parent = Torso
+
+	sound.Looped = false
+
+	sound.Volume = 5
+
+	sound.Name = 'Footstep'
+
+	sound.SoundId = 'rbxassetid://379483672' -- 833564121
+
+	local kio = 0.11
+
+	local tt = 0.1
+
+    local ray = Ray.new(
+
+     Torso.Position,
+
+     Vector3.new(0, -4.5, 0))
+
+    local part, endPoint = workspace:FindPartOnRay(ray, C)
+
+	while wait() do
+
+		if speed > 0.5 and Animation == 'Walk' and touch ~= nil then
+
+			if kio <= 0.01 then
+
+				if part and part.Material == Enum.Material.Grass then
+
+				  sound.SoundId = 'rbxassetid://152920365'
+
+			      sound:Play()
+
+				    else
+
+				  sound.SoundId = 'rbxassetid://379483672'
+
+				  sound:Play()
+
+			    end
+
+			    kio = tt
+
+			end
+
+			kio = kio - 0.01
+
+		else
+
+			if kio <= 0.01 then
+
+				kio = tt
+
+			end
+
+			kio = kio - 0.01
+
+			sound:Stop()
+
+		end
+
+	end
+
+end)
+
+--------- Key --------
+
+local walke = false
+
+Mouse.Button1Down:Connect(function()
+
+	if attack == false then
+
+		if Mouse.Target ~= nil and Mouse.Target.Parent and Mouse.Target.Parent:FindFirstChild('Torso') then
+
+		  forcetarget = Mouse.Target.Parent.Torso
+
+		elseif Mouse.Target ~= nil then
+
+		  forcetarget = Mouse.Target
+
+		else
+
+		  forcetarget = nil
+
+		end
+
+    end
+
+end)
+
+Mouse.KeyDown:Connect(function(key)
+
+	if key == 'e' and walke == false and attack == false and charge == true then
+
+		   attack = true
+
+		   cooldown(2)
+
+		   chatFunc('New Sword Welder!', 50, BrickColor.new('White'), 20)
+
+		   local TA = Root.CFrame * CFrame.new(0,-hh,-7.5)
+
+		   local ef = newSpellEff(TA)
+
+		   ef.Decal.Transparency = 0
+
+		   ef.Decal.Color3 = Color3.new(1,1,1)
+
+		   spawn(function()
+
+			  for i=0,1,0.025 do swait()
+
+               ef.Size = ef.Size:lerp(Vector3.new(10,0.05,10),.1)
+
+			  end
+
+			  for i=0,1,0.05 do swait()
+
+			   ef.Decal.Transparency = i
+
+			  end
+
+              ef:Destroy()
+
+		   end)
+
+            local s = sphere1(workspace,true,'Effect',Enum.Material.Neon,Vector3.new(15,15,1),
+
+	            ef.CFrame,0,false,BrickColor.new('White'))
+
+	        s.CFrame = s.CFrame * CFrame.Angles(math.rad(90),0,0) * CFrame.new(0,0,-1) 
+
+	        spawn(function()
+
+	            s.Transparency = 0
+
+	        	spawn(function() 
+
+	               for i=1,150 do game:GetService('RunService').Stepped:Wait(0)
+
+	        		  s.CFrame = s.CFrame * CFrame.new(0,0,i/300)
+
+	        	      s.Transparency = i/75
+
+	        	      s.Size = s.Size:lerp(Vector3.new(8,8,60),.1)
+
+	        	   end
+
+	          	   s:Destroy()
+
+	        	end)
+
+	           wait(0.1)
+
+	         end)
+
+	         newClone('SwordMan',Root.CFrame * CFrame.new(0,0,-7))
+
+	         attack = false
+
+	elseif key == 'z' and walke == false and attack == false then
+
+	    Triformation(true)
+
+	    for i,v in pairs(Root:GetChildren()) do
+
+	       if v:IsA('Model') then
+
+	          v:Destroy() 
+
+	       end
+
+	    end
+
+	elseif key == 'g' and walke == false and attack == false then
+
+		Triformation(true) triform = true wait(1) triform = false
+
+	elseif key == 'r' and walke == false and attack == false and charge == true then
+
+		   attack = true
+
+		   cooldown(2)
+
+		   chatFunc('New Archer!', 50, BrickColor.new('Bright yellow'), 20)
+
+		   local TA = Root.CFrame * CFrame.new(0,-hh,-7.5)
+
+		   local ef = newSpellEff(TA)
+
+		   ef.Decal.Transparency = 0
+
+		   ef.Decal.Color3 = Color3.new(1,1,0)
+
+		   spawn(function()
+
+			  for i=0,1,0.025 do swait()
+
+               ef.Size = ef.Size:lerp(Vector3.new(10,0.05,10),.1)
+
+			  end
+
+			  for i=0,1,0.05 do swait()
+
+			   ef.Decal.Transparency = i
+
+			  end
+
+              ef:Destroy()
+
+		   end)
+
+            local s = sphere1(workspace,true,'Effect',Enum.Material.Neon,Vector3.new(15,15,1),
+
+	            ef.CFrame,0,false,BrickColor.new('Bright yellow'))
+
+	        s.CFrame = s.CFrame * CFrame.Angles(math.rad(90),0,0) * CFrame.new(0,0,-1) 
+
+	        spawn(function()
+
+	            s.Transparency = 0
+
+	        	spawn(function() 
+
+	               for i=1,150 do game:GetService('RunService').Stepped:Wait(0)
+
+	        		  s.CFrame = s.CFrame * CFrame.new(0,0,i/300)
+
+	        	      s.Transparency = i/75
+
+	        	      s.Size = s.Size:lerp(Vector3.new(8,8,60),.1)
+
+	        	   end
+
+	          	   s:Destroy()
+
+	        	end)
+
+	           wait(0.1)
+
+	         end)
+
+	         newClone('Archer',Root.CFrame * CFrame.new(0,0,-7))
+
+	         attack = false
+
+	elseif key == 'f' and walke == false and attack == false and charge == true then
+
+		   attack = true
+
+		   cooldown(2)
+
+		   chatFunc('New Wizard!', 50, BrickColor.new('Electric blue'), 20)
+
+		   local TA = Root.CFrame * CFrame.new(0,-hh,-7.5)
+
+		   local ef = newSpellEff(TA)
+
+		   ef.Decal.Transparency = 0
+
+		   ef.Decal.Color3 = Color3.new(0,1,1)
+
+		   spawn(function()
+
+			  for i=0,1,0.025 do swait()
+
+               ef.Size = ef.Size:lerp(Vector3.new(10,0.05,10),.1)
+
+			  end
+
+			  for i=0,1,0.05 do swait()
+
+			   ef.Decal.Transparency = i
+
+			  end
+
+              ef:Destroy()
+
+		   end)
+
+            local s = sphere1(workspace,true,'Effect',Enum.Material.Neon,Vector3.new(15,15,1),
+
+	            ef.CFrame,0,false,BrickColor.new('Electric blue'))
+
+	        s.CFrame = s.CFrame * CFrame.Angles(math.rad(90),0,0) * CFrame.new(0,0,-1) 
+
+	        spawn(function()
+
+	            s.Transparency = 0
+
+	        	spawn(function() 
+
+	               for i=1,150 do game:GetService('RunService').Stepped:Wait(0)
+
+	        		  s.CFrame = s.CFrame * CFrame.new(0,0,i/300)
+
+	        	      s.Transparency = i/75
+
+	        	      s.Size = s.Size:lerp(Vector3.new(8,8,60),.1)
+
+	        	   end
+
+	          	   s:Destroy()
+
+	        	end)
+
+	           wait(0.1)
+
+	         end)
+
+	         newClone('Wizard',Root.CFrame * CFrame.new(0,0,-7))
+
+	         attack = false
+
+	end
+
+end)
+
+----------------------
+
+----------------------
+
+------ANIMATIONS------
+
+----------------------
+
+-- No animation script boi
+
+-- this version no anim
+
+-------- BIG MISC ----------------
+
+ScreenGui0 = Instance.new("ScreenGui")
+
+TextLabel1 = Instance.new("TextLabel")
+
+TextLabel2 = Instance.new("TextLabel")
+
+TextLabel3 = Instance.new("TextLabel")
+
+ScreenGui0.Name = "AttackGyu"
+
+ScreenGui0.Parent = plr:WaitForChild('PlayerGui')
+
+TextLabel1.Name = "E"
+
+TextLabel1.Parent = ScreenGui0
+
+TextLabel1.Position = UDim2.new(0.32504922615, 0, 1.1, 0)
+
+TextLabel1.Size = UDim2.new(0.150000006, 0, 0.0599999987, 0)
+
+TextLabel1.BackgroundColor = BrickColor.new("Really black")
+
+TextLabel1.BackgroundColor3 = Color3.new(0, 0, 0)
+
+TextLabel1.BackgroundTransparency = 0.5
+
+TextLabel1.Font = Enum.Font.GothamBold
+
+TextLabel1.FontSize = Enum.FontSize.Size24
+
+TextLabel1.Text = "[E] Sword Welder"
+
+TextLabel1.TextColor = BrickColor.new("Institutional white")
+
+TextLabel1.TextColor3 = Color3.new(1, 1, 1)
+
+TextLabel1.TextSize = 20
+
+TextLabel1.TextWrap = true
+
+TextLabel1.TextWrapped = true
+
+TextLabel2.Name = "R"
+
+TextLabel2.Parent = ScreenGui0
+
+TextLabel2.Position = UDim2.new(0.52504922615, 0, 1.1, 0)
+
+TextLabel2.Size = UDim2.new(0.150000006, 0, 0.0599999987, 0)
+
+TextLabel2.BackgroundColor = BrickColor.new("Really black")
+
+TextLabel2.BackgroundColor3 = Color3.new(0, 0, 0)
+
+TextLabel2.BackgroundTransparency = 0.5
+
+TextLabel2.Font = Enum.Font.GothamBold
+
+TextLabel2.FontSize = Enum.FontSize.Size24
+
+TextLabel2.Text = "[R] Archer"
+
+TextLabel2.TextColor = BrickColor.new("Institutional white")
+
+TextLabel2.TextColor3 = Color3.new(1, 1, 1)
+
+TextLabel2.TextSize = 20
+
+TextLabel2.TextWrap = true
+
+TextLabel2.TextWrapped = true
+
+TextLabel3.Name = "F"
+
+TextLabel3.Parent = ScreenGui0
+
+TextLabel3.Position = UDim2.new(0.42504922615, 0, 1.1, 0)
+
+TextLabel3.Size = UDim2.new(0.150000006, 0, 0.0599999987, 0)
+
+TextLabel3.BackgroundColor = BrickColor.new("Really black")
+
+TextLabel3.BackgroundColor3 = Color3.new(0, 0, 0)
+
+TextLabel3.BackgroundTransparency = 0.5
+
+TextLabel3.Font = Enum.Font.GothamBold
+
+TextLabel3.FontSize = Enum.FontSize.Size24
+
+TextLabel3.Text = "[F] Wizard"
+
+TextLabel3.TextColor = BrickColor.new("Institutional white")
+
+TextLabel3.TextColor3 = Color3.new(1, 1, 1)
+
+TextLabel3.TextSize = 20
+
+TextLabel3.TextWrap = true
+
+TextLabel3.TextWrapped = true
+
+TextLabel1:TweenPosition(UDim2.new(0.32504922615,0,0.848894358,0), 'Out', 'Elastic')
+
+TextLabel2:TweenPosition(UDim2.new(0.52504922615,0,0.848894358,0), 'Out', 'Elastic')
+
+TextLabel3:TweenPosition(UDim2.new(0.42504922615,0,0.758894358,0), 'Out', 'Elastic')
+
+local music
+
+spawn(function()
+
+	while wait() do
+
+     if not Root:FindFirstChild('Music') then
+
+	    local sound = Instance.new("Sound", Root)
+
+        sound.Volume = 0
+
+        sound.Pitch = 1
+
+        sound.SoundId = 'rbxassetid://1064109642'
+
+        sound.TimePosition = 0
+
+	    sound.Looped = true
+
+	    sound.Name = "Music"
+
+	    sound:Play()
+
+	    music = sound
+
+    end
+
+    end
+
+end)
+
+ 
+
+-- Slay

@@ -1,0 +1,3858 @@
+27, 3.02827954, -14.1579723)
+Part337.Rotation = Vector3.new(88.909996, 0.289999992, -179.909988)
+Part337.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part337.Velocity = Vector3.new(9.21325807e-08, 0.00246654823, 1.2107206e-06)
+Part337.Size = Vector3.new(0.275000006, 0.207000002, 0.303375006)
+Part337.Anchored = true
+Part337.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part337.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part337.BrickColor = BrickColor.new("Really black")
+Part337.CanCollide = false
+Part337.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part337.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part337.Material = Enum.Material.Glass
+Part337.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part337.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part337.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part337.brickColor = BrickColor.new("Really black")
+SpecialMesh338.Parent = Part337
+SpecialMesh338.Scale = Vector3.new(0.524999976, 0.5, 0.5)
+SpecialMesh338.MeshType = Enum.MeshType.Wedge
+Part339.Parent = Model0
+Part339.CFrame = CFrame.new(-0.609729409, 3.2205193, -15.578517, 0.999985635, -0.00133592135, 0.00519115385, 0.00513700396, -0.0377659947, -0.999273479, 0.00153099932, 0.999285877, -0.0377585888)
+Part339.Orientation = Vector3.new(87.8199997, 172.169998, 172.25)
+Part339.Position = Vector3.new(-0.609729409, 3.2205193, -15.578517)
+Part339.Rotation = Vector3.new(92.159996, 0.299999982, 0.0799999982)
+Part339.Color = Color3.new(0.0509804, 0.411765, 0.67451)
+Part339.Velocity = Vector3.new(6.1649942e-08, 0.00246358826, 8.10146275e-07)
+Part339.Size = Vector3.new(0.275000006, 0.621124864, 0.214375019)
+Part339.Anchored = true
+Part339.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part339.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part339.BrickColor = BrickColor.new("Bright blue")
+Part339.CanCollide = false
+Part339.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part339.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part339.Material = Enum.Material.Neon
+Part339.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part339.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part339.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part339.brickColor = BrickColor.new("Bright blue")
+SpecialMesh340.Parent = Part339
+SpecialMesh340.Scale = Vector3.new(0.449999988, 1, 0.100000001)
+SpecialMesh340.MeshType = Enum.MeshType.Brick
+Part341.Parent = Model0
+Part341.CFrame = CFrame.new(-0.610086679, 3.15827918, -15.1365986, -0.999985635, 0.00409500999, -0.00345871458, -0.00513683027, -0.916451037, 0.400114089, -0.00153127091, 0.40012604, 0.916459024)
+Part341.Orientation = Vector3.new(-23.5900002, -0.219999999, -179.679993)
+Part341.Position = Vector3.new(-0.610086679, 3.15827918, -15.1365986)
+Part341.Rotation = Vector3.new(-23.5900002, -0.199999988, -179.769989)
+Part341.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part341.Velocity = Vector3.new(7.15190893e-08, 0.0024645091, 9.39837378e-07)
+Part341.Size = Vector3.new(0.275000006, 0.221124932, 0.655375004)
+Part341.Anchored = true
+Part341.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part341.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part341.BrickColor = BrickColor.new("Really black")
+Part341.CanCollide = false
+Part341.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part341.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part341.Material = Enum.Material.Metal
+Part341.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part341.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part341.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part341.brickColor = BrickColor.new("Really black")
+SpecialMesh342.Parent = Part341
+SpecialMesh342.Scale = Vector3.new(0.400000006, 1.04999995, 0.899999976)
+SpecialMesh342.MeshType = Enum.MeshType.Brick
+Part343.Parent = Model0
+Part343.CFrame = CFrame.new(-0.576193094, 2.37180829, -14.2261257, 0.00114334025, 0.999985635, -0.00523668947, -0.483495861, 0.00513671385, 0.8753317, 0.875346005, 0.00153111527, 0.483494759)
+Part343.Orientation = Vector3.new(-61.079998, -0.620000005, -89.3899994)
+Part343.Position = Vector3.new(-0.576193094, 2.37180829, -14.2261257)
+Part343.Rotation = Vector3.new(-61.0900002, -0.299999982, -89.9300003)
+Part343.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part343.Velocity = Vector3.new(1.96226381e-07, 0.00246641156, 2.57862462e-06)
+Part343.Size = Vector3.new(0.405000031, 0.200000003, 0.280375004)
+Part343.Anchored = true
+Part343.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part343.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part343.BrickColor = BrickColor.new("Royal purple")
+Part343.CanCollide = false
+Part343.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part343.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part343.Material = Enum.Material.Neon
+Part343.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part343.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part343.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part343.brickColor = BrickColor.new("Royal purple")
+SpecialMesh344.Parent = Part343
+SpecialMesh344.Scale = Vector3.new(1, 0.300000012, 0.5)
+SpecialMesh344.MeshType = Enum.MeshType.Wedge
+Part345.Parent = Model0
+Part345.CFrame = CFrame.new(-0.606692195, 3.59138489, -18.8080196, 0.999985635, 0.00250130473, 0.00474093435, 0.00513696205, -0.699832857, -0.714288294, 0.00153120875, 0.714302421, -0.699835718)
+Part345.Orientation = Vector3.new(45.579998, 179.610001, 179.580002)
+Part345.Position = Vector3.new(-0.606692195, 3.59138489, -18.8080196)
+Part345.Rotation = Vector3.new(134.410004, 0.269999981, -0.140000001)
+Part345.Color = Color3.new(0.0509804, 0.411765, 0.67451)
+Part345.Velocity = Vector3.new(2.843354e-09, 0.00245685945, 3.73652256e-08)
+Part345.Size = Vector3.new(0.275000006, 0.47012496, 0.214375019)
+Part345.Anchored = true
+Part345.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part345.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part345.BrickColor = BrickColor.new("Bright blue")
+Part345.CanCollide = false
+Part345.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part345.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part345.Material = Enum.Material.Neon
+Part345.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part345.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part345.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part345.brickColor = BrickColor.new("Bright blue")
+SpecialMesh346.Parent = Part345
+SpecialMesh346.Scale = Vector3.new(0.449999988, 0.699999988, 0.100000001)
+SpecialMesh346.MeshType = Enum.MeshType.Brick
+Part347.Parent = Model0
+Part347.CFrame = CFrame.new(-0.612170458, 3.17509294, -13.8325748, -0.999985635, 0.00162795268, 0.00510695158, -0.00513688475, -0.0189460143, -0.999807417, -0.00153088232, -0.999819279, 0.0189541057)
+Part347.Orientation = Vector3.new(88.8799973, 15.0799999, -164.830002)
+Part347.Position = Vector3.new(-0.612170458, 3.17509294, -13.8325748)
+Part347.Rotation = Vector3.new(88.909996, 0.289999992, -179.909988)
+Part347.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part347.Velocity = Vector3.new(6.88530264e-08, 0.002467226, 9.04802221e-07)
+Part347.Size = Vector3.new(0.275000006, 0.207000002, 0.303375006)
+Part347.Anchored = true
+Part347.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part347.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part347.BrickColor = BrickColor.new("Really black")
+Part347.CanCollide = false
+Part347.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part347.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part347.Material = Enum.Material.Metal
+Part347.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part347.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part347.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part347.brickColor = BrickColor.new("Really black")
+SpecialMesh348.Parent = Part347
+SpecialMesh348.Scale = Vector3.new(0.5, 0.5, 0.5)
+SpecialMesh348.MeshType = Enum.MeshType.Wedge
+Part349.Parent = Model0
+Part349.CFrame = CFrame.new(-0.608221889, 3.47114682, -17.4040871, 0.999985635, -0.00133592309, 0.00519115338, 0.00513700396, -0.037765637, -0.999273479, 0.00153099932, 0.999285877, -0.0377582312)
+Part349.Orientation = Vector3.new(87.8199997, 172.169998, 172.25)
+Part349.Position = Vector3.new(-0.608221889, 3.47114682, -17.4040871)
+Part349.Rotation = Vector3.new(92.159996, 0.299999982, 0.0799999982)
+Part349.Color = Color3.new(0.0509804, 0.411765, 0.67451)
+Part349.Velocity = Vector3.new(2.19089991e-08, 0.0024597845, 2.87908023e-07)
+Part349.Size = Vector3.new(0.275000006, 0.678124905, 0.214375019)
+Part349.Anchored = true
+Part349.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part349.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part349.BrickColor = BrickColor.new("Bright blue")
+Part349.CanCollide = false
+Part349.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part349.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part349.Material = Enum.Material.Neon
+Part349.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part349.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part349.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part349.brickColor = BrickColor.new("Bright blue")
+SpecialMesh350.Parent = Part349
+SpecialMesh350.Scale = Vector3.new(0.449999988, 0.800000012, 0.100000001)
+SpecialMesh350.MeshType = Enum.MeshType.Brick
+Part351.Parent = Model0
+Part351.CFrame = CFrame.new(-0.617746711, 3.42490911, -11.0273066, 0.999985635, -0.000716609415, 0.00531159993, 0.00513640279, -0.15495652, -0.987908006, 0.00153101061, 0.987921119, -0.154950604)
+Part351.Orientation = Vector3.new(81.0800018, 178.039993, 178.099991)
+Part351.Position = Vector3.new(-0.617746711, 3.42490911, -11.0273066)
+Part351.Rotation = Vector3.new(98.909996, 0.299999982, 0.0399999991)
+Part351.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part351.Velocity = Vector3.new(2.92407876e-08, 0.00247307052, 3.84254577e-07)
+Part351.Size = Vector3.new(0.275000006, 0.203125, 0.234375)
+Part351.Anchored = true
+Part351.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part351.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part351.BrickColor = BrickColor.new("Really black")
+Part351.CanCollide = false
+Part351.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part351.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part351.Material = Enum.Material.Metal
+Part351.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part351.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part351.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part351.brickColor = BrickColor.new("Really black")
+SpecialMesh352.Parent = Part351
+SpecialMesh352.Scale = Vector3.new(0.5, 0.502499998, 0.400000006)
+SpecialMesh352.MeshType = Enum.MeshType.Brick
+Part353.Parent = Model0
+Part353.CFrame = CFrame.new(-0.638692379, 2.37148738, -14.226222, -0.00114342954, -0.999985635, -0.00523668341, 0.483495861, -0.00513675157, 0.8753317, -0.875346065, -0.00153103401, 0.483494759)
+Part353.Orientation = Vector3.new(-61.079998, -0.620000005, 90.6100006)
+Part353.Position = Vector3.new(-0.638692379, 2.37148738, -14.226222)
+Part353.Rotation = Vector3.new(-61.0900002, -0.299999982, 90.0699997)
+Part353.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part353.Velocity = Vector3.new(1.9627727e-07, 0.00246640155, 2.57929332e-06)
+Part353.Size = Vector3.new(0.405000031, 0.200000003, 0.280375004)
+Part353.Anchored = true
+Part353.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part353.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part353.BrickColor = BrickColor.new("Royal purple")
+Part353.CanCollide = false
+Part353.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part353.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part353.Material = Enum.Material.Neon
+Part353.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part353.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part353.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part353.brickColor = BrickColor.new("Royal purple")
+SpecialMesh354.Parent = Part353
+SpecialMesh354.Scale = Vector3.new(1, 0.300000012, 0.5)
+SpecialMesh354.MeshType = Enum.MeshType.Wedge
+Part355.Parent = Model0
+Part355.CFrame = CFrame.new(-0.576556623, 2.33930445, -13.8796148, -0.00289415126, 0.999985635, -0.00451143365, 0.277069539, 0.00513670407, 0.960836232, 0.96084559, 0.00153082411, -0.277080417)
+Part355.Orientation = Vector3.new(-73.909996, -179.069992, 88.9399948)
+Part355.Position = Vector3.new(-0.576556623, 2.33930445, -13.8796148)
+Part355.Rotation = Vector3.new(-106.089996, -0.25999999, -90.1699982)
+Part355.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part355.Velocity = Vector3.new(2.01380388e-07, 0.00246713357, 2.64635355e-06)
+Part355.Size = Vector3.new(0.453000009, 0.200000003, 0.280375004)
+Part355.Anchored = true
+Part355.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part355.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part355.BrickColor = BrickColor.new("Royal purple")
+Part355.CanCollide = false
+Part355.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part355.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part355.Material = Enum.Material.Neon
+Part355.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part355.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part355.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part355.brickColor = BrickColor.new("Royal purple")
+SpecialMesh356.Parent = Part355
+SpecialMesh356.Scale = Vector3.new(1, 0.300000012, 0.5)
+SpecialMesh356.MeshType = Enum.MeshType.Wedge
+Part357.Parent = Model0
+Part357.CFrame = CFrame.new(-0.609105706, 2.8586967, -14.7735023, -0.999985635, -0.0039632949, -0.00360830128, -0.00513646565, 0.516311884, 0.856385469, -0.00153109885, 0.856391609, -0.516324818)
+Part357.Orientation = Vector3.new(-58.9099998, -179.599991, -0.569999993)
+Part357.Position = Vector3.new(-0.609105706, 2.8586967, -14.7735023)
+Part357.Rotation = Vector3.new(-121.089996, -0.209999993, 179.769989)
+Part357.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part357.Velocity = Vector3.new(1.19022602e-07, 0.0024652658, 1.56408419e-06)
+Part357.Size = Vector3.new(0.275000006, 0.277124912, 0.227375031)
+Part357.Anchored = true
+Part357.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part357.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part357.BrickColor = BrickColor.new("Really black")
+Part357.CanCollide = false
+Part357.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part357.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part357.Material = Enum.Material.Metal
+Part357.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part357.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part357.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part357.brickColor = BrickColor.new("Really black")
+SpecialMesh358.Parent = Part357
+SpecialMesh358.Scale = Vector3.new(0.349999994, 0.300000012, 1)
+SpecialMesh358.MeshType = Enum.MeshType.Brick
+Part359.Parent = Model0
+Part359.CFrame = CFrame.new(-0.614465594, 3.24354935, -12.5620441, -0.999985635, -0.00162807154, -0.00510656228, -0.00513649778, 0.0189459547, 0.999807417, -0.00153100886, 0.999819279, -0.0189540461)
+Part359.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part359.Position = Vector3.new(-0.614465594, 3.24354935, -12.5620441)
+Part359.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part359.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part359.Velocity = Vector3.new(5.79982e-08, 0.00246987306, 7.62158038e-07)
+Part359.Size = Vector3.new(0.275000006, 0.998124957, 0.280375004)
+Part359.Anchored = true
+Part359.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part359.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part359.BrickColor = BrickColor.new("Really black")
+Part359.CanCollide = false
+Part359.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part359.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part359.Material = Enum.Material.Metal
+Part359.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part359.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part359.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part359.brickColor = BrickColor.new("Really black")
+SpecialMesh360.Parent = Part359
+SpecialMesh360.Scale = Vector3.new(0.400000006, 1.04999995, 0.5)
+SpecialMesh360.MeshType = Enum.MeshType.Brick
+Part361.Parent = Model0
+Part361.CFrame = CFrame.new(-0.611248136, 3.25645614, -14.7074032, -0.999985635, 0.00245982548, -0.00476256292, -0.00513693923, -0.693573654, 0.720367551, -0.00153120921, 0.720381677, 0.693576276)
+Part361.Orientation = Vector3.new(-46.079998, -0.389999986, -179.580002)
+Part361.Position = Vector3.new(-0.611248136, 3.25645614, -14.7074032)
+Part361.Rotation = Vector3.new(-46.0900002, -0.269999981, -179.860001)
+Part361.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part361.Velocity = Vector3.new(5.59516025e-08, 0.00246540317, 7.35263882e-07)
+Part361.Size = Vector3.new(0.275000006, 0.221124932, 0.418375015)
+Part361.Anchored = true
+Part361.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part361.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part361.BrickColor = BrickColor.new("Really black")
+Part361.CanCollide = false
+Part361.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part361.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part361.Material = Enum.Material.Metal
+Part361.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part361.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part361.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part361.brickColor = BrickColor.new("Really black")
+SpecialMesh362.Parent = Part361
+SpecialMesh362.Scale = Vector3.new(0.550000012, 1.04999995, 0.899999976)
+SpecialMesh362.MeshType = Enum.MeshType.Brick
+Part363.Parent = Model0
+Part363.CFrame = CFrame.new(-0.611290276, 3.1978817, -14.4833202, 0.999985635, 0.00162786234, -0.00510698371, 0.00513691502, -0.0189458374, 0.999807417, 0.00153079221, -0.999819279, -0.0189539269)
+Part363.Orientation = Vector3.new(-88.8799973, -164.919998, 164.830002)
+Part363.Position = Vector3.new(-0.611290276, 3.1978817, -14.4833202)
+Part363.Rotation = Vector3.new(-91.0899963, -0.289999992, -0.0899999961)
+Part363.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part363.Velocity = Vector3.new(6.52394974e-08, 0.00246587023, 8.57316763e-07)
+Part363.Size = Vector3.new(0.275000006, 0.221124932, 0.448374987)
+Part363.Anchored = true
+Part363.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part363.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part363.BrickColor = BrickColor.new("Really black")
+Part363.CanCollide = false
+Part363.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part363.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part363.Material = Enum.Material.Metal
+Part363.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part363.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part363.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part363.brickColor = BrickColor.new("Really black")
+SpecialMesh364.Parent = Part363
+SpecialMesh364.Scale = Vector3.new(0.550000012, 1.04999995, 0.800000012)
+SpecialMesh364.MeshType = Enum.MeshType.Brick
+Part365.Parent = Model0
+Part365.CFrame = CFrame.new(-0.610800147, 2.91253304, -13.8467321, -0.999985635, -0.00162807154, -0.00510650687, -0.00513644237, 0.0189459547, 0.999807417, -0.00153100991, 0.999819279, -0.0189540461)
+Part365.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part365.Position = Vector3.new(-0.610800147, 2.91253304, -13.8467321)
+Part365.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part365.Color = Color3.new(0.0509804, 0.411765, 0.67451)
+Part365.Velocity = Vector3.new(1.10486013e-07, 0.00246719667, 1.45190415e-06)
+Part365.Size = Vector3.new(0.275000006, 0.200000003, 0.213375002)
+Part365.Anchored = true
+Part365.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part365.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part365.BrickColor = BrickColor.new("Bright blue")
+Part365.CanCollide = false
+Part365.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part365.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part365.Material = Enum.Material.Neon
+Part365.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part365.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part365.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part365.brickColor = BrickColor.new("Bright blue")
+SpecialMesh366.Parent = Part365
+SpecialMesh366.Scale = Vector3.new(0.550000012, 0.25, 0.5)
+SpecialMesh366.MeshType = Enum.MeshType.Wedge
+Part367.Parent = Model0
+Part367.CFrame = CFrame.new(-0.616349459, 3.1451273, -11.0012493, -0.999985635, -0.000250895391, -0.00535403285, -0.00513659744, -0.24046874, 0.970643461, -0.001531007, 0.970656931, 0.240463987)
+Part367.Orientation = Vector3.new(-76.0800018, -1.27999997, -178.779999)
+Part367.Position = Vector3.new(-0.616349459, 3.1451273, -11.0012493)
+Part367.Rotation = Vector3.new(-76.0899963, -0.310000002, 179.98999)
+Part367.Color = Color3.new(0.0509804, 0.411765, 0.67451)
+Part367.Velocity = Vector3.new(7.3604582e-08, 0.002473125, 9.67242272e-07)
+Part367.Size = Vector3.new(0.200000003, 0.449500024, 0.236624971)
+Part367.Anchored = true
+Part367.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part367.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part367.BrickColor = BrickColor.new("Bright blue")
+Part367.CanCollide = false
+Part367.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part367.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part367.Material = Enum.Material.Neon
+Part367.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part367.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part367.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part367.brickColor = BrickColor.new("Bright blue")
+SpecialMesh368.Parent = Part367
+SpecialMesh368.Scale = Vector3.new(0.5, 1, 0.25)
+SpecialMesh368.MeshType = Enum.MeshType.Brick
+Part369.Parent = Model0
+Part369.CFrame = CFrame.new(-0.612978816, 3.18449855, -13.3361721, 0.999985635, -0.00162807154, 0.00510664983, 0.00513658533, 0.0189459547, -0.999807417, 0.00153100723, 0.999819279, 0.0189540461)
+Part369.Orientation = Vector3.new(88.8799973, 15.0799999, 15.1700001)
+Part369.Position = Vector3.new(-0.612978816, 3.18449855, -13.3361721)
+Part369.Rotation = Vector3.new(88.909996, 0.289999992, 0.0899999961)
+Part369.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part369.Velocity = Vector3.new(6.73616256e-08, 0.00246826024, 8.85203519e-07)
+Part369.Size = Vector3.new(0.275000006, 0.200000003, 0.303375006)
+Part369.Anchored = true
+Part369.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part369.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part369.BrickColor = BrickColor.new("Really black")
+Part369.CanCollide = false
+Part369.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part369.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part369.Material = Enum.Material.Metal
+Part369.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part369.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part369.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part369.brickColor = BrickColor.new("Really black")
+SpecialMesh370.Parent = Part369
+SpecialMesh370.Scale = Vector3.new(0.5, 0.5, 0.5)
+SpecialMesh370.MeshType = Enum.MeshType.Wedge
+Part371.Parent = Model0
+Part371.CFrame = CFrame.new(-0.611412168, 3.19930172, -14.4084625, 0.999985635, 0.00162786234, -0.00510698371, 0.00513691502, -0.0189458374, 0.999807417, 0.00153079221, -0.999819279, -0.0189539269)
+Part371.Orientation = Vector3.new(-88.8799973, -164.919998, 164.830002)
+Part371.Position = Vector3.new(-0.611412168, 3.19930172, -14.4084625)
+Part371.Rotation = Vector3.new(-91.0899963, -0.289999992, -0.0899999961)
+Part371.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part371.Velocity = Vector3.new(6.50143335e-08, 0.00246602623, 8.54357836e-07)
+Part371.Size = Vector3.new(0.275000006, 0.204124942, 0.464375019)
+Part371.Anchored = true
+Part371.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part371.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part371.BrickColor = BrickColor.new("Royal purple")
+Part371.CanCollide = false
+Part371.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part371.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part371.Material = Enum.Material.Neon
+Part371.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part371.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part371.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part371.brickColor = BrickColor.new("Royal purple")
+SpecialMesh372.Parent = Part371
+SpecialMesh372.Scale = Vector3.new(0.524999976, 1.04999995, 0.800000012)
+SpecialMesh372.MeshType = Enum.MeshType.Brick
+Part373.Parent = Model0
+Part373.CFrame = CFrame.new(-0.607544899, 3.43064713, -17.7122707, 0.999985635, -0.004783432, 0.00241859211, 0.00513692852, 0.726393282, -0.68726027, 0.00153061328, 0.687262774, 0.726407468)
+Part373.Orientation = Vector3.new(43.4099998, 0.189999998, 0.409999996)
+Part373.Position = Vector3.new(-0.607544899, 3.43064713, -17.7122707)
+Part373.Rotation = Vector3.new(43.4099998, 0.140000001, 0.269999981)
+Part373.Color = Color3.new(0.0509804, 0.411765, 0.67451)
+Part373.Velocity = Vector3.new(2.83308559e-08, 0.00245914259, 3.72298132e-07)
+Part373.Size = Vector3.new(0.275000006, 0.24712491, 0.214375019)
+Part373.Anchored = true
+Part373.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part373.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part373.BrickColor = BrickColor.new("Bright blue")
+Part373.CanCollide = false
+Part373.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part373.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part373.Material = Enum.Material.Neon
+Part373.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part373.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part373.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part373.brickColor = BrickColor.new("Bright blue")
+SpecialMesh374.Parent = Part373
+SpecialMesh374.Scale = Vector3.new(0.449999988, 0.600000024, 0.100000001)
+SpecialMesh374.MeshType = Enum.MeshType.Brick
+Part375.Parent = Model0
+Part375.CFrame = CFrame.new(-0.613238811, 3.32843637, -13.6493177, -0.999985635, -0.00162807142, -0.00510653527, -0.00513647031, 0.0189459249, 0.999807417, -0.00153100933, 0.999819279, -0.0189540163)
+Part375.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part375.Position = Vector3.new(-0.613238811, 3.32843637, -13.6493177)
+Part375.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part375.Color = Color3.new(0.0509804, 0.411765, 0.67451)
+Part375.Velocity = Vector3.new(4.45380195e-08, 0.00246760761, 5.85277007e-07)
+Part375.Size = Vector3.new(0.275000006, 0.698124886, 0.534374952)
+Part375.Anchored = true
+Part375.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part375.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part375.BrickColor = BrickColor.new("Bright blue")
+Part375.CanCollide = false
+Part375.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part375.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part375.Material = Enum.Material.Glass
+Part375.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part375.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part375.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part375.brickColor = BrickColor.new("Bright blue")
+SpecialMesh376.Parent = Part375
+SpecialMesh376.Scale = Vector3.new(0.452499986, 1, 1)
+SpecialMesh376.MeshType = Enum.MeshType.Cylinder
+Part377.Parent = Model0
+Part377.CFrame = CFrame.new(-0.618502736, 3.35398197, -11.388195, -0.999985635, 0.00162807188, 0.00510671316, -0.00513664866, -0.0189460143, -0.999807417, -0.00153100595, -0.999819279, 0.0189541057)
+Part377.Orientation = Vector3.new(88.8799973, 15.0799999, -164.830002)
+Part377.Position = Vector3.new(-0.618502736, 3.35398197, -11.388195)
+Part377.Rotation = Vector3.new(88.909996, 0.289999992, -179.909988)
+Part377.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part377.Velocity = Vector3.new(4.0487393e-08, 0.00247231848, 5.32047068e-07)
+Part377.Size = Vector3.new(0.25999999, 0.225500003, 0.210125014)
+Part377.Anchored = true
+Part377.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part377.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part377.BrickColor = BrickColor.new("Really black")
+Part377.CanCollide = false
+Part377.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part377.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part377.Material = Enum.Material.Metal
+Part377.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part377.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part377.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part377.brickColor = BrickColor.new("Really black")
+SpecialMesh378.Parent = Part377
+SpecialMesh378.Scale = Vector3.new(0.5, 1, 1)
+SpecialMesh378.MeshType = Enum.MeshType.Wedge
+Part379.Parent = Model0
+Part379.CFrame = CFrame.new(-0.575232625, 3.71340823, -19.3540096, 0.00507748965, 0.999985635, -0.00171704218, -0.999324501, 0.00513662118, 0.0363931209, 0.0364014208, 0.00153109594, 0.999336243)
+Part379.Orientation = Vector3.new(-2.08999991, -0.099999994, -89.7099991)
+Part379.Position = Vector3.new(-0.575232625, 3.71340823, -19.3540096)
+Part379.Rotation = Vector3.new(-2.08999991, -0.099999994, -89.7099991)
+Part379.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part379.Velocity = Vector3.new(-1.65053677e-08, 0.00245572673, -2.16897547e-07)
+Part379.Size = Vector3.new(0.210000038, 0.200000003, 0.285374999)
+Part379.Anchored = true
+Part379.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part379.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part379.BrickColor = BrickColor.new("Royal purple")
+Part379.CanCollide = false
+Part379.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part379.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part379.Material = Enum.Material.Neon
+Part379.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part379.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part379.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part379.brickColor = BrickColor.new("Royal purple")
+SpecialMesh380.Parent = Part379
+SpecialMesh380.Scale = Vector3.new(0.5, 0.300000012, 0.5)
+SpecialMesh380.MeshType = Enum.MeshType.Wedge
+Part381.Parent = Model0
+Part381.CFrame = CFrame.new(-0.609601736, 3.48017144, -16.5335026, 0.999985635, -0.00133592158, 0.00519114826, 0.0051369979, -0.0377659947, -0.999273479, 0.00153099943, 0.999285877, -0.0377585888)
+Part381.Orientation = Vector3.new(87.8199997, 172.169998, 172.25)
+Part381.Position = Vector3.new(-0.609601736, 3.48017144, -16.5335026)
+Part381.Rotation = Vector3.new(92.159996, 0.299999982, 0.0799999982)
+Part381.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part381.Velocity = Vector3.new(2.0478014e-08, 0.00246159849, 2.69103225e-07)
+Part381.Size = Vector3.new(0.275000006, 1.65712488, 0.359375)
+Part381.Anchored = true
+Part381.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part381.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part381.BrickColor = BrickColor.new("Really black")
+Part381.CanCollide = false
+Part381.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part381.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part381.Material = Enum.Material.Metal
+Part381.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part381.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part381.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part381.brickColor = BrickColor.new("Really black")
+SpecialMesh382.Parent = Part381
+SpecialMesh382.Scale = Vector3.new(0.400000006, 1, 0.5)
+SpecialMesh382.MeshType = Enum.MeshType.Brick
+Part383.Parent = Model0
+Part383.CFrame = CFrame.new(-0.608603716, 2.57794237, -14.160059, -0.999985635, 0.00114323408, -0.00523646409, -0.00513646565, -0.483495802, 0.8753317, -0.00153109885, 0.875346065, 0.483494699)
+Part383.Orientation = Vector3.new(-61.079998, -0.620000005, -179.389999)
+Part383.Position = Vector3.new(-0.608603716, 2.57794237, -14.160059)
+Part383.Rotation = Vector3.new(-61.0900002, -0.299999982, -179.929993)
+Part383.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part383.Velocity = Vector3.new(1.63540591e-07, 0.00246654428, 2.14909824e-06)
+Part383.Size = Vector3.new(0.275000006, 0.309124947, 0.343375027)
+Part383.Anchored = true
+Part383.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part383.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part383.BrickColor = BrickColor.new("Really black")
+Part383.CanCollide = false
+Part383.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part383.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part383.Material = Enum.Material.Metal
+Part383.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part383.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part383.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part383.brickColor = BrickColor.new("Really black")
+SpecialMesh384.Parent = Part383
+SpecialMesh384.Scale = Vector3.new(0.349999994, 1, 1)
+SpecialMesh384.MeshType = Enum.MeshType.Brick
+Part385.Parent = Model0
+Part385.CFrame = CFrame.new(-0.610497713, 3.13989329, -14.8064632, 0.999985635, -0.00162807363, 0.00510707032, 0.00513700629, 0.018946372, -0.999807417, 0.0015309992, 0.999819279, 0.0189544633)
+Part385.Orientation = Vector3.new(88.8799973, 15.0799999, 15.1700001)
+Part385.Position = Vector3.new(-0.610497713, 3.13989329, -14.8064632)
+Part385.Rotation = Vector3.new(88.909996, 0.289999992, 0.0899999961)
+Part385.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part385.Velocity = Vector3.new(7.44344675e-08, 0.00246519689, 9.78148478e-07)
+Part385.Size = Vector3.new(0.275000006, 0.618124902, 0.209375009)
+Part385.Anchored = true
+Part385.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part385.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part385.BrickColor = BrickColor.new("Really black")
+Part385.CanCollide = false
+Part385.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part385.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part385.Material = Enum.Material.Metal
+Part385.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part385.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part385.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part385.brickColor = BrickColor.new("Really black")
+SpecialMesh386.Parent = Part385
+SpecialMesh386.Scale = Vector3.new(0.400000006, 1, 0.899999976)
+SpecialMesh386.MeshType = Enum.MeshType.Brick
+Part387.Parent = Model0
+Part387.CFrame = CFrame.new(-0.611324251, 3.01513863, -13.8486776, 0.999985635, -0.00162807154, 0.00510659395, 0.00513652945, 0.0189459547, -0.999807417, 0.00153100828, 0.999819279, 0.0189540461)
+Part387.Orientation = Vector3.new(88.8799973, 15.0799999, 15.1700001)
+Part387.Position = Vector3.new(-0.611324251, 3.01513863, -13.8486776)
+Part387.Rotation = Vector3.new(88.909996, 0.289999992, 0.0899999961)
+Part387.Color = Color3.new(0.0509804, 0.411765, 0.67451)
+Part387.Velocity = Vector3.new(9.42162828e-08, 0.00246719248, 1.23810264e-06)
+Part387.Size = Vector3.new(0.275000006, 0.200000003, 0.213375002)
+Part387.Anchored = true
+Part387.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part387.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part387.BrickColor = BrickColor.new("Bright blue")
+Part387.CanCollide = false
+Part387.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part387.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part387.Material = Enum.Material.Neon
+Part387.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part387.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part387.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part387.brickColor = BrickColor.new("Bright blue")
+SpecialMesh388.Parent = Part387
+SpecialMesh388.Scale = Vector3.new(0.550000012, 0.25, 0.5)
+SpecialMesh388.MeshType = Enum.MeshType.Wedge
+Part389.Parent = Model0
+Part389.CFrame = CFrame.new(-0.615387738, 3.25427985, -11.9957829, -0.999985635, -0.00162816129, -0.00510668149, -0.00513661886, 0.0189460143, 0.999807417, -0.00153109606, 0.999819279, -0.0189541057)
+Part389.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part389.Position = Vector3.new(-0.615387738, 3.25427985, -11.9957829)
+Part389.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part389.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part389.Velocity = Vector3.new(5.62967202e-08, 0.00247105281, 7.39798622e-07)
+Part389.Size = Vector3.new(0.275000006, 0.206125051, 0.280375004)
+Part389.Anchored = true
+Part389.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part389.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part389.BrickColor = BrickColor.new("Really black")
+Part389.CanCollide = false
+Part389.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part389.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part389.Material = Enum.Material.Metal
+Part389.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part389.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part389.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part389.brickColor = BrickColor.new("Really black")
+SpecialMesh390.Parent = Part389
+SpecialMesh390.Scale = Vector3.new(0.400000006, 0.560000002, 0.5)
+SpecialMesh390.MeshType = Enum.MeshType.Wedge
+Part391.Parent = Model0
+Part391.CFrame = CFrame.new(-0.614540219, 3.2634635, -12.5800533, -0.999985635, -0.00162816129, -0.00510668149, -0.00513661886, 0.0189460143, 0.999807417, -0.00153109606, 0.999819279, -0.0189541057)
+Part391.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part391.Position = Vector3.new(-0.614540219, 3.2634635, -12.5800533)
+Part391.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part391.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part391.Velocity = Vector3.new(5.48404984e-08, 0.00246983557, 7.20662456e-07)
+Part391.Size = Vector3.new(0.275000006, 0.405125052, 0.211375013)
+Part391.Anchored = true
+Part391.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part391.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part391.BrickColor = BrickColor.new("Really black")
+Part391.CanCollide = false
+Part391.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part391.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part391.Material = Enum.Material.Metal
+Part391.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part391.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part391.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part391.brickColor = BrickColor.new("Really black")
+SpecialMesh392.Parent = Part391
+SpecialMesh392.Scale = Vector3.new(0.5, 0.560000002, 0.5)
+SpecialMesh392.MeshType = Enum.MeshType.Wedge
+Part393.Parent = Model0
+Part393.CFrame = CFrame.new(-0.608892262, 2.75060058, -14.5502081, -0.999985635, 0.00114323408, -0.00523646409, -0.00513646565, -0.483495802, 0.8753317, -0.00153109885, 0.875346065, 0.483494699)
+Part393.Orientation = Vector3.new(-61.079998, -0.620000005, -179.389999)
+Part393.Position = Vector3.new(-0.608892262, 2.75060058, -14.5502081)
+Part393.Rotation = Vector3.new(-61.0900002, -0.299999982, -179.929993)
+Part393.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part393.Velocity = Vector3.new(1.36162924e-07, 0.00246573123, 1.78932657e-06)
+Part393.Size = Vector3.new(0.275000006, 0.409124911, 0.268375039)
+Part393.Anchored = true
+Part393.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part393.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part393.BrickColor = BrickColor.new("Really black")
+Part393.CanCollide = false
+Part393.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part393.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part393.Material = Enum.Material.Metal
+Part393.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part393.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part393.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part393.brickColor = BrickColor.new("Really black")
+SpecialMesh394.Parent = Part393
+SpecialMesh394.Scale = Vector3.new(0.349999994, 1, 1)
+SpecialMesh394.MeshType = Enum.MeshType.Brick
+Part395.Parent = Model0
+Part395.CFrame = CFrame.new(-0.606766462, 3.43472743, -18.2343674, 0.999985635, -0.00103941432, 0.00525853038, 0.0051369979, -0.0943565816, -0.99552542, 0.00153093971, 0.995537996, -0.0943498909)
+Part395.Orientation = Vector3.new(84.5800018, 176.809998, 176.87999)
+Part395.Position = Vector3.new(-0.606766462, 3.43472743, -18.2343674)
+Part395.Rotation = Vector3.new(95.409996, 0.299999982, 0.0599999987)
+Part395.Color = Color3.new(0.0509804, 0.411765, 0.67451)
+Part395.Velocity = Vector3.new(2.76838534e-08, 0.00245805481, 3.63795948e-07)
+Part395.Size = Vector3.new(0.275000006, 1.04612494, 0.214375019)
+Part395.Anchored = true
+Part395.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part395.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part395.BrickColor = BrickColor.new("Bright blue")
+Part395.CanCollide = false
+Part395.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part395.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part395.Material = Enum.Material.Neon
+Part395.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part395.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part395.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part395.brickColor = BrickColor.new("Bright blue")
+SpecialMesh396.Parent = Part395
+SpecialMesh396.Scale = Vector3.new(0.449999988, 0.899999976, 0.100000001)
+SpecialMesh396.MeshType = Enum.MeshType.Brick
+Part397.Parent = Model0
+Part397.CFrame = CFrame.new(-0.638540506, 2.9091177, -16.128315, 0.00135860231, -0.999985635, -0.00518506905, 0.0334058255, -0.00513679488, 0.999428749, -0.999441087, -0.00153103739, 0.0333983675)
+Part397.Orientation = Vector3.new(-88.0599976, -8.81999969, 98.7399979)
+Part397.Position = Vector3.new(-0.638540506, 2.9091177, -16.128315)
+Part397.Rotation = Vector3.new(-88.0899963, -0.299999982, 89.9199982)
+Part397.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part397.Velocity = Vector3.new(1.11027532e-07, 0.00246243807, 1.45902084e-06)
+Part397.Size = Vector3.new(1.625, 0.200000003, 0.296375006)
+Part397.Anchored = true
+Part397.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part397.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part397.BrickColor = BrickColor.new("Royal purple")
+Part397.CanCollide = false
+Part397.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part397.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part397.Material = Enum.Material.Neon
+Part397.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part397.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part397.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part397.brickColor = BrickColor.new("Royal purple")
+SpecialMesh398.Parent = Part397
+SpecialMesh398.Scale = Vector3.new(1, 0.300000012, 0.5)
+SpecialMesh398.MeshType = Enum.MeshType.Wedge
+Part399.Parent = Model0
+Part399.CFrame = CFrame.new(-0.614644945, 3.60375571, -13.6545372, -0.999985635, -0.00162807142, -0.00510653527, -0.00513647031, 0.0189459249, 0.999807417, -0.00153100933, 0.999819279, -0.0189540163)
+Part399.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part399.Position = Vector3.new(-0.614644945, 3.60375571, -13.6545372)
+Part399.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part399.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part399.Velocity = Vector3.new(8.81826168e-10, 0.00246759667, 1.1587872e-08)
+Part399.Size = Vector3.new(0.275000006, 0.51412493, 0.622375011)
+Part399.Anchored = true
+Part399.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part399.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part399.BrickColor = BrickColor.new("Really black")
+Part399.CanCollide = false
+Part399.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part399.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part399.Material = Enum.Material.Metal
+Part399.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part399.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part399.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part399.brickColor = BrickColor.new("Really black")
+SpecialMesh400.Parent = Part399
+SpecialMesh400.Scale = Vector3.new(0.400000006, 1.04999995, 0.5)
+SpecialMesh400.MeshType = Enum.MeshType.Brick
+Part401.Parent = Model0
+Part401.CFrame = CFrame.new(-0.577553451, 2.93009853, -15.210207, -0.00336827105, 0.999985635, -0.0041695768, 0.380026042, 0.00513680326, 0.924961627, 0.924969733, 0.00153097301, -0.380037904)
+Part401.Orientation = Vector3.new(-67.659996, -179.369995, 89.2299957)
+Part401.Position = Vector3.new(-0.577553451, 2.93009853, -15.210207)
+Part401.Rotation = Vector3.new(-112.339996, -0.239999995, -90.1899948)
+Part401.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part401.Velocity = Vector3.new(1.07700714e-07, 0.00246436079, 1.41530256e-06)
+Part401.Size = Vector3.new(0.288000047, 0.200000003, 0.27837503)
+Part401.Anchored = true
+Part401.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part401.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part401.BrickColor = BrickColor.new("Royal purple")
+Part401.CanCollide = false
+Part401.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part401.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part401.Material = Enum.Material.Neon
+Part401.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part401.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part401.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part401.brickColor = BrickColor.new("Royal purple")
+SpecialMesh402.Parent = Part401
+SpecialMesh402.Scale = Vector3.new(1, 0.300000012, 0.5)
+SpecialMesh402.MeshType = Enum.MeshType.Wedge
+Part403.Parent = Model0
+Part403.CFrame = CFrame.new(-0.610871017, 3.00987482, -14.1263742, -0.999985635, 0.00162795268, 0.00510695158, -0.00513688475, -0.0189460143, -0.999807417, -0.00153088232, -0.999819279, 0.0189541057)
+Part403.Orientation = Vector3.new(88.8799973, 15.0799999, -164.830002)
+Part403.Position = Vector3.new(-0.610871017, 3.00987482, -14.1263742)
+Part403.Rotation = Vector3.new(88.909996, 0.289999992, -179.909988)
+Part403.Color = Color3.new(0.0509804, 0.411765, 0.67451)
+Part403.Velocity = Vector3.new(9.5050936e-08, 0.00246661413, 1.24907092e-06)
+Part403.Size = Vector3.new(0.275000006, 0.207000002, 0.213375002)
+Part403.Anchored = true
+Part403.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part403.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part403.BrickColor = BrickColor.new("Bright blue")
+Part403.CanCollide = false
+Part403.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part403.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part403.Material = Enum.Material.Neon
+Part403.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part403.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part403.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part403.brickColor = BrickColor.new("Bright blue")
+SpecialMesh404.Parent = Part403
+SpecialMesh404.Scale = Vector3.new(0.550000012, 0.25, 0.5)
+SpecialMesh404.MeshType = Enum.MeshType.Wedge
+Part405.Parent = Model0
+Part405.CFrame = CFrame.new(-0.576041341, 2.90943861, -16.1282196, -0.00135869172, 0.999985635, -0.00518506905, -0.0334058292, 0.00513679255, 0.999428749, 0.999441028, 0.00153112656, 0.0333983749)
+Part405.Orientation = Vector3.new(-88.0599976, -8.81999969, -81.2599945)
+Part405.Position = Vector3.new(-0.576041341, 2.90943861, -16.1282196)
+Part405.Rotation = Vector3.new(-88.0899963, -0.299999982, -90.0799942)
+Part405.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part405.Velocity = Vector3.new(1.10976643e-07, 0.00246244832, 1.45835213e-06)
+Part405.Size = Vector3.new(1.625, 0.200000003, 0.296375006)
+Part405.Anchored = true
+Part405.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part405.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part405.BrickColor = BrickColor.new("Royal purple")
+Part405.CanCollide = false
+Part405.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part405.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part405.Material = Enum.Material.Neon
+Part405.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part405.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part405.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part405.brickColor = BrickColor.new("Royal purple")
+SpecialMesh406.Parent = Part405
+SpecialMesh406.Scale = Vector3.new(1, 0.300000012, 0.5)
+SpecialMesh406.MeshType = Enum.MeshType.Wedge
+Part407.Parent = Model0
+Part407.CFrame = CFrame.new(-0.61728102, 3.21630335, -10.6318092, -0.999985635, -0.00414685067, -0.00339615461, -0.00513672922, 0.560423911, 0.828190207, -0.00153109396, 0.828195751, -0.560437143)
+Part407.Orientation = Vector3.new(-55.9099998, -179.649994, -0.529999971)
+Part407.Position = Vector3.new(-0.61728102, 3.21630335, -10.6318092)
+Part407.Rotation = Vector3.new(-124.089996, -0.189999998, 179.759995)
+Part407.Color = Color3.new(0.0509804, 0.411765, 0.67451)
+Part407.Velocity = Vector3.new(6.23185059e-08, 0.00247389474, 8.18931142e-07)
+Part407.Size = Vector3.new(0.200000003, 0.46875, 0.220999971)
+Part407.Anchored = true
+Part407.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part407.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part407.BrickColor = BrickColor.new("Bright blue")
+Part407.CanCollide = false
+Part407.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part407.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part407.Material = Enum.Material.Neon
+Part407.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part407.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part407.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part407.brickColor = BrickColor.new("Bright blue")
+SpecialMesh408.Parent = Part407
+SpecialMesh408.Scale = Vector3.new(0.5, 1, 0.25)
+SpecialMesh408.MeshType = Enum.MeshType.Brick
+Part409.Parent = Model0
+Part409.CFrame = CFrame.new(-0.612716079, 3.04616904, -13.0423889, -0.999985635, -0.00162816129, -0.00510668149, -0.00513661886, 0.0189460143, 0.999807417, -0.00153109606, 0.999819279, -0.0189541057)
+Part409.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part409.Position = Vector3.new(-0.612716079, 3.04616904, -13.0423889)
+Part409.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part409.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part409.Velocity = Vector3.new(8.92959378e-08, 0.00246887235, 1.17344382e-06)
+Part409.Size = Vector3.new(0.275000006, 0.35512504, 0.283374995)
+Part409.Anchored = true
+Part409.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part409.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part409.BrickColor = BrickColor.new("Really black")
+Part409.CanCollide = false
+Part409.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part409.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part409.Material = Enum.Material.Metal
+Part409.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part409.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part409.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part409.brickColor = BrickColor.new("Really black")
+SpecialMesh410.Parent = Part409
+SpecialMesh410.Scale = Vector3.new(0.400000006, 0.560000002, 0.5)
+SpecialMesh410.MeshType = Enum.MeshType.Wedge
+Part411.Parent = Model0
+Part411.CFrame = CFrame.new(-0.614045858, 3.38228369, -13.3029222, 0.999985635, 0.00162801193, -0.00510688825, 0.00513682282, -0.0189459547, 0.999807417, 0.00153094309, -0.999819279, -0.0189540461)
+Part411.Orientation = Vector3.new(-88.8799973, -164.919998, 164.830002)
+Part411.Position = Vector3.new(-0.614045858, 3.38228369, -13.3029222)
+Part411.Rotation = Vector3.new(-91.0899963, -0.289999992, -0.0899999961)
+Part411.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part411.Velocity = Vector3.new(3.59996903e-08, 0.00246832939, 4.73074152e-07)
+Part411.Size = Vector3.new(0.275000006, 0.204125047, 0.287375003)
+Part411.Anchored = true
+Part411.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part411.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part411.BrickColor = BrickColor.new("Really black")
+Part411.CanCollide = false
+Part411.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part411.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part411.Material = Enum.Material.Metal
+Part411.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part411.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part411.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part411.brickColor = BrickColor.new("Really black")
+SpecialMesh412.Parent = Part411
+SpecialMesh412.Scale = Vector3.new(0.5, 0.5, 0.5)
+SpecialMesh412.MeshType = Enum.MeshType.Wedge
+Part413.Parent = Model0
+Part413.CFrame = CFrame.new(-0.609584808, 2.93011069, -14.6988583, -0.999985635, -0.00476218108, -0.00245960802, -0.00513651408, 0.720367968, 0.693573236, -0.00153109804, 0.693575919, -0.720382035)
+Part413.Orientation = Vector3.new(-43.9099998, -179.800003, -0.409999996)
+Part413.Position = Vector3.new(-0.609584808, 2.93011069, -14.6988583)
+Part413.Rotation = Vector3.new(-136.089996, -0.140000001, 179.729996)
+Part413.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part413.Velocity = Vector3.new(1.07698781e-07, 0.00246542133, 1.41527721e-06)
+Part413.Size = Vector3.new(0.275000006, 0.484124899, 0.227375031)
+Part413.Anchored = true
+Part413.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part413.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part413.BrickColor = BrickColor.new("Really black")
+Part413.CanCollide = false
+Part413.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part413.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part413.Material = Enum.Material.Metal
+Part413.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part413.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part413.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part413.brickColor = BrickColor.new("Really black")
+SpecialMesh414.Parent = Part413
+SpecialMesh414.Scale = Vector3.new(0.349999994, 0.300000012, 1)
+SpecialMesh414.MeshType = Enum.MeshType.Brick
+Part415.Parent = Model0
+Part415.CFrame = CFrame.new(-0.606956184, 3.40465999, -18.0096188, 0.999985635, -0.0010395617, 0.00525854016, 0.00513699278, -0.0943568796, -0.99552542, 0.00153108896, 0.995537996, -0.094350189)
+Part415.Orientation = Vector3.new(84.5800018, 176.809998, 176.87999)
+Part415.Position = Vector3.new(-0.606956184, 3.40465999, -18.0096188)
+Part415.Rotation = Vector3.new(95.409996, 0.299999982, 0.0599999987)
+Part415.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part415.Velocity = Vector3.new(3.24515206e-08, 0.00245852303, 4.26448139e-07)
+Part415.Size = Vector3.new(0.275000006, 1.46012485, 0.422374964)
+Part415.Anchored = true
+Part415.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part415.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part415.BrickColor = BrickColor.new("Really black")
+Part415.CanCollide = false
+Part415.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part415.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part415.Material = Enum.Material.Metal
+Part415.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part415.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part415.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part415.brickColor = BrickColor.new("Really black")
+SpecialMesh416.Parent = Part415
+SpecialMesh416.Scale = Vector3.new(0.400000006, 1, 0.5)
+SpecialMesh416.MeshType = Enum.MeshType.Brick
+Part417.Parent = Model0
+Part417.CFrame = CFrame.new(-0.613238811, 3.32843637, -13.6493177, -0.999985635, -0.00162807142, -0.00510653527, -0.00513647031, 0.0189459249, 0.999807417, -0.00153100933, 0.999819279, -0.0189540163)
+Part417.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part417.Position = Vector3.new(-0.613238811, 3.32843637, -13.6493177)
+Part417.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part417.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part417.Velocity = Vector3.new(4.45380195e-08, 0.00246760761, 5.85277007e-07)
+Part417.Size = Vector3.new(0.275000006, 0.320124894, 0.316374987)
+Part417.Anchored = true
+Part417.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part417.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part417.BrickColor = BrickColor.new("Royal purple")
+Part417.CanCollide = false
+Part417.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part417.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part417.Material = Enum.Material.Neon
+Part417.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part417.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part417.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part417.brickColor = BrickColor.new("Royal purple")
+SpecialMesh418.Parent = Part417
+SpecialMesh418.Scale = Vector3.new(0.457500011, 1, 1)
+SpecialMesh418.MeshType = Enum.MeshType.Cylinder
+Part419.Parent = Model0
+Part419.CFrame = CFrame.new(-0.616606832, 3.19626212, -11.004673, -0.999985635, -0.000250895391, -0.00535403285, -0.00513659744, -0.24046874, 0.970643461, -0.001531007, 0.970656931, 0.240463987)
+Part419.Orientation = Vector3.new(-76.0800018, -1.27999997, -178.779999)
+Part419.Position = Vector3.new(-0.616606832, 3.19626212, -11.004673)
+Part419.Rotation = Vector3.new(-76.0899963, -0.310000002, 179.98999)
+Part419.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part419.Velocity = Vector3.new(6.54963515e-08, 0.00247311778, 8.606915e-07)
+Part419.Size = Vector3.new(0.275000006, 0.418250024, 0.25)
+Part419.Anchored = true
+Part419.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part419.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part419.BrickColor = BrickColor.new("Really black")
+Part419.CanCollide = false
+Part419.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part419.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part419.Material = Enum.Material.Metal
+Part419.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part419.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part419.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part419.brickColor = BrickColor.new("Really black")
+SpecialMesh420.Parent = Part419
+SpecialMesh420.Scale = Vector3.new(0.5, 1, 0.25)
+SpecialMesh420.MeshType = Enum.MeshType.Brick
+Part421.Parent = Model0
+Part421.CFrame = CFrame.new(-0.610599458, 3.09770298, -14.5984182, -0.999985635, 0.00510674436, -0.0016279578, -0.00513667939, -0.999807417, 0.0189470276, -0.00153088616, 0.018955119, 0.999819279)
+Part421.Orientation = Vector3.new(-1.09000003, -0.0899999961, -179.709991)
+Part421.Position = Vector3.new(-0.610599458, 3.09770298, -14.5984182)
+Part421.Rotation = Vector3.new(-1.09000003, -0.0899999961, -179.709991)
+Part421.Color = Color3.new(0.972549, 0.972549, 0.972549)
+Part421.Velocity = Vector3.new(8.1124405e-08, 0.00246563042, 1.06606149e-06)
+Part421.Size = Vector3.new(0.275000006, 0.200124964, 0.287375033)
+Part421.Anchored = true
+Part421.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part421.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part421.BrickColor = BrickColor.new("Institutional white")
+Part421.CanCollide = false
+Part421.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part421.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part421.Material = Enum.Material.Metal
+Part421.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part421.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part421.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part421.brickColor = BrickColor.new("Institutional white")
+SpecialMesh422.Parent = Part421
+SpecialMesh422.Scale = Vector3.new(0.560000002, 1, 0.899999976)
+SpecialMesh422.MeshType = Enum.MeshType.Wedge
+Part423.Parent = Model0
+Part423.CFrame = CFrame.new(-0.608857095, 2.56135106, -13.9388657, -0.999985635, -0.00289438874, -0.00451127253, -0.00513661513, 0.277069688, 0.960836291, -0.00153109606, 0.96084559, -0.277080595)
+Part423.Orientation = Vector3.new(-73.909996, -179.069992, -1.05999994)
+Part423.Position = Vector3.new(-0.608857095, 2.56135106, -13.9388657)
+Part423.Rotation = Vector3.new(-106.089996, -0.25999999, 179.830002)
+Part423.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part423.Velocity = Vector3.new(1.66171404e-07, 0.00246700505, 2.18366995e-06)
+Part423.Size = Vector3.new(0.275000006, 0.409124941, 0.360375017)
+Part423.Anchored = true
+Part423.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part423.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part423.BrickColor = BrickColor.new("Really black")
+Part423.CanCollide = false
+Part423.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part423.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part423.Material = Enum.Material.Metal
+Part423.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part423.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part423.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part423.brickColor = BrickColor.new("Really black")
+SpecialMesh424.Parent = Part423
+SpecialMesh424.Scale = Vector3.new(0.349999994, 1, 1)
+SpecialMesh424.MeshType = Enum.MeshType.Brick
+Part425.Parent = Model0
+Part425.CFrame = CFrame.new(-0.610883415, 2.94288707, -13.8941879, -0.999985635, -0.00162807154, -0.00510650687, -0.00513644237, 0.0189459547, 0.999807417, -0.00153100991, 0.999819279, -0.0189540461)
+Part425.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part425.Position = Vector3.new(-0.610883415, 2.94288707, -13.8941879)
+Part425.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part425.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part425.Velocity = Vector3.new(1.05672896e-07, 0.00246709795, 1.38865482e-06)
+Part425.Size = Vector3.new(0.275000006, 0.228, 0.213375002)
+Part425.Anchored = true
+Part425.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part425.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part425.BrickColor = BrickColor.new("Really black")
+Part425.CanCollide = false
+Part425.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part425.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part425.Material = Enum.Material.Metal
+Part425.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part425.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part425.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part425.brickColor = BrickColor.new("Really black")
+SpecialMesh426.Parent = Part425
+SpecialMesh426.Scale = Vector3.new(0.569999993, 0.125, 0.375)
+SpecialMesh426.MeshType = Enum.MeshType.Wedge
+Part427.Parent = Model0
+Part427.CFrame = CFrame.new(-0.612252593, 3.11727381, -13.584939, -0.999985635, -0.00162807154, -0.00510656228, -0.00513649778, 0.0189459547, 0.999807417, -0.00153100886, 0.999819279, -0.0189540461)
+Part427.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part427.Position = Vector3.new(-0.612252593, 3.11727381, -13.584939)
+Part427.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part427.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part427.Velocity = Vector3.new(7.80211593e-08, 0.00246774196, 1.02528122e-06)
+Part427.Size = Vector3.new(0.275000006, 0.398124993, 0.303375006)
+Part427.Anchored = true
+Part427.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part427.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part427.BrickColor = BrickColor.new("Really black")
+Part427.CanCollide = false
+Part427.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part427.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part427.Material = Enum.Material.Metal
+Part427.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part427.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part427.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part427.brickColor = BrickColor.new("Really black")
+SpecialMesh428.Parent = Part427
+SpecialMesh428.Scale = Vector3.new(0.5, 1, 1)
+SpecialMesh428.MeshType = Enum.MeshType.Brick
+Part429.Parent = Model0
+Part429.CFrame = CFrame.new(-0.612551332, 3.35195827, -14.1766062, 0.999985635, 0.0047621401, -0.00246015727, 0.00513686566, -0.720367908, 0.693573296, 0.00153067405, -0.693575978, -0.720381975)
+Part429.Orientation = Vector3.new(-43.9099998, -179.800003, 179.589996)
+Part429.Position = Vector3.new(-0.612551332, 3.35195827, -14.1766062)
+Part429.Rotation = Vector3.new(-136.089996, -0.140000001, -0.269999981)
+Part429.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part429.Velocity = Vector3.new(4.08082492e-08, 0.00246650912, 5.36263883e-07)
+Part429.Size = Vector3.new(0.275000006, 0.331124961, 0.412375003)
+Part429.Anchored = true
+Part429.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part429.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part429.BrickColor = BrickColor.new("Really black")
+Part429.CanCollide = false
+Part429.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part429.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part429.Material = Enum.Material.Metal
+Part429.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part429.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part429.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part429.brickColor = BrickColor.new("Really black")
+SpecialMesh430.Parent = Part429
+SpecialMesh430.Scale = Vector3.new(0.5, 1.04999995, 0.5)
+SpecialMesh430.MeshType = Enum.MeshType.Brick
+Part431.Parent = Model0
+Part431.CFrame = CFrame.new(-0.578086436, 2.53643656, -13.5418949, -0.00476215873, 0.999985635, -0.00245991186, 0.72036773, 0.00513670826, 0.693573475, 0.693576157, 0.00153086532, -0.720381796)
+Part431.Orientation = Vector3.new(-43.9099998, -179.800003, 89.5899963)
+Part431.Position = Vector3.new(-0.578086436, 2.53643656, -13.5418949)
+Part431.Rotation = Vector3.new(-136.089996, -0.140000001, -90.2699966)
+Part431.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part431.Velocity = Vector3.new(1.70122007e-07, 0.00246783718, 2.23558482e-06)
+Part431.Size = Vector3.new(0.421999991, 0.200000003, 0.280375004)
+Part431.Anchored = true
+Part431.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part431.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part431.BrickColor = BrickColor.new("Royal purple")
+Part431.CanCollide = false
+Part431.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part431.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part431.Material = Enum.Material.Neon
+Part431.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part431.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part431.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part431.brickColor = BrickColor.new("Royal purple")
+SpecialMesh432.Parent = Part431
+SpecialMesh432.Scale = Vector3.new(1, 0.300000012, 0.5)
+SpecialMesh432.MeshType = Enum.MeshType.Wedge
+Part433.Parent = Model0
+Part433.CFrame = CFrame.new(-0.647041559, 3.82817221, -13.658843, -0.00162801228, -0.999985635, 0.00510653481, 0.0189460143, -0.00513646938, -0.999807417, 0.999819279, -0.00153094972, 0.0189541057)
+Part433.Orientation = Vector3.new(88.8799973, 15.0799999, 105.169998)
+Part433.Position = Vector3.new(-0.647041559, 3.82817221, -13.658843)
+Part433.Rotation = Vector3.new(88.909996, 0.289999992, 90.0899963)
+Part433.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part433.Velocity = Vector3.new(-3.47029321e-08, 0.00246758247, -4.56033831e-07)
+Part433.Size = Vector3.new(0.643000007, 0.200000003, 0.280375004)
+Part433.Anchored = true
+Part433.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part433.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part433.BrickColor = BrickColor.new("Royal purple")
+Part433.CanCollide = false
+Part433.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part433.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part433.Material = Enum.Material.Neon
+Part433.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part433.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part433.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part433.brickColor = BrickColor.new("Royal purple")
+SpecialMesh434.Parent = Part433
+SpecialMesh434.Scale = Vector3.new(1, 0.300000012, 0.5)
+SpecialMesh434.MeshType = Enum.MeshType.Wedge
+Part435.Parent = Model0
+Part435.CFrame = CFrame.new(-0.610847712, 3.10699439, -14.4674244, 0.999985635, 0.00345827825, -0.00409521349, 0.00513684051, -0.400113374, 0.916451454, 0.00153079373, -0.916459262, -0.400125414)
+Part435.Orientation = Vector3.new(-66.409996, -179.409988, 179.259995)
+Part435.Position = Vector3.new(-0.610847712, 3.10699439, -14.4674244)
+Part435.Rotation = Vector3.new(-113.589996, -0.229999989, -0.199999988)
+Part435.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part435.Velocity = Vector3.new(7.96511017e-08, 0.00246590329, 1.04670062e-06)
+Part435.Size = Vector3.new(0.275000006, 0.23712492, 0.375375003)
+Part435.Anchored = true
+Part435.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part435.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part435.BrickColor = BrickColor.new("Royal purple")
+Part435.CanCollide = false
+Part435.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part435.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part435.Material = Enum.Material.Neon
+Part435.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part435.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part435.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part435.brickColor = BrickColor.new("Royal purple")
+SpecialMesh436.Parent = Part435
+SpecialMesh436.Scale = Vector3.new(0.524999976, 1.04999995, 0.800000012)
+SpecialMesh436.MeshType = Enum.MeshType.Brick
+Part437.Parent = Model0
+Part437.CFrame = CFrame.new(-0.583012402, 3.6639781, -14.1030874, 0.00476215919, 0.999985635, 0.00246015075, -0.720367849, 0.0051368745, -0.693573356, -0.693576038, 0.00153069268, 0.720381975)
+Part437.Orientation = Vector3.new(43.9099998, 0.199999988, -89.5899963)
+Part437.Position = Vector3.new(-0.583012402, 3.6639781, -14.1030874)
+Part437.Rotation = Vector3.new(43.9099998, 0.140000001, -89.7299957)
+Part437.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part437.Velocity = Vector3.new(-8.66738503e-09, 0.00246666698, -1.13898864e-07)
+Part437.Size = Vector3.new(0.496000022, 0.200000003, 0.280375004)
+Part437.Anchored = true
+Part437.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part437.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part437.BrickColor = BrickColor.new("Royal purple")
+Part437.CanCollide = false
+Part437.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part437.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part437.Material = Enum.Material.Neon
+Part437.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part437.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part437.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part437.brickColor = BrickColor.new("Royal purple")
+SpecialMesh438.Parent = Part437
+SpecialMesh438.Scale = Vector3.new(1, 0.300000012, 0.5)
+SpecialMesh438.MeshType = Enum.MeshType.Wedge
+Part439.Parent = Model0
+Part439.CFrame = CFrame.new(-0.609243929, 2.84955072, -14.6524963, -0.999985635, -0.00162816211, -0.00510652829, -0.00513646565, 0.0189461932, 0.999807417, -0.00153109885, 0.999819279, -0.0189542845)
+Part439.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part439.Position = Vector3.new(-0.609243929, 2.84955072, -14.6524963)
+Part439.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part439.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part439.Velocity = Vector3.new(1.20472833e-07, 0.00246551796, 1.58314185e-06)
+Part439.Size = Vector3.new(0.275000006, 0.287124902, 0.227375031)
+Part439.Anchored = true
+Part439.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part439.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part439.BrickColor = BrickColor.new("Really black")
+Part439.CanCollide = false
+Part439.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part439.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part439.Material = Enum.Material.Metal
+Part439.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part439.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part439.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part439.brickColor = BrickColor.new("Really black")
+SpecialMesh440.Parent = Part439
+SpecialMesh440.Scale = Vector3.new(0.349999994, 1, 1)
+SpecialMesh440.MeshType = Enum.MeshType.Brick
+Part441.Parent = Model0
+Part441.CFrame = CFrame.new(-0.610548377, 2.83942795, -13.765955, -0.999985635, -0.00162816129, -0.00510662561, -0.00513656298, 0.0189460143, 0.999807417, -0.00153109711, 0.999819279, -0.0189541057)
+Part441.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part441.Position = Vector3.new(-0.610548377, 2.83942795, -13.765955)
+Part441.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part441.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part441.Velocity = Vector3.new(1.22077964e-07, 0.002467365, 1.60423497e-06)
+Part441.Size = Vector3.new(0.275000006, 0.304124922, 0.267374992)
+Part441.Anchored = true
+Part441.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part441.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part441.BrickColor = BrickColor.new("Really black")
+Part441.CanCollide = false
+Part441.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part441.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part441.Material = Enum.Material.Metal
+Part441.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part441.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part441.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part441.brickColor = BrickColor.new("Really black")
+SpecialMesh442.Parent = Part441
+SpecialMesh442.Scale = Vector3.new(0.495000005, 1, 1)
+SpecialMesh442.MeshType = Enum.MeshType.Wedge
+Part443.Parent = Model0
+Part443.CFrame = CFrame.new(-0.584542513, 3.82849336, -13.6587467, 0.00162807188, 0.999985635, 0.00510653481, -0.0189460143, 0.00513647031, -0.999807417, -0.999819279, 0.00153100933, 0.0189541057)
+Part443.Orientation = Vector3.new(88.8799973, 15.0799999, -74.8300018)
+Part443.Position = Vector3.new(-0.584542513, 3.82849336, -13.6587467)
+Part443.Rotation = Vector3.new(88.909996, 0.289999992, -89.909996)
+Part443.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part443.Velocity = Vector3.new(-3.47538496e-08, 0.00246759271, -4.56702992e-07)
+Part443.Size = Vector3.new(0.643000007, 0.200000003, 0.280375004)
+Part443.Anchored = true
+Part443.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part443.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part443.BrickColor = BrickColor.new("Royal purple")
+Part443.CanCollide = false
+Part443.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part443.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part443.Material = Enum.Material.Neon
+Part443.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part443.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part443.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part443.brickColor = BrickColor.new("Royal purple")
+SpecialMesh444.Parent = Part443
+SpecialMesh444.Scale = Vector3.new(1, 0.300000012, 0.5)
+SpecialMesh444.MeshType = Enum.MeshType.Wedge
+Part445.Parent = Model0
+Part445.CFrame = CFrame.new(-0.618139863, 3.39627433, -10.6743059, 0.999985635, -0.0024899696, 0.00474630948, 0.00513651408, 0.192273051, -0.981328189, 0.00153088931, 0.981338441, 0.192283079)
+Part445.Orientation = Vector3.new(78.909996, 1.40999997, 1.52999997)
+Part445.Position = Vector3.new(-0.618139863, 3.39627433, -10.6743059)
+Part445.Rotation = Vector3.new(78.909996, 0.269999981, 0.140000001)
+Part445.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part445.Velocity = Vector3.new(3.37812835e-08, 0.00247380603, 4.43921522e-07)
+Part445.Size = Vector3.new(0.275000006, 0.28125, 0.234375)
+Part445.Anchored = true
+Part445.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part445.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part445.BrickColor = BrickColor.new("Really black")
+Part445.CanCollide = false
+Part445.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part445.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part445.Material = Enum.Material.Metal
+Part445.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part445.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part445.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part445.brickColor = BrickColor.new("Really black")
+SpecialMesh446.Parent = Part445
+SpecialMesh446.Scale = Vector3.new(0.5, 1.04999995, 0.400000006)
+SpecialMesh446.MeshType = Enum.MeshType.Brick
+Part447.Parent = Model0
+Part447.CFrame = CFrame.new(-0.612165928, 3.04279852, -13.3917465, -0.999985635, -0.00162807154, -0.00510656228, -0.00513649778, 0.0189459547, 0.999807417, -0.00153100886, 0.999819279, -0.0189540461)
+Part447.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part447.Position = Vector3.new(-0.612165928, 3.04279852, -13.3917465)
+Part447.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part447.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part447.Velocity = Vector3.new(8.98303796e-08, 0.00246814452, 1.18046705e-06)
+Part447.Size = Vector3.new(0.275000006, 0.577124953, 0.303375006)
+Part447.Anchored = true
+Part447.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part447.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part447.BrickColor = BrickColor.new("Really black")
+Part447.CanCollide = false
+Part447.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part447.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part447.Material = Enum.Material.Metal
+Part447.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part447.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part447.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part447.brickColor = BrickColor.new("Really black")
+SpecialMesh448.Parent = Part447
+SpecialMesh448.Scale = Vector3.new(0.400000006, 0.870000005, 0.5)
+SpecialMesh448.MeshType = Enum.MeshType.Brick
+Part449.Parent = Model0
+Part449.CFrame = CFrame.new(-0.576728344, 2.5984447, -14.6364422, 0.00114334025, 0.999985635, -0.00523668947, -0.483495861, 0.00513671385, 0.8753317, 0.875346005, 0.00153111527, 0.483494759)
+Part449.Orientation = Vector3.new(-61.079998, -0.620000005, -89.3899994)
+Part449.Position = Vector3.new(-0.576728344, 2.5984447, -14.6364422)
+Part449.Rotation = Vector3.new(-61.0900002, -0.299999982, -89.9300003)
+Part449.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part449.Velocity = Vector3.new(1.6028963e-07, 0.00246555661, 2.10637722e-06)
+Part449.Size = Vector3.new(0.423000038, 0.200000003, 0.280375004)
+Part449.Anchored = true
+Part449.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part449.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part449.BrickColor = BrickColor.new("Royal purple")
+Part449.CanCollide = false
+Part449.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part449.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part449.Material = Enum.Material.Neon
+Part449.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part449.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part449.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part449.brickColor = BrickColor.new("Royal purple")
+SpecialMesh450.Parent = Part449
+SpecialMesh450.Scale = Vector3.new(1, 0.300000012, 0.5)
+SpecialMesh450.MeshType = Enum.MeshType.Wedge
+Part451.Parent = Model0
+Part451.CFrame = CFrame.new(-0.611472607, 3.24456573, -14.520874, -0.999985635, 0.000250921701, 0.00535428664, -0.00513683865, 0.240468413, -0.970643461, -0.00153109187, -0.970656991, -0.240463659)
+Part451.Orientation = Vector3.new(76.0800018, 178.720001, -1.22000003)
+Part451.Position = Vector3.new(-0.611472607, 3.24456573, -14.520874)
+Part451.Rotation = Vector3.new(103.909996, 0.310000002, -179.98999)
+Part451.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part451.Velocity = Vector3.new(5.78370134e-08, 0.002465792, 7.60040166e-07)
+Part451.Size = Vector3.new(0.275000006, 0.221124932, 0.408374965)
+Part451.Anchored = true
+Part451.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part451.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part451.BrickColor = BrickColor.new("Really black")
+Part451.CanCollide = false
+Part451.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part451.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part451.Material = Enum.Material.Metal
+Part451.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part451.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part451.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part451.brickColor = BrickColor.new("Really black")
+SpecialMesh452.Parent = Part451
+SpecialMesh452.Scale = Vector3.new(0.550000012, 1.04999995, 0.800000012)
+SpecialMesh452.MeshType = Enum.MeshType.Brick
+Part453.Parent = Model0
+Part453.CFrame = CFrame.new(-0.610993803, 3.15083313, -14.5190973, 0.999985635, 0.00289416499, -0.00451159757, 0.00513686473, -0.2770693, 0.960836351, 0.00153079326, -0.960845709, -0.277080178)
+Part453.Orientation = Vector3.new(-73.909996, -179.069992, 178.940002)
+Part453.Position = Vector3.new(-0.610993803, 3.15083313, -14.5190973)
+Part453.Rotation = Vector3.new(-106.089996, -0.25999999, -0.170000002)
+Part453.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part453.Velocity = Vector3.new(7.26997911e-08, 0.00246579573, 9.55352903e-07)
+Part453.Size = Vector3.new(0.275000006, 0.221124932, 0.408374965)
+Part453.Anchored = true
+Part453.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part453.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part453.BrickColor = BrickColor.new("Really black")
+Part453.CanCollide = false
+Part453.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part453.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part453.Material = Enum.Material.Metal
+Part453.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part453.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part453.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part453.brickColor = BrickColor.new("Really black")
+SpecialMesh454.Parent = Part453
+SpecialMesh454.Scale = Vector3.new(0.550000012, 1.04999995, 0.800000012)
+SpecialMesh454.MeshType = Enum.MeshType.Brick
+Part455.Parent = Model0
+Part455.CFrame = CFrame.new(-0.609657764, 2.72515392, -13.9643335, -0.999985635, -0.00162816129, -0.00510662561, -0.00513656298, 0.0189460143, 0.999807417, -0.00153109711, 0.999819279, -0.0189541057)
+Part455.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part455.Position = Vector3.new(-0.609657764, 2.72515392, -13.9643335)
+Part455.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part455.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part455.Velocity = Vector3.new(1.40197898e-07, 0.00246695196, 1.84235034e-06)
+Part455.Size = Vector3.new(0.275000006, 0.330124915, 0.226374999)
+Part455.Anchored = true
+Part455.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part455.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part455.BrickColor = BrickColor.new("Really black")
+Part455.CanCollide = false
+Part455.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part455.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part455.Material = Enum.Material.Glass
+Part455.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part455.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part455.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part455.brickColor = BrickColor.new("Really black")
+SpecialMesh456.Parent = Part455
+SpecialMesh456.Scale = Vector3.new(0.400000006, 1, 1)
+SpecialMesh456.MeshType = Enum.MeshType.Brick
+Part457.Parent = Model0
+Part457.CFrame = CFrame.new(-0.577368915, 2.78939152, -14.8586674, 0.00361127499, 0.999985635, -0.00396134611, -0.85638535, 0.00513800606, 0.516312063, 0.516324997, 0.00152789324, 0.856391609)
+Part457.Orientation = Vector3.new(-31.0900002, -0.269999981, -89.659996)
+Part457.Position = Vector3.new(-0.577368915, 2.78939152, -14.8586674)
+Part457.Rotation = Vector3.new(-31.0900002, -0.229999989, -89.7900009)
+Part457.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part457.Velocity = Vector3.new(1.30012012e-07, 0.00246509351, 1.70849694e-06)
+Part457.Size = Vector3.new(0.293000042, 0.200000003, 0.280375004)
+Part457.Anchored = true
+Part457.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part457.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part457.BrickColor = BrickColor.new("Royal purple")
+Part457.CanCollide = false
+Part457.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part457.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part457.Material = Enum.Material.Neon
+Part457.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part457.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part457.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part457.brickColor = BrickColor.new("Royal purple")
+SpecialMesh458.Parent = Part457
+SpecialMesh458.Scale = Vector3.new(1, 0.300000012, 0.5)
+SpecialMesh458.MeshType = Enum.MeshType.Wedge
+Part459.Parent = Model0
+Part459.CFrame = CFrame.new(-0.611768007, 3.29040194, -14.4816895, -0.999985635, -0.00045009004, 0.00534120994, -0.00513681443, 0.36510545, -0.930952132, -0.00153109233, -0.930966198, -0.3651025)
+Part459.Orientation = Vector3.new(68.5800018, 179.159988, -0.810000002)
+Part459.Position = Vector3.new(-0.611768007, 3.29040194, -14.4816895)
+Part459.Rotation = Vector3.new(111.409996, 0.310000002, 179.970001)
+Part459.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part459.Velocity = Vector3.new(5.05689677e-08, 0.00246587349, 6.64530262e-07)
+Part459.Size = Vector3.new(0.275000006, 0.238124937, 0.381375015)
+Part459.Anchored = true
+Part459.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part459.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part459.BrickColor = BrickColor.new("Royal purple")
+Part459.CanCollide = false
+Part459.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part459.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part459.Material = Enum.Material.Neon
+Part459.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part459.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part459.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part459.brickColor = BrickColor.new("Royal purple")
+SpecialMesh460.Parent = Part459
+SpecialMesh460.Scale = Vector3.new(0.524999976, 1.04999995, 0.800000012)
+SpecialMesh460.MeshType = Enum.MeshType.Brick
+Part461.Parent = Model0
+Part461.CFrame = CFrame.new(-0.605971158, 3.45052385, -18.8064079, -0.999985635, 0.00474059395, 0.00250087585, -0.00513641909, -0.714288056, -0.699833155, -0.00153127871, -0.699835896, 0.714302182)
+Part461.Orientation = Vector3.new(44.4099998, 0.199999988, -179.589996)
+Part461.Position = Vector3.new(-0.605971158, 3.45052385, -18.8064079)
+Part461.Rotation = Vector3.new(44.4099998, 0.140000001, -179.729996)
+Part461.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part461.Velocity = Vector3.new(2.51790748e-08, 0.00245686295, 3.30880596e-07)
+Part461.Size = Vector3.new(0.275000006, 0.235124931, 0.586375237)
+Part461.Anchored = true
+Part461.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part461.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part461.BrickColor = BrickColor.new("Really black")
+Part461.CanCollide = false
+Part461.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part461.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part461.Material = Enum.Material.Metal
+Part461.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part461.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part461.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part461.brickColor = BrickColor.new("Really black")
+SpecialMesh462.Parent = Part461
+SpecialMesh462.Scale = Vector3.new(0.400000006, 1.04999995, 1)
+SpecialMesh462.MeshType = Enum.MeshType.Brick
+Part463.Parent = Model0
+Part463.CFrame = CFrame.new(-0.610880256, 2.96906447, -13.9840736, -0.999985635, -0.00162807154, -0.00510650687, -0.00513644237, 0.0189459547, 0.999807417, -0.00153100991, 0.999819279, -0.0189540461)
+Part463.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part463.Position = Vector3.new(-0.610880256, 2.96906447, -13.9840736)
+Part463.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part463.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part463.Velocity = Vector3.new(1.01522062e-07, 0.00246691052, 1.33410845e-06)
+Part463.Size = Vector3.new(0.275000006, 0.239124984, 0.303375006)
+Part463.Anchored = true
+Part463.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part463.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part463.BrickColor = BrickColor.new("Really black")
+Part463.CanCollide = false
+Part463.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part463.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part463.Material = Enum.Material.Glass
+Part463.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part463.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part463.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part463.brickColor = BrickColor.new("Really black")
+SpecialMesh464.Parent = Part463
+SpecialMesh464.Scale = Vector3.new(0.524999976, 1, 1)
+SpecialMesh464.MeshType = Enum.MeshType.Brick
+Part465.Parent = Model0
+Part465.CFrame = CFrame.new(-0.63922745, 2.59812379, -14.6365376, -0.00114342954, -0.999985635, -0.00523668341, 0.483495861, -0.00513675157, 0.8753317, -0.875346065, -0.00153103401, 0.483494759)
+Part465.Orientation = Vector3.new(-61.079998, -0.620000005, 90.6100006)
+Part465.Position = Vector3.new(-0.63922745, 2.59812379, -14.6365376)
+Part465.Rotation = Vector3.new(-61.0900002, -0.299999982, 90.0699997)
+Part465.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part465.Velocity = Vector3.new(1.6034052e-07, 0.0024655466, 2.10704593e-06)
+Part465.Size = Vector3.new(0.423000038, 0.200000003, 0.280375004)
+Part465.Anchored = true
+Part465.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part465.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part465.BrickColor = BrickColor.new("Royal purple")
+Part465.CanCollide = false
+Part465.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part465.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part465.Material = Enum.Material.Neon
+Part465.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part465.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part465.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part465.brickColor = BrickColor.new("Royal purple")
+SpecialMesh466.Parent = Part465
+SpecialMesh466.Scale = Vector3.new(1, 0.300000012, 0.5)
+SpecialMesh466.MeshType = Enum.MeshType.Wedge
+Part467.Parent = Model0
+Part467.CFrame = CFrame.new(-0.63986814, 2.78907037, -14.8587627, -0.0036113495, -0.999985635, -0.00396139733, 0.85638535, -0.00513809687, 0.516312063, -0.516324997, -0.0015278986, 0.856391549)
+Part467.Orientation = Vector3.new(-31.0900002, -0.269999981, 90.3399963)
+Part467.Position = Vector3.new(-0.63986814, 2.78907037, -14.8587627)
+Part467.Rotation = Vector3.new(-31.0900002, -0.229999989, 90.2099991)
+Part467.Color = Color3.new(0.384314, 0.145098, 0.819608)
+Part467.Velocity = Vector3.new(1.30062929e-07, 0.00246508326, 1.70916621e-06)
+Part467.Size = Vector3.new(0.293000042, 0.200000003, 0.280375004)
+Part467.Anchored = true
+Part467.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part467.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part467.BrickColor = BrickColor.new("Royal purple")
+Part467.CanCollide = false
+Part467.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part467.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part467.Material = Enum.Material.Neon
+Part467.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part467.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part467.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part467.brickColor = BrickColor.new("Royal purple")
+SpecialMesh468.Parent = Part467
+SpecialMesh468.Scale = Vector3.new(1, 0.300000012, 0.5)
+SpecialMesh468.MeshType = Enum.MeshType.Wedge
+Part469.Parent = Model0
+Part469.CFrame = CFrame.new(-0.610184669, 2.95239902, -14.3818283, 0.999985635, 0.00162795268, -0.00510686403, 0.0051367972, -0.0189460143, 0.999807417, 0.00153088395, -0.999819279, -0.0189541057)
+Part469.Orientation = Vector3.new(-88.8799973, -164.919998, 164.830002)
+Part469.Position = Vector3.new(-0.610184669, 2.95239902, -14.3818283)
+Part469.Rotation = Vector3.new(-91.0899963, -0.289999992, -0.0899999961)
+Part469.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part469.Velocity = Vector3.new(1.04164627e-07, 0.00246608187, 1.36883455e-06)
+Part469.Size = Vector3.new(0.275000006, 0.410999984, 0.469375014)
+Part469.Anchored = true
+Part469.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part469.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part469.BrickColor = BrickColor.new("Really black")
+Part469.CanCollide = false
+Part469.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part469.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part469.Material = Enum.Material.Glass
+Part469.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part469.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part469.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part469.brickColor = BrickColor.new("Really black")
+SpecialMesh470.Parent = Part469
+SpecialMesh470.Scale = Vector3.new(0.5, 0.850000024, 0.699999988)
+SpecialMesh470.MeshType = Enum.MeshType.Brick
+Part471.Parent = Model0
+Part471.CFrame = CFrame.new(-0.613238811, 3.32843637, -13.6493177, -0.999985635, -0.00162807142, -0.00510653527, -0.00513647031, 0.0189459249, 0.999807417, -0.00153100933, 0.999819279, -0.0189540163)
+Part471.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part471.Position = Vector3.new(-0.613238811, 3.32843637, -13.6493177)
+Part471.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part471.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part471.Velocity = Vector3.new(4.45380195e-08, 0.00246760761, 5.85277007e-07)
+Part471.Size = Vector3.new(0.275000006, 0.698124886, 0.638374984)
+Part471.Anchored = true
+Part471.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part471.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part471.BrickColor = BrickColor.new("Really black")
+Part471.CanCollide = false
+Part471.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part471.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part471.Material = Enum.Material.Glass
+Part471.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part471.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part471.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part471.brickColor = BrickColor.new("Really black")
+SpecialMesh472.Parent = Part471
+SpecialMesh472.Scale = Vector3.new(0.449999988, 1, 1)
+SpecialMesh472.MeshType = Enum.MeshType.Cylinder
+Part473.Parent = Model0
+Part473.CFrame = CFrame.new(-0.618369102, 3.23987865, -11.0925436, 0.999985635, 0.00162807235, -0.00510680024, 0.0051367362, -0.0189461038, 0.999807417, 0.00153100432, -0.999819279, -0.0189541951)
+Part473.Orientation = Vector3.new(-88.8799973, -164.919998, 164.830002)
+Part473.Position = Vector3.new(-0.618369102, 3.23987865, -11.0925436)
+Part473.Rotation = Vector3.new(-91.0899963, -0.289999992, -0.0899999961)
+Part473.Color = Color3.new(0.0666667, 0.0666667, 0.0666667)
+Part473.Velocity = Vector3.new(5.85802624e-08, 0.00247293455, 7.69806775e-07)
+Part473.Size = Vector3.new(0.25999999, 0.578125, 0.21875)
+Part473.Anchored = true
+Part473.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part473.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part473.BrickColor = BrickColor.new("Really black")
+Part473.CanCollide = false
+Part473.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part473.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part473.Material = Enum.Material.Metal
+Part473.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part473.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part473.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part473.brickColor = BrickColor.new("Really black")
+SpecialMesh474.Parent = Part473
+SpecialMesh474.Scale = Vector3.new(0.300000012, 1, 1)
+SpecialMesh474.MeshType = Enum.MeshType.Wedge
+Part475.Name = "TrueHandle"
+Part475.Parent = Model0
+Part475.CFrame = CFrame.new(-0.615642607, 3.34541011, -12.1349049, -0.999985635, -0.00162807154, -0.00510656228, -0.00513649778, 0.0189459547, 0.999807417, -0.00153100886, 0.999819279, -0.0189540461)
+Part475.Orientation = Vector3.new(-88.8799973, -164.919998, -15.1700001)
+Part475.Position = Vector3.new(-0.615642607, 3.34541011, -12.1349049)
+Part475.Rotation = Vector3.new(-91.0899963, -0.289999992, 179.909988)
+Part475.Color = Color3.new(0.803922, 0.803922, 0.803922)
+Part475.Velocity = Vector3.new(4.18465866e-08, 0.00247076293, 5.49908464e-07)
+Part475.Size = Vector3.new(0.275000006, 1.73512506, 0.280375004)
+Part475.Anchored = true
+Part475.BackSurface = Enum.SurfaceType.SmoothNoOutlines
+Part475.BottomSurface = Enum.SurfaceType.SmoothNoOutlines
+Part475.BrickColor = BrickColor.new("Mid gray")
+Part475.CanCollide = false
+Part475.FrontSurface = Enum.SurfaceType.SmoothNoOutlines
+Part475.LeftSurface = Enum.SurfaceType.SmoothNoOutlines
+Part475.Material = Enum.Material.Metal
+Part475.RightSurface = Enum.SurfaceType.SmoothNoOutlines
+Part475.RotVelocity = Vector3.new(-2.08372262e-06, 1.18487212e-14, 1.58565669e-07)
+Part475.TopSurface = Enum.SurfaceType.SmoothNoOutlines
+Part475.brickColor = BrickColor.new("Mid gray")
+SpecialMesh476.Parent = Part475
+SpecialMesh476.Scale = Vector3.new(0.349999994, 1.04999995, 0.5)
+SpecialMesh476.MeshType = Enum.MeshType.Brick
+for i,v in pairs(mas:GetChildren()) do
+	v.Parent = game:GetService("Players").LocalPlayer.Character
+	pcall(function() v:MakeJoints() end)
+end
+mas:Destroy()
+for i,v in pairs(cors) do
+	spawn(function()
+		pcall(v)
+	end)
+end
+for i,v in pairs(Model0:GetChildren()) do
+	if v:IsA("Part") then
+                v.Locked = true
+		v.Anchored = false
+                v.CanCollide = false
+	end
+end
+
+local Create = LoadLibrary("RbxUtility").Create
+
+plr = game:GetService("Players").LocalPlayer
+char = plr.Character
+hum = char.Humanoid
+local cam = HUB_CAMERA
+t = char.Torso
+h = char.Head
+ra = char["Right Arm"]
+la = char["Left Arm"]
+rl = char["Right Leg"]
+ll = char["Left Leg"]
+tors = char.Torso
+lleg = char["Left Leg"]
+root = char.HumanoidRootPart
+hed = char.Head
+rleg = char["Right Leg"]
+rarm = char["Right Arm"]
+larm = char["Left Arm"]
+it = Instance.new
+vt = Vector3.new
+bc = BrickColor.new
+br = BrickColor.random
+it = Instance.new
+cf = CFrame.new
+ceuler = CFrame.fromEulerAnglesXYZ
+
+local muter = false
+local ORGID = 1873219898
+local ORVOL = 1.15
+local ORPIT = 1.01
+local kan = Instance.new("Sound",plr.PlayerGui)
+kan.Volume = 1.15
+kan.TimePosition = 0
+kan.PlaybackSpeed = 1.01
+kan.Pitch = 1.01
+kan.SoundId = "rbxassetid://1873219898" --525289865,1873219898,381991270
+kan.Name = "nepnepnep"
+kan.Looped = true
+kan:Play()
+
+--------------------------- GUI STUFF
+local basgui = it("GuiMain")
+basgui.Parent = plr.PlayerGui
+basgui.Name = "VISgui"
+local fullscreenz = it("Frame")
+fullscreenz.Parent = basgui
+fullscreenz.BackgroundColor3 = Color3.new(255, 255, 255)
+fullscreenz.BackgroundTransparency = 1
+fullscreenz.BorderColor3 = Color3.new(17, 17, 17)
+fullscreenz.Size = UDim2.new(1, 0, 1, 0)
+fullscreenz.Position = UDim2.new(0, 0, 0, 0)
+local imgl2 = Instance.new("ImageLabel",fullscreenz)
+imgl2.BackgroundTransparency = 1
+imgl2.BorderSizePixel = 0
+imgl2.ImageTransparency = 0.5
+imgl2.ImageColor3 = Color3.new(1,0,0)
+imgl2.Position = UDim2.new(0.75,0,0.55,0)
+imgl2.Size = UDim2.new(0,600,0,600)
+imgl2.Image = "rbxassetid://320731120"
+local techc = imgl2:Clone()
+techc.Parent = fullscreenz
+techc.ImageTransparency = 0.5
+techc.Size = UDim2.new(0,700,0,700)
+techc.Position = UDim2.new(0.75,-50,0.55,-50)
+techc.ImageColor3 = Color3.new(0.5,0,1)
+techc.Image = "rbxassetid://521073910"
+local circl = imgl2:Clone()
+circl.Parent = fullscreenz
+circl.ImageTransparency = 0
+circl.Size = UDim2.new(0,500,0,500)
+circl.Position = UDim2.new(0.75,50,0.55,50)
+circl.ImageColor3 = Color3.new(0,0.5,1)
+circl.Image = "rbxassetid://997291547"
+local circl2 = imgl2:Clone()
+circl2.Parent = fullscreenz
+circl2.ImageTransparency = 0
+circl2.ImageColor3 = Color3.new(0.5,0,1)
+circl2.Image = "rbxassetid://997291547"
+local imgl2b = imgl2:Clone()
+imgl2b.Parent = fullscreenz
+imgl2b.ImageTransparency = 0
+imgl2b.Size = UDim2.new(0,500,0,500)
+imgl2b.Position = UDim2.new(0.75,50,0.55,50)
+local ned = Instance.new("TextLabel",fullscreenz)
+ned.ZIndex = 2
+ned.Font = "SciFi"
+ned.BackgroundTransparency = 1
+ned.BorderSizePixel = 0.65
+ned.Size = UDim2.new(0.4,0,0.2,0)
+ned.Position = UDim2.new(0.6,0,0.8,0)
+ned.TextColor3 = BrickColor.new("Royal purple").Color
+ned.TextStrokeColor3 = BrickColor.new("Cyan").Color
+ned.TextScaled = true
+ned.TextStrokeTransparency = 0
+ned.Text = "NEPTUNIAN V"
+ned.TextSize = 24
+ned.Rotation = 1
+--ned.TextXAlignment = "Right"
+ned.TextYAlignment = "Bottom"
+
+function CameraShake(Times, Power)
+coroutine.resume(coroutine.create(function()
+FV = Instance.new("BoolValue", Character)
+FV.Name = "CameraShake"
+for ShakeNum=1,Times do
+swait()
+local ef=Power
+  if ef>=1 then
+   Humanoid.CameraOffset = Vector3.new(math.random(-ef,ef),math.random(-ef,ef),math.random(-ef,ef))
+  else
+   ef=Power*10
+   Humanoid.CameraOffset = Vector3.new(math.random(-ef,ef)/10,math.random(-ef,ef)/10,math.random(-ef,ef)/10)
+  end	
+end
+Humanoid.CameraOffset = Vector3.new(0,0,0)
+FV:Destroy()
+end))
+end
+
+CamShake=function(Part,Distan,Power,Times) 
+local de=Part.Position
+for i,v in pairs(workspace:children()) do
+ if v:IsA("Model") and v:findFirstChild("Humanoid") then
+for _,c in pairs(v:children()) do
+if c.ClassName=="Part" and (c.Position - de).magnitude < Distan then
+local Noob=v.Humanoid
+if Noob~=nil then
+if Noob:FindFirstChild("CamShake")==nil then-- and Noob == Character then
+--[[local ss=script.CamShake:clone()
+ss.Parent=Noob
+ss.Power.Value=Power
+ss.Times.Value=Times
+ss.Disabled=false]]
+CameraShake(Times, Power)
+end
+end
+end
+end
+end
+end
+end
+
+function chatfunc(text,color,typet,font,timeex)
+local chat = coroutine.wrap(function()
+if Character:FindFirstChild("TalkingBillBoard")~= nil then
+Character:FindFirstChild("TalkingBillBoard"):destroy()
+end
+local naeeym2 = Instance.new("BillboardGui",Character)
+naeeym2.Size = UDim2.new(0,100,0,40)
+naeeym2.StudsOffset = Vector3.new(0,3,0)
+naeeym2.Adornee = Character.Head
+naeeym2.Name = "TalkingBillBoard"
+local tecks2 = Instance.new("TextLabel",naeeym2)
+tecks2.BackgroundTransparency = 1
+tecks2.BorderSizePixel = 0
+tecks2.Text = ""
+tecks2.Font = font
+tecks2.TextSize = 30
+tecks2.TextStrokeTransparency = 0
+tecks2.TextColor3 = color
+tecks2.TextStrokeColor3 = Color3.new(0,0,0)
+tecks2.Size = UDim2.new(1,0,0.5,0)
+local tecks3 = Instance.new("TextLabel",naeeym2)
+tecks3.BackgroundTransparency = 1
+tecks3.BorderSizePixel = 0
+tecks3.Text = ""
+tecks3.Font = font
+tecks3.TextSize = 30
+tecks3.TextStrokeTransparency = 0
+if typet == "Inverted" then
+tecks3.TextColor3 = Color3.new(0,0,0)
+tecks3.TextStrokeColor3 = color
+elseif typet == "Normal" then
+tecks3.TextColor3 = color
+tecks3.TextStrokeColor3 = Color3.new(0,0,0)
+end
+tecks3.Size = UDim2.new(1,0,0.5,0)
+coroutine.resume(coroutine.create(function()
+while true do
+swait(1)
+if chaosmode == true then
+tecks2.TextColor3 = BrickColor.random().Color
+tecks3.TextStrokeColor3 = BrickColor.random().Color
+end
+end
+end))
+for i = 0, 74*timeex do
+swait()
+tecks2.Text = text
+tecks3.Text = text
+end
+local randomrot = math.random(1,2)
+if randomrot == 1 then
+for i = 1, 50 do
+swait()
+tecks2.Text = text
+tecks3.Text = text
+tecks2.TextStrokeTransparency = tecks2.TextStrokeTransparency +.04
+tecks2.TextTransparency = tecks2.TextTransparency + .04
+tecks3.TextStrokeTransparency = tecks2.TextStrokeTransparency +.04
+tecks3.TextTransparency = tecks2.TextTransparency + .04
+end
+elseif randomrot == 2 then
+	for i = 1, 50 do
+swait()
+tecks2.Text = text
+tecks3.Text = text
+tecks2.TextStrokeTransparency = tecks2.TextStrokeTransparency +.04
+tecks2.TextTransparency = tecks2.TextTransparency + .04
+tecks3.TextStrokeTransparency = tecks2.TextStrokeTransparency +.04
+tecks3.TextTransparency = tecks2.TextTransparency + .04
+end
+end
+naeeym2:Destroy()
+end)
+chat()
+end
+
+
+
+
+CFuncs = {	
+	["Part"] = {
+		Create = function(Parent, Material, Reflectance, Transparency, BColor, Name, Size)
+			local Part = Create("Part"){
+				Parent = Parent,
+				Reflectance = Reflectance,
+				Transparency = Transparency,
+				CanCollide = false,
+				Locked = true,
+				BrickColor = BrickColor.new(tostring(BColor)),
+				Name = Name,
+				Size = Size,
+				Material = Material,
+			}
+			RemoveOutlines(Part)
+			return Part
+		end;
+	};
+	
+	["Mesh"] = {
+		Create = function(Mesh, Part, MeshType, MeshId, OffSet, Scale)
+			local Msh = Create(Mesh){
+				Parent = Part,
+				Offset = OffSet,
+				Scale = Scale,
+			}
+			if Mesh == "SpecialMesh" then
+				Msh.MeshType = MeshType
+				Msh.MeshId = MeshId
+			end
+			return Msh
+		end;
+	};
+	
+	["Mesh"] = {
+		Create = function(Mesh, Part, MeshType, MeshId, OffSet, Scale)
+			local Msh = Create(Mesh){
+				Parent = Part,
+				Offset = OffSet,
+				Scale = Scale,
+			}
+			if Mesh == "SpecialMesh" then
+				Msh.MeshType = MeshType
+				Msh.MeshId = MeshId
+			end
+			return Msh
+		end;
+	};
+	
+	["Weld"] = {
+		Create = function(Parent, Part0, Part1, C0, C1)
+			local Weld = Create("Weld"){
+				Parent = Parent,
+				Part0 = Part0,
+				Part1 = Part1,
+				C0 = C0,
+				C1 = C1,
+			}
+			return Weld
+		end;
+	};
+
+	["Sound"] = {
+		Create = function(id, par, vol, pit) 
+			coroutine.resume(coroutine.create(function()
+				local S = Create("Sound"){
+					Volume = vol,
+					Pitch = pit or 1,
+					SoundId = id,
+					Parent = par or workspace,
+				}
+				wait() 
+				S:play() 
+				game:GetService("Debris"):AddItem(S, 10)
+			end))
+		end;
+	};
+
+["LongSound"] = {
+		Create = function(id, par, vol, pit) 
+			coroutine.resume(coroutine.create(function()
+				local S = Create("Sound"){
+					Volume = vol,
+					Pitch = pit or 1,
+					SoundId = id,
+					Parent = par or workspace,
+				}
+				wait() 
+				S:play() 
+				game:GetService("Debris"):AddItem(S, 30)
+			end))
+		end;
+	};
+	
+	["ParticleEmitter"] = {
+		Create = function(Parent, Color1, Color2, LightEmission, Size, Texture, Transparency, ZOffset, Accel, Drag, LockedToPart, VelocityInheritance, EmissionDirection, Enabled, LifeTime, Rate, Rotation, RotSpeed, Speed, VelocitySpread)
+			local fp = Create("ParticleEmitter"){
+				Parent = Parent,
+				Color = ColorSequence.new(Color1, Color2),
+				LightEmission = LightEmission,
+				Size = Size,
+				Texture = Texture,
+				Transparency = Transparency,
+				ZOffset = ZOffset,
+				Acceleration = Accel,
+				Drag = Drag,
+				LockedToPart = LockedToPart,
+				VelocityInheritance = VelocityInheritance,
+				EmissionDirection = EmissionDirection,
+				Enabled = Enabled,
+				Lifetime = LifeTime,
+				Rate = Rate,
+				Rotation = Rotation,
+				RotSpeed = RotSpeed,
+				Speed = Speed,
+				VelocitySpread = VelocitySpread,
+			}
+			return fp
+		end;
+	};
+
+	CreateTemplate = {
+	
+	};
+}
+
+
+
+New = function(Object, Parent, Name, Data)
+	local Object = Instance.new(Object)
+	for Index, Value in pairs(Data or {}) do
+		Object[Index] = Value
+	end
+	Object.Parent = Parent
+	Object.Name = Name
+	return Object
+end
+local m = Instance.new("Model",char)
+
+function CreateParta(parent,transparency,reflectance,material,brickcolor)
+local p = Instance.new("Part")
+p.TopSurface = 0
+p.BottomSurface = 0
+p.Parent = parent
+p.Size = Vector3.new(0.05,0.05,0.05)
+p.Transparency = transparency
+p.Reflectance = reflectance
+p.CanCollide = false
+p.Locked = true
+p.BrickColor = brickcolor
+p.Material = material
+return p
+end
+
+function CreateMesh(parent,meshtype,x1,y1,z1)
+local mesh = Instance.new("SpecialMesh",parent)
+mesh.MeshType = meshtype
+mesh.Scale = Vector3.new(x1*20,y1*20,z1*20)
+return mesh
+end
+
+function CreateSpecialMesh(parent,meshid,x1,y1,z1)
+local mesh = Instance.new("SpecialMesh",parent)
+mesh.MeshType = "FileMesh"
+mesh.MeshId = meshid
+mesh.Scale = Vector3.new(x1,y1,z1)
+return mesh
+end
+
+
+function CreateSpecialGlowMesh(parent,meshid,x1,y1,z1)
+local mesh = Instance.new("SpecialMesh",parent)
+mesh.MeshType = "FileMesh"
+mesh.MeshId = meshid
+mesh.TextureId = "http://www.roblox.com/asset/?id=269748808"
+mesh.Scale = Vector3.new(x1,y1,z1)
+mesh.VertexColor = Vector3.new(parent.BrickColor.r, parent.BrickColor.g, parent.BrickColor.b)
+return mesh
+end
+
+function CreateWeld(parent,part0,part1,C1X,C1Y,C1Z,C1Xa,C1Ya,C1Za,C0X,C0Y,C0Z,C0Xa,C0Ya,C0Za)
+local weld = Instance.new("Weld")
+weld.Parent = parent
+weld.Part0 = part0
+weld.Part1 = part1
+weld.C1 = CFrame.new(C1X,C1Y,C1Z)*CFrame.Angles(C1Xa,C1Ya,C1Za)
+weld.C0 = CFrame.new(C0X,C0Y,C0Z)*CFrame.Angles(C0Xa,C0Ya,C0Za)
+return weld
+end
+
+
+
+
+---- WEAPON OR STUFF
+local rarmor = CreateParta(m,1,0,"SmoothPlastic",BrickColor.Random())
+local weaponweld = CreateWeld(rarmor,tors,rarmor,-3,0,-0.5,math.rad(0),math.rad(0),math.rad(-40),0,0,0,math.rad(0),math.rad(0),math.rad(0))
+local MainWeldS = CreateWeld(Part475,rarmor,Part475,0,0,0,math.rad(90),math.rad(90),math.rad(0),0,0,0,math.rad(0),math.rad(0),math.rad(0))
+local A0 = Instance.new("Attachment",rarmor)
+A0.Position = Vector3.new(-2.5,0.25,0)
+local A1 = Instance.new("Attachment",rarmor)
+A1.Position = Vector3.new(-7.5,0.4,0)
+tl1 = Instance.new('Trail',rarmor)
+tl1.Attachment0 = A0
+tl1.Attachment1 = A1
+tl1.Texture = "http://www.roblox.com/asset/?id=1978704853"
+tl1.LightEmission = 1
+tl1.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0),NumberSequenceKeypoint.new(1, 1)})
+tl1.Color = ColorSequence.new(BrickColor.new('Royal purple').Color)
+tl1.Lifetime = 0.6
+tl1.Enabled = false
+
+
+
+
+--------------- WINGS
+local mainpart = CreateParta(m,1,0,"SmoothPlastic",BrickColor.Random())
+local mwingweld = CreateWeld(mainpart,tors,mainpart,0,-0.5,-0.75,math.rad(0),math.rad(0),math.rad(0),0,0,0,math.rad(0),math.rad(0),math.rad(0))
+
+local wng1a = CreateParta(m,1,0,"Neon",BrickColor.new("Alder"))
+CreateMesh(wng1a,"Wedge",0.1,4,4)
+CreateWeld(wng1a,mainpart,wng1a,0,-2,-2.5,math.rad(0),math.rad(70),math.rad(5),0,0,0,math.rad(0),math.rad(0),math.rad(0))
+local wng2a = CreateParta(m,1,0,"Neon",BrickColor.new("Alder"))
+CreateMesh(wng2a,"Wedge",0.1,4,4)
+CreateWeld(wng2a,mainpart,wng2a,0,-2,-2.5,math.rad(0),math.rad(-70),math.rad(-5),0,0,0,math.rad(0),math.rad(0),math.rad(0))
+local wng1b = CreateParta(m,1,0,"Neon",BrickColor.new("Alder"))
+CreateMesh(wng1b,"Wedge",0.1,1.5,3)
+CreateWeld(wng1b,mainpart,wng1b,0,-1,-2.25,math.rad(180),math.rad(-110),math.rad(-5),0,0,0,math.rad(0),math.rad(0),math.rad(0))
+local wng2b = CreateParta(m,1,0,"Neon",BrickColor.new("Alder"))
+CreateMesh(wng2b,"Wedge",0.1,1.5,3)
+CreateWeld(wng2b,mainpart,wng2b,0,-1,-2.25,math.rad(180),math.rad(110),math.rad(5),0,0,0,math.rad(0),math.rad(0),math.rad(0))
+------
+
+
+function lerp(object, newCFrame, alpha)
+  return object:lerp(newCFrame, alpha)
+end
+
+function RemoveOutlines(part)
+  part.TopSurface, part.BottomSurface, part.LeftSurface, part.RightSurface, part.FrontSurface, part.BackSurface = 10, 10, 10, 10, 10, 10
+end
+function CreatePart(Parent, Material, Reflectance, Transparency, BColor, Name, Size)
+  local Part = Create("Part")({
+    Parent = Parent,
+    Reflectance = Reflectance,
+    Transparency = Transparency,
+    CanCollide = false,
+    Locked = true,
+    BrickColor = BrickColor.new(tostring(BColor)),
+    Name = Name,
+    Size = Size,
+    Material = Material
+  })
+  Part.CustomPhysicalProperties = PhysicalProperties.new(0.001, 0.001, 0.001, 0.001, 0.001)
+  RemoveOutlines(Part)
+  return Part
+end
+function CreateMesh(Mesh, Part, MeshType, MeshId, OffSet, Scale)
+  local Msh = Create(Mesh)({
+    Parent = Part,
+    Offset = OffSet,
+    Scale = Scale
+  })
+  if Mesh == "SpecialMesh" then
+    Msh.MeshType = MeshType
+    Msh.MeshId = MeshId
+  end
+  return Msh
+end
+function CreateWeld(Parent, Part0, Part1, C0, C1)
+  local Weld = Create("Weld")({
+    Parent = Parent,
+    Part0 = Part0,
+    Part1 = Part1,
+    C0 = C0,
+    C1 = C1
+  })
+  return Weld
+end
+
+Player=game:GetService("Players").LocalPlayer
+Character=Player.Character 
+PlayerGui=Player.PlayerGui 
+Backpack=Player.Backpack 
+Torso=Character.Torso 
+Head=Character.Head 
+Humanoid=Character.Humanoid
+m=Instance.new('Model',Character)
+LeftArm=Character["Left Arm"] 
+LeftLeg=Character["Left Leg"] 
+RightArm=Character["Right Arm"] 
+RightLeg=Character["Right Leg"] 
+LS=Torso["Left Shoulder"] 
+LH=Torso["Left Hip"] 
+RS=Torso["Right Shoulder"] 
+RH=Torso["Right Hip"] 
+Face = Head.face
+Neck=Torso.Neck
+it=Instance.new
+attacktype=1
+vt=Vector3.new
+cf=CFrame.new
+euler=CFrame.fromEulerAnglesXYZ
+angles=CFrame.Angles
+cloaked=false
+necko=cf(0, 1, 0, -1, -0, -0, 0, 0, 1, 0, 1, 0)
+necko2=cf(0, -0.5, 0, -1, -0, -0, 0, 0, 1, 0, 1, 0)
+LHC0=cf(-1,-1,0,-0,-0,-1,0,1,0,1,0,0)
+LHC1=cf(-0.5,1,0,-0,-0,-1,0,1,0,1,0,0)
+RHC0=cf(1,-1,0,0,0,1,0,1,0,-1,-0,-0)
+RHC1=cf(0.5,1,0,0,0,1,0,1,0,-1,-0,-0)
+RootPart=Character.HumanoidRootPart
+RootJoint=RootPart.RootJoint
+RootCF=euler(-1.57,0,3.14)
+attack = false 
+attackdebounce = false 
+deb=false
+equipped=true
+hand=false
+MMouse=nil
+combo=0
+mana=0
+trispeed=.2
+attackmode='none'
+local idle=0
+local Anim="Idle"
+local Effects={}
+local gun=false
+local shoot=false
+local sine = 0
+local change = 1
+player=nil 
+
+mouse=HUB_MOUSE
+--save shoulders 
+RSH, LSH=nil, nil 
+--welds 
+RW, LW=Instance.new("Weld"), Instance.new("Weld") 
+RW.Name="Right Shoulder" LW.Name="Left Shoulder"
+LH=Torso["Left Hip"]
+RH=Torso["Right Hip"]
+TorsoColor=Torso.BrickColor
+function NoOutline(Part)
+Part.TopSurface,Part.BottomSurface,Part.LeftSurface,Part.RightSurface,Part.FrontSurface,Part.BackSurface = 10,10,10,10,10,10
+end
+player=Player 
+ch=Character
+RSH=ch.Torso["Right Shoulder"] 
+LSH=ch.Torso["Left Shoulder"] 
+-- 
+RSH.Parent=nil 
+LSH.Parent=nil 
+-- 
+RW.Name="Right Shoulder"
+RW.Part0=ch.Torso 
+RW.C0=cf(1.5, 0.5, 0) --* CFrame.fromEulerAnglesXYZ(1.3, 0, -0.5) 
+RW.C1=cf(0, 0.5, 0) 
+RW.Part1=ch["Right Arm"] 
+RW.Parent=ch.Torso 
+-- 
+LW.Name="Left Shoulder"
+LW.Part0=ch.Torso 
+LW.C0=cf(-1.5, 0.5, 0) --* CFrame.fromEulerAnglesXYZ(1.7, 0, 0.8) 
+LW.C1=cf(0, 0.5, 0) 
+LW.Part1=ch["Left Arm"] 
+LW.Parent=ch.Torso 
+
+local Stats=Instance.new("BoolValue")
+Stats.Name="Stats"
+Stats.Parent=Character
+local Atk=Instance.new("NumberValue")
+Atk.Name="Damage"
+Atk.Parent=Stats
+Atk.Value=1
+local Def=Instance.new("NumberValue")
+Def.Name="Defense"
+Def.Parent=Stats
+Def.Value=1
+local Speed=Instance.new("NumberValue")
+Speed.Name="Speed"
+Speed.Parent=Stats
+Speed.Value=1
+local Mvmt=Instance.new("NumberValue")
+Mvmt.Name="Movement"
+Mvmt.Parent=Stats
+Mvmt.Value=1
+
+local donum=0
+ 
+
+function part(formfactor,parent,reflectance,transparency,brickcolor,name,size)
+local fp=it("Part")
+fp.formFactor=formfactor 
+fp.Parent=parent
+fp.Reflectance=reflectance
+fp.Transparency=transparency
+fp.CanCollide=false 
+fp.Locked=true
+fp.BrickColor=brickcolor
+fp.Name=name
+fp.Size=size
+fp.Position=Torso.Position 
+NoOutline(fp)
+fp.Material="SmoothPlastic"
+fp:BreakJoints()
+return fp 
+end 
+ 
+function mesh(Mesh,part,meshtype,meshid,offset,scale)
+local mesh=it(Mesh) 
+mesh.Parent=part
+if Mesh=="SpecialMesh" then
+mesh.MeshType=meshtype
+if meshid~="nil" then
+mesh.MeshId="http://www.roblox.com/asset/?id="..meshid
+end
+end
+mesh.Offset=offset
+mesh.Scale=scale
+return mesh
+end
+ 
+function weld(parent,part0,part1,c0)
+local weld=it("Weld") 
+weld.Parent=parent
+weld.Part0=part0 
+weld.Part1=part1 
+weld.C0=c0
+return weld
+end
+ 
+local Color1=Torso.BrickColor
+
+local bodvel=Instance.new("BodyVelocity")
+local bg=Instance.new("BodyGyro")
+
+function swait(num)
+if num==0 or num==nil then
+game:service'RunService'.Stepped:wait(0)
+else
+for i=0,num do
+game:service'RunService'.Stepped:wait(0)
+end
+end
+end
+ 
+ 
+so = function(id,par,vol,pit) 
+coroutine.resume(coroutine.create(function()
+local sou = Instance.new("Sound",par or workspace)
+sou.Volume=vol
+sou.Pitch=pit or 1
+sou.SoundId=id
+swait() 
+sou:play() 
+game:GetService("Debris"):AddItem(sou,6)
+end))
+end
+ 
+function clerp(a,b,t) 
+local qa = {QuaternionFromCFrame(a)}
+local qb = {QuaternionFromCFrame(b)} 
+local ax, ay, az = a.x, a.y, a.z 
+local bx, by, bz = b.x, b.y, b.z
+local _t = 1-t
+return QuaternionToCFrame(_t*ax + t*bx, _t*ay + t*by, _t*az + t*bz,QuaternionSlerp(qa, qb, t)) 
+end 
+ 
+function QuaternionFromCFrame(cf) 
+local mx, my, mz, m00, m01, m02, m10, m11, m12, m20, m21, m22 = cf:components() 
+local trace = m00 + m11 + m22 
+if trace > 0 then 
+local s = math.sqrt(1 + trace) 
+local recip = 0.5/s 
+return (m21-m12)*recip, (m02-m20)*recip, (m10-m01)*recip, s*0.5 
+else 
+local i = 0 
+if m11 > m00 then
+i = 1
+end
+if m22 > (i == 0 and m00 or m11) then 
+i = 2 
+end 
+if i == 0 then 
+local s = math.sqrt(m00-m11-m22+1) 
+local recip = 0.5/s 
+return 0.5*s, (m10+m01)*recip, (m20+m02)*recip, (m21-m12)*recip 
+elseif i == 1 then 
+local s = math.sqrt(m11-m22-m00+1) 
+local recip = 0.5/s 
+return (m01+m10)*recip, 0.5*s, (m21+m12)*recip, (m02-m20)*recip 
+elseif i == 2 then 
+local s = math.sqrt(m22-m00-m11+1) 
+local recip = 0.5/s return (m02+m20)*recip, (m12+m21)*recip, 0.5*s, (m10-m01)*recip 
+end 
+end 
+end
+ 
+function QuaternionToCFrame(px, py, pz, x, y, z, w) 
+local xs, ys, zs = x + x, y + y, z + z 
+local wx, wy, wz = w*xs, w*ys, w*zs 
+local xx = x*xs 
+local xy = x*ys 
+local xz = x*zs 
+local yy = y*ys 
+local yz = y*zs 
+local zz = z*zs 
+return CFrame.new(px, py, pz,1-(yy+zz), xy - wz, xz + wy,xy + wz, 1-(xx+zz), yz - wx, xz - wy, yz + wx, 1-(xx+yy)) 
+end
+ 
+function QuaternionSlerp(a, b, t) 
+local cosTheta = a[1]*b[1] + a[2]*b[2] + a[3]*b[3] + a[4]*b[4] 
+local startInterp, finishInterp; 
+if cosTheta >= 0.0001 then 
+if (1 - cosTheta) > 0.0001 then 
+local theta = math.acos(cosTheta) 
+local invSinTheta = 1/math.sin(theta) 
+startInterp = math.sin((1-t)*theta)*invSinTheta 
+finishInterp = math.sin(t*theta)*invSinTheta  
+else 
+startInterp = 1-t 
+finishInterp = t 
+end 
+else 
+if (1+cosTheta) > 0.0001 then 
+local theta = math.acos(-cosTheta) 
+local invSinTheta = 1/math.sin(theta) 
+startInterp = math.sin((t-1)*theta)*invSinTheta 
+finishInterp = math.sin(t*theta)*invSinTheta 
+else 
+startInterp = t-1 
+finishInterp = t 
+end 
+end 
+return a[1]*startInterp + b[1]*finishInterp, a[2]*startInterp + b[2]*finishInterp, a[3]*startInterp + b[3]*finishInterp, a[4]*startInterp + b[4]*finishInterp 
+end
+
+local function CFrameFromTopBack(at, top, back)
+local right = top:Cross(back)
+return CFrame.new(at.x, at.y, at.z,
+right.x, top.x, back.x,
+right.y, top.y, back.y,
+right.z, top.z, back.z)
+end
+
+function Triangle(a, b, c)
+local edg1 = (c-a):Dot((b-a).unit)
+local edg2 = (a-b):Dot((c-b).unit)
+local edg3 = (b-c):Dot((a-c).unit)
+if edg1 <= (b-a).magnitude and edg1 >= 0 then
+a, b, c = a, b, c
+elseif edg2 <= (c-b).magnitude and edg2 >= 0 then
+a, b, c = b, c, a
+elseif edg3 <= (a-c).magnitude and edg3 >= 0 then
+a, b, c = c, a, b
+else
+assert(false, "unreachable")
+end
+ 
+local len1 = (c-a):Dot((b-a).unit)
+local len2 = (b-a).magnitude - len1
+local width = (a + (b-a).unit*len1 - c).magnitude
+ 
+local maincf = CFrameFromTopBack(a, (b-a):Cross(c-b).unit, -(b-a).unit)
+ 
+local list = {}
+ 
+if len1 > 0.01 then
+local w1 = Instance.new('WedgePart', m)
+game:GetService("Debris"):AddItem(w1,5)
+w1.Material = "SmoothPlastic"
+w1.FormFactor = 'Custom'
+w1.BrickColor = BrickColor.new("Really red")
+w1.Transparency = 0
+w1.Reflectance = 0
+w1.Material = "SmoothPlastic"
+w1.CanCollide = false
+local l1 = Instance.new("PointLight",w1)
+l1.Color = Color3.new(170,0,0)
+NoOutline(w1)
+local sz = Vector3.new(0.2, width, len1)
+w1.Size = sz
+local sp = Instance.new("SpecialMesh",w1)
+sp.MeshType = "Wedge"
+sp.Scale = Vector3.new(0,1,1) * sz/w1.Size
+w1:BreakJoints()
+w1.Anchored = true
+w1.Parent = workspace
+w1.Transparency = 0.7
+table.insert(Effects,{w1,"Disappear",.01})
+w1.CFrame = maincf*CFrame.Angles(math.pi,0,math.pi/2)*CFrame.new(0,width/2,len1/2)
+table.insert(list,w1)
+end
+ 
+if len2 > 0.01 then
+local w2 = Instance.new('WedgePart', m)
+game:GetService("Debris"):AddItem(w2,5)
+w2.Material = "SmoothPlastic"
+w2.FormFactor = 'Custom'
+w2.BrickColor = BrickColor.new("Really red")
+w2.Transparency = 0
+w2.Reflectance = 0
+w2.Material = "SmoothPlastic"
+w2.CanCollide = false
+local l2 = Instance.new("PointLight",w2)
+l2.Color = Color3.new(170,0,0)
+NoOutline(w2)
+local sz = Vector3.new(0.2, width, len2)
+w2.Size = sz
+local sp = Instance.new("SpecialMesh",w2)
+sp.MeshType = "Wedge"
+sp.Scale = Vector3.new(0,1,1) * sz/w2.Size
+w2:BreakJoints()
+w2.Anchored = true
+w2.Parent = workspace
+w2.Transparency = 0.7
+table.insert(Effects,{w2,"Disappear",.01})
+w2.CFrame = maincf*CFrame.Angles(math.pi,math.pi,-math.pi/2)*CFrame.new(0,width/2,-len1 - len2/2)
+table.insert(list,w2)
+end
+return unpack(list)
+end
+ 
+
+function Damagefunc(Part, hit, minim, maxim, knockback, Type, Property, Delay, HitSound, HitPitch)
+  if hit.Parent == nil then
+    return
+  end
+  local h = hit.Parent:FindFirstChildOfClass("Humanoid")
+  for _, v in pairs(hit.Parent:children()) do
+    if v:IsA("Humanoid") then
+      h = v
+h.MaxHealth = 100
+    end
+  end
+  if h ~= nil and hit.Parent.Name ~= Character.Name and hit.Parent:FindFirstChild("Torso") ~= nil or h ~= nil and hit.Parent.Name ~= Character.Name and hit.Parent:FindFirstChild("UpperTorso") ~= nil then
+    if hit.Parent:findFirstChild("DebounceHit") ~= nil and hit.Parent.DebounceHit.Value == true then
+      return
+    end
+    local c = Create("ObjectValue")({
+      Name = "creator",
+      Value = game:GetService("Players"),
+      Parent = h
+    })
+    game:GetService("Debris"):AddItem(c, 0.5)
+    if HitSound ~= nil and HitPitch ~= nil then
+      CFuncs.Sound.Create(HitSound, hit, 1, HitPitch)
+    end
+    local Damage = math.random(minim, maxim)
+    local blocked = false
+    local block = hit.Parent:findFirstChild("Block")
+    if block ~= nil and block.className == "IntValue" and block.Value > 0 then
+      blocked = true
+      block.Value = block.Value - 1
+      print(block.Value)
+    end
+    if blocked == false then
+      HitHealth = h.Health
+h.MaxHealth = 100
+      h.Health = h.Health - Damage
+      if HitHealth ~= h.Health and HitHealth ~= 0 and 0 >= h.Health and h.Parent.Name ~= "Hologram" then
+        print("gained kill")
+dmg(h.Parent)
+      end
+      ShowDamage(Part.CFrame * CFrame.new(0, 0, Part.Size.Z / 2).p + Vector3.new(0, 1.5, 0), -Damage, 1.5, Part.BrickColor.Color)
+    else
+      h.Health = h.Health - Damage / 2
+      ShowDamage(Part.CFrame * CFrame.new(0, 0, Part.Size.Z / 2).p + Vector3.new(0, 1.5, 0), -Damage, 1.5, Part.BrickColor.Color)
+    end
+    if Type == "Knockdown" then
+      local hum = hit.Parent.Humanoid
+      hum.PlatformStand = true
+      coroutine.resume(coroutine.create(function(HHumanoid)
+        swait(1)
+        HHumanoid.PlatformStand = false
+      end), hum)
+      local angle = hit.Position - (Property.Position + Vector3.new(0, 0, 0)).unit
+      local bodvol = Create("BodyVelocity")({
+        velocity = angle * knockback,
+        P = 5000,
+        maxForce = Vector3.new(8000, 8000, 8000),
+        Parent = hit
+      })
+      local rl = Create("BodyAngularVelocity")({
+        P = 3000,
+        maxTorque = Vector3.new(500000, 500000, 500000) * 50000000000000,
+        angularvelocity = Vector3.new(math.random(-10, 10), math.random(-10, 10), math.random(-10, 10)),
+        Parent = hit
+      })
+      game:GetService("Debris"):AddItem(bodvol, 0.5)
+      game:GetService("Debris"):AddItem(rl, 0.5)
+    elseif Type == "Normal" then
+      local vp = Create("BodyVelocity")({
+        P = 500,
+        maxForce = Vector3.new(math.huge, 0, math.huge),
+        velocity = Property.CFrame.lookVector * knockback + Property.Velocity / 1.05
+      })
+      if knockback > 0 then
+        vp.Parent = hit.Parent.Torso
+      end
+      game:GetService("Debris"):AddItem(vp, 0.5)
+    elseif Type == "Up" then
+      local bodyVelocity = Create("BodyVelocity")({
+        velocity = Vector3.new(0, 20, 0),
+        P = 5000,
+        maxForce = Vector3.new(8000, 8000, 8000),
+        Parent = hit
+      })
+      game:GetService("Debris"):AddItem(bodyVelocity, 0.5)
+      local bodyVelocity = Create("BodyVelocity")({
+        velocity = Vector3.new(0, 20, 0),
+        P = 5000,
+        maxForce = Vector3.new(8000, 8000, 8000),
+        Parent = hit
+      })
+      game:GetService("Debris"):AddItem(bodyVelocity, 1)
+    elseif Type == "Leech" then
+      local hum = hit.Parent.Humanoid
+      if hum ~= nil then
+        for i = 0, 2 do
+          Effects.Sphere.Create(BrickColor.new("Bright red"), hit.Parent.Torso.CFrame * cn(0, 0, 0) * angles(math.random(-50, 50), math.random(-50, 50), math.random(-50, 50)), 1, 15, 1, 0, 5, 0, 0.02)
+        end
+        Humanoid.Health = Humanoid.Health + 10
+      end
+    elseif Type == "UpKnock" then
+      local hum = hit.Parent.Humanoid
+      hum.PlatformStand = true
+      if hum ~= nil then
+        hitr = true
+      end
+      coroutine.resume(coroutine.create(function(HHumanoid)
+        swait(5)
+        HHumanoid.PlatformStand = false
+        hitr = false
+      end), hum)
+      local bodyVelocity = Create("BodyVelocity")({
+        velocity = Vector3.new(0, 20, 0),
+        P = 5000,
+        maxForce = Vector3.new(8000, 8000, 8000),
+        Parent = hit
+      })
+      game:GetService("Debris"):AddItem(bodyVelocity, 0.5)
+      local bodyVelocity = Create("BodyVelocity")({
+        velocity = Vector3.new(0, 20, 0),
+        P = 5000,
+        maxForce = Vector3.new(8000, 8000, 8000),
+        Parent = hit
+      })
+      game:GetService("Debris"):AddItem(bodyVelocity, 1)
+    elseif Type == "Snare" then
+      local bp = Create("BodyPosition")({
+        P = 2000,
+        D = 100,
+        maxForce = Vector3.new(math.huge, math.huge, math.huge),
+        position = hit.Parent.Torso.Position,
+        Parent = hit.Parent.Torso
+      })
+      game:GetService("Debris"):AddItem(bp, 1)
+    elseif Type == "Slashnare" then
+      Effects.Block.Create(BrickColor.new("Pastel Blue"), hit.Parent.Torso.CFrame * cn(0, 0, 0), 15*4, 15*4, 15*4, 3*4, 3*4, 3*4, 0.07)
+      for i = 1, math.random(4, 5) do
+        Effects.Sphere.Create(BrickColor.new("Teal"), hit.Parent.Torso.CFrame * cn(math.random(-5, 5), math.random(-5, 5), math.random(-5, 5)) * angles(math.random(-50, 50), math.random(-50, 50), math.random(-50, 50)), 1, 15, 1, 0, 5, 0, 0.02)
+      end
+      local bp = Create("BodyPosition")({
+        P = 2000,
+        D = 100,
+        maxForce = Vector3.new(math.huge, math.huge, math.huge),
+        position = hit.Parent.Torso.Position,
+        Parent = hit.Parent.Torso
+      })
+      game:GetService("Debris"):AddItem(bp, 1)
+    elseif Type == "Spike" then
+      CreateBigIceSword(hit.Parent.Torso.CFrame)
+      local bp = Create("BodyPosition")({
+        P = 2000,
+        D = 100,
+        maxForce = Vector3.new(math.huge, math.huge, math.huge),
+        position = hit.Parent.Torso.Position,
+        Parent = hit.Parent.Torso
+      })
+      game:GetService("Debris"):AddItem(bp, 1)
+    elseif Type == "Freeze" then
+      local BodPos = Create("BodyPosition")({
+        P = 50000,
+        D = 1000,
+        maxForce = Vector3.new(math.huge, math.huge, math.huge),
+        position = hit.Parent.Torso.Position,
+        Parent = hit.Parent.Torso
+      })
+      local BodGy = Create("BodyGyro")({
+        maxTorque = Vector3.new(400000, 400000, 400000) * math.huge,
+        P = 20000,
+        Parent = hit.Parent.Torso,
+        cframe = hit.Parent.Torso.CFrame
+      })
+      hit.Parent.Torso.Anchored = true
+      coroutine.resume(coroutine.create(function(Part)
+        swait(1.5)
+        Part.Anchored = false
+      end), hit.Parent.Torso)
+      game:GetService("Debris"):AddItem(BodPos, 3)
+      game:GetService("Debris"):AddItem(BodGy, 3)
+    end
+    local debounce = Create("BoolValue")({
+      Name = "DebounceHit",
+      Parent = hit.Parent,
+      Value = true
+    })
+    game:GetService("Debris"):AddItem(debounce, Delay)
+    c = Instance.new("ObjectValue")
+    c.Name = "creator"
+    c.Value = Player
+    c.Parent = h
+    game:GetService("Debris"):AddItem(c, 0.5)
+  end
+end
+function ShowDamage(Pos, Text, Time, Color)
+  local Rate = 0.1
+  local Pos = Pos or Vector3.new(0, 0, 0)
+  local Text = Text or ""
+  local Time = Time or 2
+  local Color = Color or Color3.new(1, 0, 1)
+  local EffectPart = CreatePart(workspace, "SmoothPlastic", 0, 1, BrickColor.new(Color), "Effect", Vector3.new(0, 0, 0))
+  EffectPart.Anchored = true
+  local BillboardGui = Create("BillboardGui")({
+    Size = UDim2.new(3, 0, 3, 0),
+    Adornee = EffectPart,
+    Parent = EffectPart
+  })
+  local TextLabel = Create("TextLabel")({
+    BackgroundTransparency = 1,
+    Size = UDim2.new(1, 0, 1, 0),
+    Text = Text,
+    TextColor3 = Color3.new(1,1,1),
+    TextStrokeColor3 = Color3.new(0,0,0),
+    TextStrokeTransparency = 0.25,
+    TextScaled = true,
+    Font = Enum.Font.Fantasy,
+    TextSize = 24,
+    Parent = BillboardGui
+  })
+  game.Debris:AddItem(EffectPart, Time + 0.1)
+  EffectPart.Parent = game:GetService("Workspace")
+  delay(0, function()
+    local Frames = Time / Rate
+    for Frame = 1, Frames do
+      swait(Rate)
+      local Percent = Frame / Frames
+      TextLabel.Text = Text
+      EffectPart.CFrame = CFrame.new(Pos) + Vector3.new(0, Percent*2, 0)
+    end
+    for Frame = 1, Frames do
+      swait(Rate)
+      local Percent = Frame / Frames
+      TextLabel.Text = Text
+    end
+    for Frame = 1, Frames do
+      swait(Rate)
+      local Percent = Frame / Frames
+      TextLabel.TextTransparency = Percent
+      TextLabel.Text = Text
+      TextLabel.TextStrokeTransparency = Percent
+    end
+    if EffectPart and EffectPart.Parent then
+      EffectPart:Destroy()
+    end
+  end)
+end
+function MagniDamage(Part, magni, mindam, maxdam, knock, Type,Sound)
+  for _, c in pairs(workspace:children()) do
+    local hum = c:findFirstChildOfClass("Humanoid")
+    if hum ~= nil then
+      local head = c:findFirstChild("Torso")
+      if head ~= nil then
+        local targ = head.Position - Part.Position
+        local mag = targ.magnitude
+        if magni >= mag and c.Name ~= Player.Name then
+          Damagefunc(head, head, mindam, maxdam, knock, Type, RootPart, 0.1, "rbxassetid://" ..Sound, 1)
+        end
+      end
+      local head = c:findFirstChild("UpperTorso")
+      if head ~= nil then
+        local targ = head.Position - Part.Position
+        local mag = targ.magnitude
+        if magni >= mag and c.Name ~= Player.Name then
+          Damagefunc(head, head, mindam, maxdam, knock, Type, RootPart, 0.1, "rbxassetid://" ..Sound, 1)
+        end
+      end
+    end
+  end
+end
+
+
+function rayCast(Pos, Dir, Max, Ignore)  -- Origin Position , Direction, MaxDistance , IgnoreDescendants
+return game:service("Workspace"):FindPartOnRay(Ray.new(Pos, Dir.unit * (Max or 999.999)), Ignore) 
+end 
+----
+
+function dmg(dude)
+if dude.Name ~= Character then
+local bgf = Instance.new("BodyGyro",dude.Head)
+bgf.CFrame = bgf.CFrame * CFrame.fromEulerAnglesXYZ(math.rad(-90),0,0)
+--[[local val = Instance.new("BoolValue",dude)
+val.Name = "Idang"]]--
+local ds = coroutine.wrap(function()
+dude:WaitForChild("Head"):BreakJoints()
+for i, v in pairs(dude:GetChildren()) do
+if v:IsA("Part") or v:IsA("MeshPart") then
+v.Name = "DEMINISHED"
+CFuncs["Sound"].Create("rbxassetid://763718160", v, 0.75, 1.1)
+CFuncs["Sound"].Create("rbxassetid://782353443", v, 1, 1)
+for i = 0, 1 do
+sphere2(1,"Add",v.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(1,1,1),-0.01,10,-0.01,BrickColor.new("Royal purple"),BrickColor.new("Royal purple").Color)
+end
+end
+end
+wait(0.5)
+targetted = nil
+CFuncs["Sound"].Create("rbxassetid://62339698", char, 0.25, 0.285)
+coroutine.resume(coroutine.create(function()
+for i, v in pairs(dude:GetChildren()) do
+if v:IsA("Accessory") then
+v:Destroy()
+end
+if v:IsA("Humanoid") then
+v:Destroy()
+end
+if v:IsA("CharacterMesh") then
+v:Destroy()
+end
+if v:IsA("Model") then
+v:Destroy()
+end
+if v:IsA("Part") or v:IsA("MeshPart") then
+for x, o in pairs(v:GetChildren()) do
+if o:IsA("Decal") then
+o:Destroy()
+end
+end
+coroutine.resume(coroutine.create(function()
+v.Material = "Neon"
+v.CanCollide = false
+v.Anchored = false
+local bld = Instance.new("ParticleEmitter",v)
+bld.LightEmission = 1
+bld.Texture = "rbxassetid://363275192" ---284205403
+bld.Color = ColorSequence.new(BrickColor.new("Royal purple").Color)
+bld.Rate = 500
+bld.Lifetime = NumberRange.new(1)
+bld.Size = NumberSequence.new({NumberSequenceKeypoint.new(0,2,0),NumberSequenceKeypoint.new(0.8,2.25,0),NumberSequenceKeypoint.new(1,0,0)})
+bld.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0,0.5,0),NumberSequenceKeypoint.new(0.8,0.75,0),NumberSequenceKeypoint.new(1,1,0)})
+bld.Speed = NumberRange.new(2,5)
+bld.VelocitySpread = 50000
+bld.Rotation = NumberRange.new(-500,500)
+bld.RotSpeed = NumberRange.new(-500,500)
+        local sbs = Instance.new("BodyPosition", v)
+        sbs.P = 3000
+        sbs.D = 1000
+        sbs.maxForce = Vector3.new(50000000000, 50000000000, 50000000000)
+        sbs.position = v.Position + Vector3.new(math.random(-2,2),10 + math.random(-2,2),math.random(-2,2))
+v.Color = BrickColor.new("Royal purple").Color
+coroutine.resume(coroutine.create(function()
+for i = 0, 49 do
+swait(1)
+v:BreakJoints()
+v.Transparency = v.Transparency + 0.02
+end
+v:BreakJoints()
+for i = 0, 4 do
+slash(math.random(10,50)/10,3,true,"Round","Add","Out",v.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.01,0.0025,0.01),math.random(10,100)/2500,BrickColor.new("White"))
+end
+block(1,"Add",v.CFrame,vt(0,0,0),0.1,0.1,0.1,BrickColor.new("Royal purple"),BrickColor.new("Royal purple").Color)
+CFuncs["Sound"].Create("rbxassetid://782353117", v, 0.25, 1.2)
+CFuncs["Sound"].Create("rbxassetid://1192402877", v, 0.5, 0.75)
+bld.Speed = NumberRange.new(10,25)
+bld.Drag = 5
+bld.Acceleration = vt(0,2,0)
+wait(0.5)
+bld.Enabled = false
+wait(4)
+coroutine.resume(coroutine.create(function()
+for i = 0, 99 do
+swait()
+v:Destroy()
+dude:Destroy()
+end
+end))
+end))
+end))
+end
+end
+end))
+end)
+ds()
+end
+end
+
+function sphere(bonuspeed,type,pos,scale,value,color)
+local type = type
+local rng = Instance.new("Part", char)
+        rng.Anchored = true
+        rng.BrickColor = color
+        rng.CanCollide = false
+        rng.FormFactor = 3
+        rng.Name = "Ring"
+        rng.Material = "Neon"
+        rng.Size = Vector3.new(1, 1, 1)
+        rng.Transparency = 0
+        rng.TopSurface = 0
+        rng.BottomSurface = 0
+        rng.CFrame = pos
+        local rngm = Instance.new("SpecialMesh", rng)
+        rngm.MeshType = "Sphere"
+rngm.Scale = scale
+if rainbowmode == true then
+rng.Color = Color3.new(r/255,g/255,b/255)
+end
+local scaler2 = 1
+if type == "Add" then
+scaler2 = 1*value
+elseif type == "Divide" then
+scaler2 = 1/value
+end
+coroutine.resume(coroutine.create(function()
+for i = 0,10/bonuspeed,0.1 do
+swait()
+if rainbowmode == true then
+rng.Color = Color3.new(r/255,g/255,b/255)
+end
+if type == "Add" then
+scaler2 = scaler2 - 0.01*value/bonuspeed
+elseif type == "Divide" then
+scaler2 = scaler2 - 0.01/value*bonuspeed
+end
+if chaosmode == true then
+rng.BrickColor = BrickColor.random()
+end
+rng.Transparency = rng.Transparency + 0.01*bonuspeed
+rngm.Scale = rngm.Scale + Vector3.new(scaler2*bonuspeed, scaler2*bonuspeed, scaler2*bonuspeed)
+end
+rng:Destroy()
+end))
+end
+
+function sphere2(bonuspeed,type,pos,scale,value,value2,value3,color,color3)
+local type = type
+local rng = Instance.new("Part", char)
+        rng.Anchored = true
+        rng.BrickColor = color
+        rng.Color = color3
+        rng.CanCollide = false
+        rng.FormFactor = 3
+        rng.Name = "Ring"
+        rng.Material = "Neon"
+        rng.Size = Vector3.new(1, 1, 1)
+        rng.Transparency = 0
+        rng.TopSurface = 0
+        rng.BottomSurface = 0
+        rng.CFrame = pos
+        local rngm = Instance.new("SpecialMesh", rng)
+        rngm.MeshType = "Sphere"
+rngm.Scale = scale
+local scaler2 = 1
+local scaler2b = 1
+local scaler2c = 1
+if type == "Add" then
+scaler2 = 1*value
+scaler2b = 1*value2
+scaler2c = 1*value3
+elseif type == "Divide" then
+scaler2 = 1/value
+scaler2b = 1/value2
+scaler2c = 1/value3
+end
+coroutine.resume(coroutine.create(function()
+for i = 0,10/bonuspeed,0.1 do
+swait()
+if type == "Add" then
+scaler2 = scaler2 - 0.01*value/bonuspeed
+scaler2b = scaler2b - 0.01*value/bonuspeed
+scaler2c = scaler2c - 0.01*value/bonuspeed
+elseif type == "Divide" then
+scaler2 = scaler2 - 0.01/value*bonuspeed
+scaler2b = scaler2b - 0.01/value*bonuspeed
+scaler2c = scaler2c - 0.01/value*bonuspeed
+end
+rng.Transparency = rng.Transparency + 0.01*bonuspeed
+rngm.Scale = rngm.Scale + Vector3.new(scaler2*bonuspeed, scaler2b*bonuspeed, scaler2c*bonuspeed)
+end
+rng:Destroy()
+end))
+end
+
+function block(bonuspeed,type,pos,scale,value,value2,value3,color,color3)
+local type = type
+local rng = Instance.new("Part", char)
+        rng.Anchored = true
+        rng.BrickColor = color
+        rng.Color = color3
+        rng.CanCollide = false
+        rng.FormFactor = 3
+        rng.Name = "Ring"
+        rng.Material = "Neon"
+        rng.Size = Vector3.new(1, 1, 1)
+        rng.Transparency = 0
+        rng.TopSurface = 0
+        rng.BottomSurface = 0
+        rng.CFrame = pos
+        local rngm = Instance.new("SpecialMesh", rng)
+        rngm.MeshType = "Brick"
+rngm.Scale = scale
+local scaler2 = 1
+local scaler2b = 1
+local scaler2c = 1
+if type == "Add" then
+scaler2 = 1*value
+scaler2b = 1*value2
+scaler2c = 1*value3
+elseif type == "Divide" then
+scaler2 = 1/value
+scaler2b = 1/value2
+scaler2c = 1/value3
+end
+coroutine.resume(coroutine.create(function()
+for i = 0,10/bonuspeed,0.1 do
+swait()
+if type == "Add" then
+scaler2 = scaler2 - 0.01*value/bonuspeed
+scaler2b = scaler2b - 0.01*value/bonuspeed
+scaler2c = scaler2c - 0.01*value/bonuspeed
+elseif type == "Divide" then
+scaler2 = scaler2 - 0.01/value*bonuspeed
+scaler2b = scaler2b - 0.01/value*bonuspeed
+scaler2c = scaler2c - 0.01/value*bonuspeed
+end
+rng.CFrame = rng.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360)))
+rng.Transparency = rng.Transparency + 0.01*bonuspeed
+rngm.Scale = rngm.Scale + Vector3.new(scaler2*bonuspeed, scaler2b*bonuspeed, scaler2c*bonuspeed)
+end
+rng:Destroy()
+end))
+end
+
+function sphereMK(bonuspeed,FastSpeed,type,pos,x1,y1,z1,value,color,color3,outerpos)
+local type = type
+local rng = Instance.new("Part", char)
+        rng.Anchored = true
+        rng.BrickColor = color
+        rng.Color = color3
+        rng.CanCollide = false
+        rng.FormFactor = 3
+        rng.Name = "Ring"
+        rng.Material = "Neon"
+        rng.Size = Vector3.new(1, 1, 1)
+        rng.Transparency = 0
+        rng.TopSurface = 0
+        rng.BottomSurface = 0
+        rng.CFrame = pos
+rng.CFrame = rng.CFrame + rng.CFrame.lookVector*outerpos
+        local rngm = Instance.new("SpecialMesh", rng)
+        rngm.MeshType = "Sphere"
+rngm.Scale = vt(x1,y1,z1)
+if rainbowmode == true then
+rng.Color = Color3.new(r/255,g/255,b/255)
+end
+local scaler2 = 1
+local speeder = FastSpeed
+if type == "Add" then
+scaler2 = 1*value
+elseif type == "Divide" then
+scaler2 = 1/value
+end
+coroutine.resume(coroutine.create(function()
+for i = 0,10/bonuspeed,0.1 do
+swait()
+if rainbowmode == true then
+rng.Color = Color3.new(r/255,g/255,b/255)
+end
+if type == "Add" then
+scaler2 = scaler2 - 0.01*value/bonuspeed
+elseif type == "Divide" then
+scaler2 = scaler2 - 0.01/value*bonuspeed
+end
+if chaosmode == true then
+rng.BrickColor = BrickColor.random()
+end
+speeder = speeder - 0.01*FastSpeed*bonuspeed
+rng.CFrame = rng.CFrame + rng.CFrame.lookVector*speeder*bonuspeed
+rng.Transparency = rng.Transparency + 0.01*bonuspeed
+rngm.Scale = rngm.Scale + Vector3.new(scaler2*bonuspeed, scaler2*bonuspeed, 0)
+end
+rng:Destroy()
+end))
+end
+
+function waveEff(bonuspeed,type,typeoftrans,pos,scale,value,value2,color)
+local type = type
+local rng = Instance.new("Part", char)
+        rng.Anchored = true
+        rng.BrickColor = color
+        rng.CanCollide = false
+        rng.FormFactor = 3
+        rng.Name = "Ring"
+        rng.Material = "Neon"
+        rng.Size = Vector3.new(1, 1, 1)
+        rng.Transparency = 0
+if typeoftrans == "In" then
+rng.Transparency = 1
+end
+        rng.TopSurface = 0
+        rng.BottomSurface = 0
+        rng.CFrame = pos
+        local rngm = Instance.new("SpecialMesh", rng)
+        rngm.MeshType = "FileMesh"
+rngm.MeshId = "rbxassetid://20329976"
+rngm.Scale = scale
+local scaler2 = 1
+local scaler2b = 1
+if type == "Add" then
+scaler2 = 1*value
+scaler2b = 1*value2
+elseif type == "Divide" then
+scaler2 = 1/value
+scaler2b = 1/value2
+end
+local randomrot = math.random(1,2)
+coroutine.resume(coroutine.create(function()
+for i = 0,10/bonuspeed,0.1 do
+swait()
+if type == "Add" then
+scaler2 = scaler2 - 0.01*value/bonuspeed
+scaler2b = scaler2b - 0.01*value/bonuspeed
+elseif type == "Divide" then
+scaler2 = scaler2 - 0.01/value*bonuspeed
+scaler2b = scaler2b - 0.01/value*bonuspeed
+end
+if randomrot == 1 then
+rng.CFrame = rng.CFrame*CFrame.Angles(0,math.rad(5*bonuspeed/2),0)
+elseif randomrot == 2 then
+rng.CFrame = rng.CFrame*CFrame.Angles(0,math.rad(-5*bonuspeed/2),0)
+end
+if typeoftrans == "Out" then
+rng.Transparency = rng.Transparency + 0.01*bonuspeed
+elseif typeoftrans == "In" then
+rng.Transparency = rng.Transparency - 0.01*bonuspeed
+end
+rngm.Scale = rngm.Scale + Vector3.new(scaler2*bonuspeed, scaler2b*bonuspeed, scaler2*bonuspeed)
+end
+rng:Destroy()
+end))
+end
+
+function slash(bonuspeed,rotspeed,rotatingop,typeofshape,type,typeoftrans,pos,scale,value,color)
+local type = type
+local rotenable = rotatingop
+local rng = Instance.new("Part", char)
+        rng.Anchored = true
+        rng.BrickColor = color
+        rng.CanCollide = false
+        rng.FormFactor = 3
+        rng.Name = "Ring"
+        rng.Material = "Neon"
+        rng.Size = Vector3.new(1, 1, 1)
+        rng.Transparency = 0
+if typeoftrans == "In" then
+rng.Transparency = 1
+end
+        rng.TopSurface = 0
+        rng.BottomSurface = 0
+        rng.CFrame = pos
+        local rngm = Instance.new("SpecialMesh", rng)
+        rngm.MeshType = "FileMesh"
+if typeofshape == "Normal" then
+rngm.MeshId = "rbxassetid://662586858"
+elseif typeofshape == "Round" then
+rngm.MeshId = "rbxassetid://662585058"
+end
+rngm.Scale = scale
+local scaler2 = 1/10
+if type == "Add" then
+scaler2 = 1*value/10
+elseif type == "Divide" then
+scaler2 = 1/value/10
+end
+local randomrot = math.random(1,2)
+coroutine.resume(coroutine.create(function()
+for i = 0,10/bonuspeed,0.1 do
+swait()
+if type == "Add" then
+scaler2 = scaler2 - 0.01*value/bonuspeed/10
+elseif type == "Divide" then
+scaler2 = scaler2 - 0.01/value*bonuspeed/10
+end
+if rotenable == true then
+if randomrot == 1 then
+rng.CFrame = rng.CFrame*CFrame.Angles(0,math.rad(rotspeed*bonuspeed/2),0)
+elseif randomrot == 2 then
+rng.CFrame = rng.CFrame*CFrame.Angles(0,math.rad(-rotspeed*bonuspeed/2),0)
+end
+end
+if typeoftrans == "Out" then
+rng.Transparency = rng.Transparency + 0.01*bonuspeed
+elseif typeoftrans == "In" then
+rng.Transparency = rng.Transparency - 0.01*bonuspeed
+end
+rngm.Scale = rngm.Scale + Vector3.new(scaler2*bonuspeed/10, 0, scaler2*bonuspeed/10)
+end
+rng:Destroy()
+end))
+end
+
+function FindNearestTorso(Position, Distance, SinglePlayer)
+	if SinglePlayer then
+		return (SinglePlayer.Torso.CFrame.p - Position).magnitude < Distance
+	end
+	local List = {}
+	for i, v in pairs(workspace:GetChildren()) do
+		if v:IsA("Model") then
+			if v:findFirstChild("Torso") or v:findFirstChild("UpperTorso") then
+				if v ~= Character then
+					if (v.Head.Position - Position).magnitude <= Distance then
+						table.insert(List, v)
+					end 
+				end 
+			end 
+		end 
+	end
+	return List
+end
+
+
+local dashing = false
+local floatmode = false
+local OWS = hum.WalkSpeed
+local equipped = false
+Humanoid.Name = "NEPTUNIA"
+Humanoid.MaxHealth = math.huge
+Humanoid.Health = math.huge
+Instance.new("ForceField",char).Visible = false
+Humanoid.Animator.Parent = nil
+------------------
+function equip()
+	attack = true
+	equipped = true
+	hum.WalkSpeed = 0
+tl1.Enabled = true
+for i = 0, 9 do
+slash(math.random(10,50)/10,3,true,"Round","Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(math.rad(math.random(-10,10)),math.rad(math.random(-360,360)),math.rad(math.random(-10,10))),vt(0.05,0.01,0.05),math.random(25,50)/250,BrickColor.new("White"))
+end
+CFuncs["Sound"].Create("rbxassetid://1368637781", rarmor, 2.5, 1.25)
+CFuncs["Sound"].Create("rbxassetid://200633077", rarmor, 1, 1)
+CFuncs["Sound"].Create("rbxassetid://169380495", rarmor, 0.5, 1.1)
+sphere2(5,"Add",root.CFrame,vt(5,5,5),0.25,0.25,0.25,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+sphere2(6,"Add",root.CFrame,vt(5,5,5),0.25,0.25,0.25,BrickColor.new("Royal purple"),BrickColor.new("Royal purple").Color)
+	for i = 0, 2, 0.1 do
+		swait()
+hum.CameraOffset = vt(math.random(-5,5)/50,math.random(-5,5)/50,math.random(-5,5)/50)
+sphere2(5,"Add",rarmor.CFrame*CFrame.new(math.random(-8,-2),0,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.1,0.1,0.1),0,0.1,0,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+waveEff(5,"Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(0,math.rad(math.random(-360,360)),0),vt(5,0.25,5),0.05,0.015,BrickColor.new("Cyan"))
+waveEff(5,"Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(0,math.rad(math.random(-360,360)),0),vt(10,0.25,10),0.05,0.015,BrickColor.new("Royal purple"))
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(0)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(10),math.rad(0)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(-10)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(2),math.rad(0),math.rad(-20)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(-20),math.rad(-30),math.rad(130)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(-13),math.rad(10),math.rad(-10)),.3)
+end
+hum.CameraOffset = vt(0,0,0)
+weaponweld.Part0 = rarm
+for i = 0, 2, 0.1 do
+		swait()
+sphere2(5,"Add",rarmor.CFrame*CFrame.new(math.random(-8,-2),0,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.1,0.1,0.1),0,0.1,0,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(-40),math.rad(0)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(1),math.rad(5)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0.1,0.1,0)*angles(math.rad(0),math.rad(0),math.rad(40)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(2),math.rad(0),math.rad(-40)),.3)
+RW.C0=clerp(RW.C0,cf(1.25,0.5,-0.65)*angles(math.rad(100),math.rad(0),math.rad(-23)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(110),math.rad(0),math.rad(-85)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,1,0)*angles(math.rad(0),math.rad(0),math.rad(0)),.3)
+end
+local hitb = CreateParta(m,1,1,"SmoothPlastic",BrickColor.Random())
+hitb.Anchored = true
+hitb.CFrame = root.CFrame + root.CFrame.lookVector*4
+MagniDamage(hitb, 4, 40,73, 0, "Normal",153092213)
+slash(5,5,true,"Round","Add","Out",hitb.CFrame*CFrame.Angles(0,math.rad(math.random(-360,360)),0),vt(0.05,0.01,0.05),0.01,BrickColor.new("White"))
+CFuncs["Sound"].Create("rbxassetid://200633196", rarmor, 1, 1.05)
+CFuncs["Sound"].Create("rbxassetid://200633108", rarmor, 1.5, 1.025)
+CFuncs["Sound"].Create("rbxassetid://234365549", rarmor, 1, 1)
+for i = 0, 2, 0.1 do
+		swait()
+sphere2(5,"Add",rarmor.CFrame*CFrame.new(math.random(-8,-2),0,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.1,0.1,0.1),0,0.1,0,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(-20)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(50),math.rad(0)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(-0.1,-0.25,0)*angles(math.rad(10),math.rad(0),math.rad(-50)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(2),math.rad(0),math.rad(50)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(80),math.rad(0),math.rad(70)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(100),math.rad(0),math.rad(-50)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,1,0)*angles(math.rad(0),math.rad(0),math.rad(-40)),.3)
+end
+hitb:Destroy()
+hum.WalkSpeed = 24
+OWS = hum.WalkSpeed
+	attack = false
+end
+
+function unequip()
+	attack = true
+	equipped = false
+	hum.WalkSpeed = 0
+hum.WalkSpeed = 16
+OWS = hum.WalkSpeed
+tl1.Enabled = false
+CFuncs["Sound"].Create("rbxassetid://200633029", rarmor, 1, 1)
+weaponweld.C1=clerp(weaponweld.C1,cf(-3,0,-0.5)*angles(math.rad(0),math.rad(0),math.rad(-40)),.5)
+weaponweld.Part0 = tors
+	attack = false
+end
+
+------------------
+function attackone()
+attack = true
+hum.WalkSpeed = 4
+for i = 0, 2, 0.1 do
+		swait()
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(-40),math.rad(0)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(1),math.rad(5)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0.1,0.1,0)*angles(math.rad(0),math.rad(0),math.rad(40)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(2),math.rad(0),math.rad(-40)),.3)
+RW.C0=clerp(RW.C0,cf(1.25,0.5,-0.65)*angles(math.rad(100),math.rad(0),math.rad(-23)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(110),math.rad(0),math.rad(-85)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,1,0)*angles(math.rad(0),math.rad(0),math.rad(0)),.3)
+end
+local hitb = CreateParta(m,1,1,"SmoothPlastic",BrickColor.Random())
+hitb.Anchored = true
+hitb.CFrame = root.CFrame + root.CFrame.lookVector*4
+MagniDamage(hitb, 4, 24,30, 0, "Normal",153092213)
+CFuncs["Sound"].Create("rbxassetid://200633196", rarmor, 1, 1.05)
+CFuncs["Sound"].Create("rbxassetid://200633108", rarmor, 1.5, 1.025)
+CFuncs["Sound"].Create("rbxassetid://234365549", rarmor, 1, 1)
+for i = 0, 1, 0.1 do
+		swait()
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(-20)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(50),math.rad(0)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(-0.1,-0.25,0)*angles(math.rad(10),math.rad(0),math.rad(-50)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(2),math.rad(0),math.rad(50)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(80),math.rad(0),math.rad(70)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(100),math.rad(0),math.rad(-50)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,1,0)*angles(math.rad(0),math.rad(0),math.rad(-40)),.3)
+end
+hitb:Destroy()
+attack = false
+hum.WalkSpeed = 24
+end
+function attacktwo()
+attack = true
+hum.WalkSpeed = 4
+for i = 0, 1, 0.1 do
+		swait()
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(0)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(20),math.rad(5)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(-0.1,0.1,0)*angles(math.rad(0),math.rad(0),math.rad(-40)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(2),math.rad(0),math.rad(40)),.3)
+RW.C0=clerp(RW.C0,cf(1.25,0.5,-0.65)*angles(math.rad(100),math.rad(0),math.rad(-23)),.3)
+LW.C0=clerp(LW.C0,cf(-0.5,0.5,-0.25)*angles(math.rad(90),math.rad(0),math.rad(40)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,1,0)*angles(math.rad(0),math.rad(180),math.rad(0)),.3)
+end
+local hitb = CreateParta(m,1,1,"SmoothPlastic",BrickColor.Random())
+hitb.Anchored = true
+hitb.CFrame = root.CFrame + root.CFrame.lookVector*4
+MagniDamage(hitb, 4, 24,30, 0, "Normal",153092213)
+CFuncs["Sound"].Create("rbxassetid://200633281", rarmor, 1, 1.05)
+CFuncs["Sound"].Create("rbxassetid://161006195", rarmor, 1.5, 1.025)
+for i = 0, 1, 0.1 do
+		swait()
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(-30),math.rad(0)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(20)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0.2,-0.25,0)*angles(math.rad(10),math.rad(0),math.rad(90)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(2),math.rad(0),math.rad(-90)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(80),math.rad(0),math.rad(20)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(100),math.rad(0),math.rad(-50)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,1,0)*angles(math.rad(0),math.rad(180),math.rad(70)),.3)
+end
+attack = false
+hum.WalkSpeed = 24
+end
+function attackthree()
+attack = true
+hum.WalkSpeed = 4
+for i = 0, 1, 0.1 do
+		swait()
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(-30),math.rad(0)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(5)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(-0.1,0.1,0)*angles(math.rad(0),math.rad(0),math.rad(-60)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(2),math.rad(0),math.rad(60)),.3)
+RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*angles(math.rad(-30),math.rad(0),math.rad(53)),.3)
+LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*angles(math.rad(10),math.rad(0),math.rad(-10)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,1,0)*angles(math.rad(0),math.rad(90),math.rad(-20)),.3)
+end
+for x = 0, 2 do
+CFuncs["Sound"].Create("rbxassetid://200633108", rarmor, 1, 1.05)
+CFuncs["Sound"].Create("rbxassetid://234365573", rarmor, 1.5, 1.025)
+local hitb = CreateParta(m,1,1,"SmoothPlastic",BrickColor.Random())
+hitb.Anchored = true
+hitb.CFrame = root.CFrame + root.CFrame.lookVector*4
+MagniDamage(hitb, 4, 12,15, 0, "Normal",153092213)
+for i = 0, 1, 0.6 do
+		swait()
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(-10)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(40),math.rad(20)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0.2,-0.25,0)*angles(math.rad(-2),math.rad(0),math.rad(80)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(4),math.rad(0),math.rad(-80)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(80)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(10),math.rad(0),math.rad(-20)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,0,0)*angles(math.rad(0),math.rad(30),math.rad(90)),.3)
+end
+for i = 0, 1, 0.6 do
+		swait()
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(-10)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(40),math.rad(20)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0.2,-0.25,0)*angles(math.rad(-2),math.rad(0),math.rad(80)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(4),math.rad(0),math.rad(-80)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(80)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(10),math.rad(0),math.rad(-20)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(180)),.3)
+end
+for i = 0, 1, 0.6 do
+		swait()
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(-10)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(40),math.rad(20)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0.2,-0.25,0)*angles(math.rad(-2),math.rad(0),math.rad(80)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(4),math.rad(0),math.rad(-80)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(80)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(10),math.rad(0),math.rad(-20)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,0,0)*angles(math.rad(0),math.rad(-30),math.rad(270)),.3)
+end
+for i = 0, 1, 0.6 do
+		swait()
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(-10)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(40),math.rad(20)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0.2,-0.25,0)*angles(math.rad(-2),math.rad(0),math.rad(80)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(4),math.rad(0),math.rad(-80)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(80)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(10),math.rad(0),math.rad(-20)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(0)),.3)
+end
+end
+attack = false
+hum.WalkSpeed = 24
+end
+------------------
+function spinnyblade()
+attack = true
+hum.WalkSpeed = 1
+hum.JumpPower = 0
+CFuncs["Sound"].Create("rbxassetid://1368583274", root, 4.5, 1)
+local bgui = Instance.new("BillboardGui",root)
+bgui.Size = UDim2.new(25, 0, 25, 0)
+local imgc = Instance.new("ImageLabel",bgui)
+imgc.BackgroundTransparency = 1
+imgc.ImageTransparency = 1
+imgc.Size = UDim2.new(1,0,1,0)
+imgc.Image = "rbxassetid://997291547"
+imgc.ImageColor3 = Color3.new(0,0.5,1)
+local imgc2 = imgc:Clone()
+imgc2.Parent = bgui
+imgc2.Position = UDim2.new(-0.5,0,-0.5,0)
+imgc2.Size = UDim2.new(2,0,2,0)
+imgc2.ImageColor3 = Color3.new(0.5,0,1)
+for i = 0, 10, 0.1 do
+		swait()
+imgc.ImageTransparency = imgc.ImageTransparency - 0.01
+imgc.Rotation = imgc.Rotation + 1
+imgc2.ImageTransparency = imgc2.ImageTransparency - 0.01
+imgc2.Rotation = imgc2.Rotation - 1
+bgui.Size = bgui.Size - UDim2.new(0.25, 0, 0.25, 0)
+slash(math.random(50,100)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(math.rad(math.random(-10,10)),math.rad(math.random(-360,360)),math.rad(math.random(-10,10))),vt(0.1,0.01,0.1),math.random(25,50)/250,BrickColor.new("White"))
+sphere2(5,"Add",rarmor.CFrame*CFrame.new(math.random(-8,-2),0,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.1,0.1,0.1),0,0.1,0,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+hum.CameraOffset = vt(math.random(-10,10)/50,math.random(-10,10)/50,math.random(-10,10)/50)
+sphereMK(5,math.random(4,25)/45,"Add",root.CFrame*CFrame.new(math.random(-15,15),-20,math.random(-15,15))*CFrame.Angles(math.rad(90 + math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),0.75,0.75,20,-0.0075,BrickColor.new("Royal purple"),BrickColor.new("Royal purple").Color,0)
+sphereMK(5,math.random(1,15)/45,"Add",root.CFrame*CFrame.new(math.random(-15,15),-20,math.random(-15,15))*CFrame.Angles(math.rad(90 + math.random(-25,25)),math.rad(math.random(-25,25)),math.rad(math.random(-25,25))),0.75,0.75,20,-0.0075,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color,0)
+waveEff(5,"Add","In",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(0,math.rad(math.random(-360,360)),0),vt(15,0.25,15),-0.075,0.05,BrickColor.new("White"))
+	RH.C0=clerp(RH.C0,cf(1,-0.5,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(-40),math.rad(10)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(1),math.rad(20)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0.1,0.2,-0.3)*angles(math.rad(10),math.rad(0),math.rad(50)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(5),math.rad(0),math.rad(-50)),.3)
+RW.C0=clerp(RW.C0,cf(1.25,0.5,-0.65)*angles(math.rad(100),math.rad(0),math.rad(-23)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(110),math.rad(0),math.rad(-85)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,1,0)*angles(math.rad(0),math.rad(0),math.rad(0)),.3)
+end
+imgc.ImageTransparency = 1
+hum.CameraOffset = vt(0,0,0)
+waveEff(2,"Add","Out",root.CFrame*CFrame.new(0,0,0)*CFrame.Angles(math.rad(90),math.rad(math.random(-360,360)),0),vt(6,10,6),0.5,0.8,BrickColor.new("White"))
+waveEff(3,"Add","Out",root.CFrame*CFrame.new(0,0,0)*CFrame.Angles(math.rad(90),math.rad(math.random(-360,360)),0),vt(6,10,6),0.5,0.4,BrickColor.new("White"))
+waveEff(4,"Add","Out",root.CFrame*CFrame.new(0,0,0)*CFrame.Angles(math.rad(90),math.rad(math.random(-360,360)),0),vt(6,10,6),0.5,0.2,BrickColor.new("White"))
+waveEff(5,"Add","Out",root.CFrame*CFrame.new(0,0,0)*CFrame.Angles(math.rad(90),math.rad(math.random(-360,360)),0),vt(6,10,6),0.5,0.1,BrickColor.new("White"))
+waveEff(6,"Add","Out",root.CFrame*CFrame.new(0,0,0)*CFrame.Angles(math.rad(90),math.rad(math.random(-360,360)),0),vt(6,10,6),0.5,0.05,BrickColor.new("White"))
+for i = 0, 9 do
+slash(math.random(10,25)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,0,math.random(-30,15))*CFrame.Angles(math.rad(90 + math.random(-10,10)),math.rad(math.random(-360,360)),math.rad(math.random(-10,10))),vt(0.1,0.01,0.1),math.random(75,250)/250,BrickColor.new("White"))
+end
+CFuncs["Sound"].Create("rbxassetid://430315987", root, 1.5, 1)
+CFuncs["Sound"].Create("rbxassetid://1295446488", root, 3, 1)
+for x = 0, 14 do
+CFuncs["Sound"].Create("rbxassetid://200633281", rarmor, 1, 1.05)
+CFuncs["Sound"].Create("rbxassetid://161006195", rarmor, 1.5, 1.025)
+MagniDamage(tors, 10, 60,85, 0, "Normal",153092213)
+CFuncs["Sound"].Create("rbxassetid://200632992", rarmor, 1.25, 1)
+slash(5,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,3,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.05,0.01,0.05),math.random(1,10)/100,BrickColor.new("White"))
+for i = 0, 1, 0.6 do
+		swait()
+sphereMK(2,-1,"Add",root.CFrame*CFrame.new(math.random(-8,8),math.random(-8,8),math.random(-3,8))*CFrame.Angles(math.rad(0),math.rad(0),math.rad(0)),0.5,0.5,math.random(5,25),-0.0075,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color,0)
+root.CFrame = root.CFrame + root.CFrame.lookVector*2
+root.Velocity = vt(0,0,0)
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(0)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(0)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,3)*angles(math.rad(0),math.rad(0),math.rad(90)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(4),math.rad(0),math.rad(-60)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(90)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(-90)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,0,0)*angles(math.rad(90),math.rad(0),math.rad(-90)),.3)
+end
+slash(5,2.5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,3,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.05,0.01,0.05),math.random(1,10)/100,BrickColor.new("White"))
+CFuncs["Sound"].Create("rbxassetid://200632992", rarmor, 1.25, 1)
+MagniDamage(tors, 10, 60,85, 0, "Normal",153092213)
+for i = 0, 1, 0.6 do
+		swait()
+sphereMK(2,-1,"Add",root.CFrame*CFrame.new(math.random(-8,8),math.random(-8,8),math.random(-3,8))*CFrame.Angles(math.rad(0),math.rad(0),math.rad(0)),0.5,0.5,math.random(5,25),-0.0075,BrickColor.new("Royal purple"),BrickColor.new("Royal purple").Color,0)
+root.CFrame = root.CFrame + root.CFrame.lookVector*3
+root.Velocity = vt(0,0,0)
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(0)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(0)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,3)*angles(math.rad(90),math.rad(0),math.rad(90)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(4),math.rad(0),math.rad(-60)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(90)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(-90)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,0,0)*angles(math.rad(90),math.rad(0),math.rad(-90)),.3)
+end
+slash(5,2.5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,3,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.05,0.01,0.05),math.random(1,10)/100,BrickColor.new("White"))
+CFuncs["Sound"].Create("rbxassetid://200632992", rarmor, 1.25, 1)
+MagniDamage(tors, 10, 60,85, 0, "Normal",153092213)
+for i = 0, 1, 0.6 do
+		swait()
+sphereMK(2,-1,"Add",root.CFrame*CFrame.new(math.random(-8,8),math.random(-8,8),math.random(-3,8))*CFrame.Angles(math.rad(0),math.rad(0),math.rad(0)),0.5,0.5,math.random(5,25),-0.0075,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color,0)
+root.CFrame = root.CFrame + root.CFrame.lookVector*3
+root.Velocity = vt(0,0,0)
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(0)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(0)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,3)*angles(math.rad(180),math.rad(0),math.rad(90)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(4),math.rad(0),math.rad(-60)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(90)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(-90)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,0,0)*angles(math.rad(90),math.rad(0),math.rad(-90)),.3)
+end
+slash(5,2.5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,3,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.05,0.01,0.05),math.random(1,10)/100,BrickColor.new("White"))
+CFuncs["Sound"].Create("rbxassetid://200632992", rarmor, 1.25, 1)
+MagniDamage(tors, 10, 60,85, 0, "Normal",153092213)
+for i = 0, 1, 0.6 do
+		swait()
+sphereMK(2,-1,"Add",root.CFrame*CFrame.new(math.random(-8,8),math.random(-8,8),math.random(-3,8))*CFrame.Angles(math.rad(0),math.rad(0),math.rad(0)),0.5,0.5,math.random(5,25),-0.0075,BrickColor.new("Royal purple"),BrickColor.new("Royal purple").Color,0)
+root.CFrame = root.CFrame + root.CFrame.lookVector*3
+root.Velocity = vt(0,0,0)
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(0)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(0)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,3)*angles(math.rad(270),math.rad(0),math.rad(90)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(4),math.rad(0),math.rad(-60)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(90)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(-90)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,0,0)*angles(math.rad(90),math.rad(0),math.rad(-90)),.3)
+end
+end
+hum.WalkSpeed = 0
+for i = 0, 5, 0.1 do
+		swait()
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(-20)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-0.6,-0.5)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(20),math.rad(-12)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0.1,0.2,-0.35)*angles(math.rad(10),math.rad(0),math.rad(-40)),.2)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(5),math.rad(0),math.rad(40)),.2)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0)*angles(math.rad(90),math.rad(0),math.rad(110)),.2)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0)*angles(math.rad(45),math.rad(0),math.rad(-20)),.2)
+weaponweld.C1=clerp(weaponweld.C1,cf(2,0,0)*angles(math.rad(90),math.rad(0),math.rad(-90)),.2)
+end
+bgui:Destroy()
+attack = false
+hum.WalkSpeed = 24
+hum.JumpPower = 50
+end
+
+function eightbitmegablade()
+attack = true
+hum.WalkSpeed = 0
+hum.JumpPower = 0
+CFuncs["Sound"].Create("rbxassetid://1368583274", larm, 4.5, 1.2)
+local OverCut = false
+cam.CameraSubject = Humanoid
+cam.CameraType = "Scriptable"
+coroutine.resume(coroutine.create(function()
+while true do
+swait()
+if OverCut == false then
+cam.CFrame = lerp(cam.CFrame, root.CFrame * cf(1, 1.5, -6) * ceuler(math.rad(10), math.rad(170), math.rad(-20)), 0.1)
+else
+break
+end
+end
+end))
+for i = 0, 10, 0.1 do
+swait()
+slash(math.random(50,100)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-360,360)),math.rad(math.random(-5,5))),vt(0.05,0.01,0.05),math.random(25,50)/250,BrickColor.new("White"))
+sphere2(5,"Add",larm.CFrame*CFrame.new(0,-1.5,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(1,1,1),-0.01,0.1,-0.01,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+slash(math.random(20,40)/10,5,true,"Round","Add","Out",larm.CFrame*CFrame.new(0,-1.5,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.025,0.001,0.025),-0.025,BrickColor.new("White"))
+RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-6),math.rad(0),math.rad(-6)),.3)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(30),math.rad(3)),.3)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(-50)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-15),math.rad(5),math.rad(50)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(-13),math.rad(-40),math.rad(20)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(170),math.rad(10),math.rad(0)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,1,0)*angles(math.rad(0),math.rad(130),math.rad(0)),.3)
+end
+OverCut = true
+local orb = Instance.new("Part", char)
+orb.Anchored = true
+orb.BrickColor = BrickColor.new("Toothpaste")
+orb.CanCollide = false
+orb.FormFactor = 3
+orb.Name = "Ring"
+orb.Material = "Neon"
+orb.Size = Vector3.new(1, 1, 1)
+orb.Transparency = 0.5
+orb.TopSurface = 0
+orb.BottomSurface = 0
+local orbm = Instance.new("SpecialMesh", orb)
+orbm.MeshType = "FileMesh"
+orbm.MeshId = "rbxassetid://361629844"
+orbm.Scale = vt(30,60,60)
+orb.CFrame = root.CFrame*CFrame.new(0,50,0)
+for i = 0, 24 do
+slash(math.random(10,30)/10,5,true,"Round","Add","Out",orb.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.1,0.001,0.1),math.random(50,400)/420,BrickColor.new("White"))
+end
+sphere2(2,"Add",orb.CFrame,vt(10,10,10),0.5,0.5,0.5,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+sphere2(3,"Add",orb.CFrame,vt(10,10,10),0.75,0.75,0.75,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+sphere2(4,"Add",orb.CFrame,vt(10,10,10),1,1,1,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+CFuncs["Sound"].Create("rbxassetid://1368637781", orb, 7.5, 1)
+local a = Instance.new("Part",workspace)
+a.Name = "Direction"	
+a.Anchored = true
+a.Transparency = 1
+a.CanCollide = false
+local ray = Ray.new(
+orb.CFrame.p,                           -- origin
+(mouse.Hit.p - orb.CFrame.p).unit * 500 -- direction
+) 
+local ignore = orb
+local hit, position, normal = workspace:FindPartOnRay(ray, ignore)
+a.BottomSurface = 10
+a.TopSurface = 10
+local distance = (orb.CFrame.p - position).magnitude
+a.Size = Vector3.new(0.1, 0.1, 0.1)
+a.CFrame = CFrame.new(orb.CFrame.p, position) * CFrame.new(0, 0, 0)
+orb.CFrame = a.CFrame
+for i = 0, 8, 0.1 do
+swait()
+sphere2(5,"Add",orb.CFrame*CFrame.new(math.random(-20,20),math.random(-20,20),math.random(-20,20)),vt(1,1,1),0.01,0.01,0.01,BrickColor.new("Royal purple"),BrickColor.new("Royal purple").Color)
+ray = Ray.new(
+orb.CFrame.p,                           -- origin
+(mouse.Hit.p - orb.CFrame.p).unit * 500 -- direction
+) 
+hit, position, normal = workspace:FindPartOnRay(ray, ignore)
+distance = (orb.CFrame.p - position).magnitude
+a.CFrame = CFrame.new(orb.CFrame.p, position) * CFrame.new(0, 0, 0)
+orb.CFrame = a.CFrame
+slash(math.random(50,100)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-360,360)),math.rad(math.random(-5,5))),vt(0.05,0.01,0.05),math.random(25,50)/250,BrickColor.new("White"))
+cam.CFrame = lerp(cam.CFrame, root.CFrame * cf(20, 65, 55) * ceuler(math.rad(-20), math.rad(0), math.rad(10)), 0.2)
+RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-6),math.rad(0),math.rad(-6)),.3)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(40),math.rad(3)),.3)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(-90)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(5),math.rad(0),math.rad(90)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(-13),math.rad(-20),math.rad(20)),.3)
+LW.C0=clerp(LW.C0,cf(-1.25,0.5,-0.5)*angles(math.rad(100),math.rad(0),math.rad(60)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,1,0)*angles(math.rad(0),math.rad(130),math.rad(0)),.3)
+end
+cam.CameraType = "Custom"
+orb.Anchored = false
+a:Destroy()
+local bv = Instance.new("BodyVelocity")
+bv.maxForce = Vector3.new(1e9, 1e9, 1e9)
+bv.velocity = orb.CFrame.lookVector*250
+bv.Parent = orb
+local hitted = false
+CFuncs["Sound"].Create("rbxassetid://466493476", orb, 7.5, 0.7)
+waveEff(2,"Add","Out",orb.CFrame*CFrame.Angles(math.rad(90),math.rad(math.random(-360,360)),0),vt(5,1,5),0.5,0.1,BrickColor.new("Cyan"))
+waveEff(4,"Add","Out",orb.CFrame*CFrame.Angles(math.rad(90),math.rad(math.random(-360,360)),0),vt(5,1,5),0.5,0.05,BrickColor.new("Royal purple"))
+coroutine.resume(coroutine.create(function()
+while true do
+swait(2)
+if hitted == false and orb.Parent ~= nil then
+slash(3,5,true,"Round","Add","Out",orb.CFrame*CFrame.Angles(math.rad(90),math.rad(math.random(-360,360)),0),vt(0.075,0.005,0.075),-0.05,BrickColor.new("White"))
+elseif hitted == true and orb.Parent == nil then
+break
+end
+end
+end))
+orb.Touched:connect(function(hit) 
+if hitted == false and hit.Parent ~= char then
+hitted = true
+MagniDamage(orb, 30, 72,95, 0, "Normal",153092213)
+CFuncs["Sound"].Create("rbxassetid://763717897", orb, 10, 1)
+CFuncs["Sound"].Create("rbxassetid://1295446488", orb, 9, 0.75)
+for i = 0, 24 do
+slash(math.random(15,30)/10,5,true,"Round","Add","Out",orb.CFrame*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.01,0.001,0.01),math.random(125,250)/400,BrickColor.new("White"))
+end
+slash(1,5,true,"Round","Add","Out",orb.CFrame*CFrame.Angles(math.rad(90),math.rad(math.random(-360,360)),0),vt(0.01,0.015,0.01),1.5,BrickColor.new("White"))
+slash(1,5,true,"Round","Add","Out",orb.CFrame*CFrame.Angles(math.rad(90),math.rad(math.random(-360,360)),0),vt(0.01,0.01,0.01),2,BrickColor.new("White"))
+sphere2(1,"Add",orb.CFrame,vt(10,10,10),1,1,1,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+sphere2(1.5,"Add",orb.CFrame,vt(10,10,10),1.1,1.1,1.1,BrickColor.new("Royal purple"),BrickColor.new("Royal purple").Color)
+sphere2(2,"Add",orb.CFrame,vt(10,10,10),1.2,1.2,1.2,BrickColor.new("Royal purple"),BrickColor.new("Royal purple").Color)
+orb.Anchored = true
+orb.Transparency = 1
+coroutine.resume(coroutine.create(function()
+for i = 0, 4, 0.1 do
+swait()
+slash(math.random(10,50)/10,5,true,"Round","Add","Out",orb.CFrame*CFrame.Angles(math.rad(90 + math.random(-5,5)),math.rad(math.random(-360,360)),math.rad(math.random(-5,5))),vt(0.01,0.015,0.01),1.5,BrickColor.new("Royal purple"))
+hum.CameraOffset = vt(math.random(-10,10)/25,math.random(-10,10)/25,math.random(-10,10)/25)
+end
+hum.CameraOffset = vt(0,0,0)
+end))
+wait(10)
+orb:Destroy()
+end
+end)
+game:GetService("Debris"):AddItem(orb, 10)
+for i = 0, 2, 0.1 do
+swait()
+slash(math.random(50,100)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-360,360)),math.rad(math.random(-5,5))),vt(0.05,0.01,0.05),math.random(25,50)/250,BrickColor.new("White"))
+RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-6),math.rad(0),math.rad(-6)),.3)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(30),math.rad(3)),.3)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.4,0)*angles(math.rad(0),math.rad(0),math.rad(-70)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(5),math.rad(0),math.rad(70)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(-13),math.rad(-40),math.rad(20)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(-80)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,1,0)*angles(math.rad(0),math.rad(130),math.rad(0)),.3)
+end
+attack = false
+hum.WalkSpeed = 24
+hum.JumpPower = 50
+end
+
+function bladespinagain()
+attack = true
+hum.WalkSpeed = 4
+hum.JumpPower = 0
+CFuncs["Sound"].Create("rbxassetid://1368598393", rarmor, 2, 1)
+CFuncs["Sound"].Create("rbxassetid://1368583274", rarmor, 2.5, 1)
+for x = 0, 9 do
+slash(5,5,true,"Round","Add","Out",rarmor.CFrame*CFrame.new(0,0,0)*CFrame.Angles(0,0,0),vt(0.05,0.01,0.05),0.05,BrickColor.new("White"))
+CFuncs["Sound"].Create("rbxassetid://200633108", rarmor, 2, 1.05)
+CFuncs["Sound"].Create("rbxassetid://234365573", rarmor, 2.5, 1.025)
+for i = 0, 1, 0.6 do
+		swait()
+sphereMK(5,math.random(4,25)/45,"Add",root.CFrame*CFrame.new(math.random(-15,15),-20,math.random(-15,15))*CFrame.Angles(math.rad(90 + math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),0.75,0.75,20,-0.0075,BrickColor.new("Royal purple"),BrickColor.new("Royal purple").Color,0)
+sphereMK(5,math.random(1,15)/45,"Add",root.CFrame*CFrame.new(math.random(-15,15),-20,math.random(-15,15))*CFrame.Angles(math.rad(90 + math.random(-25,25)),math.rad(math.random(-25,25)),math.rad(math.random(-25,25))),0.75,0.75,20,-0.0075,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color,0)
+slash(math.random(50,100)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-360,360)),math.rad(math.random(-5,5))),vt(0.05,0.01,0.05),math.random(25,50)/250,BrickColor.new("White"))
+sphere2(5,"Add",rarmor.CFrame*CFrame.new(math.random(-8,-2),0,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.1,0.1,0.1),0,0.1,0,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+hum.CameraOffset = vt(math.random(-10,10)/100,math.random(-10,10)/100,math.random(-10,10)/100)
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(-10)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(30),math.rad(0)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0.25,0)*angles(math.rad(0),math.rad(0),math.rad(-60)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(4),math.rad(0),math.rad(60)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(80)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(-60)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,1,0)*angles(math.rad(0),math.rad(0),math.rad(0)),.3)
+end
+slash(5,5,true,"Round","Add","Out",rarmor.CFrame*CFrame.new(0,0,0)*CFrame.Angles(0,0,0),vt(0.05,0.01,0.05),0.05,BrickColor.new("White"))
+for i = 0, 1, 0.6 do
+		swait()
+sphereMK(5,math.random(4,25)/45,"Add",root.CFrame*CFrame.new(math.random(-15,15),-20,math.random(-15,15))*CFrame.Angles(math.rad(90 + math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),0.75,0.75,20,-0.0075,BrickColor.new("Royal purple"),BrickColor.new("Royal purple").Color,0)
+sphereMK(5,math.random(1,15)/45,"Add",root.CFrame*CFrame.new(math.random(-15,15),-20,math.random(-15,15))*CFrame.Angles(math.rad(90 + math.random(-25,25)),math.rad(math.random(-25,25)),math.rad(math.random(-25,25))),0.75,0.75,20,-0.0075,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color,0)
+slash(math.random(50,100)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-360,360)),math.rad(math.random(-5,5))),vt(0.05,0.01,0.05),math.random(25,50)/250,BrickColor.new("White"))
+sphere2(5,"Add",rarmor.CFrame*CFrame.new(math.random(-8,-2),0,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.1,0.1,0.1),0,0.1,0,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+hum.CameraOffset = vt(math.random(-10,10)/100,math.random(-10,10)/100,math.random(-10,10)/100)
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(-10)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(30),math.rad(0)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0.25,0)*angles(math.rad(0),math.rad(0),math.rad(-60)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(4),math.rad(0),math.rad(60)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(80)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(-60)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,1,0)*angles(math.rad(0),math.rad(90),math.rad(0)),.3)
+end
+slash(5,5,true,"Round","Add","Out",rarmor.CFrame*CFrame.new(0,0,0)*CFrame.Angles(0,0,0),vt(0.05,0.01,0.05),0.05,BrickColor.new("White"))
+for i = 0, 1, 0.6 do
+		swait()
+sphereMK(5,math.random(4,25)/45,"Add",root.CFrame*CFrame.new(math.random(-15,15),-20,math.random(-15,15))*CFrame.Angles(math.rad(90 + math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),0.75,0.75,20,-0.0075,BrickColor.new("Royal purple"),BrickColor.new("Royal purple").Color,0)
+sphereMK(5,math.random(1,15)/45,"Add",root.CFrame*CFrame.new(math.random(-15,15),-20,math.random(-15,15))*CFrame.Angles(math.rad(90 + math.random(-25,25)),math.rad(math.random(-25,25)),math.rad(math.random(-25,25))),0.75,0.75,20,-0.0075,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color,0)
+slash(math.random(50,100)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-360,360)),math.rad(math.random(-5,5))),vt(0.05,0.01,0.05),math.random(25,50)/250,BrickColor.new("White"))
+sphere2(5,"Add",rarmor.CFrame*CFrame.new(math.random(-8,-2),0,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.1,0.1,0.1),0,0.1,0,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+hum.CameraOffset = vt(math.random(-10,10)/100,math.random(-10,10)/100,math.random(-10,10)/100)
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(-10)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(30),math.rad(0)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0.25,0)*angles(math.rad(0),math.rad(0),math.rad(-60)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(4),math.rad(0),math.rad(60)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(80)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(-60)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,1,0)*angles(math.rad(0),math.rad(180),math.rad(0)),.3)
+end
+slash(5,5,true,"Round","Add","Out",rarmor.CFrame*CFrame.new(0,0,0)*CFrame.Angles(0,0,0),vt(0.05,0.01,0.05),0.05,BrickColor.new("White"))
+for i = 0, 1, 0.6 do
+		swait()
+sphereMK(5,math.random(4,25)/45,"Add",root.CFrame*CFrame.new(math.random(-15,15),-20,math.random(-15,15))*CFrame.Angles(math.rad(90 + math.random(-10,10)),math.rad(math.random(-10,10)),math.rad(math.random(-10,10))),0.75,0.75,20,-0.0075,BrickColor.new("Royal purple"),BrickColor.new("Royal purple").Color,0)
+sphereMK(5,math.random(1,15)/45,"Add",root.CFrame*CFrame.new(math.random(-15,15),-20,math.random(-15,15))*CFrame.Angles(math.rad(90 + math.random(-25,25)),math.rad(math.random(-25,25)),math.rad(math.random(-25,25))),0.75,0.75,20,-0.0075,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color,0)
+slash(math.random(50,100)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-360,360)),math.rad(math.random(-5,5))),vt(0.05,0.01,0.05),math.random(25,50)/250,BrickColor.new("White"))
+sphere2(5,"Add",rarmor.CFrame*CFrame.new(math.random(-8,-2),0,0)*CFrame.Angles(math.rad(math.random(-360,360)),math.rad(math.random(-360,360)),math.rad(math.random(-360,360))),vt(0.1,0.1,0.1),0,0.1,0,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+hum.CameraOffset = vt(math.random(-10,10)/100,math.random(-10,10)/100,math.random(-10,10)/100)
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(-10)),.2)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(30),math.rad(0)),.2)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0.25,0)*angles(math.rad(0),math.rad(0),math.rad(-60)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(4),math.rad(0),math.rad(60)),.3)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(80)),.3)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(-60)),.3)
+weaponweld.C1=clerp(weaponweld.C1,cf(0,1,0)*angles(math.rad(0),math.rad(270),math.rad(0)),.3)
+end
+end
+local hitb = CreateParta(m,1,1,"SmoothPlastic",BrickColor.Random())
+hitb.Anchored = true
+hitb.CFrame = root.CFrame + root.CFrame.lookVector*8
+hitb.CFrame = hitb.CFrame*CFrame.new(0,1,0)
+MagniDamage(hitb, 8, 92,158, 0, "Normal",153092213)
+sphere2(5,"Add",hitb.CFrame,vt(2.1,2.1,2),-0.02,-0.02,5,BrickColor.new("Royal purple"),BrickColor.new("Royal purple").Color)
+sphere2(5,"Add",hitb.CFrame,vt(2,2,2),-0.02,-0.02,4,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+for i = 0, 24 do
+slash(math.random(20,100)/10,5,true,"Round","Add","Out",hitb.CFrame*CFrame.new(0,0,math.random(-60,60))*CFrame.Angles(math.rad(90),0,0),vt(0.01,0.01,0.01),math.random(10,100)/1000,BrickColor.new("White"))
+end
+CFuncs["Sound"].Create("rbxassetid://313205954", root, 4,1)
+CFuncs["Sound"].Create("rbxassetid://1368637781", rarmor, 4,1)
+CFuncs["Sound"].Create("rbxassetid://763718160", rarmor, 5, 1.1)
+CFuncs["Sound"].Create("rbxassetid://782353443", rarmor, 6, 1)
+--CFuncs["Sound"].Create("rbxassetid://1548538202", rarmor, 4,1)
+for i = 0, 2, 0.1 do
+		swait()
+MagniDamage(hitb, 8, 92,158, 0, "Normal",153092213)
+hum.CameraOffset = vt(math.random(-10,10)/25,math.random(-10,10)/25,math.random(-10,10)/25)
+	RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(-20),math.rad(-10)),.9)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(0)),.9)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.5,0)*angles(math.rad(0),math.rad(0),math.rad(80)),.9)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(4),math.rad(0),math.rad(-80)),.9)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(90),math.rad(0),math.rad(70)),.9)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(10),math.rad(0),math.rad(-60)),.9)
+weaponweld.C1=clerp(weaponweld.C1,cf(2,0,0)*angles(math.rad(90),math.rad(0),math.rad(-90)),.9)
+end
+hum.CameraOffset = vt(0,0,0)
+hitb:Destroy()
+attack = false
+hum.WalkSpeed = 24
+hum.JumpPower = 50
+end
+
+function superjump()
+attack = true
+hum.WalkSpeed = 0
+hum.JumpPower = 0
+wng1a.Transparency = wng1a.Transparency - 1
+wng1b.Transparency = wng1b.Transparency - 1
+wng2a.Transparency = wng2a.Transparency - 1
+wng2b.Transparency = wng2b.Transparency - 1
+sphere2(5,"Add",root.CFrame,vt(1,1,1),1.5,1.5,1.5,BrickColor.new("Royal purple"),BrickColor.new("Royal purple").Color)
+sphere2(5,"Add",root.CFrame,vt(1,1,1),1,1,1,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+CFuncs["Sound"].Create("rbxassetid://1368637781", root, 7.5, 1)
+for i = 0, 2, 0.1 do
+		swait()
+hum.CameraOffset = vt(math.random(-10,10)/100,math.random(-10,10)/100,math.random(-10,10)/100)
+root.Velocity = vt(0,0,0)
+slash(math.random(50,100)/10,5,true,"Round","Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(math.rad(math.random(-5,5)),math.rad(math.random(-360,360)),math.rad(math.random(-5,5))),vt(0.05,0.01,0.05),math.random(25,250)/250,BrickColor.new("White"))
+	RH.C0=clerp(RH.C0,cf(1,-0.45,-0.45)*angles(math.rad(0),math.rad(90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(20)),.4)
+LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(40)),.4)
+RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,-0.5,-1)*angles(math.rad(20),math.rad(0),math.rad(0)),.4)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(4),math.rad(0),math.rad(0)),.4)
+RW.C0=clerp(RW.C0,cf(1.45,0.5,0.1)*angles(math.rad(10),math.rad(0),math.rad(40)),.4)
+LW.C0=clerp(LW.C0,cf(-1.45,0.5,0.1)*angles(math.rad(10),math.rad(0),math.rad(-40)),.4)
+end
+CFuncs["Sound"].Create("rbxassetid://477843807", root, 7, 1.05)
+local lat1 = Instance.new("Attachment",larm)
+lat1.Position = Vector3.new(1,-1,0.5)
+local lat2 = Instance.new("Attachment",larm)
+lat2.Position = Vector3.new(-1,-1,-0.5)
+local rat1 = Instance.new("Attachment",rarm)
+rat1.Position = Vector3.new(1,-1,-0.5)
+local rat2 = Instance.new("Attachment",rarm)
+rat2.Position = Vector3.new(-1,-1,0.5)
+local tl1 = Instance.new('Trail',larm)
+tl1.Attachment0 = lat1
+tl1.Attachment1 = lat2
+tl1.Texture = "http://www.roblox.com/asset/?id=1049219073"
+tl1.LightEmission = 1
+tl1.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1),NumberSequenceKeypoint.new(0.05, 0),NumberSequenceKeypoint.new(1, 1)})
+tl1.Color = ColorSequence.new(BrickColor.new('Royal purple').Color,BrickColor.new('Cyan').Color)
+tl1.Lifetime = 5
+local tl2 = tl1:Clone()
+tl2.Attachment0 = rat1
+tl2.Attachment1 = rat2
+tl2.Parent = rarm
+hum.JumpPower = 50
+hum.Jump = true
+swait()
+hum.JumpPower = 0
+root.Velocity = vt(0,250,0) + root.CFrame.lookVector*250
+sphere2(5,"Add",root.CFrame*CFrame.Angles(math.rad(-45),0,0),vt(25,1,25),0.3,5,0.3,BrickColor.new("Royal purple"),BrickColor.new("Royal purple").Color)
+sphere2(5,"Add",root.CFrame*CFrame.Angles(math.rad(-45),0,0),vt(25,1,25),0.2,4,0.2,BrickColor.new("Cyan"),BrickColor.new("Cyan").Color)
+for i = 0, 49 do
+waveEff(math.random(10,100)/10,"Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(0,math.rad(math.random(-360,360)),0),vt(15,0.25,15),math.random(25,250)/250,0.25,BrickColor.new("White"))
+slash(math.random(10,100)/10,3,true,"Round","Add","Out",root.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(math.rad(math.random(-10,10)),math.rad(math.random(-360,360)),math.rad(math.random(-10,10))),vt(0.01,0.01,0.01),math.random(50,500)/250,BrickColor.new("White"))
+end
+coroutine.resume(coroutine.create(function()
+for i = 0, 2, 0.1 do
+swait()

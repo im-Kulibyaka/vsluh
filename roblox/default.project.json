@@ -1,0 +1,51 @@
+{
+  "name": "kulibyaka basplate",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$properties": { "LoadStringEnabled": true },
+      "Live": { "$path": "src/server" }
+    },
+    "StarterPlayer": {
+      "$properties": { "UserEmotesEnabled": false },
+      "StarterPlayerScripts": { "Bridge": { "$path": "src/client" } }
+    },
+    "ReplicatedFirst": { "NoScreen": { "$path": "src/first/NoScreen.client.luau" } },
+    "ReplicatedStorage": { "Land": { "$path": "src/shared/Land.luau" }, "Mosquito": { "$path": "src/shared/Mosquito.luau" }, "Beast": { "$path": "src/shared/Beast.luau" }, "Rooms": { "$path": "src/shared/Rooms.luau" }, "Spider": { "$path": "src/shared/Spider.luau" }, "Mglets": { "$path": "src/shared/Mglets.luau" }, "Harken": { "$path": "src/shared/Harken.luau" }, "Lance": { "$path": "src/shared/Lance.luau" },
+      "SpiderBind": { "$path": "src/shared/SpiderBind.luau" } },
+    "ServerStorage": { "InfiniteYield": { "$path": "src/vendor/InfiniteYield.client.luau" }, "FlyGui": { "$path": "src/vendor/FlyGui.client.luau" }, "Hub": { "$path": "src/hub" } },
+    "TextChatService": { "$properties": { "ChatVersion": "TextChatService" } },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false, "FallenPartsDestroyHeight": -1600 },
+      "Terrain": { "$className": "Terrain", "$properties": { "Decoration": true, "GrassLength": 1 } },
+      "Baseplate": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true, "Locked": true,
+          "Size": [2048, 16, 2048], "Position": [0, -8, 0],
+          "Color": [0.357, 0.357, 0.357], "Material": "Plastic",
+          "TopSurface": "Smooth", "BottomSurface": "Smooth"
+        },
+        "Texture": {
+          "$className": "Texture",
+          "$properties": {
+            "Face": "Top", "Texture": "rbxassetid://6372755229", "Color3": [0, 0, 0],
+            "Transparency": 0.8, "StudsPerTileU": 8, "StudsPerTileV": 8
+          }
+        }
+      },
+      "SpawnLocation": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true, "Neutral": true, "Duration": 0,
+          "Size": [12, 1, 12], "Position": [0, 0.5, 0],
+          "Color": [0.639, 0.635, 0.647], "Material": "Plastic",
+          "TopSurface": "Smooth", "BottomSurface": "Smooth"
+        }
+      }
+    },
+    "Lighting": {
+      "$properties": { "ClockTime": 14, "Brightness": 2.5, "GlobalShadows": true, "OutdoorAmbient": [0.5, 0.5, 0.5] }
+    }
+  }
+}

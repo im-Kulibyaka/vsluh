@@ -1,0 +1,41 @@
+-- MLG Particles Script By ItsKittyyyGD
+
+-- no skid this skidders
+
+game.Players.PlayerAdded:Connect(function(player)
+    player.CharacterAdded:Connect(function(character)
+        local torso = character:FindFirstChild("Torso") or character:FindFirstChild("UpperTorso")
+        if torso then
+            local pe = Instance.new("ParticleEmitter", torso)
+            pe.Texture = "rbxassetid://8979672"
+            pe.VelocitySpread = 50
+            
+            local se = Instance.new("ParticleEmitter", torso)
+            se.Texture = "rbxassetid://176067516"
+            se.VelocitySpread = 50
+            
+            local fe = Instance.new("ParticleEmitter", torso)
+            fe.Texture = "rbxassetid://179012130"
+            fe.VelocitySpread = 50
+        end
+    end)
+end)
+
+for _, player in pairs(game.Players:GetPlayers()) do
+    if player.Character then
+        local torso = player.Character:FindFirstChild("Torso") or player.Character:FindFirstChild("UpperTorso")
+        if torso then
+            local pe = Instance.new("ParticleEmitter", torso)
+            pe.Texture = "rbxassetid://8979672"
+            pe.VelocitySpread = 50
+            
+            local se = Instance.new("ParticleEmitter", torso)
+            se.Texture = "rbxassetid://176067516"
+            se.VelocitySpread = 50
+            
+            local fe = Instance.new("ParticleEmitter", torso)
+            fe.Texture = "rbxassetid://179012130"
+            fe.VelocitySpread = 50
+        end
+    end
+end
