@@ -205,14 +205,11 @@ api.eachPlayer(function(player)
 	end
 
 	-- Какая карта стоит и выбор другой: maps.luau
-	local map = button(windows, "MapsToggle", { Text = "", TextScaled = true, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34) })
-	make("UITextSizeConstraint", map, { MaxTextSize = 13 })
-	cell(map, 0, 3, 3)
-	local shadeRow, shaders = row(windows, 20, "ShadersToggle", "Шейдеры") -- shaders.luau
-	cell(shadeRow, 1, 3, 3)
+	local map = button(windows, "MapsToggle", { Text = "", TextSize = 13, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34) })
+	cell(map, 0, 2, 3)
 	round(map, 9)
 	local godRow, god = row(windows, 20, "GodToggle", "Бессмертие") -- god.luau
-	cell(godRow, 2, 3, 3)
+	cell(godRow, 1, 2, 3)
 
 	-- Свёрнутый вид: одна кнопка с тремя полосками
 	local show = button(gui, "MenuShow", {
@@ -239,7 +236,6 @@ api.eachPlayer(function(player)
 		dayRow.Text = `{workspace:GetAttribute("DayPhase") or "День"}  ›`
 		aims(workspace:GetAttribute("TargetsOn"))
 		god(player:GetAttribute("GodOn"))
-		shaders(workspace:GetAttribute("ShadersOn"))
 		hour:SetAttribute("Value", workspace:GetAttribute("DayHour") or 58)
 		for item, name in scripts do
 			local running = player:GetAttribute(name) == true or type(player:GetAttribute(name)) == "string"

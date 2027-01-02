@@ -44,7 +44,7 @@
       }
     },
     "Lighting": {
-      "$properties": { "ClockTime": 14, "Brightness": 2.5, "GlobalShadows": true, "LightingStyle": { "Enum": 0 }, "PrioritizeLightingQuality": { "Bool": true }, "Technology": "Future", "OutdoorAmbient": [0.5, 0.5, 0.5] }
+      "$properties": { "ClockTime": 14, "Brightness": 2.5, "GlobalShadows": true, "OutdoorAmbient": [0.5, 0.5, 0.5] }
     }
   }
 }

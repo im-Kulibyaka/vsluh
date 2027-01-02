@@ -59,8 +59,6 @@ local function apply(name: string)
 		end
 		if name == "FogColor" then
 			value = value:Lerp(DARK.FogColor, gloom)
-		elseif name == "OutdoorAmbient" and workspace:GetAttribute("ShadersOn") then
-			value = DARK.OutdoorAmbient:Lerp(value, 0.8) -- общий свет слабее, чтобы были видны тени от ламп
 		elseif name == "ExposureCompensation" then
 			value += math.max(Land.glow() - 1, 0) * 0.6
 		end
@@ -101,7 +99,7 @@ for name in ALLOWED do
 	end)
 end
 
-for _, name in { "Map", "MapSeed", "FogAmount", "IsDay", "FogTint", "KaneLight", "ShadersOn" } do
+for _, name in { "Map", "MapSeed", "FogAmount", "IsDay", "FogTint", "KaneLight" } do
 	workspace:GetAttributeChangedSignal(name):Connect(function()
 		Land.refresh()
 		for item in ALLOWED do
