@@ -775,8 +775,14 @@ local function throw(session)
 		shake(held.model, 2)
 	end
 end
-api.onInput(function(player, kind, value)
+api.onInput(function(player, kind, value, look)
 	local session = now
+	if kind == "gaze" then -- куда паук смотрит от первого лица: по атрибуту рука с шипом поворачивается на экранах у всех
+		if session and session.player == player then
+			session.model:SetAttribute("View", if look and look.Magnitude > 0.5 and look.Magnitude < 2 then look.Unit else nil)
+		end
+		return
+	end
 	if kind ~= "button" or not session or session.player ~= player then
 		return
 	elseif value == "SpiderRun" then

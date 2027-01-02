@@ -15,7 +15,7 @@ local WALK, RUN = 16, 34 -- на какой скорости шаг станов
 type Foot = { at: Vector3, from: Vector3, swinging: boolean, hurry: boolean, step: number, down: number, up: Vector3, claws: { Vector3 } }
 type Body = {
 	holds: { [string]: { hold: Motor6D, part: BasePart, offset: CFrame } }, count: number, bow: { [any]: number }, lag: Vector3, rush: Vector3, before: Vector3, feet: { Foot }, base: CFrame?, face: Vector3, phase: number, run: number, lean: number, calm: number,
-	still: number, idle: number, air: number, grip: Instance?, from: CFrame, since: number, carry: number, target: Vector3?, steps: Sound?, began: number, cue: number, viewing: number, spun: number, miss: Vector3?, mutter: number, flown: number,
+	still: number, idle: number, air: number, grip: Instance?, from: CFrame, since: number, carry: number, target: Vector3?, steps: Sound?, began: number, cue: number, viewing: number, spun: number, miss: Vector3?, look: Vector3?, mutter: number, flown: number,
 }
 local bodies: { [Instance]: Body } = {}
 local GRIPS: { [string]: string } = { SpiderGrip = "Grip", SpiderHalfA = "HalfA", SpiderHalfB = "HalfB" } -- чем добыча привязана к пауку и какое место из Spider.solve ей нужно
@@ -330,7 +330,7 @@ local function study(model: Instance, root: BasePart): Body
 		end
 	end
 	return {
-		holds = holds, count = count, bow = {}, lag = Vector3.zero, rush = Vector3.zero, before = root.AssemblyLinearVelocity, feet = {}, face = root.CFrame.LookVector, phase = 0, run = 0, lean = 0, calm = 0, still = 0, idle = 0, air = 0, grip = nil, from = CFrame.identity, since = 0, carry = 0, target = nil, steps = nil, began = 0, cue = 0, viewing = 0, spun = 0, miss = nil, mutter = os.clock() + 5, flown = 0,
+		holds = holds, count = count, bow = {}, lag = Vector3.zero, rush = Vector3.zero, before = root.AssemblyLinearVelocity, feet = {}, face = root.CFrame.LookVector, phase = 0, run = 0, lean = 0, calm = 0, still = 0, idle = 0, air = 0, grip = nil, from = CFrame.identity, since = 0, carry = 0, target = nil, steps = nil, began = 0, cue = 0, viewing = 0, spun = 0, miss = nil, look = nil, mutter = os.clock() + 5, flown = 0,
 	}
 end
 -- Место для конца ноги: любая поверхность, до которой она дотянется, - пол, стена, потолок, край. Лучи идут от самого тела, поэтому
@@ -406,6 +406,20 @@ local function clear(from: Vector3, to: Vector3): boolean
 	return workspace:Raycast(from, to - from, solid) == nil
 end
 
+-- Свой взгляд от первого лица - остальным игрокам, не чаще десяти раз в секунду и только когда он изменился
+local inputs = game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("Input") :: RemoteEvent
+local told: Vector3?, toldAt, toldOf = nil, 0, nil :: Instance?
+local function gaze(model: Instance, look: Vector3?)
+	if toldOf ~= model then -- превратился заново: сервер о взгляде ещё не знает
+		told, toldOf = nil, model
+	end
+	local same = if look and told then look:Dot(told) > 0.9998 else look == told
+	if same or look and os.clock() - toldAt < 0.1 then
+		return
+	end
+	told, toldAt = look, os.clock()
+	inputs:FireServer("gaze", "", look)
+end
 local function animate(model: Instance, root: BasePart, delta: number)
 	local known = bodies[model]
 	if known and known.count < #Spider.STICKS then -- палки приходят по сети не разом: пока не все, пересчитываем
@@ -611,10 +625,22 @@ local function animate(model: Instance, root: BasePart, delta: number)
 	-- Своими глазами (FirstBody: камера на шипе) шип смотрит туда же, куда и камера, поворачивается одна рука. С добычей и в движениях
 	-- к пасти рука идёт своим путём
 	local lens = workspace.CurrentCamera
-	local own = root.Parent == player.Character and Report.first ~= nil and not mode and (playing == "-" or clip == "stab" or clip == "impale")
+	local mine = root.Parent == player.Character
+	local seen = model:GetAttribute("View") :: any -- взгляд чужого паука: его присылает сервер (live/spider.luau)
+	if mine then
+		gaze(model, if Report.first ~= nil then lens.CFrame.LookVector else nil)
+		if not player:GetAttribute("SpiderMirror") then -- для проверок: показать себя таким, каким видят другие
+			seen = if Report.first ~= nil then lens.CFrame.LookVector else nil
+		end
+	end
+	local own = typeof(seen) == "Vector3" and not mode and (playing == "-" or clip == "stab" or clip == "impale")
 	body.viewing = ease(body.viewing, if own then 1 else 0, 9)
-	if body.viewing > 0.01 then
-		local look = lens.CFrame.LookVector
+	if typeof(seen) == "Vector3" then
+		local smooth = if mine and not player:GetAttribute("SpiderMirror") or not body.look then seen else (body.look :: Vector3):Lerp(seen, 1 - math.exp(-14 * delta))
+		body.look = if smooth.Magnitude > 0.05 then smooth.Unit else seen
+	end
+	if body.viewing > 0.01 and body.look then
+		local look = body.look :: Vector3
 		local side = root.CFrame:VectorToObjectSpace(look)
 		if Vector2.new(side.X, side.Z).Magnitude > 0.2 then
 			local goal = math.atan2(-side.X, -side.Z)
