@@ -323,7 +323,11 @@ RunService:BindToRenderStep("Rooms", Enum.RenderPriority.Camera.Value + 4, funct
 		if bulb then
 			local at = lamp.part.Position
 			bulb.part.Position = at - Vector3.new(0, 3.5, 0)
-			bulb.light.Brightness = if lamp.lit then 0.85 * Land.glow() * math.clamp((REACH - (at - eye).Magnitude) / 35, 0, 1) else 0
+			local shades = index <= (Gait.shade or 0) -- тени бросают только ближние: src/client/Shaders
+			if bulb.light.Shadows ~= shades then
+				bulb.light.Shadows = shades
+			end
+			bulb.light.Brightness = if lamp.lit then (if workspace:GetAttribute("ShadersOn") then 1.35 else 0.85) * Land.glow() * math.clamp((REACH - (at - eye).Magnitude) / 35, 0, 1) else 0
 			shining += if lamp.lit then 1 else 0
 		end
 	end
