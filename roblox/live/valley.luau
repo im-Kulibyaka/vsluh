@@ -290,6 +290,47 @@ local function furnish(at, wide, deep) -- дом бросили в спешке,
 	put(Vector3.new(4.4, 7.6, 2), -x0 + 1.5, 3.8, -3, 90, aged(DARKWOOD, 0.1), M.WoodPlanks)
 	put(Vector3.new(2, 7.2, 0.25), -x0 + 2.9, 3.7, -4.7, 30, aged(WOOD, 0.1), M.WoodPlanks) -- приоткрытая створка
 	put(Vector3.new(9, 0.06, 6), 0, 0.04, -3, 8, Color3.fromRGB(62, 40, 36), M.Fabric)
+	local function log(frame, long, wide, color, material, properties) -- лежит вдоль X своего места
+		properties = properties or {}
+		properties.Shape = Enum.PartType.Cylinder
+		return block(Vector3.new(long, wide, wide), frame, color, material, properties)
+	end
+	local up = CFrame.Angles(0, 0, math.pi / 2)
+	-- Тряпки на передних окнах: рваные полосы разной длины
+	for _, window in { home.windows[1], home.windows[2] } do
+		for index = 0, 4 do
+			if random:NextNumber() < 0.8 then
+				local long = random:NextNumber(1.6, 4.4)
+				block(Vector3.new(0.85, long, 0.06), window * CFrame.new(-1.85 + index * 0.92, 2.5 - long / 2, 0.62 + index % 2 * 0.07) * CFrame.Angles(0, 0, random:NextNumber(-0.05, 0.05)), aged(Color3.fromRGB(74, 70, 62), 0.15), M.Fabric, { CanCollide = false, CanQuery = false })
+			end
+		end
+	end
+	-- Полка с банками между печью и окном; одна упала и разбилась
+	put(Vector3.new(5, 0.25, 1.2), -6, 5, z1 - 1, 0, aged(WOOD, 0.1), M.Wood)
+	for index, x in { -8, -7, -5.7, -4.3 } do
+		local tall = random:NextNumber(0.8, 1.3)
+		log(at * CFrame.new(x, 5.13 + tall / 2, z1 - 1 + index % 2 * 0.2) * up, tall, 0.72, aged(Color3.fromRGB(84, 92, 80), 0.3), M.Glass, { Transparency = 0.35, CanQuery = false })
+		log(at * CFrame.new(x, 5.18 + tall, z1 - 1 + index % 2 * 0.2) * up, 0.14, 0.76, RUST, M.CorrodedMetal, { CanCollide = false, CanQuery = false })
+	end
+	for _ = 1, 7 do
+		put(Vector3.new(random:NextNumber(0.1, 0.4), 0.05, random:NextNumber(0.1, 0.5)), -5 + random:NextNumber(-0.9, 0.9), 0.06, z1 - 2.4 + random:NextNumber(-0.6, 0.6), random:NextNumber(0, 180), Color3.fromRGB(96, 104, 96), M.Glass)
+	end
+	-- Кто-то считал дни зарубками на стене у печи. Последний пяток не дочерчен
+	for group = 0, 8 do
+		local spot = at * CFrame.new(-x0 + 0.38, 6.3 - group // 3 * 1.05, 5.75 - group % 3 * 1.25) * CFrame.Angles(0, math.pi / 2, 0)
+		for index = 0, if group == 8 then 1 else 4 do
+			block(Vector3.new(0.06, if index == 4 then 1.15 else 0.72, 0.05), if index == 4 then spot * CFrame.Angles(0, 0, 1.15) else spot * CFrame.new(0.3 - index * 0.2, 0, 0) * CFrame.Angles(0, 0, random:NextNumber(-0.09, 0.09)), Color3.fromRGB(18, 14, 11), M.Wood, { CanCollide = false, CanQuery = false, CastShadow = false })
+		end
+	end
+	-- Дрова у печи, опрокинутое ведро, сапоги у двери
+	for _, spot in { { 0, 0.35 }, { 0.75, 0.35 }, { 0.37, 1 } } do
+		log(at * CFrame.new(-x0 + 7, spot[2], z1 - 2.6 + spot[1]) * CFrame.Angles(0, random:NextNumber(-0.1, 0.1), 0), 2.4, 0.66, aged(DARKWOOD, 0.3), M.Wood)
+	end
+	log(at * CFrame.new(-7.5, 0.55, -6.5) * CFrame.Angles(0, 0.7, 0), 1.3, 1.1, IRON, M.CorrodedMetal)
+	for _, x in { 3.6, 4.3 } do
+		put(Vector3.new(0.5, 0.35, 1.2), x, 0.2, -z1 + 1.5, x * 20, Color3.fromRGB(32, 27, 24), M.Fabric)
+		put(Vector3.new(0.5, 1.1, 0.55), x, 0.9, -z1 + 1.85, x * 20, Color3.fromRGB(32, 27, 24), M.Fabric)
+	end
 	-- Кровь: лужа у кровати и след волоком к двери, брызги и потёки на стене
 	stain(at * CFrame.new(x0 - 8, 0.02, z1 - 7), 6.5, 6, 16)
 	for index = 0, 11 do
@@ -306,6 +347,44 @@ local function furnish(at, wide, deep) -- дом бросили в спешке,
 	for index = 0, 3 do -- четыре борозды от когтей: на двери снаружи и на стене у кровати
 		block(Vector3.new(0.12, 4.6 - index * 0.4, 0.08), at * CFrame.new(3.4 + index * 0.42, 4.6, -deep / 2 - 0.36) * CFrame.Angles(0, 0, 0.35), Color3.fromRGB(16, 12, 10), M.Wood, { CanCollide = false, CanQuery = false })
 		block(Vector3.new(0.12, 3.8 - index * 0.3, 0.08), at * CFrame.new(x0 - 9 + index * 0.4, 4.8, z1 - 0.38) * CFrame.Angles(0, 0, -0.5), Color3.fromRGB(16, 12, 10), M.Wood, { CanCollide = false, CanQuery = false })
+	end
+end
+
+-- Двор: поленница у стены и старый забор, местами повален. Монстр его не замечает: перешагивает
+local function yard(at, wide, deep)
+	for row = 0, 2 do
+		for index = 0, 3 - row do
+			block(Vector3.new(4.2, 1, 1), at * CFrame.new(wide / 2 + 3, 0.05 + row * 0.88, deep / 2 - 6.5 + index + row * 0.5) * CFrame.Angles(0, random:NextNumber(-0.06, 0.06), 0), aged(DARKWOOD, 0.3), M.Wood, { Shape = Enum.PartType.Cylinder })
+		end
+	end
+	local x1, z0, z1 = wide / 2 + 9, -deep / 2 - 14, deep / 2 + 8
+	local corners = { Vector3.new(-5, 0, z0), Vector3.new(-x1, 0, z0), Vector3.new(-x1, 0, z1), Vector3.new(x1, 0, z1), Vector3.new(x1, 0, z0), Vector3.new(5, 0, z0) }
+	local function ground(point)
+		local spot = at * point
+		return Vector3.new(spot.X, Land.height(spot.X, spot.Z) + 2, spot.Z)
+	end
+	for side = 1, #corners - 1 do
+		local from, till = corners[side], corners[side + 1]
+		local count = math.round((till - from).Magnitude / 6.5)
+		local last
+		for index = 0, count do
+			local low = ground(from:Lerp(till, index / count) + Vector3.new(random:NextNumber(-0.3, 0.3), 0, random:NextNumber(-0.3, 0.3)))
+			local stands = random:NextNumber() < 0.84
+			if stands and (index > 0 or side == 1) then
+				local tall = random:NextNumber(3.6, 4.6)
+				block(Vector3.new(0.5, tall, 0.5), CFrame.new(low) * CFrame.Angles(random:NextNumber(-0.14, 0.14), random:NextNumber(0, 3), random:NextNumber(-0.14, 0.14)) * CFrame.new(0, tall / 2 - 1, 0), aged(DARKWOOD, 0.25), M.Wood, { CanQuery = false })
+			end
+			if last then
+				for _, high in { 1, 2.3 } do
+					local luck = random:NextNumber()
+					local a, b = last + Vector3.new(0, high, 0), low + Vector3.new(0, if luck < 0.18 then 0.15 else high, 0) -- у некоторых один конец упал
+					if luck < 0.72 then
+						block(Vector3.new(0.16, 0.5, (b - a).Magnitude + 0.5), CFrame.lookAt((a + b) / 2, b) * CFrame.new(random:NextNumber(-0.1, 0.1), 0, 0), aged(WOOD, 0.25), M.WoodPlanks, { CanQuery = false })
+					end
+				end
+			end
+			last = low
+		end
 	end
 end
 
@@ -353,6 +432,7 @@ local function raise()
 	local at = CFrame.new(place[1], place[4] + 2.6, place[2]) * CFrame.Angles(0, math.rad(205), 0)
 	house(at, 32, 24)
 	furnish(at, 32, 24)
+	yard(at, 32, 24)
 	shared.Homes = { home }
 	api.add(world, workspace)
 	grade = Instance.new("ColorCorrectionEffect") -- холодная мёртвая картинка

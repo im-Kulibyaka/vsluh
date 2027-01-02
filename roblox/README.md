@@ -43,4 +43,4 @@ python3 tools/roblox.py journal            ошибки и показания, �
 - Код исполняется на сервере. На устройстве игрока работает только постоянный мост `src/client`; новый клиентский код добавляется через `publish` и появляется на новых серверах.
 - `publish` заменяет место целиком: правки, сделанные прямо в Studio, пропадут, если их нет в этой папке.
 
-Сборка: `rojo build -o kulibyaka-basplate.rbxl`. Проверка: `lune run tests/run.luau`.
+Сборка: `rojo build -o kulibyaka-basplate.rbxl`. Проверка: `lune run tests/run.luau`. Мглец отдельно: `lune run tests/mglets.luau 5 1` (сцены, смерти и выход игроков без игры; переменные описаны в файле).
