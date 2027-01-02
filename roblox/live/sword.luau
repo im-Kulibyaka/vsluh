@@ -157,7 +157,7 @@ api.eachPlayer(function(player)
 			held.Parent = player.Backpack
 		end
 	end)
-	api.connect(workspace:GetAttributeChangedSignal("Map"), function() -- на полях меч владельца забирается: на другой карте вернуть
+	api.connect(workspace:GetAttributeChangedSignal("Map"), function() -- если меч пропал, на новой карте он вернётся
 		task.wait(0.6)
 		give(player)
 	end)
