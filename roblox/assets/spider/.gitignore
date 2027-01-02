@@ -1,0 +1,4 @@
+*.npz
+*.png
+*.blend*
+__pycache__/
