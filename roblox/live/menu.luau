@@ -139,6 +139,7 @@ api.eachPlayer(function(player)
 	local aimRow, aims = row(lampRow, 2, "TargetsToggle", "Мишени") -- поставить или убрать: targets.luau
 	aimRow.Size = UDim2.fromOffset(0, 46)
 	cell(aimRow, 1, 2, 0)
+	local ceiling = slider(lampRow, 1, "KaneLight", "Лампы", 50) -- яркость ламп в лабиринте Kane Pixels: kanelight.luau
 	local days = group(4, "Days", 56)
 	local hour = slider(days, 0, "DayHour", "Время", 58) -- время суток: night.luau
 	hour:SetAttribute("Clock", true)
@@ -237,6 +238,12 @@ api.eachPlayer(function(player)
 		power:SetAttribute("Value", workspace:GetAttribute("FogPower") or 74)
 		height:SetAttribute("Value", workspace:GetAttribute("FogHeight") or 60)
 		lamps:SetAttribute("Value", workspace:GetAttribute("LampClear") or 50)
+		ceiling:SetAttribute("Value", workspace:GetAttribute("KaneLight") or 50)
+		ceiling.Visible = workspace:GetAttribute("Map") == "rooms" and (workspace:GetAttribute("MapSeed") or 0) > 2000
+		lamps.Title.Text = if ceiling.Visible then "Фонари" else "Фонари и туман" -- втроём тесно
+		for index, item in if ceiling.Visible then { lamps, ceiling, aimRow } else { lamps, aimRow } do
+			cell(item, index - 1, if ceiling.Visible then 3 else 2, 0)
+		end
 		for item, kind in lights do
 			local on = if kind == "" then player:GetAttribute("PossessMenu") or player:FindFirstChild("PossessTarget") ~= nil
 				else player:GetAttribute("MonsterKind") == kind

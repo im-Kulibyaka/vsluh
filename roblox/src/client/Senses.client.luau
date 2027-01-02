@@ -33,28 +33,42 @@ local HAZE = 1250
 local function hazy(): boolean
 	return Land.fields() and (workspace:GetAttribute("FogAmount") or 0) :: any <= 0
 end
--- В комнатах ни солнца, ни неба: ровный желтоватый свет и дымка вдали. Где лампы не горят, темно (Rooms.client считает gloom)
+-- В комнатах ни солнца, ни неба. Темнота привязана к месту, а не к камере: там, где лампы не горят, над потолком лежит крыша
+-- (Rooms.client), под ней движок берёт Ambient, а под остальным потолком, который тени не даёт, - OutdoorAmbient.
+-- Дымка в темноте тоже тёмная, её цвет зависит от того, где камера (gloom)
+local DIM = Color3.fromRGB(15, 14, 11)
 local INDOOR = {
-	Brightness = { 0, 0 }, ExposureCompensation = { 0, 0 }, Ambient = { Color3.fromRGB(128, 120, 92), Color3.fromRGB(15, 14, 11) },
-	OutdoorAmbient = { Color3.fromRGB(128, 120, 92), Color3.fromRGB(15, 14, 11) }, FogColor = { Color3.fromRGB(146, 135, 82), Color3.fromRGB(9, 8, 6) },
+	Brightness = 0, ExposureCompensation = 0, Ambient = DIM, OutdoorAmbient = Color3.fromRGB(128, 120, 92), FogColor = Color3.fromRGB(146, 135, 82),
 }
--- У карты Kane Pixels обои и пол темнее, поэтому общий свет там сильнее
-local GOLDEN = { Ambient = Color3.fromRGB(182, 174, 140), OutdoorAmbient = Color3.fromRGB(182, 174, 140), FogColor = Color3.fromRGB(178, 163, 100) }
+-- У карты Kane Pixels обои и пол темнее, поэтому общий свет там сильнее; ползунком ламп он меняется от темноты до WHITE
+local GOLDEN = { OutdoorAmbient = Color3.fromRGB(182, 174, 140), FogColor = Color3.fromRGB(178, 163, 100) }
+local WHITE = { OutdoorAmbient = Color3.fromRGB(255, 250, 222), FogColor = Color3.fromRGB(236, 222, 160) }
+local DARK = { OutdoorAmbient = DIM, FogColor = Color3.fromRGB(9, 8, 6) }
 local function golden(): boolean
 	return (Land.rooms() or 0) >= 65536 or Land.ready() == 2
 end
-local ROOM_VIEW = 250
+local ROOM_VIEW, ROOM_CLEAR = 250, 110 -- где дымка кончается и откуда начинается: ближе тёмные места видны как есть
 local gloom = 0
 local function apply(name: string)
 	local value = if wanted[name] ~= nil then wanted[name] else shared[name]
 	if Land.rooms() and wanted[name] == nil and INDOOR[name] then
-		local lights, dim = if golden() and GOLDEN[name] then GOLDEN[name] else INDOOR[name][1], INDOOR[name][2]
-		value = if typeof(lights) == "Color3" then lights:Lerp(dim, gloom) else lights
+		value = if golden() and GOLDEN[name] then GOLDEN[name] else INDOOR[name]
+		if DARK[name] then
+			local glow = Land.glow()
+			value = if glow < 1 then DARK[name]:Lerp(value, glow) else value:Lerp(WHITE[name], glow - 1)
+		end
+		if name == "FogColor" then
+			value = value:Lerp(DARK.FogColor, gloom)
+		elseif name == "ExposureCompensation" then
+			value += math.max(Land.glow() - 1, 0) * 0.6
+		end
 	end
 	if name == "FogEnd" and clear > 0 and value < CLEAR_VIEW then
 		value *= (CLEAR_VIEW / value) ^ clear
 	end
-	if name == "FogEnd" and Land.fields() then
+	if name == "FogStart" and Land.rooms() and wanted[name] == nil then
+		value = ROOM_CLEAR
+	elseif name == "FogEnd" and Land.fields() then
 		value = math.min(value, if Land.rooms() then ROOM_VIEW else HAZE)
 	elseif name == "FogColor" and wanted.FogColor == nil and hazy() and not Land.rooms() then
 		value = workspace:GetAttribute("FogTint") or if workspace:GetAttribute("IsDay") then Color3.fromRGB(150, 156, 164) else Color3.fromRGB(38, 41, 49)
@@ -85,7 +99,7 @@ for name in ALLOWED do
 	end)
 end
 
-for _, name in { "Map", "MapSeed", "FogAmount", "IsDay", "FogTint" } do
+for _, name in { "Map", "MapSeed", "FogAmount", "IsDay", "FogTint", "KaneLight" } do
 	workspace:GetAttributeChangedSignal(name):Connect(function()
 		Land.refresh()
 		for item in ALLOWED do
@@ -267,9 +281,7 @@ RunService:BindToRenderStep("FogHeight", Enum.RenderPriority.Camera.Value + 5, f
 		Report.veil = 1
 		if math.abs((Report.gloom or 0) - gloom) > 0.004 then
 			gloom = Report.gloom
-			for item in INDOOR do
-				apply(item)
-			end
+			apply("FogColor")
 		end
 	end
 	local top, amount = workspace:GetAttribute("FogTop"), workspace:GetAttribute("FogAmount") or 0

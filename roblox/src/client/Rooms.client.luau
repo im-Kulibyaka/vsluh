@@ -21,6 +21,7 @@ local LOOK: { [string]: { any } } = { -- вариант материала, ма
 	trim = { "", Enum.Material.SmoothPlastic, Color3.fromRGB(150, 132, 78) },
 	carpet = { "", Enum.Material.Carpet, Color3.fromRGB(156, 147, 88) },
 	ceiling = { "", Enum.Material.Plaster, Color3.fromRGB(186, 178, 142) },
+	roof = { "", Enum.Material.SmoothPlastic, Color3.new() },
 }
 -- Набор частей: Skins (обои), Pillars, Niches, Floor, Ceiling, Wall, Ground, Roof (вещи). Пока он не приехал, стены простые
 local kit: Instance? = nil
@@ -49,6 +50,14 @@ local WIDE = { Enum.NormalId.Front, Enum.NormalId.Back }
 local DEEP = { Enum.NormalId.Left, Enum.NormalId.Right }
 type Lamp = { part: BasePart, state: string, lit: boolean, wait: number }
 type Chunk = { model: Model, lamps: { Lamp }, at: Vector3 }
+-- Цвет лампы с учётом ползунка яркости
+local function tint(lit: boolean): (Enum.Material, Color3)
+	local glow = math.min(Land.glow(), 1)
+	if not lit or glow < 0.02 then
+		return Enum.Material.SmoothPlastic, GREY
+	end
+	return Enum.Material.Neon, GREY:Lerp(WARM, glow)
+end
 local chunks: { [Vector3]: Chunk } = {}
 local home: Folder? = nil
 local current: number? = nil
@@ -124,6 +133,20 @@ local function build(key: Vector3, seed: number)
 			put(source, CFrame.lookAlong(prop.at + out + Vector3.new(0, lift, 0), prop.way), model)
 		end
 	end
+	-- Крыша над тёмными клетками, выше потолка: не пускает туда общий свет, поэтому темно там с любого расстояния
+	for i = 0, Rooms.COUNT - 1 do
+		local from: number? = nil
+		for k = 0, Rooms.COUNT do
+			local x, z = key.X * Rooms.COUNT + i, key.Z * Rooms.COUNT + k
+			if k < Rooms.COUNT and Rooms.dark(x * CELL, z * CELL, seed) > 0.5 then
+				from = from or z
+			elseif from then
+				local roof = make("roof", Vector3.new(CELL, 4, (z - from) * CELL), Vector3.new(x * CELL, FLOOR + HEIGHT + 3, (from + z - 1) / 2 * CELL), model)
+				roof.CastShadow, roof.CanCollide, roof.CanQuery, roof.CanTouch = true, false, false, false
+				from = nil
+			end
+		end
+	end
 	local list: { Lamp } = {}
 	for _, lamp in lamps do
 		local part = Instance.new("Part") :: BasePart
@@ -131,7 +154,7 @@ local function build(key: Vector3, seed: number)
 		part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
 		part.Size, part.Position = Vector3.new(5, 0.2, 10.6), lamp.at
 		local lit = lamp.state ~= "off"
-		part.Material, part.Color = if lit then Enum.Material.Neon else Enum.Material.SmoothPlastic, if lit then WARM else GREY
+		part.Material, part.Color = tint(lit)
 		part.Parent = model
 		table.insert(list, { part = part, state = lamp.state, lit = lit, wait = 0 })
 	end
@@ -195,6 +218,13 @@ local function pictures(): string -- загрузились ли обои и п�
 end
 local looked, count, missing, total, said = 0, 0, 0, 0, 0
 local near: { Lamp } = {}
+workspace:GetAttributeChangedSignal("KaneLight"):Connect(function()
+	for _, chunk in chunks do
+		for _, lamp in chunk.lamps do
+			lamp.part.Material, lamp.part.Color = tint(lamp.lit)
+		end
+	end
+end)
 RunService:BindToRenderStep("Rooms", Enum.RenderPriority.Camera.Value + 4, function(delta: number)
 	local seed = Land.rooms()
 	local found = ReplicatedStorage:FindFirstChild("RoomsKit")
@@ -285,14 +315,14 @@ RunService:BindToRenderStep("Rooms", Enum.RenderPriority.Camera.Value + 4, funct
 			if lamp.wait <= 0 then
 				lamp.lit = not lamp.lit
 				lamp.wait = if lamp.lit then math.random(4, 30) / 10 else math.random(10, 60) / 100
-				lamp.part.Material, lamp.part.Color = if lamp.lit then Enum.Material.Neon else Enum.Material.SmoothPlastic, if lamp.lit then WARM else GREY
+				lamp.part.Material, lamp.part.Color = tint(lamp.lit)
 			end
 		end
 		local bulb = bulbs[index]
 		if bulb then
 			local at = lamp.part.Position
 			bulb.part.Position = at - Vector3.new(0, 3.5, 0)
-			bulb.light.Brightness = if lamp.lit then 0.85 * math.clamp((REACH - (at - eye).Magnitude) / 35, 0, 1) else 0
+			bulb.light.Brightness = if lamp.lit then 0.85 * Land.glow() * math.clamp((REACH - (at - eye).Magnitude) / 35, 0, 1) else 0
 			shining += if lamp.lit then 1 else 0
 		end
 	end
@@ -310,5 +340,5 @@ RunService:BindToRenderStep("Rooms", Enum.RenderPriority.Camera.Value + 4, funct
 	end
 	said = os.clock()
 	local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	Gait.rooms = `кусков {count}, ждёт {missing}, деталей {total}, светит {shining}, темнота {math.round(Gait.gloom * 100)}%, место {if ready then `готовая {ready} {workspace:GetAttribute("ReadyState")}` else Rooms.place(math.round(eye.X / CELL), math.round(eye.Z / CELL), seed)}, дымка {math.round(Lighting.FogEnd)}, серверных {workspace:FindFirstChild("RoomsServer") and #(workspace:FindFirstChild("RoomsServer") :: Instance):GetDescendants() or "нет"}, набор {kit ~= nil}, картинки {pictures()}, над полом {root and math.round((root.Position.Y - FLOOR) * 10) / 10}`
+	Gait.rooms = `кусков {count}, ждёт {missing}, деталей {total}, светит {shining}, темнота {math.round(Gait.gloom * 100)}%, яркость {Land.glow()}, свет {Lighting.Ambient} / {Lighting.OutdoorAmbient}, дымка от {math.round(Lighting.FogStart)}, место {if ready then `готовая {ready} {workspace:GetAttribute("ReadyState")}` else Rooms.place(math.round(eye.X / CELL), math.round(eye.Z / CELL), seed)}, дымка {math.round(Lighting.FogEnd)}, серверных {workspace:FindFirstChild("RoomsServer") and #(workspace:FindFirstChild("RoomsServer") :: Instance):GetDescendants() or "нет"}, набор {kit ~= nil}, картинки {pictures()}, над полом {root and math.round((root.Position.Y - FLOOR) * 10) / 10}`
 end)

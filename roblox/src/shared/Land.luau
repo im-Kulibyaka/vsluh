@@ -124,4 +124,12 @@ function Land.lamp(slider: any): number
 	return (math.clamp(tonumber(slider) or 50, 0, 100) / 50) ^ 1.585
 end
 
+-- Яркость ламп лабиринта Kane Pixels по ползунку: 0 - погашены, 1 - обычная, 2 - самая яркая. На других картах всегда 1
+function Land.glow(): number
+	if maze and maze >= 65536 then
+		return math.clamp(tonumber(workspace:GetAttribute("KaneLight")) or 50, 0, 100) / 50
+	end
+	return 1
+end
+
 return Land
