@@ -19,7 +19,7 @@ local function eyes(character: Model, root: BasePart, look: Vector3): Vector3?
 		return root.Position + look * 8 + Vector3.new(0, 2, 0) -- у морды гончей
 	end
 	if kind == "spider" then
-		return root.Position + look * 3.4 + Vector3.new(0, 10, 0) -- у головы на длинной шее
+		return root.CFrame * Vector3.new(0, 6.6, -3.4) -- над пастью, на какой бы стене ни сидел
 	end
 	local info = BONES[kind]
 	if info then

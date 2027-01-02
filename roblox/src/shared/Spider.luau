@@ -1,13 +1,18 @@
--- Скелет монстра «Паук» из палок: четыре длинные ноги, две руки спереди, шея с головой, щупальца у пасти. Здесь только счёт:
--- где стоят концы ног и какая поза в каждый миг каждого движения. Детали собирает live/spider.luau, двигает src/client/Spider.
--- Оси: пол - ноль высоты, вперёд -Z, вправо +X.
+-- Скелет монстра «Паук» из палок: четыре длинные ноги по бокам, две руки спереди, пасть с четырьмя челюстями, сверху рука с шипом,
+-- который раскрывается на три части, как щипцы. Здесь только счёт: какая поза в каждый миг каждого движения. Детали собирает
+-- live/spider.luau, двигает src/client/Spider. Оси: опора (пол, стена, потолок) - ноль высоты, вперёд -Z, вправо +X.
 local Spider = {}
 local V, C, A = Vector3.new, CFrame.new, CFrame.Angles
 local rad = math.rad
 
 Spider.BODY = 7.4 -- высота тела над полом
-Spider.HIT = 0.74 -- через сколько секунд после начала атаки руки бьют
--- Конечности: 1-4 ноги (перёд лево, перёд право, зад лево, зад право), 5-6 руки. hip - откуда растёт, out - куда торчит первая
+Spider.STAND = 3 -- высота корня персонажа над опорой
+-- Через сколько секунд после начала движения удар: руки, шип, щипцы сомкнулись, челюсти, бросок
+Spider.HIT = { attack = 0.74, stab = 0.5, grab = 0.58, bite = 0.44, eat = 0.5, throw = 0.42 }
+local UPPER, FORE, PRONG = 4.2, 4.4, 1.75 -- верхняя рука: плечо, предплечье, половина шипа
+Spider.SHOULDER = V(0, 1.2, 0.3) -- от середины тела
+Spider.REACH = UPPER + FORE + PRONG * 2 -- докуда достаёт шип
+-- Конечности: 1-4 ноги (перёд лево, перёд право, зад лево, зад право), 5-6 руки - они не шагают. hip - откуда растёт, out - куда торчит первая
 -- палка, long - длины двух остальных, rest - где стоит, turn - когда шагает, lift - как высоко поднимает
 local function limb(hip, out, a, b, rest, walk, run, lift, pole)
 	return { hip = hip, out = out, a = a, b = b, rest = rest, walk = walk, run = run, lift = lift, pole = pole }
@@ -17,15 +22,15 @@ Spider.LIMBS = {
 	limb(V(1.3, 0, -1.7), V(1.5, -2.1, -0.5), 4.1, 6.9, V(8, 0, -6), 0, 0, 2.2, V(0.5, 1, -0.3)),
 	limb(V(-1.2, 0.1, 2.3), V(-1.4, -2, 0.7), 4.1, 6.9, V(-7.8, 0, 6.4), 0.27, 0.08, 2, V(-0.5, 1, 0.3)),
 	limb(V(1.2, 0.1, 2.3), V(1.4, -2, 0.7), 4.1, 6.9, V(7.8, 0, 6.4), 0.77, 0.58, 2, V(0.5, 1, 0.3)),
-	limb(V(-0.9, -0.5, -2.5), V(-0.35, -1.3, -0.3), 3, 5.4, V(-1.9, 0, -7), 0.66, 0.3, 1.5, V(-0.5, 1, 0.2)),
-	limb(V(0.9, -0.5, -2.5), V(0.35, -1.3, -0.3), 3, 5.4, V(1.9, 0, -7), 0.16, 0.8, 1.5, V(0.5, 1, 0.2)),
+	limb(V(-0.9, -0.5, -2.5), V(-0.35, -1.3, -0.3), 3, 5.4, V(-2.5, 3.2, -6.6), 0.66, 0.3, 1.5, V(-0.5, 1, 0.2)),
+	limb(V(0.9, -0.5, -2.5), V(0.35, -1.3, -0.3), 3, 5.4, V(2.5, 3.2, -6.6), 0.16, 0.8, 1.5, V(0.5, 1, 0.2)),
 }
-Spider.FEELERS = 9
 -- Палки: имя, толщина, длина, цвет. Ось палки - Y
-local GREY, YELLOW, GREEN, DARK = Color3.fromRGB(150, 148, 150), Color3.fromRGB(190, 186, 104), Color3.fromRGB(96, 196, 128), Color3.fromRGB(104, 102, 106)
+local GREY, YELLOW, GREEN, DARK, BONE = Color3.fromRGB(150, 148, 150), Color3.fromRGB(190, 186, 104), Color3.fromRGB(96, 196, 128), Color3.fromRGB(104, 102, 106), Color3.fromRGB(222, 212, 186)
 Spider.STICKS = {
 	{ "Hips", V(1.9, 1.7, 1.5), GREEN }, { "Spine", V(1.6, 1.9, 1.5), GREEN }, { "Chest", V(2.3, 2, 1.8), GREEN },
-	{ "Neck", V(0.95, 2.6, 0.95), GREEN }, { "Nape", V(0.7, 1.1, 0.7), GREEN }, { "Head", V(0.85, 2.7, 0.6), GREEN },
+	{ "Maw", V(1.5, 1.4, 0.7), Color3.fromRGB(92, 24, 26) },
+	{ "Upper", V(0.95, UPPER, 0.95), GREEN }, { "Fore", V(0.7, FORE, 0.7), GREEN }, { "Wrist", V(0.85, 0.7, 0.85), DARK },
 }
 for index, info in Spider.LIMBS do
 	local arm = index > 4
@@ -39,9 +44,13 @@ for index, info in Spider.LIMBS do
 		table.insert(Spider.STICKS, { `Finger{index}{finger}`, V(0.14, 0.9, 0.14), DARK })
 	end
 end
-for index = 1, Spider.FEELERS do
-	table.insert(Spider.STICKS, { "Feeler" .. index, V(0.4, 0.8, 0.4), GREY })
-	table.insert(Spider.STICKS, { "Tip" .. index, V(0.24, 0.8, 0.24), DARK })
+for index = 1, 4 do -- челюсти: толстый корень и загнутый внутрь клык
+	table.insert(Spider.STICKS, { "Jaw" .. index, V(0.55, 1.7, 0.55), GREY })
+	table.insert(Spider.STICKS, { "Fang" .. index, V(0.34, 1.7, 0.34), BONE })
+end
+for index = 1, 3 do -- три части шипа
+	table.insert(Spider.STICKS, { "Prong" .. index, V(0.36, PRONG, 0.36), GREY })
+	table.insert(Spider.STICKS, { "Point" .. index, V(0.2, PRONG, 0.2), BONE })
 end
 
 -- Палка от a к b
@@ -56,9 +65,10 @@ local function smooth(x: number): number
 	return x * x * (3 - 2 * x)
 end
 
--- Движения по видео. Ключ: время и то, что изменилось: y, z - сдвиг тела, pitch - нос вверх, yaw, roll, neck и head - наклоны назад-вверх,
--- look - поворот головы; l и r - где левая и правая кисть (от пола под телом), al и ar - насколько рука слушается движения, а не
--- шагает; curl - ноги поджаты, flare - щупальца врозь. snap - рывок вместо плавного перехода
+-- Движения по видео. Ключ: время и то, что изменилось: y, z - сдвиг тела, pitch - нос вверх, yaw, roll, neck и head - наклоны верхней руки назад-вверх,
+-- look - поворот верхней руки; l и r - где левая и правая кисть (от пола под телом), al и ar - насколько рука слушается движения;
+-- curl - ноги поджаты, flare - челюсти раскрыты. w - запястье верхней руки от середины тела, d - куда смотрит шип, open - щипцы
+-- раскрыты, aim - насколько рука тянется к цели. snap - рывок вместо плавного перехода
 local CLIPS = {
 	alert = { -- вскинулся, осел, насторожился
 		{ 0 },
@@ -98,20 +108,62 @@ local CLIPS = {
 		{ 1.2, y = -0.8, z = 0.1, pitch = 2, neck = 2, head = -4, l = V(-1, 0.3, -5.4), r = V(1, 0.1, -5.8), al = 1, ar = 1, curl = 0.25 },
 		{ 1.5 },
 	},
-	idle = { -- стоит: ощупывает воздух то левой рукой, то правой, осматривается
+	idle = { -- стоит: ощупывает воздух то левой рукой, то правой, водит шипом, пробует щипцы
 		{ 0 },
-		{ 0.7, y = 0.35, pitch = 4, neck = 2, head = 5, l = V(-2.8, 2.6, -5.8), r = V(1.6, 0, -6.6), al = 1, ar = 0.6, look = -8 },
-		{ 1.5, y = 0.45, pitch = 5, yaw = -3, roll = -2, neck = 3, head = 7, l = V(-4, 3.4, -5.8), r = V(1, 0, -6.2), al = 1, ar = 1, look = -20, flare = 0.3 },
-		{ 2.4, y = 0.3, pitch = 3, yaw = -6, roll = -3, neck = 1, head = 2, l = V(-4.9, 2.9, -6.8), r = V(0, 0.3, -7), al = 1, ar = 1, look = -26, flare = 0.2 },
-		{ 3.2, y = -0.1, yaw = 2, roll = 2, head = -2, l = V(-3.4, 1, -7), r = V(-1.6, 0.9, -6.6), al = 1, ar = 1, look = 6 },
-		{ 4.1, y = -0.2, pitch = -2, yaw = 7, roll = 4, head = 3, l = V(-1.8, 0, -7), r = V(-2.4, 1.1, -6.4), al = 1, ar = 1, look = 24, flare = 0.3 },
-		{ 5, y = 0, yaw = 4, roll = 1, head = -1, l = V(-1.9, 0, -7), r = V(0.8, 0.8, -7), al = 1, ar = 1, look = 12 },
+		{ 0.7, y = 0.35, pitch = 4, neck = 2, head = 5, l = V(-2.8, 4, -6.4), r = V(1.9, 2.6, -6.2), al = 1, ar = 1, look = -8 },
+		{ 1.5, y = 0.45, pitch = 5, yaw = -3, roll = -2, neck = 3, head = 7, l = V(-4, 4.8, -6.4), r = V(1.6, 2.2, -5.8), al = 1, ar = 1, look = -20, flare = 0.3 },
+		{ 2.4, y = 0.3, pitch = 3, yaw = -6, roll = -3, neck = 1, head = 2, l = V(-4.9, 4.2, -7), r = V(1.2, 2.6, -6.4), al = 1, ar = 1, look = -26, flare = 0.15, open = 0.5 },
+		{ 2.8, y = 0.2, pitch = 2, yaw = -4, roll = -1, l = V(-4.2, 3.4, -7.2), r = V(1.6, 3, -6.6), al = 1, ar = 1, look = -14, flare = 0.4 },
+		{ 3.4, y = -0.1, yaw = 2, roll = 2, head = -2, l = V(-3, 2.6, -7), r = V(2.6, 3.9, -6.8), al = 1, ar = 1, look = 6, open = 0.6 },
+		{ 4.3, y = -0.2, pitch = -2, yaw = 7, roll = 4, head = 3, l = V(-2, 2.4, -6.4), r = V(3.9, 4.4, -6.6), al = 1, ar = 1, look = 24, flare = 0.35 },
+		{ 5.2, y = 0, yaw = 4, roll = 1, head = -1, l = V(-2.3, 2.8, -6.6), r = V(3, 3.4, -7), al = 1, ar = 1, look = 12 },
 		{ 6.2 },
+	},
+	stab = { -- шип: отвёл руку назад и пронзил цель
+		{ 0 },
+		{ 0.3, y = 0.3, z = 0.9, pitch = 8, w = V(0, 5.6, 2.6), d = V(0, 0.1, -1), flare = 0.7, l = V(-3, 4, -5.6), r = V(3, 4, -5.6), al = 1, ar = 1 },
+		{ 0.4, y = 0.35, z = 1, pitch = 9, w = V(0, 5.7, 2.8), d = V(0, 0.05, -1), flare = 0.8, l = V(-3, 4, -5.6), r = V(3, 4, -5.6), al = 1, ar = 1 },
+		{ 0.5, y = -0.5, z = -1.2, pitch = -6, w = V(0, 1.5, -7), d = V(0, -0.5, -1), aim = 1, flare = 1, l = V(-3.2, 3, -7), r = V(3.2, 3, -7), al = 1, ar = 1, snap = true },
+		{ 0.72, y = -0.5, z = -1.1, pitch = -6, w = V(0, 1.5, -7), d = V(0, -0.5, -1), aim = 1, flare = 0.6, l = V(-3.2, 3, -7), r = V(3.2, 3, -7), al = 1, ar = 1 },
+		{ 1.15 },
+	},
+	grab = { -- раскрыл щипцы, потянулся, сомкнул
+		{ 0 },
+		{ 0.26, y = 0.3, z = 0.7, pitch = 6, w = V(0, 5.6, 1.4), d = V(0, 0.1, -1), open = 1, flare = 0.5 },
+		{ 0.48, y = -0.4, z = -1, pitch = -5, w = V(0, 1.5, -7), d = V(0, -0.5, -1), aim = 1, open = 1, flare = 0.8, snap = true },
+		{ 0.58, y = -0.4, z = -1, pitch = -5, w = V(0, 1.5, -7), d = V(0, -0.5, -1), aim = 1, open = 0.4, flare = 0.6, snap = true },
+		{ 0.68, y = -0.3, z = -0.8, pitch = -4, w = V(0, 1.5, -7), d = V(0, -0.5, -1), aim = 1, open = 0.4, flare = 0.3 },
+		{ 1.2, open = 0.2 },
+	},
+	bite = { -- бросок пастью: челюсти врозь и захлопнулись
+		{ 0 },
+		{ 0.26, y = 0.6, z = 1.3, pitch = 12, neck = 8, flare = 1, l = V(-3.6, 3.6, -5), r = V(3.6, 3.6, -5), al = 1, ar = 1 },
+		{ 0.4, y = -2.9, z = -2.6, pitch = -9, neck = 4, flare = 1, l = V(-2.6, 2, -8.4), r = V(2.6, 2, -8.4), al = 1, ar = 1, snap = true },
+		{ 0.46, y = -3, z = -2.9, pitch = -10, neck = 4, flare = -0.25, l = V(-1.4, 2.4, -8.2), r = V(1.4, 2.4, -8.2), al = 1, ar = 1, snap = true },
+		{ 0.66, y = -2.7, z = -2.4, pitch = -6, roll = 7, yaw = 6, neck = 3, flare = -0.2, l = V(-1.6, 2.4, -8), r = V(1.6, 2.4, -8), al = 1, ar = 1 },
+		{ 1.1 },
+	},
+	eat = { -- подносит схваченного к пасти и кусает
+		{ 0, w = V(0, 4.4, -5), d = V(0, -0.6, -0.8), open = 0.4 },
+		{ 0.3, y = 0.3, pitch = 5, flare = 1, w = V(0, 3.4, -4.2), d = V(0, -0.7, -0.7), open = 0.4, l = V(-1.6, 6.6, -6.6), r = V(1.6, 6.6, -6.6), al = 1, ar = 1 },
+		{ 0.42, z = -0.3, pitch = 1, flare = 1, w = V(0, 2.3, -3.3), d = V(0, -0.72, -0.7), open = 0.4, l = V(-1.3, 7, -6.2), r = V(1.3, 7, -6.2), al = 1, ar = 1 },
+		{ 0.5, z = -0.8, pitch = -4, flare = -0.1, w = V(0, 2.3, -3.1), d = V(0, -0.72, -0.7), open = 0.4, l = V(-1.3, 7, -6.2), r = V(1.3, 7, -6.2), al = 1, ar = 1, snap = true },
+		{ 0.66, z = -0.4, pitch = 2, roll = 6, flare = 0.5, w = V(0, 2.4, -3.3), d = V(0, -0.72, -0.7), open = 0.4, l = V(-1.3, 7, -6.2), r = V(1.3, 7, -6.2), al = 1, ar = 1 },
+		{ 0.76, z = -0.7, pitch = -3, roll = -5, flare = -0.1, w = V(0, 2.3, -3.1), d = V(0, -0.72, -0.7), open = 0.4, l = V(-1.3, 7, -6.2), r = V(1.3, 7, -6.2), al = 1, ar = 1, snap = true },
+		{ 1.3, w = V(0, 4.4, -5), d = V(0, -0.6, -0.8), open = 0.4 },
+	},
+	throw = { -- размахнулся и швырнул
+		{ 0, w = V(0, 4.4, -5), d = V(0, -0.6, -0.8), open = 0.4 },
+		{ 0.28, y = 0.4, z = 1, pitch = 9, w = V(0, 5.8, 1.2), d = V(0, 0.9, -0.5), open = 0.4, flare = 0.6 },
+		{ 0.42, y = -0.3, z = -1.2, pitch = -7, w = V(0, 3.6, -6.6), d = V(0, 0, -1), open = 0.45, flare = 1, snap = true },
+		{ 0.48, y = -0.4, z = -1.3, pitch = -8, w = V(0, 2.8, -7), d = V(0, -0.3, -1), open = 1, flare = 1 },
+		{ 1 },
 	},
 }
 Spider.CLIPS = CLIPS
-local NUMBERS = { "y", "z", "pitch", "yaw", "roll", "neck", "head", "look", "al", "ar", "curl", "flare" }
-local REST = { l = Spider.LIMBS[5].rest, r = Spider.LIMBS[6].rest }
+local NUMBERS = { "y", "z", "pitch", "yaw", "roll", "neck", "head", "look", "al", "ar", "curl", "flare", "open", "aim" }
+local REST = { l = Spider.LIMBS[5].rest, r = Spider.LIMBS[6].rest, w = V(0, 5.4, -1.8), d = V(0, -0.25, -1) }
+Spider.HOLD = { w = V(0, 4.4, -5), d = V(0, -0.6, -0.8), open = 0.4 } -- верхняя рука держит добычу
 function Spider.length(name: string): number
 	local keys = CLIPS[name]
 	return keys[#keys][1]
@@ -133,6 +185,7 @@ function Spider.clip(name: string, t: number): { [string]: any }
 	-- У крайних ключей руки шагают сами: место кисти берём у соседнего
 	result.l = (a.l or b.l or REST.l):Lerp(b.l or a.l or REST.l, share)
 	result.r = (a.r or b.r or REST.r):Lerp(b.r or a.r or REST.r, share)
+	result.w, result.d = (a.w or REST.w):Lerp(b.w or REST.w, share), (a.d or REST.d):Lerp(b.d or REST.d, share)
 	return result
 end
 -- Смешать две позы
@@ -141,6 +194,7 @@ function Spider.blend(a: { [string]: any }, b: { [string]: any }, share: number)
 	for _, key in NUMBERS do
 		result[key] = a[key] + (b[key] - a[key]) * share
 	end
+	result.w, result.d = a.w:Lerp(b.w, share), a.d:Lerp(b.d, share)
 	for hand, weight in { l = "al", r = "ar" } do -- если в одной позе рука шагает, её место берём из другой
 		local wa, wb = a[weight] * (1 - share), b[weight] * share
 		result[hand] = if wa + wb > 1e-3 then a[hand]:Lerp(b[hand], wb / (wa + wb)) else b[hand]
@@ -167,7 +221,7 @@ local function bend(from: Vector3, goal: Vector3, a: number, b: number, pole: Ve
 	return from + along * near + side * math.sqrt(math.max(a * a - near * near, 0)), from + along * far
 end
 
--- Где сейчас все палки. base - пол под монстром, лицом вперёд; feet - шесть мест концов ног и рук в мире; pose - поза; clock - время
+-- Где сейчас все палки. base - опора под монстром, лицом вперёд, верх от опоры; pose.target - куда тянется верхняя рука; feet - шесть мест концов ног и рук в мире; pose - поза; clock - время
 function Spider.solve(base: CFrame, feet: { Vector3 }, pose: { [string]: any }, clock: number): ({ [string]: CFrame }, { Vector3 })
 	local out: { [string]: CFrame }, ends = {}, {}
 	local breath = math.sin(clock * 1.9) * 0.07
@@ -175,21 +229,47 @@ function Spider.solve(base: CFrame, feet: { Vector3 }, pose: { [string]: any }, 
 	out.Chest = body * C(0, 0.05, -1.75) * A(rad(-6), 0, 0)
 	out.Spine = body * C(0, 0.25, 0.1)
 	out.Hips = body * C(0, 0.1, 1.9) * A(rad(7), 0, 0)
-	-- Шея почти прямо вверх, голова от её верха вперёд
-	local neck = body * C(0, 1.15, 0.2) * A(rad(pose.neck + 8 - pose.pitch * 0.35), rad(pose.look * 0.35), rad(-pose.roll * 0.6))
-	out.Neck = neck * C(0, 1.3, 0)
-	out.Nape = neck * C(0, 3, 0.05)
-	out.Head = neck * C(0, 3.5, 0.1) * A(0, rad(pose.look * 0.65), 0) * A(rad(-70 + pose.head + math.sin(clock * 1.3) * 1.5), 0, 0) * C(0, 1.25, 0)
-	-- Щупальца у пасти: шевелятся каждое по-своему, flare - врозь
-	for index = 1, Spider.FEELERS do
-		local angle = (index - 1) / Spider.FEELERS * math.pi * 2
-		local wide = if index % 2 == 0 then 0.95 else 0.55
-		local wave = math.sin(clock * (2.1 + index * 0.23) + index * 1.9)
-		local open = 12 + 38 * pose.flare
-		local from = body * C(math.cos(angle) * wide, 0.5 + math.sin(angle) * wide * 0.8, -2.6)
-			* A(rad(-90 + math.sin(angle) * open + wave * 9), 0, rad(-math.cos(angle) * open + math.cos(clock * 1.7 + index) * 9))
-		out["Feeler" .. index] = from * C(0, 0.4, 0)
-		out["Tip" .. index] = from * C(0, 0.8, 0) * A(rad(-wave * 22 * (1 - pose.flare * 0.5) + 14), 0, rad(wave * 14)) * C(0, 0.38, 0)
+	-- Верхняя рука: плечо, локоть сзади-сверху, шип вперёд
+	local S = Spider.SHOULDER
+	local shoulder = body * S
+	local frame = body * C(S) * A(rad(pose.neck + pose.head * 0.2 - pose.pitch * 0.4 + math.sin(clock * 1.3)), rad(pose.look * 0.6), rad(-pose.roll * 0.6)) * C(-S)
+	local wrist, way = frame * pose.w, (frame.Rotation * A(rad(pose.head * 0.5), rad(pose.look * 0.4), 0) * pose.d).Unit
+	if pose.aim > 0.001 then
+		local target = pose.target or base * V(0, 3, -10.5)
+		local straight = target - shoulder
+		straight = if straight.Magnitude > 0.1 then straight.Unit else way
+		wrist = wrist:Lerp(target - straight * (PRONG * 2 - 0.9 * (1 - pose.open)), pose.aim)
+		way = way:Lerp(straight, pose.aim).Unit
+	end
+	local elbow
+	elbow, wrist = bend(shoulder, wrist, UPPER, FORE, body.Rotation * V(0, 0.7, 1))
+	out.Upper, out.Fore = rod(shoulder, elbow), rod(elbow, wrist)
+	out.Wrist = rod(wrist - way * 0.35, wrist + way * 0.35)
+	local side = body.RightVector
+	side = (side - way * side:Dot(way)).Unit
+	local tall = side:Cross(way)
+	for index = 1, 3 do -- сомкнуты - один шип, раскрыты - щипцы с загнутыми внутрь концами
+		local angle = (index - 1) / 3 * math.pi * 2 + math.pi / 2
+		local outward = side * math.cos(angle) + tall * math.sin(angle)
+		local wide, bent = rad(52 * pose.open), rad(-50 * pose.open - 4)
+		local from = wrist + way * 0.2 + outward * 0.18
+		local joint = from + (way * math.cos(wide) + outward * math.sin(wide)) * PRONG
+		out["Prong" .. index], out["Point" .. index] = rod(from, joint), rod(joint, joint + (way * math.cos(bent) + outward * math.sin(bent)) * PRONG)
+	end
+	local grip = wrist + way * 2.5 -- середина добычи в щипцах, лицом к пасти
+	out.Grip = base.Rotation * A(0, math.pi, 0) + grip
+	-- Пасть: четыре челюсти крест-накрест
+	local maw = body * C(0, 0.05, -2.75)
+	out.Maw = maw
+	for index = 1, 4 do
+		local angle = (index - 0.5) * math.pi / 2
+		local outward = V(math.cos(angle), math.sin(angle), 0)
+		local gape = rad(20 + 46 * pose.flare + math.sin(clock * 2.3 + index * 1.7) * 4)
+		local from = outward * 0.75 + V(0, 0, -0.2)
+		local joint = from + (V(0, 0, -math.cos(gape)) + outward * math.sin(gape)) * 1.7
+		local curl = gape - rad(62)
+		out["Jaw" .. index] = maw * rod(from, joint)
+		out["Fang" .. index] = maw * rod(joint, joint + (V(0, 0, -math.cos(curl)) + outward * math.sin(curl)) * 1.7)
 	end
 	for index, info in Spider.LIMBS do
 		local foot = feet[index]
@@ -208,9 +288,9 @@ function Spider.solve(base: CFrame, feet: { Vector3 }, pose: { [string]: any }, 
 		out["Coxa" .. index], out["Femur" .. index], out["Tibia" .. index] = rod(hip, knuckle), rod(knuckle, knee), rod(knee, tip)
 		ends[index] = tip
 		for finger = 1, if index > 4 then 3 else 0 do
-			local way = (base.Rotation * A(0, rad((finger - 2) * -38), 0)).LookVector
-			local lifted = math.clamp((tip.Y - base.Y) / 2, 0, 1) -- поднятая кисть свисает
-			out[`Finger{index}{finger}`] = rod(tip, tip + (way + V(0, 0.12 - lifted * 1.4, 0)).Unit * 0.9)
+			local along = (base.Rotation * A(0, rad((finger - 2) * -38), 0)).LookVector
+			local lifted = math.clamp(base:PointToObjectSpace(tip).Y / 2, 0, 1) -- поднятая кисть свисает
+			out[`Finger{index}{finger}`] = rod(tip, tip + (along + base.UpVector * (0.12 - lifted * 0.9)).Unit * 0.9)
 		end
 	end
 	return out, ends
