@@ -9,7 +9,7 @@
 local api = ...
 local Players, ReplicatedStorage = game:GetService("Players"), game:GetService("ReplicatedStorage")
 local Land, Mglets = require(ReplicatedStorage:WaitForChild("Land")), require(ReplicatedStorage:WaitForChild("Mglets"))
-local SKINS = { Skin = 78976357401712, Bones = 113642108905832 }
+local SKINS = { Skin = 114166949632483, Bones = 113642108905832 }
 local FLAT, STAND = Vector3.new(1, 0, 1), Mglets.STAND
 local SNEAK, RUN, RUSH, CLIMB = 10, 42, 54, 30
 local VIEW = 108 -- дальше чёрный туман: его не видно
