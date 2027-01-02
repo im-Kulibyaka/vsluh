@@ -386,7 +386,16 @@ function Spider.solve(base: CFrame, feet: { Vector3 }, pose: { [string]: any }, 
 	local S = Spider.SHOULDER
 	local shoulder = body * S
 	local frame = body * C(S) * A(rad(pose.neck + pose.head * 0.2 - pose.pitch * 0.4 + math.sin(clock * 1.3)), rad(pose.look * 0.6), rad(-pose.roll * 0.6)) * C(-S)
+	local viewing, spun = pose.viewing or 0, 0 -- от первого лица вся верхняя рука поворачивается за взглядом, тело стоит: pose.view, pose.spun
+	if viewing > 0.001 then
+		spun = pose.spun * viewing
+		local joint = body * C(S)
+		frame = joint * A(0, spun, 0) * joint:Inverse() * frame
+	end
 	local wrist, way = frame * pose.w, (frame.Rotation * A(rad(pose.head * 0.5), rad(pose.look * 0.4), 0) * pose.d).Unit
+	if viewing > 0.001 then
+		way = way:Lerp(pose.view, viewing).Unit
+	end
 	if pose.aim > 0.001 then
 		local straight = target - shoulder
 		straight = if straight.Magnitude > 0.1 then straight.Unit else way
@@ -400,7 +409,7 @@ function Spider.solve(base: CFrame, feet: { Vector3 }, pose: { [string]: any }, 
 		wrist += (block(wrist, tip, 0.1) - tip) * (1 - pose.aim)
 	end
 	local elbow
-	elbow, wrist = joint(pose, "top", shoulder, wrist, UPPER, FORE, body.Rotation * V(0, 0.7, 1))
+	elbow, wrist = joint(pose, "top", shoulder, wrist, UPPER, FORE, body.Rotation * A(0, spun, 0) * V(0, 0.7, 1))
 	out.Shoulder, out.Elbow = CFrame.new(shoulder), CFrame.new(elbow)
 	out.Upper, out.Fore = rod(shoulder, elbow), rod(elbow, wrist)
 	out.Wrist = CFrame.new(wrist)

@@ -10,6 +10,8 @@ local BONES: { [string]: { any } } = { locust = { "Head", 2.6, 0.6 }, organator 
 local place: Vector3? = nil -- глаза относительно корня, сглажены: голова качается при ходьбе
 local bones: { [Instance]: Bone } = {}
 
+local sight = RaycastParams.new()
+sight.FilterType = Enum.RaycastFilterType.Exclude
 local function eyes(character: Model, root: BasePart, look: Vector3): Vector3?
 	local kind = player:GetAttribute("MonsterKind")
 	if kind == "head" then
@@ -19,8 +21,15 @@ local function eyes(character: Model, root: BasePart, look: Vector3): Vector3?
 		return root.Position + look * 8 + Vector3.new(0, 2, 0) -- у морды гончей
 	end
 	if kind == "spider" then
-		local flat = look - root.CFrame.UpVector * look:Dot(root.CFrame.UpVector) -- тело за камерой не поворачивается, поэтому глаза сдвинуты туда, куда смотрит
-		return root.CFrame * Vector3.new(0, 6.6, 0) + (if flat.Magnitude > 0.1 then flat.Unit else root.CFrame.LookVector) * 3.4
+		-- Камера сидит на верхней руке, над основанием шипа: шип уходит вперёд из-под неё, в атаке она летит вместе с ним
+		local wrist = character:FindFirstChild("Wrist", true) :: BasePart?
+		if not wrist or not wrist:IsA("BasePart") then
+			return nil
+		end
+		local up = root.CFrame.UpVector * 1.5
+		sight.FilterDescendantsInstances = { character }
+		local wall = workspace:Raycast(wrist.Position, up * 1.3, sight) -- не выглядывает сквозь потолок и стены
+		return wrist.Position + (if wall then up.Unit * math.max(wall.Distance - 0.45, 0) else up)
 	end
 	local info = BONES[kind]
 	if info then
@@ -88,7 +97,7 @@ RunService:BindToRenderStep("FirstBody", Enum.RenderPriority.Last.Value + 1, fun
 		return
 	end
 	local offset = at - root.Position
-	place = if place and player:GetAttribute("MonsterKind") ~= "head" then place:Lerp(offset, math.min(delta * 14, 1)) else offset
+	place = if place and player:GetAttribute("MonsterKind") ~= "head" then place:Lerp(offset, math.min(delta * (if player:GetAttribute("MonsterKind") == "spider" then 22 else 14), 1)) else offset
 	local shift = root.Position + (place :: Vector3) - camera.CFrame.Position
 	camera.CFrame += shift
 	if not character:GetAttribute("Invisible") then
@@ -100,5 +109,5 @@ RunService:BindToRenderStep("FirstBody", Enum.RenderPriority.Last.Value + 1, fun
 			end
 		end
 	end
-	Gait.first = `тело к взгляду {root.CFrame.LookVector:Dot(flat) // 0.01 / 100} глаза над корнем {(place :: Vector3).Y // 0.1 / 10} впереди {(place :: Vector3):Dot(flat) // 0.1 / 10}`
+	Gait.first = `тело к взгляду {root.CFrame.LookVector:Dot(flat) // 0.01 / 100} глаза над корнем {(place :: Vector3).Y // 0.1 / 10} впереди {(place :: Vector3):Dot(flat) // 0.1 / 10} место {camera.CFrame.Position}`
 end)

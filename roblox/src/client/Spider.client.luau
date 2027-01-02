@@ -15,7 +15,7 @@ local WALK, RUN = 16, 34 -- на какой скорости шаг станов
 type Foot = { at: Vector3, from: Vector3, swinging: boolean, hurry: boolean, step: number, down: number, up: Vector3, claws: { Vector3 } }
 type Body = {
 	holds: { [string]: { hold: Motor6D, part: BasePart, offset: CFrame } }, count: number, bow: { [any]: number }, lag: Vector3, rush: Vector3, before: Vector3, feet: { Foot }, base: CFrame?, face: Vector3, phase: number, run: number, lean: number, calm: number,
-	still: number, idle: number, air: number, grip: Instance?, from: CFrame, since: number, carry: number, target: Vector3?, steps: Sound?, began: number, cue: number, mutter: number, flown: number,
+	still: number, idle: number, air: number, grip: Instance?, from: CFrame, since: number, carry: number, target: Vector3?, steps: Sound?, began: number, cue: number, viewing: number, spun: number, miss: Vector3?, mutter: number, flown: number,
 }
 local bodies: { [Instance]: Body } = {}
 local GRIPS: { [string]: string } = { SpiderGrip = "Grip", SpiderHalfA = "HalfA", SpiderHalfB = "HalfB" } -- чем добыча привязана к пауку и какое место из Spider.solve ей нужно
@@ -330,7 +330,7 @@ local function study(model: Instance, root: BasePart): Body
 		end
 	end
 	return {
-		holds = holds, count = count, bow = {}, lag = Vector3.zero, rush = Vector3.zero, before = root.AssemblyLinearVelocity, feet = {}, face = root.CFrame.LookVector, phase = 0, run = 0, lean = 0, calm = 0, still = 0, idle = 0, air = 0, grip = nil, from = CFrame.identity, since = 0, carry = 0, target = nil, steps = nil, began = 0, cue = 0, mutter = os.clock() + 5, flown = 0,
+		holds = holds, count = count, bow = {}, lag = Vector3.zero, rush = Vector3.zero, before = root.AssemblyLinearVelocity, feet = {}, face = root.CFrame.LookVector, phase = 0, run = 0, lean = 0, calm = 0, still = 0, idle = 0, air = 0, grip = nil, from = CFrame.identity, since = 0, carry = 0, target = nil, steps = nil, began = 0, cue = 0, viewing = 0, spun = 0, miss = nil, mutter = os.clock() + 5, flown = 0,
 	}
 end
 -- Место для конца ноги: любая поверхность, до которой она дотянется, - пол, стена, потолок, край. Лучи идут от самого тела, поэтому
@@ -608,7 +608,25 @@ local function animate(model: Instance, root: BasePart, delta: number)
 	elseif not aim then
 		body.target = nil
 	end
-	pose.target, pose.mode = if body.target then root.CFrame * body.target else nil, mode
+	-- Своими глазами (FirstBody: камера на шипе) шип смотрит туда же, куда и камера, поворачивается одна рука. С добычей и в движениях
+	-- к пасти рука идёт своим путём
+	local lens = workspace.CurrentCamera
+	local own = root.Parent == player.Character and Report.first ~= nil and not mode and (playing == "-" or clip == "stab" or clip == "impale")
+	body.viewing = ease(body.viewing, if own then 1 else 0, 9)
+	if body.viewing > 0.01 then
+		local look = lens.CFrame.LookVector
+		local side = root.CFrame:VectorToObjectSpace(look)
+		if Vector2.new(side.X, side.Z).Magnitude > 0.2 then
+			local goal = math.atan2(-side.X, -side.Z)
+			body.spun += ((goal - body.spun + math.pi) % (2 * math.pi) - math.pi) * (1 - math.exp(-16 * delta))
+			body.spun = (body.spun + math.pi) % (2 * math.pi) - math.pi
+		end
+		pose.viewing, pose.view, pose.spun = body.viewing, look, body.spun
+		body.miss = if own and not body.target then root.CFrame * Vector3.new(0, Spider.BODY - STAND + 2, 0) + look * 14 else nil -- бьёт в пустоту - туда, куда смотрит
+	else
+		body.miss = nil
+	end
+	pose.target, pose.mode = if body.target then root.CFrame * body.target else body.miss, mode
 	if mode and body.since < 0.2 then
 		local share = body.since / 0.2
 		pose.from, pose.held = root.CFrame * body.from, share * share * (3 - 2 * share)
@@ -673,7 +691,7 @@ local function animate(model: Instance, root: BasePart, delta: number)
 		if player:GetAttribute("SpiderCount") ~= notes.key then -- проверка начала новый счёт
 			notes.key, notes.loose, notes.frames, notes.bad, notes.lag, notes.torn, notes.air, notes.low, notes.who = player:GetAttribute("SpiderCount") :: any, 0, 0, 0, 0, 0, 0, 99, "-"
 		end
-		Report.spider = `скорость {math.round(pace)}, ноги на {table.concat(on, " ")}, движение {playing}, спина {("%.1f %.1f %.1f"):format(up.X, up.Y, up.Z)}, держит {mode} ({math.round(gap * 10) / 10}), лицом {("%.1f %.1f %.1f"):format(face.X, face.Y, face.Z)}; кадров {notes.frames}, сквозь стену {notes.bad} ({notes.who}), в воздухе {notes.air}, не касается стоя {notes.loose} ({notes.why}), отставание до {math.round(notes.lag * 10) / 10}, оторвано до {math.round(notes.torn * 100) / 100}, ближе всего {math.round(notes.low * 10) / 10}, лапы {math.round(steps.Volume * 100) / 100}/{math.round(steps.PlaybackLoudness)}, звуки {notes.heard}, палок {body.count} из {#Spider.STICKS}`
+		Report.spider = `скорость {math.round(pace)}, ноги на {table.concat(on, " ")}, движение {playing}, шип к взгляду {if body.viewing > 0.5 then math.round((lens.CFrame.LookVector:Dot((parts.Prong1.Position - parts.Wrist.Position).Unit)) * 100) / 100 else "-"}, спина {("%.1f %.1f %.1f"):format(up.X, up.Y, up.Z)}, держит {mode} ({math.round(gap * 10) / 10}), лицом {("%.1f %.1f %.1f"):format(face.X, face.Y, face.Z)}; кадров {notes.frames}, сквозь стену {notes.bad} ({notes.who}), в воздухе {notes.air}, не касается стоя {notes.loose} ({notes.why}), отставание до {math.round(notes.lag * 10) / 10}, оторвано до {math.round(notes.torn * 100) / 100}, ближе всего {math.round(notes.low * 10) / 10}, лапы {math.round(steps.Volume * 100) / 100}/{math.round(steps.PlaybackLoudness)}, звуки {notes.heard}, палок {body.count} из {#Spider.STICKS}`
 	end
 end
 RunService.PreSimulation:Connect(function(delta)
