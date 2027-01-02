@@ -164,7 +164,8 @@ api.spawn(function()
 	while true do
 		task.wait(7)
 		if not saved then
-			saved = pcall(store.SetAsync, store, "dayHour", goal)
+			saved = true -- до записи: она долгая, и за это время ползунок могут сдвинуть снова
+			saved = pcall(store.SetAsync, store, "dayHour", goal) and saved
 		end
 	end
 end)

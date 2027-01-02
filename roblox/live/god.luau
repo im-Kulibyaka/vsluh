@@ -67,7 +67,8 @@ api.spawn(function() -- помнится между серверами
 		task.wait(5)
 		local player = unsaved and game:GetService("Players"):GetPlayerByUserId(game.CreatorId)
 		if player then
-			unsaved = not pcall(store.SetAsync, store, "god", player:GetAttribute("GodOn") == true)
+			unsaved = false -- до записи: она долгая, и за это время ползунок могут сдвинуть снова
+			unsaved = not pcall(store.SetAsync, store, "god", player:GetAttribute("GodOn") == true) or unsaved
 		end
 	end
 end)

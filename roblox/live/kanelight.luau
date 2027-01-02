@@ -22,7 +22,8 @@ api.spawn(function()
 	while true do
 		task.wait(5)
 		if unsaved then
-			unsaved = not pcall(store.SetAsync, store, "kaneLight", workspace:GetAttribute("KaneLight"))
+			unsaved = false -- до записи: она долгая, и за это время ползунок могут сдвинуть снова
+			unsaved = not pcall(store.SetAsync, store, "kaneLight", workspace:GetAttribute("KaneLight")) or unsaved
 		end
 	end
 end)

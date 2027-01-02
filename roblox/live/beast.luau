@@ -531,7 +531,8 @@ api.spawn(function()
 	while true do
 		task.wait(7)
 		if unsaved then
-			unsaved = not pcall(store.SetAsync, store, "beastSpeed", speed)
+			unsaved = false -- до записи: она долгая, и за это время ползунок могут сдвинуть снова
+			unsaved = not pcall(store.SetAsync, store, "beastSpeed", speed) or unsaved
 		end
 	end
 end)

@@ -271,10 +271,12 @@ api.spawn(function()
 	while true do
 		task.wait(7)
 		if brightUnsaved then
-			brightUnsaved = not pcall(store.SetAsync, store, "lampBright", workspace:GetAttribute("LampBright"))
+			brightUnsaved = false -- до записи: она долгая, и за это время ползунок могут сдвинуть снова
+			brightUnsaved = not pcall(store.SetAsync, store, "lampBright", workspace:GetAttribute("LampBright")) or brightUnsaved
 		end
 		if clearUnsaved then
-			clearUnsaved = not pcall(store.SetAsync, store, "lampClear", workspace:GetAttribute("LampClear"))
+			clearUnsaved = false -- до записи: она долгая, и за это время ползунок могут сдвинуть снова
+			clearUnsaved = not pcall(store.SetAsync, store, "lampClear", workspace:GetAttribute("LampClear")) or clearUnsaved
 		end
 		for player, lamp in unsaved do
 			unsaved[player] = nil

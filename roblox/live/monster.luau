@@ -2063,6 +2063,33 @@ api.onInput(function(player, kind, value)
 		workspace:SetAttribute(name, math.clamp(tonumber(amount) or 50, 0, 100))
 	end
 end)
+-- ESP тоже помнится между серверами
+local espWanted = true
+api.onInput(function(player, kind, value)
+	if state[player] and kind == "button" and value == "EspToggle" then
+		touched.esp = true
+		task.defer(function() -- после обработчика кнопки, который выше
+			if state[player] then
+				espWanted, unsaved.esp = state[player].esp, true
+			end
+		end)
+	end
+end)
+api.spawn(function()
+	local known, esp = pcall(store.GetAsync, store, "esp")
+	if known and type(esp) == "boolean" and not touched.esp then
+		espWanted = esp
+	end
+	while not touched.esp do -- владелец мог ещё не зайти
+		local owner = Players:GetPlayerByUserId(game.CreatorId)
+		if owner and state[owner] and owner.PlayerGui:FindFirstChild("MonsterPanel") then
+			state[owner].esp = espWanted
+			refresh(owner)
+			break
+		end
+		task.wait(0.3)
+	end
+end)
 api.spawn(function()
 	for name, key in TUNES do
 		local ok, last = pcall(store.GetAsync, store, key)
@@ -2082,9 +2109,11 @@ api.spawn(function()
 		end
 		if clock > 7 then
 			clock = 0
-			for name in unsaved do
-				if pcall(store.SetAsync, store, TUNES[name], workspace:GetAttribute(name)) then
-					unsaved[name] = nil
+			for name in table.clone(unsaved) do
+				unsaved[name] = nil -- до записи: она долгая, и за это время ползунок могут сдвинуть снова
+				local value = if name == "esp" then espWanted else workspace:GetAttribute(name)
+				if not pcall(store.SetAsync, store, TUNES[name] or name, value) then
+					unsaved[name] = true
 				end
 			end
 		end
