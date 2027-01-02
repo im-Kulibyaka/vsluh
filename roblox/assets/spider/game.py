@@ -9,7 +9,7 @@ bpy.context.view_layer.objects.active=lo; lo.select_set(True); bpy.ops.object.mo
 m=lo.data; n=len(m.vertices); co=np.empty(n*3); m.vertices.foreach_get('co',co); co=co.reshape(-1,3); lv=np.stack([co[:,0],co[:,2],-co[:,1]],1); m.calc_loop_triangles(); lf=np.array([t.vertices[:] for t in m.loop_triangles])
 W=weights(lv,lf,it=3); H=hard(); log('низкая',len(lf))
 vs,fs,ws,o,hvs,hfs,hcs,ho=([],[],[],0,[],[],[],0) if HARD else ([lv],[lf],[W],n,[h['v']],[h['f']],[np.c_[h['c'],h['r']]],len(h['v']))
-GLOSS={0:.35,1:.3,2:.45,3:.7,4:.15,5:.04}
+GLOSS={0:.35,1:.3,2:.45,3:.7,4:.15,5:.04,6:.6}
 for v,f,b,k in H if HARD else []:
     vs.append(v);fs.append(f+o);w=np.zeros((len(v),N),np.float32);w[:,ID[b]]=1;ws.append(w);o+=len(v)
     hvs.append(v);hfs.append(f+ho);hcs.append(np.c_[paint_hard(v,b,k),np.full(len(v),GLOSS[k])]);ho+=len(v)

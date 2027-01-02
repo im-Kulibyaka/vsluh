@@ -17,10 +17,13 @@ local FOREVER = 100000 -- дальше этого движок теряет то
 local function fields()
 	return Land.fields ~= nil and Land.fields()
 end
+local function valley()
+	return Land.valley ~= nil and Land.valley()
+end
 local function rooms()
 	return Land.rooms ~= nil and Land.rooms() ~= nil
 end
-if fields() then -- карту обновляют на ходу: стены леса ниже считаются по лесу
+if fields() or valley() then -- карту обновляют на ходу: стены леса ниже считаются по лесу
 	workspace:SetAttribute("Map", nil)
 	Land.refresh()
 end
@@ -155,6 +158,18 @@ local function cover(x, z, high, slope)
 	local spot = math.noise(x / 26, 8, z / 26)
 	if fields() then
 		return grass -- на полях сплошная трава
+	elseif valley() then
+		local road = Land.road(x, z) + spot * 5
+		if high < Land.WATER + 1.5 + spot * 3 then
+			return mud
+		elseif road < 5 then
+			return if spot > 0.15 then mud else soil
+		elseif slope > 1.3 + spot * 0.5 then
+			return if spot > 0 then Enum.Material.Slate else rock
+		elseif Land.clear(x, z) > 4 and spot > 0.2 then
+			return leaves
+		end
+		return grass
 	end
 	if high < Land.WATER + 1.5 + spot * 3 then
 		return mud
@@ -199,7 +214,7 @@ local function build(cx, cz)
 	local open = fields()
 	local wet = low < Land.WATER and not open
 	deepen(cx, cz, SHALLOW)
-	local caved = not open and math.abs(cx + SIDE / 2) <= SIDE and math.abs(cz + SIDE / 2) <= SIDE
+	local caved = not open and not valley() and math.abs(cx + SIDE / 2) <= SIDE and math.abs(cz + SIDE / 2) <= SIDE
 	local first = if caved then 0 else math.floor(low / CELL) - 2 -- ниже этого слоя сплошная земля; запас, чтобы она не проступала сквозь траву в низинах
 	local layers = math.ceil(math.max(high, if wet then Land.WATER else high) / CELL) + 1 - first
 	if first > 0 then
@@ -340,7 +355,7 @@ api.connect(workspace.DescendantAdded, function(item)
 	local function check()
 		local at = item.Position
 		local near = hollow(at.X, math.max(at.Y, GROUND + 4), at.Z)
-		local cave = at.X ^ 2 + at.Z ^ 2 < (CAVE + 20) ^ 2 and at.Y > GROUND - 20 - item.BlastRadius and near < item.BlastRadius + 8
+		local cave = not valley() and at.X ^ 2 + at.Z ^ 2 < (CAVE + 20) ^ 2 and at.Y > GROUND - 20 - item.BlastRadius and near < item.BlastRadius + 8
 		item.ExplosionType = if cave then Enum.ExplosionType.NoCraters else kind
 	end
 	check()
@@ -370,14 +385,14 @@ api.spawn(function()
 			if root and humanoid and root:IsDescendantOf(workspace) and root.AssemblyRootPart == root then
 				local at = root.Position
 				local open = fields()
-				local edge = if open then FOREVER else HALF - 20
+				local edge = if open then FOREVER elseif valley() then Land.VALLEY - 60 else HALF - 20
 				local x, z = math.clamp(at.X, -edge, edge), math.clamp(at.Z, -edge, edge)
 				digging(at, AHEAD)
 				local cx, cz = piece(x, z)
 				local floor = bottoms[Vector3.new(cx, 0, cz)]
 				local buried = floor and at.Y < floor or open and not floor and at.Y < heightAt(x, z) or at.Y < 400 and solid(at)
 				if buried or x ~= at.X or z ~= at.Z then
-					local cave = x * x + z * z < CAVE * CAVE and hollow(x, GROUND + 4, z) < 0
+					local cave = not valley() and x * x + z * z < CAVE * CAVE and hollow(x, GROUND + 4, z) < 0
 					local feet = at.Y - root.Size.Y / 2 - humanoid.HipHeight
 					root.AssemblyLinearVelocity = Vector3.zero
 					local lift = if buried then (if cave then GROUND else heightAt(x, z)) + 6 - feet else 0
@@ -566,7 +581,7 @@ aside.Name = "ForestAside"
 aside.Parent = ServerStorage
 local FOREST = { CaveDecor = true, CaveInterior = true, CaveGate = true, Campfire = true }
 local function tidy(item)
-	if fields() and item.Parent == workspace and (FOREST[item.Name] or item:GetAttribute("Forest")) then
+	if (fields() or valley()) and item.Parent == workspace and (FOREST[item.Name] or item:GetAttribute("Forest")) then
 		item.Parent = aside
 	end
 end
@@ -584,6 +599,28 @@ api.connect(workspace.ChildAdded, function(item)
 	task.defer(tidy, item) -- остальные части игры запускаются позже карты
 end)
 
+-- «Мглистый лог»: все куски сразу, от лагеря к горам
+local function lowland()
+	local mine, began, slice, count = stage, os.clock(), os.clock(), 0
+	for _, corner in order do
+		if corner.X >= -Land.VALLEY and corner.X < Land.VALLEY and corner.Y >= -Land.VALLEY and corner.Y < Land.VALLEY then
+			lay(Vector3.new(corner.X, 0, corner.Y))
+			count += 1
+			if count == 4 then
+				workspace:SetAttribute("MapAt", os.clock())
+			end
+			if os.clock() - slice > 0.015 then
+				task.wait()
+				if stage ~= mine then
+					return 0
+				end
+				slice = os.clock()
+			end
+		end
+	end
+	workspace:SetAttribute("ValleyReady", os.clock()) -- можно ставить постройки (valley.luau)
+	return os.clock() - began
+end
 local function show(kind, seed)
 	stage += 1
 	terrain:Clear()
@@ -598,13 +635,22 @@ local function show(kind, seed)
 	end
 	local open = kind == "fields" and Land.fields ~= nil or kind == "rooms" and Land.rooms ~= nil
 	workspace:SetAttribute("MapSeed", if open then seed else nil)
-	workspace:SetAttribute("Map", if open then kind else nil)
+	local low = kind == "valley" and Land.valley ~= nil
+	workspace:SetAttribute("ValleyReady", nil)
+	workspace:SetAttribute("Map", if open or low then kind else nil)
 	if Land.refresh then
 		Land.refresh()
 	end
 	settled = true
 	terrain:SetMaterialColor(Enum.Material.Grass, if open then Color3.fromRGB(98, 160, 56) else Color3.fromRGB(38, 54, 28)) -- поля яркие, лес тёмный
-	shell.Parent, meadowShell.Parent = if open then nil else workspace, if open then workspace else nil
+	shell.Parent, meadowShell.Parent = if open or low then nil else workspace, if open or low then workspace else nil
+	if low then
+		for _, item in workspace:GetChildren() do
+			tidy(item)
+		end
+		spawn.Position = Vector3.new(0, heightAt(0, 0) + 1 - spawn.Size.Y / 2, 0)
+		return lowland()
+	end
 	if open then
 		for _, item in workspace:GetChildren() do
 			tidy(item)
@@ -657,6 +703,7 @@ end)
 api.onStop(function()
 	workspace:SetAttribute("MapBusy", nil)
 	workspace:SetAttribute("MapAt", nil)
+	workspace:SetAttribute("ValleyReady", nil)
 end)
 local took = show(if chosen then chosen.kind else "forest", if chosen then chosen.seed or 1 else 1)
 ready = true
@@ -664,5 +711,7 @@ if rooms() then
 	return `Бэкрумс, число {workspace:GetAttribute("MapSeed")}`
 elseif fields() then
 	return `Бесконечные поля, число {workspace:GetAttribute("MapSeed")}`
+elseif valley() then
+	return `Мглистый лог построен за {math.round(took * 10) / 10} с`
 end
 return `Карта {HALF * 2} x {HALF * 2}, вглубь {GROUND - BOTTOM}, самый высокий холм {math.round(top - GROUND)}, построена за {math.round(took * 10) / 10} с`

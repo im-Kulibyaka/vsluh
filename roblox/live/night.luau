@@ -154,6 +154,13 @@ api.onStop(function()
 		Lighting[name] = value
 	end
 end)
+-- Режим «Мглистый лог» ведёт время сам; выбор владельца при этом не переписывается
+api.connect(workspace:GetAttributeChangedSignal("HourAsk"), function()
+	local part = workspace:GetAttribute("HourAsk")
+	if type(part) == "number" then
+		set(math.clamp(part, 0, 100), 8)
+	end
+end)
 local ok, last = pcall(store.GetAsync, store, "dayHour")
 if not ok or type(last) ~= "number" then -- раньше помнился только день или ночь
 	local _, day = pcall(store.GetAsync, store, "isDay")

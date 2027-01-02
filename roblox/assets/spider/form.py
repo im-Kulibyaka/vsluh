@@ -126,7 +126,7 @@ def skin(h,relax):
     # только один большой кусок
     from scipy.sparse.csgraph import connected_components
     n=len(v); e=np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]); A=sparse.coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(n,n)).tocsr(); A=((A+A.T)>0).astype(float)
-    c,l=connected_components(A); cnt=np.bincount(l); print('куски',sorted(cnt)[-6:],'вершин',n)
+    c,l=connected_components(A); cnt=np.bincount(l); print('куски',sorted(cnt)[-6:],'вершин',n,[v[l==q].mean(0).round(2).tolist() for q in np.argsort(-cnt)[1:3] if cnt[q]>200])
     keep=l==cnt.argmax(); idx=np.cumsum(keep)-1; f=idx[f[keep[f[:,0]]]]; v=v[keep]; A=A[keep][:,keep]
     W=sparse.diags(1/np.asarray(A.sum(1)).ravel())@A
     for _ in range(relax): # натяжение кожи без потери объёма

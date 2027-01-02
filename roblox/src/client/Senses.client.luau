@@ -47,6 +47,11 @@ local DARK = { OutdoorAmbient = DIM, FogColor = Color3.fromRGB(9, 8, 6) }
 local function golden(): boolean
 	return (Land.rooms() or 0) >= 65536 or Land.ready() == 2
 end
+-- «Мглистый лог»: ночью чёрный редкий туман, за сотней шагов не видно ничего, вблизи еле различимо; в Мгле ещё ближе. Вечером серые сумерки
+local DUSK = { FogStart = 20, FogEnd = 300, FogColor = Color3.fromRGB(46, 51, 58), Ambient = Color3.fromRGB(30, 33, 40), OutdoorAmbient = Color3.fromRGB(92, 98, 110), Brightness = 0.7, ExposureCompensation = 0 }
+local DEEP_NIGHT = { FogStart = 10, FogEnd = 100, FogColor = Color3.fromRGB(2, 3, 4), Ambient = Color3.fromRGB(12, 14, 18), OutdoorAmbient = Color3.fromRGB(50, 57, 70), Brightness = 0.25, ExposureCompensation = 0 }
+local MURK = { FogStart = 2, FogEnd = 52 }
+local dark, murk = 0, 0 -- 0 вечер .. 1 ночь; 1 - пришла Мгла
 local ROOM_VIEW, ROOM_CLEAR = 250, 110 -- где дымка кончается и откуда начинается: ближе тёмные места видны как есть
 local gloom = 0
 local function apply(name: string)
@@ -61,6 +66,19 @@ local function apply(name: string)
 			value = value:Lerp(DARK.FogColor, gloom)
 		elseif name == "ExposureCompensation" then
 			value += math.max(Land.glow() - 1, 0) * 0.6
+		end
+	end
+	if Land.valley() and wanted[name] == nil and DUSK[name] then
+		local from, to = DUSK[name], DEEP_NIGHT[name]
+		if typeof(from) == "Color3" then
+			value = from:Lerp(to, dark)
+		elseif name == "FogEnd" then
+			value = from * (to / from) ^ dark -- туман подходит равномерно на глаз
+		else
+			value = from + (to - from) * dark
+		end
+		if MURK[name] then
+			value += (MURK[name] - value) * murk
 		end
 	end
 	if name == "FogEnd" and clear > 0 and value < CLEAR_VIEW then
@@ -92,7 +110,7 @@ for name in ALLOWED do
 	Lighting:GetPropertyChangedSignal(name):Connect(function()
 		if not applying and lighting[name] ~= placed[name] then
 			shared[name] = lighting[name]
-			if wanted[name] ~= nil or name == "FogEnd" and (clear > 0 or lit > 0) or deep > 0 or Land.fields() then
+			if wanted[name] ~= nil or name == "FogEnd" and (clear > 0 or lit > 0) or deep > 0 or Land.fields() or Land.valley() then
 				apply(name)
 			end
 		end
@@ -107,7 +125,7 @@ for _, name in { "Map", "MapSeed", "FogAmount", "IsDay", "FogTint", "KaneLight" 
 		end
 	end)
 end
-if Land.fields() then
+if Land.fields() or Land.valley() then
 	for item in ALLOWED do
 		apply(item)
 	end
@@ -207,6 +225,40 @@ local function burrow(at: Vector3)
 	end
 	Report.deep = math.round(deep * 100) / 100
 end
+-- В логе туман закрывает и небо: вокруг камеры коробка его цвета сразу за краем видимости
+local shroud: { BasePart } = {}
+local function cover(eye: Vector3, delta: number)
+	local here = Land.valley()
+	if here then
+		local stage = workspace:GetAttribute("MgletsOn") or 0
+		local wantDark, wantMurk = if stage :: any > 0 or workspace:GetAttribute("ValleyNight") then 1 else 0, if stage == 2 then 1 else 0
+		if dark ~= wantDark or murk ~= wantMurk then
+			dark += math.clamp(wantDark - dark, -delta / 14, delta / 14)
+			murk += math.clamp(wantMurk - murk, -delta / 9, delta / 9)
+			for item in DUSK do
+				apply(item)
+			end
+		end
+		Report.veil = 1
+	end
+	if here and #shroud == 0 then
+		for _, way in Enum.NormalId:GetEnumItems() do
+			local part = Instance.new("Part")
+			part.Name, part.Anchored, part.CastShadow, part.Material = "Shroud", true, false, Enum.Material.SmoothPlastic
+			part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
+			part:SetAttribute("Side", Vector3.fromNormalId(way))
+			table.insert(shroud, part)
+		end
+	end
+	local far = Lighting.FogEnd * 1.12 + 6
+	for _, part in shroud do
+		part.Parent = if here then workspace.CurrentCamera else nil
+		if here then
+			local side = part:GetAttribute("Side") :: any
+			part.Size, part.Position, part.Color = Vector3.one * far * 2 - side:Abs() * (far * 2 - 1), eye + side * far, Lighting.FogColor
+		end
+	end
+end
 -- Коробка тумана и его слои стоят вокруг начала карты, а поля бесконечные: там они едут за камерой
 local homes: { [BasePart]: Vector3 } = {}
 local shift, moved = Vector3.zero, nil :: Instance?
@@ -288,9 +340,10 @@ RunService:BindToRenderStep("FogHeight", Enum.RenderPriority.Camera.Value + 5, f
 	local eye = (workspace.CurrentCamera :: Camera).CFrame.Position
 	local high = eye.Y
 	burrow(eye)
+	cover(eye, delta)
 	lamp(delta)
 	follow(eye)
-	local now = if type(top) == "number" and amount > 0 and not Land.rooms() then smooth((high / top - 0.25) / 0.85) else 0
+	local now = if type(top) == "number" and amount > 0 and not Land.rooms() and not Land.valley() then smooth((high / top - 0.25) / 0.85) else 0
 	if now == 0 and clear == 0 then
 		return
 	end

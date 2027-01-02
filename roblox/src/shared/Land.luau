@@ -4,6 +4,7 @@
 -- (какие именно холмы на полях, решает число workspace.MapSeed), "rooms" - бэкрумс: ровный пол под бесконечными комнатами (Rooms).
 -- Land.fields() верно для обеих бесконечных карт: ни леса, ни пещеры, ни края; Land.rooms() - только для комнат.
 -- Число от 1001 у комнат - не бесконечный лабиринт, а готовая карта номер 1, 2, 3 (live/ready.luau): Land.ready() даёт номер.
+-- "valley" - «Мглистый лог»: своя конечная карта ночного режима (live/valley.luau), лес на ней есть, пещеры нет. Land.valley()
 -- От 2001 - бесконечный лабиринт из частей карты Kane Pixels (Rooms.kane узнаёт его по большому числу).
 local Land = {}
 
@@ -24,8 +25,10 @@ local smooth = Land.smooth
 local seed: number? = nil -- число полей, пока стоят они
 local maze: number? = nil -- число комнат
 local whole: number? = nil -- номер готовой карты
+local vale = false -- стоит «Мглистый лог»
 function Land.refresh()
 	local kind = workspace:GetAttribute("Map")
+	vale = kind == "valley"
 	local chosen = if kind == "fields" or kind == "rooms" then workspace:GetAttribute("MapSeed") else nil
 	seed = if type(chosen) == "number" then chosen % 997 + 0.37 else nil
 	maze = if kind == "rooms" and type(chosen) == "number" then chosen % 997 * 64 + (if chosen > 2000 then 65536 else 0) else nil
@@ -39,6 +42,13 @@ function Land.rooms(): number?
 end
 function Land.ready(): number?
 	return whole
+end
+function Land.valley(): boolean
+	return vale
+end
+Land.VALLEY = 1024 -- половина стороны «Мглистого лога»
+function Land.half(): number
+	return if vale then Land.VALLEY else Land.HALF
 end
 if typeof(workspace) == "Instance" then
 	Land.refresh()
@@ -55,8 +65,60 @@ local function meadow(x: number, z: number, mark: number): number
 	return LEVEL + math.max(wide + hills + bumps, -5) * smooth((math.sqrt(x * x + z * z) - 14) / 120)
 end
 
+-- «Мглистый лог»: котловина в горах. Места режима: ровная площадка { x, z, радиус, высота }
+Land.PLACES = {
+	camp = { 0, 0, 62, 26 }, -- лагерь лесников, здесь появляются
+	station = { -540, -500, 74, 118 }, -- метеостанция на горе
+	lower = { -600, 250, 52, 34 }, -- нижняя станция канатной дороги
+	quarry = { 400, -470, 46, 34 }, -- контора над затопленным карьером
+	tunnel = { 470, 420, 56, 30 }, -- старый тоннель в гряде
+}
+Land.PIT = { 560, -560, 150 } -- сам карьер: x, z, радиус
+local ROADS = { { 0, 0, -250, 130 }, { -250, 130, -600, 250 }, { 0, 0, 170, -260 }, { 170, -260, 400, -470 }, { 0, 0, 210, 250 }, { 210, 250, 470, 420 }, { -250, 130, -330, -210 }, { -330, -210, -540, -500 }, { -330, -210, 170, -260 } }
+function Land.road(x: number, z: number): number -- до середины ближайшей тропы
+	local least = math.huge
+	local sway = math.noise(x / 90, z / 90, 3.3) * 22 -- тропы петляют
+	for _, line in ROADS do
+		local dx, dz = line[3] - line[1], line[4] - line[2]
+		local part = math.clamp(((x - line[1]) * dx + (z - line[2]) * dz) / (dx * dx + dz * dz), 0, 1)
+		local bend = sway * math.sin(part * math.pi)
+		local long = math.sqrt(dx * dx + dz * dz)
+		local px, pz = line[1] + dx * part - dz / long * bend, line[2] + dz * part + dx / long * bend
+		least = math.min(least, math.sqrt((x - px) ^ 2 + (z - pz) ^ 2))
+	end
+	return least
+end
+function Land.clear(x: number, z: number): number -- до края ближайшей площадки, меньше нуля - на ней
+	local least = math.huge
+	for _, spot in Land.PLACES do
+		least = math.min(least, math.sqrt((x - spot[1]) ^ 2 + (z - spot[2]) ^ 2) - spot[3])
+	end
+	return math.min(least, math.sqrt((x - Land.PIT[1]) ^ 2 + (z - Land.PIT[2]) ^ 2) - Land.PIT[3])
+end
+local function hollowed(x: number, z: number): number
+	local hills = smooth((math.noise(x / 260, z / 260, 17.3) + 0.3) / 0.85) * 46
+	local bumps = math.noise(x / 46, z / 46, 23.9) * 7
+	local peak = smooth(1 - math.sqrt((x + 540) ^ 2 + (z + 500) ^ 2) / 420) * 92 -- гора метеостанции
+	local ridge = smooth(1 - math.abs((x - 470) * 0.35 + (z - 470) * 0.94 - math.noise(x / 120, 5.1, 2.2) * 30) / 90) * 58 * smooth((x - 180) / 150)
+	local high = 20 + hills * (1 - smooth(peak / 60)) + peak + ridge + bumps * smooth((Land.road(x, z) - 4) / 26)
+	local rim = smooth((math.max(math.abs(x), math.abs(z)) - 730 - math.noise(x / 150, z / 150, 6.6) * 90) / 240)
+	high += rim * (120 + (1 - math.min(math.abs(math.noise(x / 130, z / 130, 8.8)) * 2.4, 1)) * 90)
+	local pit = math.sqrt((x - Land.PIT[1]) ^ 2 + (z - Land.PIT[2]) ^ 2) + math.noise(x / 40, z / 40, 4.4) * 22
+	if pit < Land.PIT[3] then -- карьер уступами, внизу вода
+		local down = (Land.PIT[3] - pit) / 26
+		high = math.min(high, 36 - (down // 1 + smooth((down % 1) * 3)) * 13)
+	end
+	for _, spot in Land.PLACES do
+		local near = 1 - smooth((math.sqrt((x - spot[1]) ^ 2 + (z - spot[2]) ^ 2) - spot[3]) / 60)
+		high += (spot[4] - high) * near
+	end
+	return math.max(high, -14)
+end
+
 function Land.height(x: number, z: number): number
-	if maze then
+	if vale then
+		return hollowed(x, z)
+	elseif maze then
 		return LEVEL -- видимый пол на 2 выше, как и везде
 	elseif seed then
 		return meadow(x, z, seed)
@@ -87,15 +149,63 @@ end
 
 -- Густота леса: 0 поляна .. 1 чаща; второе число: больше 0 - хвойный, меньше - лиственный
 function Land.forest(x: number, z: number): (number, number)
-	if seed then
+	if vale then
+		return smooth((math.noise(x / 190, z / 190, 61.2) + 0.5) / 0.35), math.noise(x / 330, z / 330, 71.5) + 0.2
+	elseif seed then
 		return 0, 0
 	end
 	return smooth((math.noise(x / 430, z / 430, SEED + 90) + 0.3) / 0.22), math.noise(x / 600, z / 600, SEED + 110) + 0.14
 end
 
+-- Где в клетке леса растёт дерево; одно и то же на сервере и на всех телефонах
+local SEEDS = { 11, 29 }
+Land.STEPS = Vector2.new(50, 24) -- клетки «Мглистого лога»: деревья и подлесок
+function Land.seat(layer: number, cx: number, cz: number, step: number): (Random, number, number)
+	local dice = Random.new((cx * 73856093 + cz * 19349663 + SEEDS[layer] * 83492791) % 2147483647)
+	local x = (cx + 0.5 + dice:NextNumber(-0.33, 0.33)) * step
+	return dice, x, (cz + 0.5 + dice:NextNumber(-0.33, 0.33)) * step
+end
+-- «Мглистый лог»: лес гуще, под ним сплошной подлесок; тропы, площадки и карьер свободны
+function Land.sow(dice: Random, layer: number, x: number, z: number): (string?, number)
+	local road, open, high = Land.road(x, z), Land.clear(x, z), Land.height(x, z)
+	local slope = math.max(math.abs(Land.height(x + 4, z) - high), math.abs(Land.height(x, z + 4) - high)) / 4
+	local thick, kind = Land.forest(x, z)
+	local luck, sort = dice:NextNumber(), dice:NextNumber()
+	if high < Land.WATER + 0.8 or open < 6 then
+		return nil, high
+	elseif layer == 1 then
+		if road < 20 or open < 16 or slope > 1 then
+			return if slope > 1 and luck < 0.35 then "stone" else nil, high
+		end
+		return if luck < 0.45 + thick * 0.55 then (if kind + (sort - 0.5) * 0.7 > 0 then "pine" else "leafy") else nil, high
+	elseif road < 9 or slope > 1.3 then
+		return nil, high
+	elseif road < 20 then -- вдоль тропы кусты и папоротник стеной
+		return if sort < 0.6 then "bush" elseif sort < 0.9 then "fern" else "flower", high
+	end
+	return if sort < 0.46 then "bush" elseif sort < 0.72 then "fern" elseif sort < 0.82 then "young" elseif sort < 0.89 then "low" elseif sort < 0.95 then "log" elseif sort < 0.98 then "stone" else "flower", high
+end
+-- Большие деревья лога списком: монстр за ними прячется и по ним лазает (live/mglets.luau)
+function Land.trees(): { { at: Vector3, wide: number } }
+	local list, step = {}, Land.STEPS.X
+	local wide = math.ceil(Land.VALLEY / step)
+	for cx = -wide, wide - 1 do
+		for cz = -wide, wide - 1 do
+			local dice, x, z = Land.seat(1, cx, cz, step)
+			if math.abs(x) < Land.VALLEY - 30 and math.abs(z) < Land.VALLEY - 30 then
+				local kind, high = Land.sow(dice, 1, x, z)
+				if kind == "pine" or kind == "leafy" then
+					table.insert(list, { at = Vector3.new(x, high, z), wide = if kind == "pine" then 2.4 else 2.1 })
+				end
+			end
+		end
+	end
+	return list
+end
+
 -- Расстояние до пустоты пещеры: меньше нуля внутри. Зал и ход в сторону -Z, высотой под монстра.
 function Land.hollow(x: number, y: number, z: number): number
-	if seed then
+	if seed or vale then
 		return 1000 -- пещеры нет
 	end
 	local up = y - GROUND

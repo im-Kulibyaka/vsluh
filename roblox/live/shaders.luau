@@ -92,10 +92,12 @@ local function list()
 end
 local function share()
 	local names = list()
+	local film = workspace:GetAttribute("Map") == "valley" -- в «Мглистом логе» зерно плёнки видят все
 	for _, player in Players:GetPlayers() do
-		player:SetAttribute("Shaders", if all or player.UserId == game.CreatorId then names else nil)
+		player:SetAttribute("Shaders", if film and not on.grain then (if (all or player.UserId == game.CreatorId) and names ~= "" then names .. ",grain" else "grain") elseif all or player.UserId == game.CreatorId then names else nil)
 	end
 end
+api.connect(workspace:GetAttributeChangedSignal("Map"), share)
 local redraw = {}
 local function changed()
 	share()

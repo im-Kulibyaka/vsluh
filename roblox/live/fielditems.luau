@@ -8,14 +8,17 @@ local function extra(item, player)
 	if workspace:GetAttribute("Map") == "rooms" then -- в бэкрумс нечего копать
 		return item.Name == "Лопата" and not item:GetAttribute("Given")
 	end
+	if workspace:GetAttribute("Map") == "valley" then -- в «Мглистом логе» у игроков нет ничего, даже фонаря
+		return item:IsA("Tool") and not item:GetAttribute("Given") and (player.UserId ~= game.CreatorId or USUAL[item.Name] or KEEP[item.Name])
+	end
 	return item:IsA("Tool") and not KEEP[item.Name] and not item:GetAttribute("Given") and (player.UserId ~= game.CreatorId or USUAL[item.Name])
 end
 local function strip(player)
 	local map = workspace:GetAttribute("Map")
-	if map ~= "fields" and map ~= "rooms" then
+	if map ~= "fields" and map ~= "rooms" and map ~= "valley" then
 		return
 	end
-	player:SetAttribute("ThirdPerson", if map == "fields" then nil else player:GetAttribute("ThirdPerson")) -- вид включался забранной «Камерой»
+	player:SetAttribute("ThirdPerson", if map ~= "rooms" then nil else player:GetAttribute("ThirdPerson")) -- вид включался забранной «Камерой»
 	for _, place in { player:FindFirstChildOfClass("Backpack") or false, player.Character or false } do
 		for _, item in if place then place:GetChildren() else {} do
 			if extra(item, player) then

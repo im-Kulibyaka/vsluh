@@ -13,7 +13,6 @@ local Stats = game:GetService("Stats")
 local Land = require(ReplicatedStorage:WaitForChild("Land")) :: any
 local Report = require(script.Parent:WaitForChild("Gait")) :: any
 
-local SEEDS = { 11, 29 }
 local BUDGET, HURRY = 0.0025, 0.01 -- секунд на посадку в одном кадре: обычно и рядом с игроком
 type Item = { model: Model, at: Vector3, big: boolean, limbs: { BasePart }, dug: boolean? }
 type Square = { items: { Item }, level: number }
@@ -28,6 +27,9 @@ local changes: { { at: Vector3, level: number, far: number } } = {}
 local total, parts, began, took = 0, 0, 0, 0
 
 local function choose(dice: Random, layer: number, x: number, z: number): (string?, number)
+	if Land.valley() then
+		return Land.sow(dice, layer, x, z)
+	end
 	local center = math.sqrt(x * x + z * z)
 	local path = if layer == 1 then 46 else 20
 	if center < Land.CAVE + (if layer == 1 then 26 else 14) and not (layer == 2 and center > 70 and z > -20) or math.abs(x) < path and z < 0 and z > -330 then
@@ -65,10 +67,8 @@ end
 
 local function plant(layer: number, cell: Vector3)
 	local step = if layer == 1 then steps.X else steps.Y
-	local dice = Random.new((cell.X * 73856093 + cell.Z * 19349663 + SEEDS[layer] * 83492791) % 2147483647)
-	local x = (cell.X + 0.5 + dice:NextNumber(-0.33, 0.33)) * step
-	local z = (cell.Z + 0.5 + dice:NextNumber(-0.33, 0.33)) * step
-	if math.abs(x) > Land.HALF - 30 or math.abs(z) > Land.HALF - 30 then
+	local dice, x, z = Land.seat(layer, cell.X, cell.Z, step)
+	if math.abs(x) > Land.half() - 30 or math.abs(z) > Land.half() - 30 then
 		return
 	end
 	local kind, high = choose(dice, layer, x, z)
@@ -85,7 +85,9 @@ local function plant(layer: number, cell: Vector3)
 		* CFrame.Angles(dice:NextNumber(-lean, lean), dice:NextNumber(0, 2 * math.pi), dice:NextNumber(-lean, lean)))
 	local limbs = {}
 	for _, part in model:GetChildren() do
-		if part.Name == "Limb" then
+		if part.Name == "Limb" and Land.valley() then
+			part:Destroy() -- приделанные ветки владельцу не понравились: в логе деревья без них
+		elseif part.Name == "Limb" then
 			table.insert(limbs, part :: BasePart)
 		end
 	end
@@ -192,7 +194,7 @@ local function start(found: Instance)
 	end
 	local home = Instance.new("Folder")
 	home.Name, home.Parent = "Woods", workspace
-	folder, kit, steps = home, found, found:GetAttribute("Steps") :: any
+	folder, kit, steps = home, found, if Land.valley() then Land.STEPS else found:GetAttribute("Steps") :: any
 	total, parts, took, began = 0, 0, 0, os.clock()
 	table.clear(squares)
 	table.clear(changes)
@@ -201,7 +203,7 @@ local function start(found: Instance)
 	local eye = if root then root.Position else Vector3.zero
 	for layer = 1, 2 do
 		local step = if layer == 1 then steps.X else steps.Y
-		local wide = math.ceil(Land.HALF / step)
+		local wide = math.ceil(Land.half() / step)
 		for x = -wide, wide - 1 do
 			for z = -wide, wide - 1 do
 				table.insert(queue, { layer = layer, cell = Vector3.new(x, 0, z), far = 0 })
@@ -219,6 +221,16 @@ local first = ReplicatedStorage:FindFirstChild("ForestKit")
 if first then
 	task.spawn(start, first)
 end
+
+-- Карту сменили без перезапуска: у «Мглистого лога» лес свой
+local planted = Land.valley()
+workspace:GetAttributeChangedSignal("Map"):Connect(function()
+	Land.refresh()
+	if kit and Land.valley() ~= planted and not Land.fields() then
+		start(kit)
+	end
+	planted = Land.valley()
+end)
 
 local checked, looked, shown = 0, 0, 0
 RunService.Heartbeat:Connect(function()
@@ -254,7 +266,7 @@ RunService.Heartbeat:Connect(function()
 		end
 	end
 	Report.woods = `стоит {total} из {parts} деталей, на виду {shown}, ждёт {#queue}, посажен за {math.round(took)} с, память {math.round(Stats:GetTotalMemoryUsageMb())} МБ`
-	if root and os.clock() - checked > 1.5 and workspace:GetAttribute("CaveReady") then
+	if root and os.clock() - checked > 1.5 and (workspace:GetAttribute("CaveReady") or Land.valley()) then
 		checked = os.clock()
 		if Land.fields() then
 			return

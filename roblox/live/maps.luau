@@ -63,7 +63,7 @@ local function panel(owner, card, name, toggle)
 end
 
 
-local MAPS = { { "forest", "ЛЕС И ПЕЩЕРА" }, { "fields", "БЕСКОНЕЧНЫЕ ПОЛЯ" }, { "rooms", "БЕСКОНЕЧНЫЙ БЭКРУМС" }, { "kane", "ЛАБИРИНТ KANE PIXELS" }, { "ready", "ГОТОВЫЙ БЭКРУМС" } }
+local MAPS = { { "valley", "МГЛИСТЫЙ ЛОГ (РЕЖИМ)" }, { "forest", "ЛЕС И ПЕЩЕРА" }, { "fields", "БЕСКОНЕЧНЫЕ ПОЛЯ" }, { "rooms", "БЕСКОНЕЧНЫЙ БЭКРУМС" }, { "kane", "ЛАБИРИНТ KANE PIXELS" }, { "ready", "ГОТОВЫЙ БЭКРУМС" } }
 local READY = 1000 -- готовые карты бэкрумс - это "rooms" с числом 1001, 1002... (ready.luau)
 local KANE = 2000 -- лабиринт из частей Kane Pixels - "rooms" с числом от 2001
 local memory = game:GetService("DataStoreService"):GetDataStore("Live_v1")
@@ -93,7 +93,7 @@ api.eachPlayer(function(owner)
 	if owner.UserId ~= game.CreatorId then
 		return
 	end
-	local gui, card = window("Maps", "КАРТЫ", UDim2.fromOffset(250, 254))
+	local gui, card = window("Maps", "КАРТЫ", UDim2.fromOffset(250, 290))
 	local function line(name, text, order)
 		return button(card, name, { Text = text, TextSize = 12, Position = UDim2.fromOffset(8, 34 + order * 36), Size = UDim2.new(1, -16, 0, 32) })
 	end
@@ -113,7 +113,7 @@ api.eachPlayer(function(owner)
 			item.BackgroundColor3, item.BackgroundTransparency, item.TextColor3 = if on then LIGHT else DARK, if on then 0.1 else 0.5, if on then DARK else TEXT
 			item.Text = item:GetAttribute("Title") .. (if on then "  ✓" else "")
 		end
-		fresh.Visible = current() ~= "forest"
+		fresh.Visible = current() ~= "forest" and current() ~= "valley"
 		local which, many = number()
 		fresh.Text = if current() == "ready" then `ДРУГАЯ ГОТОВАЯ ({which} из {many})` elseif current() == "rooms" or current() == "kane" then "НОВЫЙ ЛАБИРИНТ" else "СОЗДАТЬ НОВЫЕ ПОЛЯ"
 		fresh.BackgroundColor3, fresh.BackgroundTransparency, fresh.TextColor3 = DARK, 0.5, TEXT
