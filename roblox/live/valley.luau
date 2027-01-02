@@ -262,7 +262,7 @@ local function house(at, wide, deep)
 			local pane = frame * CFrame.new(x, ROW * 5, 0)
 			block(Vector3.new(4.2, ROW * 4, 0.12), pane, Color3.fromRGB(86, 96, 98), M.Glass, { Transparency = 0.8, CanQuery = false, CastShadow = false })
 			block(Vector3.new(0.22, ROW * 4, 0.3), pane, DARKWOOD, M.Wood, { CanQuery = false })
-			block(Vector3.new(4.2, 0.22, 0.3), pane, DARKWOOD, M.Wood, { CanQuery = false })
+			block(Vector3.new(4.2, 0.22, 0.26), pane, DARKWOOD, M.Wood, { CanQuery = false })
 			for _, edge in { -1, 1 } do
 				block(Vector3.new(0.45, ROW * 4 + 0.9, 0.95), pane * CFrame.new(edge * 2.3, 0, 0), aged(DARKWOOD, 0.15), M.Wood)
 				block(Vector3.new(5, 0.45, 1), pane * CFrame.new(0, edge * (ROW * 2 + 0.2), 0), aged(DARKWOOD, 0.15), M.Wood)
