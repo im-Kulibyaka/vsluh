@@ -10,6 +10,12 @@ Rooms.SIDE = CELL * COUNT -- сторона куска
 Rooms.FLOOR, Rooms.HEIGHT = 16.1, 18 -- верх ковра и высота потолка над ним
 local THICK, GAP, DOOR = 1, 11, 13.5 -- толщина стен, ширина и высота проёма
 local NICHE = 18 -- длина куска стены с нишей
+-- Второй вид, по карте Kane Pixels: только толстые стены с одними обоями и колонны. Ни вещей, ни плинтусов, ни
+-- дверных проёмов: проход - это разрыв в стене до потолка
+local KANE, HEAVY = 65536, 3 -- с какого числа он начинается, толщина стен
+function Rooms.kane(seed: number): boolean
+	return seed >= KANE
+end
 
 -- Случайное 0..1 по целым числам; всегда одно и то же
 local function roll(x: number, z: number, salt: number): number
@@ -52,7 +58,7 @@ function guess(x: number, z: number, seed: number): string
 	local a, b = field(x, z, 7, seed + 1), field(x, z, 9, seed + 2)
 	if math.max(math.abs(x), math.abs(z)) <= 1 then
 		return "start"
-	elseif a > 0.68 then
+	elseif a > (if seed >= KANE then 0.56 else 0.68) then
 		return "hall"
 	elseif b > 0.7 then
 		return "alongX"
@@ -72,7 +78,9 @@ function Rooms.dark(x: number, z: number, seed: number): number
 end
 -- Какие обои в клетке: 1..4, редко 5 - красные комнаты
 function Rooms.skin(x: number, z: number, seed: number): number
-	if field(x, z, 8, seed + 4) > 0.84 and math.max(math.abs(x), math.abs(z)) > 4 then
+	if seed >= KANE then
+		return 1
+	elseif field(x, z, 8, seed + 4) > 0.84 and math.max(math.abs(x), math.abs(z)) > 4 then
 		return 5
 	end
 	return math.min(1 + field(x, z, 6, seed + 5) * 4.6 // 1, 4)
@@ -118,6 +126,8 @@ export type Lamp = { at: Vector3, state: string }
 function Rooms.chunk(cx: number, cz: number, seed: number): ({ Block }, { Lamp }, { Prop })
 	local blocks: { Block }, lamps: { Lamp }, props: { Prop } = {}, {}, {}
 	local low, high = Rooms.FLOOR, Rooms.HEIGHT
+	local kane = seed >= KANE
+	local THICK = if kane then HEAVY else THICK
 	local function put(along: number, from: number, to: number, line: number, bottom: number, top: number, trim: boolean)
 		local long, middle = to - from, (from + to) / 2
 		local i, k = math.round((if along == 1 then middle else line) / CELL), math.round((if along == 1 then line else middle) / CELL)
@@ -130,7 +140,7 @@ function Rooms.chunk(cx: number, cz: number, seed: number): ({ Block }, { Lamp }
 			})
 		end
 		add(THICK, bottom, top, if long == NICHE then "niche" else "wall")
-		if trim then
+		if trim and not kane then
 			add(THICK + 0.3, 0, 0.9, "trim")
 		end
 	end
@@ -142,6 +152,9 @@ function Rooms.chunk(cx: number, cz: number, seed: number): ({ Block }, { Lamp }
 				local x = cx * COUNT + (if way == 1 then line else step)
 				local z = cz * COUNT + (if way == 1 then step else line)
 				local kind = edge(x, z, way, seed)
+				if kane then
+					kind = if kind == 2 then 3 elseif kind == 4 then 0 else kind
+				end
 				local wall = ((if way == 1 then x else z) + 0.5) * CELL
 				local from = ((if way == 1 then z else x) - 0.5) * CELL
 				local axis = if way == 1 then 2 else 1
@@ -159,7 +172,7 @@ function Rooms.chunk(cx: number, cz: number, seed: number): ({ Block }, { Lamp }
 					close(a)
 					put(axis, a, b, wall, DOOR, high, false)
 					open = b
-				elseif kind == 3 and not open and roll(x, z, seed + 70 + way) < 0.45 then
+				elseif kind == 3 and not kane and not open and roll(x, z, seed + 70 + way) < 0.45 then
 					put(axis, from, from + NICHE, wall, 0, high, false)
 				elseif kind == 3 then
 					open = open or from
@@ -181,7 +194,7 @@ function Rooms.chunk(cx: number, cz: number, seed: number): ({ Block }, { Lamp }
 			local x, z = cx * COUNT + i, cz * COUNT + k
 			-- Угол: что подходит к нему с четырёх сторон
 			local function reach(kind: number, far: boolean): boolean
-				return kind == 1 or kind == 2 or kind == 3 and not far
+				return kind == 1 or kind == 2 and not (kane and far) or kind == 3 and not far
 			end
 			local a, b = reach(edge(x, z, 2, seed), true), reach(edge(x + 1, z, 2, seed), false)
 			local c, d = reach(edge(x, z, 1, seed), true), reach(edge(x, z + 1, 1, seed), false)
@@ -189,11 +202,14 @@ function Rooms.chunk(cx: number, cz: number, seed: number): ({ Block }, { Lamp }
 			if (a ~= b) and (c ~= d) then -- две стены сходятся углом
 				table.insert(blocks, { size = Vector3.new(THICK + 0.1, high, THICK + 0.1), at = at, kind = "wall", skin = Rooms.skin(x, z, seed), luck = 1 })
 			elseif not (a or b or c or d) and roll(x, z, seed + 40) < (if place(x, z, seed) == "hall" then 0.85 else 0.25) and math.max(math.abs(x + 0.5), math.abs(z + 0.5)) > 1 then
-				table.insert(blocks, { size = Vector3.new(2.9, high, 2.9), at = at, kind = "pillar", skin = Rooms.skin(x, z, seed), luck = roll(x, z, seed + 80) })
+				local luck = roll(x, z, seed + 80)
+				-- Колонны Kane Pixels вытянуты: первая и третья вдоль Z, вторая и четвёртая вдоль X
+				local size = if not kane then Vector3.new(2.9, high, 2.9) elseif luck * 4 // 1 % 2 == 0 then Vector3.new(4.8, high, 10.5) else Vector3.new(10.5, high, 4.8)
+				table.insert(blocks, { size = size, at = at, kind = "pillar", skin = Rooms.skin(x, z, seed), luck = luck })
 			end
 			-- Вещи: у одной из глухих стен клетки, на полу в стороне от середины, под потолком
 			local from = Vector3.new(x * CELL, low, z * CELL)
-			if math.max(math.abs(x), math.abs(z)) > 1 then
+			if not kane and math.max(math.abs(x), math.abs(z)) > 1 then
 				local sides: { Vector3 } = {}
 				for _, info in { { edge(x, z, 1, seed), Vector3.xAxis }, { edge(x - 1, z, 1, seed), -Vector3.xAxis }, { edge(x, z, 2, seed), Vector3.zAxis }, { edge(x, z - 1, 2, seed), -Vector3.zAxis } } :: { any } do
 					if info[1] == 1 then

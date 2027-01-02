@@ -11,7 +11,7 @@ api.add(home, workspace)
 
 -- Готовые части из бесплатных моделей Creator Store (владелец взял их себе, иначе Roblox их не отдаёт). Скрипты из них убраны.
 -- Каждая часть приведена к размеру комнат, стоит на полу своей точкой и смотрит в -Z; всё лежит в ReplicatedStorage.RoomsKit
-local STORE = { look = 100894624090923, walls = 13516426705, pieces = 120947013709924, things = 85109149496756 }
+local STORE = { look = 100894624090923, walls = 13516426705, pieces = 120947013709924, things = 85109149496756, kane = 9964385474 }
 local GROW = Rooms.HEIGHT / 10 -- в наборах стены высотой 10
 local function load(id)
 	for attempt = 1, 3 do
@@ -101,11 +101,74 @@ local function skin(folder, name, source, trim, dirt) -- обои: цвет и �
 	end
 	part.Parent = folder
 end
-local function gather()
+local function publish(kit)
+	kit:SetAttribute("Ready", #kit:GetDescendants()) -- телефон ждёт, пока приедут все
+	for _, old in ReplicatedStorage:GetChildren() do
+		if old.Name == "RoomsKit" then
+			old:Destroy()
+		end
+	end
+	api.add(kit, ReplicatedStorage)
+end
+-- Вид Kane Pixels: только пол, потолок, обои и колонны с той карты
+local function gatherKane()
+	local raw = load(STORE.kane)
+	if not raw then
+		return 0
+	end
+	local wall, small, caps = nil, {}, {}
+	for _, item in raw:GetDescendants() do
+		if item.Name == "Wall" and item:IsA("BasePart") then
+			wall = wall or item
+			if item.Size.Y > 11 and math.abs(item.Size.Z - 4.56) < 0.1 and item.Size.X < 2 then
+				table.insert(small, item)
+			elseif item.Size.Y > 11 and math.abs(item.Size.X - 3.31) < 0.1 and item.Size.Z < 2 then
+				table.insert(caps, item)
+			end
+		end
+	end
+	local kit = Instance.new("Folder")
+	kit.Name = "RoomsKit"
+	for name, info in { Skins = { wall, Enum.NormalId.Front }, Floor = { raw:FindFirstChild("Floor", true) }, Ceiling = { raw:FindFirstChild("Ceiling", true), Enum.NormalId.Bottom } } do
+		local part = Instance.new("Part")
+		part.Name, part.Anchored = "1", true
+		part.Material, part.MaterialVariant, part.Color = info[1].Material, info[1].MaterialVariant, info[1].Color
+		for _, item in info[1]:GetChildren() do
+			if item:IsA("Texture") and item.Face == info[2] then
+				local copy = item:Clone()
+				copy.Name = "Paper"
+				copy.StudsPerTileU *= Rooms.HEIGHT / 11.9
+				copy.StudsPerTileV *= Rooms.HEIGHT / 11.9
+				copy.Parent = part
+			end
+		end
+		part.Parent = shelf(kit, name)
+	end
+	local pillars = shelf(kit, "Pillars")
+	for index = 1, 4 do
+		local cap = caps[index * 7 % #caps + 1]
+		local group = Instance.new("Model")
+		cap:Clone().Parent = group
+		for _, side in small do
+			if (side.Position - cap.Position).Magnitude < 2.5 then
+				side:Clone().Parent = group
+			end
+		end
+		prepare(group, pillars, tostring(index), { Scale = Rooms.HEIGHT / cap.Size.Y, Solid = true, Turn = index * 90 })
+	end
+	publish(kit)
+	return 1
+end
+local function gather(kane)
+	if kane then
+		return gatherKane()
+	end
 	local raw, count = {}, 0
 	for name, id in STORE do
-		raw[name] = load(id)
-		count += if raw[name] then 1 else 0
+		if name ~= "kane" then
+			raw[name] = load(id)
+			count += if raw[name] then 1 else 0
+		end
 	end
 	if not raw.look or not raw.walls then
 		return count -- телефон построит простые стены
@@ -114,7 +177,9 @@ local function gather()
 	local pieces = raw.pieces and raw.pieces:FindFirstChild("Backrooms Props")
 	local things = raw.things and raw.things:FindFirstChild("Backrooms Asset Pack")
 	for _, item in look["Put me in MaterialService"]:GetChildren() do
-		api.add(item:Clone(), game:GetService("MaterialService"))
+		if not game:GetService("MaterialService"):FindFirstChild(item.Name) then
+			api.add(item:Clone(), game:GetService("MaterialService"))
+		end
 	end
 	local kit = Instance.new("Folder")
 	kit.Name = "RoomsKit"
@@ -180,13 +245,12 @@ local function gather()
 		prepare(pieces["Step Ladder"], ground, "Ladder", { Solid = true })
 		prepare(pieces.Pallet, ground, "Pallet", { Solid = true })
 	end
-	kit:SetAttribute("Ready", #kit:GetDescendants()) -- телефон ждёт, пока приедут все
-	api.add(kit, ReplicatedStorage)
+	publish(kit)
 	return count
 end
 
 local AROUND = 1.3 -- в кусках
-local chunks, current, gathered = {}, nil, false
+local chunks, current, gathered = {}, nil, nil
 local function wall(size, at, parent)
 	local part = Instance.new("Part")
 	part.Name, part.Anchored, part.Locked, part.Transparency = "wall", true, true, 1
@@ -195,10 +259,11 @@ end
 api.spawn(function()
 	while true do
 		local seed = if Land.ready and Land.ready() then nil else Land.rooms()
-		if seed and not gathered then -- наборы нужны только этой карте
-			gathered = true
+		local kane = seed ~= nil and Rooms.kane ~= nil and Rooms.kane(seed)
+		if seed and gathered ~= kane then -- наборы нужны только этой карте
+			gathered = kane
 			task.spawn(function()
-				local ok, count = pcall(gather)
+				local ok, count = pcall(gather, kane)
 				if not ok then
 					warn("[Бэкрумс] части не собраны:", count)
 				end

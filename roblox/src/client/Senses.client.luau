@@ -38,12 +38,17 @@ local INDOOR = {
 	Brightness = { 0, 0 }, ExposureCompensation = { 0, 0 }, Ambient = { Color3.fromRGB(128, 120, 92), Color3.fromRGB(15, 14, 11) },
 	OutdoorAmbient = { Color3.fromRGB(128, 120, 92), Color3.fromRGB(15, 14, 11) }, FogColor = { Color3.fromRGB(146, 135, 82), Color3.fromRGB(9, 8, 6) },
 }
+-- У карты Kane Pixels обои и пол темнее, поэтому общий свет там сильнее
+local GOLDEN = { Ambient = Color3.fromRGB(182, 174, 140), OutdoorAmbient = Color3.fromRGB(182, 174, 140), FogColor = Color3.fromRGB(178, 163, 100) }
+local function golden(): boolean
+	return (Land.rooms() or 0) >= 65536 or Land.ready() == 2
+end
 local ROOM_VIEW = 250
 local gloom = 0
 local function apply(name: string)
 	local value = if wanted[name] ~= nil then wanted[name] else shared[name]
 	if Land.rooms() and wanted[name] == nil and INDOOR[name] then
-		local lights, dim = INDOOR[name][1], INDOOR[name][2]
+		local lights, dim = if golden() and GOLDEN[name] then GOLDEN[name] else INDOOR[name][1], INDOOR[name][2]
 		value = if typeof(lights) == "Color3" then lights:Lerp(dim, gloom) else lights
 	end
 	if name == "FogEnd" and clear > 0 and value < CLEAR_VIEW then
