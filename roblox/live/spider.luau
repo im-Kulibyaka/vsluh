@@ -74,7 +74,8 @@ local function panel(player)
 	end
 	return api.add(gui, player:WaitForChild("PlayerGui"))
 end
-local function start(player)
+local start
+function start(player)
 	finish()
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -144,6 +145,10 @@ local function start(player)
 		end
 		if now == session then
 			finish()
+			task.wait(1.5) -- превратили ещё раз поверх: тело убрано, а вид прежний
+			if not now and player.Character == character and character.Parent and humanoid.Health > 0 and player:GetAttribute("MonsterKind") == "spider" then
+				start(player)
+			end
 		end
 	end)
 end
