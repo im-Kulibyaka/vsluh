@@ -1,5 +1,6 @@
 -- Тела убитых лежат три минуты. Игрок через пять секунд появляется заново, а на месте смерти остаётся копия: сначала падает и
 -- обмякает, потом застывает и ни на что не влияет. Так же остаются тела мишеней (live/targets.luau).
+-- Кнопка «Убрать тела» в меню владельца убирает их сразу, вместе с иглами дальней атаки Harken.
 local api = ...
 local STAY, MOST = 180, 25 -- сколько лежит и сколько тел бывает сразу: самое старое уступает место
 local folder = Instance.new("Folder")
@@ -84,9 +85,32 @@ local function watch(model)
 		end
 	end)
 end
-shared.Bodies = { leave = leave, watch = watch }
+local function clear()
+	local count = #folder:GetChildren()
+	folder:ClearAllChildren()
+	for _, item in workspace:GetChildren() do
+		if item.Name == "HarkenLance" and item:GetAttribute("Done") then -- сцена доиграла: остались иглы
+			item:Destroy()
+		end
+	end
+	return count
+end
+shared.Bodies = { leave = leave, watch = watch, clear = clear }
 api.onStop(function()
 	shared.Bodies = nil
+	workspace:SetAttribute("BodiesClean", nil)
+end)
+local pressed = 0
+api.onInput(function(player, kind, value)
+	if player.UserId == game.CreatorId and kind == "button" and value == "BodiesClean" and os.clock() - pressed > 0.4 then
+		pressed = os.clock()
+		local mark, count = pressed, clear()
+		workspace:SetAttribute("BodiesClean", if count > 0 then `Убрано: {count}` else "Тел нет")
+		task.wait(2)
+		if pressed == mark then
+			workspace:SetAttribute("BodiesClean", nil)
+		end
+	end
 end)
 api.eachPlayer(function(player)
 	api.connect(player.CharacterAdded, watch)

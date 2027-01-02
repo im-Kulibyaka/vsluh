@@ -181,9 +181,17 @@ api.eachPlayer(function(player)
 		round(item, 9)
 		lights[item] = info[3] or ""
 	end
+	local graves = button(beasts, "BodiesClean", { -- bodies.luau
+		Text = "Убрать тела", TextScaled = true, TextWrapped = true, BackgroundColor3 = DARK, BackgroundTransparency = 0.5, Size = UDim2.fromOffset(0, 34),
+	})
+	make("UITextSizeConstraint", graves, { MaxTextSize = 13 })
+	local edge = UDim.new(0, 4)
+	make("UIPadding", graves, { PaddingLeft = edge, PaddingRight = edge, PaddingTop = edge, PaddingBottom = edge })
+	cell(graves, 4, 5, 1)
+	round(graves, 9)
 	-- Окна: voice, catalog, exit, kick, scare, hub; скрипты: infinite, knife; действия: MapReset (grass), ServerClean и ServerRestart (restart)
 	local windows = group(11, "Windows", 151)
-	local scripts, actions = {}, {}
+	local scripts, actions = {}, { [graves] = "Убрать тела" }
 	for index, info in {
 		{ "ChatToggle", "Чат" }, { "CatalogToggle", "Гиры" }, { "CaveToggle", "Пещера" }, { "KickToggle", "Кик" },
 		{ "ScareToggle", "Скримеры" }, { "HubToggle", "Скрипты", "HubName" }, { "KnifeToggle", "Нож", "KnifeOn" }, { "FlyGuiToggle", "Fly GUI", "FlyGuiOn" },
