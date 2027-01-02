@@ -100,20 +100,28 @@ api.eachPlayer(function(owner)
 	local rows = {}
 	for index, info in MAPS do
 		rows[info[1]] = line("MapPick_" .. info[1], info[2], index - 1)
+		rows[info[1]]:SetAttribute("Title", info[2])
 	end
 	local fresh = line("MapFresh", "СОЗДАТЬ НОВЫЕ ПОЛЯ", #MAPS)
 	local note, busy = nil, false
 	local sure, asked = nil, 0 -- перезапуск касается всех, поэтому нужно второе нажатие
+	local GOLD, WAIT = Color3.fromHex("#E8C15A"), 8
 	local function refresh()
-		local waiting = os.clock() - asked < 4
+		local waiting = os.clock() - asked < WAIT
 		for kind, item in rows do
 			local on = current() == kind
 			item.BackgroundColor3, item.BackgroundTransparency, item.TextColor3 = if on then LIGHT else DARK, if on then 0.1 else 0.5, if on then DARK else TEXT
+			item.Text = item:GetAttribute("Title") .. (if on then "  ✓" else "")
 		end
 		fresh.Visible = current() ~= "forest"
 		local which, many = number()
 		fresh.Text = if current() == "ready" then `ДРУГАЯ ГОТОВАЯ ({which} из {many})` elseif current() == "rooms" or current() == "kane" then "НОВЫЙ ЛАБИРИНТ" else "СОЗДАТЬ НОВЫЕ ПОЛЯ"
-		card.Status.Text = if note then note elseif waiting and sure then "Перезапуск. Точно?" else ""
+		fresh.BackgroundColor3, fresh.BackgroundTransparency, fresh.TextColor3 = DARK, 0.5, TEXT
+		local pressed = if sure and (waiting or note) then card:FindFirstChild(sure) else nil -- вопрос и ответ - на самой нажатой кнопке
+		if pressed then
+			pressed.Text = note or "НАЖМИТЕ ЕЩЁ РАЗ: ПЕРЕЗАПУСК"
+			pressed.BackgroundColor3, pressed.BackgroundTransparency, pressed.TextColor3 = GOLD, 0.05, DARK
+		end
 	end
 	api.onInput(function(player, kind, value)
 		if player ~= owner or kind ~= "button" or busy then
@@ -123,28 +131,28 @@ api.eachPlayer(function(owner)
 		if not pick or not rows[pick] or value ~= "MapFresh" and pick == current() then
 			return
 		end
-		if sure ~= value or os.clock() - asked > 4 then
+		if sure ~= value or os.clock() - asked > WAIT then
 			sure, asked = value, os.clock()
 			refresh()
-			task.delay(4.1, refresh)
+			task.delay(WAIT + 0.1, refresh)
 			return
 		elseif os.clock() - asked < 0.3 then
 			return
 		end
-		sure, note, busy = nil, "Перезапускаю…", true
+		note, busy = "ПЕРЕЗАПУСКАЮ…", true
 		refresh()
 		local which, many = number()
 		local seed = if pick == "kane" then KANE + math.random(1, 996) elseif pick ~= "ready" then math.random(1, 996) elseif current() == "ready" then READY + which % many + 1 else READY + 1
 		if not choose(if pick == "ready" or pick == "kane" then "rooms" else pick, seed) then
-			note = "Не запомнилось"
+			note = "НЕ ЗАПОМНИЛОСЬ, ЕЩЁ РАЗ"
 			refresh()
 		else
-			task.wait(36) -- остались на месте: перезапуск не удался
-			note = "Не получилось"
+			task.wait(50) -- остались на месте: перезапуск не удался
+			note = "НЕ ПОЛУЧИЛОСЬ, ЕЩЁ РАЗ"
 			refresh()
 		end
 		task.wait(4)
-		note, busy = nil, false
+		sure, note, busy = nil, nil, false
 		refresh()
 	end)
 	for _, name in { "Map", "MapSeed" } do

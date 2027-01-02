@@ -102,8 +102,12 @@ local function leave(at)
 	end
 	leaving = at
 	label("ServerRestart", "Перезапускаю…")
-	local ok = send(Players:GetPlayers(), { restart = at, tries = 1 }, true)
-	task.wait(if ok then 40 else 0)
+	for _ = 1, 3 do -- переход иногда молча не начинается: кто остался, пробует ещё раз
+		if not send(Players:GetPlayers(), { restart = at, tries = 1 }, true) then
+			break
+		end
+		task.wait(16)
+	end
 	-- Если кто-то остался, переход не удался
 	leaving = nil
 	flash("ServerRestart", "Не получилось")
