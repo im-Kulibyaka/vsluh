@@ -110,6 +110,9 @@ local function save()
 		for key, entry in found do
 			errors[key] = errors[key] or entry
 		end
+		for index, item in seen do
+			table.insert(reports, index, item)
+		end
 		dirty = true
 	end
 end
