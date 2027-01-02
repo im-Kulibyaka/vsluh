@@ -9,6 +9,7 @@ local UserInputService = game:GetService("UserInputService")
 local Spider = require(ReplicatedStorage:WaitForChild("Spider")) :: any
 local Report = require(script.Parent:WaitForChild("Gait")) :: any
 local player = Players.LocalPlayer
+local Bind = require(game:GetService("ReplicatedStorage"):WaitForChild("SpiderBind")) :: any
 
 local STAND = Spider.STAND
 local WALK, RUN = 16, 34 -- на какой скорости шаг становится бегом
@@ -16,6 +17,7 @@ type Foot = { at: Vector3, from: Vector3, swinging: boolean, hurry: boolean, ste
 type Body = {
 	holds: { [string]: { hold: Motor6D, part: BasePart, offset: CFrame } }, count: number, bow: { [any]: number }, lag: Vector3, rush: Vector3, before: Vector3, feet: { Foot }, base: CFrame?, face: Vector3, phase: number, run: number, lean: number, calm: number,
 	still: number, idle: number, air: number, grip: Instance?, from: CFrame, since: number, carry: number, target: Vector3?, steps: Sound?, began: number, cue: number, viewing: number, spun: number, miss: Vector3?, look: Vector3?, mutter: number, flown: number,
+	bones: { [string]: { bone: Bone, before: CFrame, after: CFrame } }?,
 }
 local bodies: { [Instance]: Body } = {}
 local GRIPS: { [string]: string } = { SpiderGrip = "Grip", SpiderHalfA = "HalfA", SpiderHalfB = "HalfB" } -- чем добыча привязана к пауку и какое место из Spider.solve ей нужно
@@ -677,6 +679,18 @@ local function animate(model: Instance, root: BasePart, delta: number)
 		torn = math.max(torn, (piece.part.Position - (root.CFrame * piece.hold.C0).Position).Magnitude)
 		piece.hold.C0 = back * parts[name] * piece.offset
 	end
+	local skin = model:FindFirstChild("Skin") -- кожа тянется за палками
+	if skin and skin:IsA("BasePart") and not body.bones then
+		local _, bones, found = Spider.skin(skin, Bind)
+		if found >= 74 then
+			body.bones = bones
+		end
+	end
+	if body.bones then
+		for name, item in body.bones do
+			item.bone.Transform = item.before * (back * parts[name]) * item.after
+		end
+	end
 	local gap = 0 -- насколько кисти не на добыче
 	for name, place in GRIPS do
 		local motor = root:FindFirstChild(name)
@@ -717,7 +731,7 @@ local function animate(model: Instance, root: BasePart, delta: number)
 		if player:GetAttribute("SpiderCount") ~= notes.key then -- проверка начала новый счёт
 			notes.key, notes.loose, notes.frames, notes.bad, notes.lag, notes.torn, notes.air, notes.low, notes.who = player:GetAttribute("SpiderCount") :: any, 0, 0, 0, 0, 0, 0, 99, "-"
 		end
-		Report.spider = `скорость {math.round(pace)}, ноги на {table.concat(on, " ")}, движение {playing}, шип к взгляду {if body.viewing > 0.5 then math.round((lens.CFrame.LookVector:Dot((parts.Prong1.Position - parts.Wrist.Position).Unit)) * 100) / 100 else "-"}, спина {("%.1f %.1f %.1f"):format(up.X, up.Y, up.Z)}, держит {mode} ({math.round(gap * 10) / 10}), лицом {("%.1f %.1f %.1f"):format(face.X, face.Y, face.Z)}; кадров {notes.frames}, сквозь стену {notes.bad} ({notes.who}), в воздухе {notes.air}, не касается стоя {notes.loose} ({notes.why}), отставание до {math.round(notes.lag * 10) / 10}, оторвано до {math.round(notes.torn * 100) / 100}, ближе всего {math.round(notes.low * 10) / 10}, лапы {math.round(steps.Volume * 100) / 100}/{math.round(steps.PlaybackLoudness)}, звуки {notes.heard}, палок {body.count} из {#Spider.STICKS}`
+		Report.spider = `кожа {if body.bones and skin then math.round((body.bones.Tibia1.bone.TransformedWorldCFrame.Position - parts.Tibia1.Position).Magnitude * 100) / 100 else "нет"}, скорость {math.round(pace)}, ноги на {table.concat(on, " ")}, движение {playing}, шип к взгляду {if body.viewing > 0.5 then math.round((lens.CFrame.LookVector:Dot((parts.Prong1.Position - parts.Wrist.Position).Unit)) * 100) / 100 else "-"}, спина {("%.1f %.1f %.1f"):format(up.X, up.Y, up.Z)}, держит {mode} ({math.round(gap * 10) / 10}), лицом {("%.1f %.1f %.1f"):format(face.X, face.Y, face.Z)}; кадров {notes.frames}, сквозь стену {notes.bad} ({notes.who}), в воздухе {notes.air}, не касается стоя {notes.loose} ({notes.why}), отставание до {math.round(notes.lag * 10) / 10}, оторвано до {math.round(notes.torn * 100) / 100}, ближе всего {math.round(notes.low * 10) / 10}, лапы {math.round(steps.Volume * 100) / 100}/{math.round(steps.PlaybackLoudness)}, звуки {notes.heard}, палок {body.count} из {#Spider.STICKS}`
 	end
 end
 RunService.PreSimulation:Connect(function(delta)

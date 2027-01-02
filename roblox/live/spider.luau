@@ -1,4 +1,4 @@
--- Монстр «Паук» для backrooms: пока скелет из палок по видео владельца. Превращает monster.luau (вид "spider"); ход по земле,
+-- Монстр «Паук» для backrooms: невидимые палки-кости, на них цельная кожа (assets/spider). Превращает monster.luau (вид "spider"); ход по земле,
 -- стенам и потолку и палки двигает src/client/Spider, позы в src/shared/Spider. Здесь тело, кнопки, урон, захват и когда какое движение.
 local api = ...
 local Players = game:GetService("Players")
@@ -39,6 +39,28 @@ do
 		shard = { piece, piece.CFrame }
 	else
 		warn("Шип не вырезался: " .. tostring(piece))
+	end
+end
+
+-- Кожа с костями. Не загрузилась - паук остаётся из палок
+local SKIN = 118247370321854
+local hide
+do
+	local ok, pack = pcall(function()
+		return game:GetService("InsertService"):LoadAsset(SKIN)
+	end)
+	local bind = ReplicatedStorage:FindFirstChild("SpiderBind")
+	local mesh = ok and bind and pack:FindFirstChildWhichIsA("MeshPart", true)
+	if mesh then
+		local place, _, count = Spider.skin(mesh, require(bind))
+		if count >= 74 then
+			mesh.Name, mesh.Anchored, mesh.CanCollide, mesh.CanTouch, mesh.CanQuery, mesh.Massless = "Skin", false, false, false, false, true
+			mesh.Parent = nil
+			hide = { mesh, CFrame.new(0, -Spider.STAND, 0) * place }
+		end
+	end
+	if not hide then
+		warn("Кожа паука не загрузилась: " .. tostring(pack))
 	end
 end
 
@@ -230,13 +252,19 @@ function start(player)
 		end
 		for name, value in {
 			Name = stick[1], Color = stick[3], Material = Enum.Material.SmoothPlastic, CanCollide = false, CanTouch = false, CanQuery = false, Anchored = false,
-			Massless = true, CFrame = root.CFrame * at, CastShadow = stick[2].Y > 1,
+			Massless = true, CFrame = root.CFrame * at, CastShadow = not hide and stick[2].Y > 1, Transparency = if hide then 1 else 0,
 		} do
 			part[name] = value
 		end
 		part:SetAttribute("Offset", if cone then shard[2] else nil)
 		make("Motor6D", part, { Name = "Hold", Part0 = root, Part1 = part, C0 = at })
 		part.Parent = model
+	end
+	if hide then
+		local skin = hide[1]:Clone()
+		skin.CFrame = root.CFrame * hide[2]
+		make("Weld", skin, { Name = "Fit", Part0 = root, Part1 = skin, C0 = hide[2] })
+		skin.Parent = model
 	end
 	model.Parent = character
 	make("ObjectValue", model, { Name = "Prey" }) -- к кому тянется шип
@@ -385,6 +413,19 @@ end
 local function soak(session, prefix)
 	for _, part in session.model:GetChildren() do
 		if part:IsA("BasePart") and part.Name:match("^%a+") == prefix then
+			for _ = 1, if hide then 3 else 0 do -- палки не видно: кровь пятнами на коже
+				local size = part.Size
+				local long, wide = math.random() - 0.5, math.max(size.X, size.Z) * 0.42
+				local turn = CFrame.Angles(0, math.random() * 6.28, 0)
+				if prefix == "Prong" then
+					wide *= 0.55 - long * 0.9
+				end
+				local blot = make("Part", nil, { Name = "SpiderBlot", Shape = Enum.PartType.Ball, Color = shade(), Material = Enum.Material.SmoothPlastic, Reflectance = 0.05, Massless = true, CanCollide = false, CanTouch = false, CanQuery = false, CastShadow = false, Size = Vector3.one * math.random(14, 34) / 100 })
+				make("Weld", blot, { Part0 = part, Part1 = blot, C0 = CFrame.new(0, long * size.Y * 0.8, 0) * turn * CFrame.new(wide, 0, 0) })
+				blot.Parent = part
+				TweenService:Create(blot, TweenInfo.new(14, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, 16), { Size = Vector3.one * 0.05 }):Play()
+				Debris:AddItem(blot, 30)
+			end
 			local clean = part:GetAttribute("Clean") or part.Color
 			part:SetAttribute("Clean", clean)
 			part.Color = clean:Lerp(BLOOD, 0.75 + math.random() * 0.2)

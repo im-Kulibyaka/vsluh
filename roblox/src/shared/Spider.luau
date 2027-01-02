@@ -498,4 +498,33 @@ function Spider.solve(base: CFrame, feet: { Vector3 }, pose: { [string]: any }, 
 	end
 	return out, ends
 end
+-- Кожа: одна сетка, кости которой стоят на палках. place - место сетки относительно точки на полу; по bones двигают кости:
+-- bone.Transform = before * место палки относительно корня * after
+function Spider.skin(mesh: BasePart, bind: { [string]: CFrame }): (CFrame, { [string]: { bone: Bone, before: CFrame, after: CFrame } }, number)
+	local rests: { [string]: { bone: Bone, rest: CFrame } } = {}
+	for _, item in mesh:GetDescendants() do
+		if item:IsA("Bone") and bind[item.Name] then
+			local rest, above = item.CFrame, item.Parent
+			while above and above:IsA("Bone") do
+				rest, above = above.CFrame * rest, above.Parent
+			end
+			rests[item.Name] = { bone = item, rest = rest }
+		end
+	end
+	if not (rests.Hips and rests.Tibia1 and rests.Tibia2) then
+		return CFrame.identity, {}, 0
+	end
+	local function frame(a: Vector3, b: Vector3, c: Vector3): CFrame
+		return CFrame.lookAt(a, b, (c - a).Unit)
+	end
+	local place = frame(bind.Hips.Position, bind.Tibia1.Position, bind.Tibia2.Position) * frame(rests.Hips.rest.Position, rests.Tibia1.rest.Position, rests.Tibia2.rest.Position):Inverse()
+	local bones, count = {}, 0
+	for name, item in rests do
+		local seat = place * item.rest
+		bones[name] = { bone = item.bone, before = (CFrame.new(0, -Spider.STAND, 0) * seat):Inverse(), after = bind[name]:Inverse() * seat }
+		count += 1
+	end
+	return place, bones, count
+end
+
 return Spider
