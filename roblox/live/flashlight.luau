@@ -10,6 +10,10 @@ local lamps = {} -- игрок -> { color, power, tool, on, menu }: выбор �
 local store = game:GetService("DataStoreService"):GetDataStore("Live_v1")
 local unsaved = {}
 
+-- Яркость всех фонарей: ползунок LampBright владельца, 0..100 - это от 0 до 300%
+local function boost()
+	return (workspace:GetAttribute("LampBright") or 100 / 3) / 100 * 3
+end
 local function shine(player)
 	local lamp = lamps[player]
 	local tool = lamp.tool
@@ -18,7 +22,7 @@ local function shine(player)
 		local light = tool.Lens.PointLight
 		light.Color, light.Enabled = color, lamp.on
 		light.Range = 24 + 36 * lamp.power / 100 -- 60 - предел Roblox
-		light.Brightness = 0.6 + 7.4 * (lamp.power / 100) ^ 1.5
+		light.Brightness = (0.6 + 7.4 * (lamp.power / 100) ^ 1.5) * boost()
 		tool.Lens.Color = color
 		tool.Lens.Material = if lamp.on then Enum.Material.Neon else Enum.Material.SmoothPlastic
 	end
@@ -169,12 +173,12 @@ local function give(player)
 	end
 	local beam = Instance.new("SpotLight")
 	beam.Face = Enum.NormalId.Front
-	beam.Range, beam.Angle, beam.Brightness = 60, 60, 8
+	beam.Range, beam.Angle, beam.Brightness = 60, 60, 8 * boost()
 	beam.Color = Color3.fromHex("#FFF3C4")
 	beam.Shadows = true
 	beam.Parent = lens
 	local glow = Instance.new("PointLight")
-	glow.Range, glow.Brightness = 10, 0.8
+	glow.Range, glow.Brightness = 10, 0.8 * boost()
 	glow.Color = beam.Color
 	glow.Parent = lens
 	tool.Activated:Connect(function()
@@ -206,14 +210,37 @@ end)
 -- Насколько фонари рассеивают туман: ползунок LampClear владельца, 0 - никак, 50 - обычно, 100 - втрое (считает Senses)
 workspace:SetAttribute("LampClear", 50)
 local clearUnsaved, clearTouched = false, false
+workspace:SetAttribute("LampBright", 100 / 3)
+local brightUnsaved, brightTouched = false, false
+api.connect(workspace:GetAttributeChangedSignal("LampBright"), function()
+	for _, player in game:GetService("Players"):GetPlayers() do
+		if lamps[player] then
+			shine(player)
+			continue
+		end
+		for _, place in { player:FindFirstChildOfClass("Backpack") or false, player.Character or false } do
+			local tool = place and place:FindFirstChild("Фонарик")
+			local beam = tool and tool:FindFirstChild("Lens") and tool.Lens:FindFirstChildOfClass("SpotLight")
+			if beam then
+				beam.Brightness, tool.Lens.PointLight.Brightness = 8 * boost(), 0.8 * boost()
+			end
+		end
+	end
+end)
 api.onStop(function()
 	workspace:SetAttribute("LampClear", nil)
+	workspace:SetAttribute("LampBright", nil)
 end)
 api.onInput(function(player, kind, value)
 	local clear = player.UserId == game.CreatorId and kind == "button" and tonumber(value:match("^LampClear=(%d+)$"))
 	if clear then
 		clearUnsaved, clearTouched = true, true
 		workspace:SetAttribute("LampClear", math.clamp(clear, 0, 100))
+	end
+	local bright = player.UserId == game.CreatorId and kind == "button" and tonumber(value:match("^LampBright=([%d%.]+)$"))
+	if bright then
+		brightUnsaved, brightTouched = true, true
+		workspace:SetAttribute("LampBright", math.clamp(bright, 0, 100))
 	end
 end)
 api.onInput(function(player, kind, value)
@@ -237,8 +264,15 @@ api.spawn(function()
 	if ok and type(last) == "number" and not clearTouched then
 		workspace:SetAttribute("LampClear", math.clamp(last, 0, 100))
 	end
+	ok, last = pcall(store.GetAsync, store, "lampBright")
+	if ok and type(last) == "number" and not brightTouched then
+		workspace:SetAttribute("LampBright", math.clamp(last, 0, 100))
+	end
 	while true do
 		task.wait(7)
+		if brightUnsaved then
+			brightUnsaved = not pcall(store.SetAsync, store, "lampBright", workspace:GetAttribute("LampBright"))
+		end
 		if clearUnsaved then
 			clearUnsaved = not pcall(store.SetAsync, store, "lampClear", workspace:GetAttribute("LampClear"))
 		end

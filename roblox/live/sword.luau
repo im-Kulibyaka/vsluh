@@ -1,5 +1,5 @@
 -- Меч каждому игроку, как фонарик: выдаётся сам и возвращается после возрождения. Нажатие на экран - удар.
--- Ранит всех, кто перед игроком: людей, монстров и мишени. Попадание считает сервер. Монстр мечом не пользуется.
+-- Ранит всех, кто перед игроком: людей, монстров и мишени, а барьеры (live/barrier.luau) разбивает за несколько ударов. Попадание считает сервер. Монстр мечом не пользуется.
 local api = ...
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -76,6 +76,9 @@ local function strike(character)
 				sound(body, SPLAT[math.random(#SPLAT)], 0.8)
 			end
 		end
+	end
+	if shared.Barriers then
+		count += shared.Barriers.cut(root, REACH)
 	end
 	return count
 end

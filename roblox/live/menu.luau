@@ -133,7 +133,13 @@ api.eachPlayer(function(player)
 		return power
 	end
 	local mists, lampRow, tunes = group(2, "Mists", 46), group(3, "Lamps", 46), group(5, "Tunes", 46)
-	local power, height = slider(mists, 0, "FogPower", "Сила тумана", 74), slider(mists, 1, "FogHeight", "Высота тумана", 60)
+	local power, height = slider(mists, 0, "FogPower", "Туман", 74), slider(mists, 1, "FogHeight", "Высота", 60)
+	local bright = slider(mists, 2, "LampBright", "Фонарь", 100 / 3) -- яркость всех фонарей, от 0 до 300%: flashlight.luau
+	bright:SetAttribute("Max", 300)
+	bright:SetAttribute("Steps", 60) -- по 5%
+	for index, item in { power, height, bright } do
+		cell(item, index - 1, 3, 0)
+	end
 	local lamps = slider(lampRow, 0, "LampClear", "Фонари и туман", 50) -- насколько фонари игроков рассеивают туман: flashlight.luau
 	cell(lamps, 0, 2, 0)
 	local aimRow, aims = row(lampRow, 2, "TargetsToggle", "Мишени") -- поставить или убрать: targets.luau
@@ -237,10 +243,11 @@ api.eachPlayer(function(player)
 		end
 		power:SetAttribute("Value", workspace:GetAttribute("FogPower") or 74)
 		height:SetAttribute("Value", workspace:GetAttribute("FogHeight") or 60)
+		bright:SetAttribute("Value", workspace:GetAttribute("LampBright") or 100 / 3)
 		lamps:SetAttribute("Value", workspace:GetAttribute("LampClear") or 50)
 		ceiling:SetAttribute("Value", workspace:GetAttribute("KaneLight") or 50)
 		ceiling.Visible = workspace:GetAttribute("Map") == "rooms" and (workspace:GetAttribute("MapSeed") or 0) > 2000
-		lamps.Title.Text = if ceiling.Visible then "Фонари" else "Фонари и туман" -- втроём тесно
+		lamps.Title.Text = if ceiling.Visible then "Рассеив." else "Фонари и туман" -- втроём тесно
 		for index, item in if ceiling.Visible then { lamps, ceiling, aimRow } else { lamps, aimRow } do
 			cell(item, index - 1, if ceiling.Visible then 3 else 2, 0)
 		end

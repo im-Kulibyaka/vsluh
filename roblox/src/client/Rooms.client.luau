@@ -121,7 +121,7 @@ local function build(key: Vector3, seed: number)
 		if block.kind == "trim" then
 			part.Color = (source and source:GetAttribute("Trim") or part.Color) :: any
 		else
-			dress(part, source, if block.size.X == block.size.Z then { WIDE[1], WIDE[2], DEEP[1], DEEP[2] } elseif flat then WIDE else DEEP, block.luck < 0.14)
+			dress(part, source, if block.size.X == block.size.Z or Rooms.kane(seed) then { WIDE[1], WIDE[2], DEEP[1], DEEP[2] } elseif flat then WIDE else DEEP, block.luck < 0.14)
 		end
 	end
 	for _, prop in props do
@@ -134,6 +134,7 @@ local function build(key: Vector3, seed: number)
 		end
 	end
 	-- Крыша над тёмными клетками, выше потолка: не пускает туда общий свет, поэтому темно там с любого расстояния
+	-- Толстая: сквозь тонкую свет с её верха просачивался на верх стен
 	for i = 0, Rooms.COUNT - 1 do
 		local from: number? = nil
 		for k = 0, Rooms.COUNT do
@@ -141,7 +142,7 @@ local function build(key: Vector3, seed: number)
 			if k < Rooms.COUNT and Rooms.dark(x * CELL, z * CELL, seed) > 0.5 then
 				from = from or z
 			elseif from then
-				local roof = make("roof", Vector3.new(CELL, 4, (z - from) * CELL), Vector3.new(x * CELL, FLOOR + HEIGHT + 3, (from + z - 1) / 2 * CELL), model)
+				local roof = make("roof", Vector3.new(CELL, 24, (z - from) * CELL), Vector3.new(x * CELL, FLOOR + HEIGHT + 13, (from + z - 1) / 2 * CELL), model)
 				roof.CastShadow, roof.CanCollide, roof.CanQuery, roof.CanTouch = true, false, false, false
 				from = nil
 			end

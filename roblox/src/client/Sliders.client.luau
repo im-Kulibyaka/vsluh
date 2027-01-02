@@ -1,5 +1,5 @@
 -- Ползунки, которые сервер положил в PlayerGui: кнопка с атрибутом Slider = "Имя" и Value = 0..100,
--- внутри Bar { Fill, Knob } и надпись Amount. Пока палец ведёт, на сервер уходит "button", "Имя=57".
+-- (Max - сколько процентов писать в самом конце, обычно 100), внутри Bar { Fill, Knob } и надпись Amount. Пока палец ведёт, на сервер уходит "button", "Имя=57".
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -31,7 +31,7 @@ local function watch(item: Instance)
 			return
 		end
 		-- Обычно проценты; с Low и Top - само число, каждый шаг во столько же раз больше
-		label.Text = if type(low) == "number" and type(top) == "number" then tostring(math.round(low * (top / low) ^ (value / 100))) else `{value}%`
+		label.Text = if type(low) == "number" and type(top) == "number" then tostring(math.round(low * (top / low) ^ (value / 100))) else `{math.round(value * ((item:GetAttribute("Max") :: any or 100) / 100))}%`
 	end
 	local function send()
 		if shown ~= sent then

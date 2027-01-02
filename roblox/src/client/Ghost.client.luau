@@ -48,9 +48,10 @@ RunService:BindToRenderStep("BarrierGhost", Enum.RenderPriority.Camera.Value + 7
 	local hit = workspace:Raycast(spot + Vector3.new(0, 14, 0), Vector3.new(0, -60, 0), floor)
 	local low = if hit then hit.Position.Y else root.Position.Y - 3
 	local at = CFrame.lookAlong(Vector3.new(spot.X, low + size.Y / 2 - 1, spot.Z), look)
+	local glow = (tool :: Instance):GetAttribute("Glow") :: any or GLOW -- цвет, который выбрал игрок
 	for part, fit in parts do
 		local wide, place = fit(size)
-		part.Size, part.CFrame = wide, at * place
+		part.Size, part.CFrame, part.Color = wide, at * place, glow
 	end
 	model.Parent = workspace
 	Gait.ghost = `{math.round(at.X * 10) / 10},{math.round(at.Y * 10) / 10},{math.round(at.Z * 10) / 10}`

@@ -225,6 +225,7 @@ local IMPALE_STUCK = body({ -22, 6, 0 }, { 80, -96, 10 }, { 38, -84, 10 }, {
 	LeftWrist = { -20, 0, 0 }, RightWrist = { -26, 0, 0 },
 })
 -- Шаг удара: поза, за сколько перейти, как, сколько ждать; hit - урон, push - рывок вперёд, slam - в землю
+local STAB_BACK_LEFT, STAB_HIT_LEFT = mirror(STAB_BACK), mirror(STAB_HIT)
 local LOCUST_STRIKES = {
 	{
 		{ STAB_BACK, 0.36, "Quad", "Out", 0.42 }, { STAB_HIT, 0.13, "Quad", "In", 0.13, hit = 35, push = 46 },
@@ -236,7 +237,7 @@ local LOCUST_STRIKES = {
 	},
 	{ -- три быстрых укола подряд
 		{ STAB_BACK, 0.26, "Quad", "Out", 0.28 }, { STAB_HIT, 0.1, "Quad", "In", 0.1, hit = 14, push = 30 },
-		{ mirror(STAB_BACK), 0.13, "Sine", "InOut", 0.13 }, { mirror(STAB_HIT), 0.1, "Quad", "In", 0.1, hit = 14, push = 30 },
+		{ STAB_BACK_LEFT, 0.13, "Sine", "InOut", 0.13 }, { STAB_HIT_LEFT, 0.1, "Quad", "In", 0.1, hit = 14, push = 30 },
 		{ STAB_BACK, 0.13, "Sine", "InOut", 0.13 }, { STAB_HIT, 0.1, "Quad", "In", 0.1, hit = 14, push = 30 },
 		{ STAB_AFTER, 0.22, "Back", "Out", 0.24 },
 	},
@@ -272,9 +273,17 @@ local SKEWER_HOLD = {
 	Waist = { 6, 8, 0 }, Neck = { 2, -8, 0 }, LeftShoulder = { 16, 0, -26 }, LeftElbow = { 58, 0, 0 }, LeftWrist = { 12, 0, 0 },
 }
 local SKEWER_POKE = { Waist = { -10, -22, 0 }, Neck = { 12, 20, 0 } }
+-- Позы, у которых есть вариант на корточках: сами они в live/crouch.luau
+local LOW = {
+	[ROAR] = "ROAR", [STAB_BACK] = "STAB_BACK", [STAB_HIT] = "STAB_HIT", [STAB_AFTER] = "STAB_AFTER",
+	[SCYTHE_BACK] = "SCYTHE_BACK", [SCYTHE_HIT] = "SCYTHE_HIT", [SCYTHE_AFTER] = "SCYTHE_AFTER", [IMPALE_BACK] = "IMPALE_BACK",
+	[IMPALE_HIT] = "IMPALE_HIT", [IMPALE_STUCK] = "IMPALE_STUCK", [SWING] = "SWING", [TOSS] = "TOSS",
+	[SKEWER_BACK] = "SKEWER_BACK", [SKEWER_HIT] = "SKEWER_HIT", [SKEWER_HOLD] = "SKEWER_HOLD", [SKEWER_POKE] = "SKEWER_POKE",
+	[STAB_BACK_LEFT] = "STAB_BACK_LEFT", [STAB_HIT_LEFT] = "STAB_HIT_LEFT",
+}
 -- side, high, far - где висит наколотый (вправо, над землёй, вперёд); stop - с какого расстояния колет
 local SKEWER = {
-	locust = { side = 1.6, high = 18, far = -14, stop = 13 },
+	locust = { side = 1.6, high = 18, far = -14, stop = 13, low = 9.5 }, -- low - высота на корточках
 	organator = { side = 3.2, high = 29, far = -24, stop = 21 },
 }
 local SQUELCH = pick({ 18512264302, 18512270266, 18512265986, 18512268597 })
@@ -305,6 +314,20 @@ local function findJoints(character)
 end
 
 local HttpService = game:GetService("HttpService")
+-- Locust на корточках: по кнопке или под потолком ниже 23.5 (то же правило на экранах, src/client/Rig)
+local function crouched(player)
+	local info, character = state[player], player.Character
+	local root, humanoid = character and character:FindFirstChild("HumanoidRootPart"), character and character:FindFirstChildOfClass("Humanoid")
+	if not info.skin or not root or not humanoid then
+		return false
+	elseif info.crouch then
+		return true
+	end
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances, params.RespectCanCollide = { character, if info.held then info.held.model else nil }, true
+	local need = 23.5 * info.skin:GetAttribute("Scale") - humanoid.HipHeight - root.Size.Y / 2 + RAISE
+	return workspace:Raycast(root.Position, Vector3.new(0, need, 0), params) ~= nil
+end
 local function pose(player, angles, seconds, style, way)
 	local info = state[player]
 	if info.active and KINDS[info.kind].module then
@@ -313,7 +336,8 @@ local function pose(player, angles, seconds, style, way)
 		end
 	elseif info.skin then
 		local turned = {}
-		for name, angle in angles do
+		local low = LOW[angles] and shared.LocustLow and crouched(player)
+		for name, angle in if low then shared.LocustLow[LOW[angles]] else angles do
 			if BONES[name] then
 				turned[BONES[name]] = angle
 			end
@@ -363,7 +387,7 @@ local function dress(info, template, character, root, humanoid)
 	skin:PivotTo(root.CFrame * weld.C0)
 	weld.Parent = skin.RootPart
 	skin.Parent = character
-	info.skin = skin
+	info.skin, info.crouch = skin, false
 	local hum = Instance.new("Sound") -- тихий гул рядом с монстром
 	hum.Name, hum.SoundId, hum.Looped, hum.Volume, hum.RollOffMaxDistance = "LocustAmbience", AMBIENCE, true, 0.5, 70
 	hum:SetAttribute("MonsterPart", true)
@@ -378,7 +402,7 @@ end
 local function undress(info)
 	if info.skin then
 		info.skin:Destroy()
-		info.skin = nil
+		info.skin, info.crouch = nil, false
 	end
 	for item, transparency in info.veiled or {} do
 		item.Transparency = transparency
@@ -424,6 +448,8 @@ local function refresh(player)
 		gui.MonsterHide.Position = if info.kind ~= "head" then UDim2.new(1, -190, 1, -132) else UDim2.new(1, -316, 1, -292) -- у головы там джойстик
 		gui.MonsterHide.Text = if info.hidden then "ПОЯВИТЬСЯ" else "СКРЫТЬСЯ"
 		gui.MonsterAttack.Visible = hands
+		gui.MonsterCrouch.Visible = info.active and info.skin ~= nil
+		gui.MonsterCrouch.Text = if info.crouch then "ВСТАТЬ" else "ПРИСЕСТЬ"
 		gui.MonsterAttack.BackgroundTransparency = if info.acting then 0.8 else 0.5
 	end
 end
@@ -1783,9 +1809,13 @@ function skewer(player, info, character, humanoid, root, model)
 			task.wait(0.14)
 			local held = info.held
 			if held and held.model == model then
-				local goal = CFrame.new(place.side, place.high - stand, place.far) * CFrame.Angles(0, math.pi, 0)
-				game:GetService("TweenService"):Create(held.weld, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { C0 = goal }):Play()
-				pose(player, SKEWER_HOLD, 0.5, "Quad")
+				held.hang = function(seconds) -- над землёй, а на корточках ниже: под потолком
+					held.low = crouched(player) and place.low ~= nil
+					local goal = CFrame.new(place.side, (if held.low then place.low else place.high) - stand, place.far) * CFrame.Angles(0, math.pi, 0)
+					game:GetService("TweenService"):Create(held.weld, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { C0 = goal }):Play()
+					pose(player, SKEWER_HOLD, seconds, "Quad")
+				end
+				held.hang(0.5)
 				task.wait(0.45)
 			end
 		end
@@ -1824,6 +1854,15 @@ local function pierceAhead(player)
 		pose(player, {}, 0.35)
 		task.wait(0.15)
 		info.acting = false
+		refresh(player)
+	end
+end
+
+local function crouch(player)
+	local info = state[player]
+	if info.active and info.skin then
+		info.crouch = not info.crouch
+		info.skin:SetAttribute("Crouch", info.crouch or nil)
 		refresh(player)
 	end
 end
@@ -1874,7 +1913,7 @@ api.eachPlayer(function(player)
 		{ "MonsterFinish", "ДОБИТЬ", UDim2.new(1, -256, 1, -62), 62, 11 },
 		{ "MonsterHead", "В ГОЛОВУ", UDim2.new(1, -256, 1, -62), 62, 9 },
 		{ "MonsterPierce", "ПРОТКНУТЬ", UDim2.new(1, -256, 1, -62), 62, 9 }, { "MonsterRoar", "РЫК", UDim2.new(1, -252, 1, -132), 54, 11 },
-		{ "MonsterDash", "РЫВОК", UDim2.new(1, -118, 1, -146), 54, 10 }, { "MonsterHeavy", "О ЗЕМЛЮ", UDim2.new(1, -44, 1, -142), 54, 9 },
+		{ "MonsterCrouch", "ПРИСЕСТЬ", UDim2.new(1, -118, 1, -146), 54, 8 }, { "MonsterDash", "РЫВОК", UDim2.new(1, -118, 1, -146), 54, 10 }, { "MonsterHeavy", "О ЗЕМЛЮ", UDim2.new(1, -44, 1, -142), 54, 9 },
 	} do
 		local item = hit:Clone()
 		item.Name, item.Text, item.Position, item.Size, item.TextSize = info[1], info[2], info[3], UDim2.fromOffset(info[4], info[4]), info[5]
@@ -1909,7 +1948,7 @@ api.eachPlayer(function(player)
 		if info.swapping then
 			return -- нового персонажа создал модуль, дальше всё настроит morph
 		end
-		info.active, info.acting, info.hidden, info.joints, info.skin, info.veiled, info.figure = false, false, false, {}, nil, nil, nil
+		info.active, info.acting, info.hidden, info.joints, info.skin, info.veiled, info.figure, info.crouch = false, false, false, {}, nil, nil, nil, false
 		api.camera(player, { FieldOfView = 70 })
 		senses(player, false)
 		refresh(player)
@@ -1970,6 +2009,8 @@ api.onInput(function(player, kind, value)
 			special(player, "dash")
 		elseif value == "MonsterRoar" then
 			special(player, "roar")
+		elseif value == "MonsterCrouch" then
+			crouch(player)
 		elseif value == "MonsterHide" then
 			hide(player, not state[player].hidden)
 		end
@@ -1979,6 +2020,8 @@ api.onInput(function(player, kind, value)
 		grab(player)
 	elseif state[player] and kind == "key" and value == "H" then
 		hide(player, not state[player].hidden)
+	elseif state[player] and kind == "key" and value == "C" then
+		crouch(player)
 	end
 end)
 
@@ -2032,6 +2075,10 @@ api.spawn(function()
 		clock += task.wait(0.15)
 		for player, info in state do
 			resize(player, info)
+			local held = info.held -- присел, встал или зашёл под потолок с добычей на игле
+			if held and held.hang and info.active and not info.acting and held.low ~= crouched(player) then
+				held.hang(0.35)
+			end
 		end
 		if clock > 7 then
 			clock = 0

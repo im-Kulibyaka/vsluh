@@ -1,12 +1,18 @@
--- «Барьер» у каждого игрока: касание ставит перед собой полупрозрачную светящуюся стену. У игрока их не больше LIMIT,
--- лишняя старая гаснет. Монстры пробивают барьер на скорости: «Гончая» (beast.luau) и вендиго на бегу (monster.luau).
+-- «Барьер» у каждого игрока: касание ставит перед собой полупрозрачную светящуюся стену. Сколько их, не ограничено;
+-- все стены игрока исчезают, когда он выходит. Цвет игрок выбирает сам (кружки видны, пока предмет в руках), он запоминается.
+-- Меч разбивает за HITS ударов. Монстры пробивают барьер на скорости: «Гончая» (beast.luau) и вендиго на бегу (monster.luau).
 local api = ...
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
-local NAME, LIMIT, PAUSE = "Барьер", 8, 0.6
+local NAME, PAUSE = "Барьер", 0.6
 local WIDE, TALL, AWAY = 17, 12, 10
-local GLOW, GLASS = Color3.fromRGB(70, 225, 255), Color3.fromRGB(60, 150, 210)
+local HITS = 3
+local COLORS = { "#46E1FF", "#3A66FF", "#A24DFF", "#FF5FC4", "#FF3B30", "#FF8A1F", "#FFE03A", "#3DFF6E", "#FFFFFF" }
+local GLOW = Color3.fromHex(COLORS[1])
+local function glassOf(glow) -- стекло того же оттенка, но темнее
+	return glow:Lerp(Color3.fromRGB(40, 60, 90), 0.4)
+end
 local HUM, CRASH = "rbxassetid://9117406326", "rbxassetid://9114592245"
 
 local home = Instance.new("Folder")
@@ -31,27 +37,29 @@ local function sound(part, id, volume, speed)
 	item:Play()
 	Debris:AddItem(item, 5)
 end
-local function build(at)
+local function build(at, glow)
+	glow = glow or GLOW
 	local model = Instance.new("Model")
 	model.Name = "Barrier"
 	model:SetAttribute("Barrier", true)
+	model:SetAttribute("Glow", glow)
 	local neon = Enum.Material.Neon
-	local parts = { [piece(model, "Panel", Vector3.new(WIDE, TALL, 0.5), GLASS, Enum.Material.Glass, 0.62)] = CFrame.identity }
+	local parts = { [piece(model, "Panel", Vector3.new(WIDE, TALL, 0.5), glassOf(glow), Enum.Material.Glass, 0.62)] = CFrame.identity }
 	for _, side in { -1, 1 } do
-		parts[piece(model, "Edge", Vector3.new(0.35, TALL + 0.5, 0.75), GLOW, neon, 0.1)] = CFrame.new(side * WIDE / 2, 0.25, 0)
-		parts[piece(model, "Edge", Vector3.new(WIDE, 0.25, 0.7), GLOW, neon, 0.15)] = CFrame.new(0, side * TALL / 2, 0)
+		parts[piece(model, "Edge", Vector3.new(0.35, TALL + 0.5, 0.75), glow, neon, 0.1)] = CFrame.new(side * WIDE / 2, 0.25, 0)
+		parts[piece(model, "Edge", Vector3.new(WIDE, 0.25, 0.7), glow, neon, 0.15)] = CFrame.new(0, side * TALL / 2, 0)
 		-- Узор: наклонные линии от углов к середине
-		parts[piece(model, "Line", Vector3.new(0.12, TALL * 0.62, 0.6), GLOW, neon, 0.45)] = CFrame.new(side * WIDE * 0.29, 0, 0) * CFrame.Angles(0, 0, side * 0.6)
-		parts[piece(model, "Line", Vector3.new(WIDE * 0.3, 0.12, 0.6), GLOW, neon, 0.45)] = CFrame.new(0, side * TALL * 0.255, 0)
+		parts[piece(model, "Line", Vector3.new(0.12, TALL * 0.62, 0.6), glow, neon, 0.45)] = CFrame.new(side * WIDE * 0.29, 0, 0) * CFrame.Angles(0, 0, side * 0.6)
+		parts[piece(model, "Line", Vector3.new(WIDE * 0.3, 0.12, 0.6), glow, neon, 0.45)] = CFrame.new(0, side * TALL * 0.255, 0)
 	end
-	local glow = Instance.new("PointLight")
-	glow.Color, glow.Range, glow.Brightness = GLOW, 16, 0.9
+	local lamp = Instance.new("PointLight")
+	lamp.Color, lamp.Range, lamp.Brightness = glow, 16, 0.9
 	for part, place in parts do
 		part.CFrame = at * CFrame.new(0, -TALL, 0) * place
 		TweenService:Create(part, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { CFrame = at * place }):Play()
 		if part.Name == "Panel" then
 			model.PrimaryPart = part
-			glow.Parent = part
+			lamp.Parent = part
 		end
 	end
 	model.Parent = home
@@ -64,11 +72,12 @@ local function smash(model, way, speed)
 		return false
 	end
 	local middle = model.PrimaryPart and model.PrimaryPart.CFrame or model:GetPivot()
+	local glow = model:GetAttribute("Glow") or GLOW
 	model:Destroy()
 	local push = math.clamp(speed * 0.6, 60, 260)
 	for index = 1, 14 do
 		local shard = Instance.new("WedgePart")
-		shard.Name, shard.Material, shard.Color, shard.Transparency = "BarrierShard", if index % 3 == 0 then Enum.Material.Neon else Enum.Material.Glass, if index % 3 == 0 then GLOW else GLASS, 0.35
+		shard.Name, shard.Material, shard.Color, shard.Transparency = "BarrierShard", if index % 3 == 0 then Enum.Material.Neon else Enum.Material.Glass, if index % 3 == 0 then glow else glassOf(glow), 0.35
 		shard.Size = Vector3.new(0.3, math.random(10, 32) / 10, math.random(10, 32) / 10)
 		shard.CanCollide, shard.CanQuery, shard.CanTouch, shard.CastShadow = false, false, false, false
 		shard.CFrame = middle * CFrame.new((math.random() - 0.5) * WIDE, (math.random() - 0.5) * TALL, 0) * CFrame.Angles(math.random() * 6, math.random() * 6, math.random() * 6)
@@ -85,10 +94,44 @@ local function smash(model, way, speed)
 	Debris:AddItem(spot, 4)
 	return true
 end
-shared.Barriers = { smash = smash, home = home, build = build }
+-- Мечом: достаёт до ближайшей точки стены перед бьющим. Каждый удар оставляет трещины, последний разбивает
+local function cut(root, reach)
+	local count = 0
+	for _, model in home:GetChildren() do
+		local panel = model.PrimaryPart
+		if panel then
+			local spot, half = panel.CFrame:PointToObjectSpace(root.Position), panel.Size / 2
+			local near = panel.CFrame * Vector3.new(math.clamp(spot.X, -half.X, half.X), math.clamp(spot.Y, -half.Y, half.Y), 0)
+			local gap = near - root.Position
+			if gap.Magnitude <= reach and (gap.Magnitude < 1.5 or gap.Unit:Dot(root.CFrame.LookVector) > 0.35) then
+				count += 1
+				local hits = (model:GetAttribute("Hits") or 0) + 1
+				model:SetAttribute("Hits", hits)
+				if hits >= HITS then
+					smash(model, root.CFrame.LookVector, 110)
+				else
+					local at = panel.CFrame:PointToObjectSpace(near)
+					for index = 1, 7 do
+						local long, turn = math.random(14, 34) / 10, index / 7 * math.pi * 2 + math.random() * 0.6
+						local crack = piece(model, "Crack", Vector3.new(0.09, long, 0.64), Color3.new(1, 1, 1), Enum.Material.Neon, 0.25)
+						crack.CFrame = panel.CFrame * CFrame.new(at.X, at.Y, 0) * CFrame.Angles(0, 0, turn) * CFrame.new(0, long / 2, 0)
+					end
+					panel.Transparency += 0.1
+					sound(panel, CRASH, 0.6, 1.6)
+				end
+			end
+		end
+	end
+	return count
+end
+shared.Barriers = { smash = smash, home = home, build = build, cut = cut }
 
 local floor = RaycastParams.new()
 floor.FilterType, floor.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain, workspace.Baseplate }
+local glows = {} -- игрок -> номер цвета
+local function glowOf(player)
+	return Color3.fromHex(COLORS[glows[player] or 1])
+end
 local function place(player)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -109,12 +152,71 @@ local function place(player)
 			table.remove(list, index)
 		end
 	end
-	if #list >= LIMIT then
-		table.remove(list, 1):Destroy()
-	end
-	table.insert(list, build(CFrame.lookAlong(Vector3.new(spot.X, low + TALL / 2 - 1, spot.Z), look)))
+	table.insert(list, build(CFrame.lookAlong(Vector3.new(spot.X, low + TALL / 2 - 1, spot.Z), look), glowOf(player)))
 end
 
+local menus = {}
+-- Меню цвета, предмет в руках, превью (Ghost читает Glow) и уже стоящие стены игрока
+local function show(player)
+	local glow = glowOf(player)
+	local character, backpack = player.Character, player:FindFirstChildOfClass("Backpack")
+	local held = character and character:FindFirstChild(NAME)
+	local tool = held or backpack and backpack:FindFirstChild(NAME)
+	if tool then
+		tool:SetAttribute("Glow", glow)
+		for _, part in tool:GetChildren() do
+			if part:IsA("BasePart") and part.Material == Enum.Material.Neon then
+				part.Color = glow
+			end
+		end
+	end
+	for _, model in placed[player] or {} do
+		model:SetAttribute("Glow", glow)
+		for _, part in model:GetChildren() do
+			if part.Name == "Panel" then
+				part.Color, part.PointLight.Color = glassOf(glow), glow
+			elseif part.Name ~= "Crack" then
+				part.Color = glow
+			end
+		end
+	end
+	local gui = menus[player]
+	if gui and gui.Parent then
+		gui.Enabled = held ~= nil and not player:GetAttribute("IsMonster")
+		for index in COLORS do
+			gui.Card["BarrierColor" .. index].UIStroke.Transparency = if index == (glows[player] or 1) then 0 else 1
+		end
+	end
+end
+local function menu(player)
+	local function make(class, parent, properties)
+		local item = Instance.new(class)
+		for name, value in properties do
+			item[name] = value
+		end
+		item.Parent = parent
+		return item
+	end
+	local gui = make("ScreenGui", nil, { Name = "BarrierMenu", ResetOnSpawn = false, Enabled = false })
+	local card = make("Frame", gui, {
+		Name = "Card", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -76), Size = UDim2.fromOffset(12 + #COLORS * 34, 42),
+		BackgroundColor3 = Color3.fromHex("#5E6168"), BackgroundTransparency = 0.45,
+	})
+	make("UICorner", card, { CornerRadius = UDim.new(0, 21) })
+	make("UIStroke", card, { Color = Color3.fromHex("#D6D8DE"), Transparency = 0.65 })
+	for index, color in COLORS do
+		local swatch = make("TextButton", nil, {
+			Name = "BarrierColor" .. index, Text = "", Position = UDim2.fromOffset(9 + (index - 1) * 34, 7), Size = UDim2.fromOffset(28, 28),
+			BackgroundColor3 = Color3.fromHex(color), BackgroundTransparency = 0.1,
+		})
+		make("UICorner", swatch, { CornerRadius = UDim.new(1, 0) })
+		make("UIStroke", swatch, { Color = Color3.new(1, 1, 1), Thickness = 3, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+		swatch:SetAttribute("Live", true)
+		swatch.Parent = card
+	end
+	menus[player] = api.add(gui, player:WaitForChild("PlayerGui")) or gui
+	show(player)
+end
 local function give(player)
 	local backpack = player:WaitForChild("Backpack", 10)
 	local character = player.Character
@@ -144,9 +246,49 @@ local function give(player)
 	tool.Activated:Connect(function()
 		place(player)
 	end)
+	tool.Equipped:Connect(function()
+		show(player)
+	end)
+	tool.Unequipped:Connect(function()
+		task.defer(show, player)
+	end)
 	api.add(tool, backpack)
+	show(player)
 end
+local store = game:GetService("DataStoreService"):GetDataStore("Live_v1")
+local unsaved = {}
+local function save(player)
+	if unsaved[player] then
+		unsaved[player] = nil
+		if not pcall(store.SetAsync, store, "barrier" .. player.UserId, glows[player]) then
+			unsaved[player] = true
+		end
+	end
+end
+api.spawn(function()
+	while true do
+		task.wait(7)
+		for player in table.clone(unsaved) do
+			save(player)
+		end
+	end
+end)
+api.onInput(function(player, kind, value)
+	local index = kind == "button" and tonumber(value:match("^BarrierColor(%d+)$"))
+	if index and COLORS[index] then
+		glows[player], unsaved[player] = index, true
+		show(player)
+	end
+end)
 api.eachPlayer(function(player)
+	task.spawn(menu, player)
+	task.spawn(function()
+		local ok, index = pcall(store.GetAsync, store, "barrier" .. player.UserId)
+		if ok and COLORS[index] and not glows[player] and player.Parent then
+			glows[player] = index
+			show(player)
+		end
+	end)
 	api.connect(player.CharacterAdded, function()
 		task.wait(0.5)
 		give(player)
@@ -159,7 +301,8 @@ api.connect(Players.PlayerRemoving, function(player)
 	for _, model in placed[player] or {} do
 		model:Destroy()
 	end
-	placed[player], last[player] = nil, nil
+	save(player)
+	placed[player], last[player], glows[player], menus[player], unsaved[player] = nil, nil, nil, nil, nil
 end)
 api.onStop(function()
 	shared.Barriers = nil

@@ -3,12 +3,15 @@
 -- до SHAKE: тогда всех срывает и раскидывает. Отпустить самому - коснуться ещё раз, прыгнуть или убрать предмет.
 -- Штанга - это Motor6D HookPole между телом гончей и стрелком (одно целое, поэтому на всех экранах длина одна), а как стрелок
 -- тащится и поворачивает следом, считает каждое устройство: src/client/HookGun.
+-- Переключатель «КРЮК / ПИСТОЛЕТ» виден, пока предмет в руках. Пистолет бьёт пулями: сам наводится на гончую, а если её рядом
+-- нет - на другого монстра или мишень перед игроком. Людей не ранит, барьеры и холмы пулю останавливают.
 -- Стрелять может и мишень: shared.HookGun.arm(модель) даёт ей крюкомёт, стреляет она сама.
 local api = ...
 local Players, RunService, Debris = game:GetService("Players"), game:GetService("RunService"), game:GetService("Debris")
 local NAME, RANGE, SHAKE, PAUSE = "Крюкомёт", 300, 400, 1.2
 local LENGTH, REEL = 24, 260 -- длина штанги (хвост не достаёт) и с какой скоростью сначала подтягивает
 local HURT = 0.03 -- какую долю здоровья гончей забирает один крюк за секунду
+local BULLET, QUICK, AIM = 0.02, 0.3, math.cos(math.rad(50)) -- пистолет: доля здоровья за попадание, пауза, угол наводки на остальных
 local FLY = 700 -- скорость крюка
 local GLOW, DARK, STEEL = Color3.fromRGB(70, 225, 255), Color3.fromRGB(34, 37, 44), Color3.fromRGB(92, 99, 112)
 local FLAT = Vector3.new(1, 0, 1)
@@ -122,12 +125,61 @@ local function hound(at) -- тело ближайшей гончей: персо
 	end
 	return best, victim
 end
-local last = {}
+-- Цель пистолета: гончая с любой стороны, остальные монстры и мишени только перед игроком
+local function foe(character, root)
+	local best, victim = hound(root.Position)
+	if best and best.Parent ~= character and (best.Position - root.Position).Magnitude <= RANGE then
+		return best, victim
+	end
+	best, victim = nil, nil
+	local near = RANGE
+	for _, model in workspace:GetChildren() do
+		local owner = model ~= character and Players:GetPlayerFromCharacter(model)
+		local humanoid = model ~= character and model:IsA("Model") and (model.Name == "Мишень" or owner and owner:GetAttribute("IsMonster")) and model:FindFirstChildOfClass("Humanoid")
+		local body = humanoid and humanoid.Health > 0 and model:FindFirstChild("HumanoidRootPart")
+		local gap = body and body.Position - root.Position
+		if gap and gap.Magnitude < near and gap.Magnitude > 0.1 and gap.Unit:Dot(root.CFrame.LookVector) > AIM then
+			best, victim, near = body, humanoid, gap.Magnitude
+		end
+	end
+	return best, victim
+end
+local modes, last = {}, {} -- modes: игрок -> true, если выбран пистолет
+local function shoot(player, tool, character, root)
+	if os.clock() - (last[player] or 0) < QUICK then
+		return
+	end
+	last[player] = os.clock()
+	local goal, victim = foe(character, root)
+	local from = root.Position + V(0, 1.2, 0)
+	local way = if goal then goal.Position - from else root.CFrame.LookVector * RANGE
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances, params.RespectCanCollide = { character, if goal then goal.Parent else nil }, true
+	local wall = workspace:Raycast(from, way, params)
+	local finish = if wall then wall.Position else from + way
+	local muzzle = tool.Handle.Muzzle.WorldPosition
+	local long = (finish - muzzle).Magnitude
+	local flash = make("Part", nil, {
+		Name = "HookShot", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Material = NEON, Color = GLOW,
+		Size = V(0.14, 0.14, math.max(long, 0.1)), CFrame = CFrame.lookAt(muzzle, finish + V(0, 0.001, 0)) * C(0, 0, -long / 2), Transparency = 0.15,
+	})
+	api.add(flash, workspace)
+	game:GetService("TweenService"):Create(flash, TweenInfo.new(0.16), { Transparency = 1, Size = V(0.02, 0.02, flash.Size.Z) }):Play()
+	Debris:AddItem(flash, 0.2)
+	sound(tool.Handle, SHOT, 0.6, 2.6)
+	if victim and not wall then
+		victim:TakeDamage(victim.MaxHealth * BULLET * (if goal.Parent.Name == "Мишень" then 10 else 1))
+		sound(goal, BITE, 0.35, 2.4)
+	end
+end
 local function fire(player, tool)
 	local character = bodyOf(player)
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not root or not humanoid or humanoid.Health <= 0 or player:GetAttribute("IsMonster") or tool.Parent ~= character then
+		return
+	elseif modes[player] then
+		shoot(player, tool, character, root)
 		return
 	elseif hooks[player] then
 		loose(player)
@@ -218,7 +270,7 @@ api.connect(RunService.Heartbeat, function(delta)
 end)
 
 local function gun()
-	local tool = make("Tool", nil, { Name = NAME, ToolTip = "Коснитесь, чтобы зацепить гончую", CanBeDropped = false })
+	local tool = make("Tool", nil, { Name = NAME, ToolTip = "Коснитесь, чтобы выстрелить", CanBeDropped = false })
 	local handle
 	for index, info in BODY do
 		local part = make("Part", tool, {
@@ -264,6 +316,39 @@ shared.HookGun = {
 		end)
 	end,
 }
+-- Переключатель над предметами: одна кнопка из двух половин, выбранная светлее
+local menus = {}
+local function show(player)
+	local gui = menus[player]
+	if gui and gui.Parent then
+		local character = player.Character
+		gui.Enabled = character ~= nil and character:FindFirstChild(NAME) ~= nil and not player:GetAttribute("IsMonster")
+		for name, on in { HookModeHook = not modes[player], HookModeGun = modes[player] == true } do
+			gui.Card[name].BackgroundTransparency = if on then 0.25 else 1
+			gui.Card[name].TextTransparency = if on then 0 else 0.35
+		end
+	end
+end
+local function menu(player)
+	local gui = make("ScreenGui", nil, { Name = "HookMode", ResetOnSpawn = false, Enabled = false })
+	local card = make("Frame", gui, {
+		Name = "Card", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -76), Size = UDim2.fromOffset(204, 38),
+		BackgroundColor3 = Color3.fromHex("#5E6168"), BackgroundTransparency = 0.45,
+	})
+	make("UICorner", card, { CornerRadius = UDim.new(0, 19) })
+	make("UIStroke", card, { Color = Color3.fromHex("#D6D8DE"), Transparency = 0.65 })
+	for index, info in { { "HookModeHook", "КРЮК" }, { "HookModeGun", "ПИСТОЛЕТ" } } do
+		local button = make("TextButton", nil, {
+			Name = info[1], Text = info[2], Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = Color3.fromHex("#F0F1F4"), AutoButtonColor = false,
+			Position = UDim2.fromOffset(3 + (index - 1) * 99, 3), Size = UDim2.fromOffset(99, 32), BackgroundColor3 = Color3.fromHex("#8A8E97"),
+		})
+		make("UICorner", button, { CornerRadius = UDim.new(0, 16) })
+		button:SetAttribute("Live", true)
+		button.Parent = card
+	end
+	menus[player] = api.add(gui, player:WaitForChild("PlayerGui")) or gui
+	show(player)
+end
 local function give(player)
 	local backpack = player:WaitForChild("Backpack", 10)
 	local character = player.Character
@@ -275,14 +360,20 @@ local function give(player)
 	tool.Activated:Connect(function()
 		fire(player, tool)
 	end)
+	tool.Equipped:Connect(function()
+		show(player)
+	end)
 	tool.Unequipped:Connect(function()
 		loose(player)
+		task.defer(show, player)
 	end)
 	api.add(tool, backpack)
 end
 api.eachPlayer(function(player)
+	task.spawn(menu, player)
 	api.connect(player.CharacterAdded, function()
 		loose(player)
+		show(player)
 		task.wait(0.6)
 		give(player)
 	end)
@@ -297,19 +388,24 @@ api.eachPlayer(function(player)
 				tool:Destroy()
 			end
 		end
+		show(player)
 	end)
 	if player.Character then
 		give(player)
 	end
 end)
-api.onInput(function(player, kind)
+api.onInput(function(player, kind, value)
 	if kind == "unhook" then -- прыгнул
 		loose(player)
+	elseif kind == "button" and (value == "HookModeHook" or value == "HookModeGun") then
+		modes[player] = value == "HookModeGun" or nil
+		loose(player)
+		show(player)
 	end
 end)
 api.connect(Players.PlayerRemoving, function(player)
 	loose(player)
-	last[player] = nil
+	last[player], modes[player], menus[player] = nil, nil, nil
 end)
 api.onStop(function()
 	for player in table.clone(hooks) do

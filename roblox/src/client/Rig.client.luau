@@ -242,7 +242,7 @@ local function advance(model, rig, delta)
 		joint.amount = math.clamp(joint.fromAmount + (joint.toAmount - joint.fromAmount) * alpha, 0, 1)
 	end
 
-	-- Под низким потолком пригибается: анимации crouchidle и crouchwalk
+	-- Под низким потолком и по кнопке (Crouch) пригибается: анимации crouchidle и crouchwalk
 	local ground = rig.ground or rig.bones[1].world.Y
 	if os.clock() > rig.lookUp then
 		rig.lookUp = os.clock() + 0.1
@@ -252,7 +252,7 @@ local function advance(model, rig, delta)
 		local need = 23.5 * scale + ground + rig.raise -- от центра тела до макушки
 		rig.tight = workspace:Raycast(root.Position, Vector3.new(0, need + (if rig.tight then 1 else 0), 0), params) ~= nil
 	end
-	rig.low += ((if rig.tight then 1 else 0) - rig.low) * (1 - math.exp(-delta * 6))
+	rig.low += ((if rig.tight or model:GetAttribute("Crouch") then 1 else 0) - rig.low) * (1 - math.exp(-delta * 6))
 	local crouch, crawl = nil, nil
 	if rig.low > 0.01 then
 		crouch, crawl = clip(set, "crouchidle", scale), clip(set, "crouchwalk", scale)
