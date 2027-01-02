@@ -77,7 +77,45 @@ local function wall(frame, long, tall, holes)
 	end
 end
 
-local home -- { at, size, windows, doors, door }
+local home -- { at, size, windows, doors, door, print, visit }
+-- Грязный след его руки: ладонь и четыре слишком длинных пальца с размазанными концами. frame - место на поверхности, -Z смотрит от неё
+local prints = {} -- старые уступают место новым
+local function handprint(frame)
+	local model = Instance.new("Model")
+	model.Name = "Handprint"
+	local look = { Transparency = 0.28, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Parent = model }
+	local function dab(x, y, size, lift) -- круглое пятно
+		local k = random:NextNumber(0.8, 1.25)
+		local part = block(Vector3.new(0.02, size, size), frame * CFrame.new(x, y, -0.012 - lift * 0.003) * CFrame.Angles(0, math.pi / 2, 0), Color3.fromRGB(38 * k, 30 * k, 24 * k), M.SmoothPlastic, look)
+		part.Shape = Enum.PartType.Cylinder
+	end
+	local function smear(x, y, turn, long, wide, lift) -- полоса от точки вверх с наклоном turn
+		local k = random:NextNumber(0.8, 1.25)
+		block(Vector3.new(wide, long, 0.02), frame * CFrame.new(x, y, -0.012 - lift * 0.003) * CFrame.Angles(0, 0, turn) * CFrame.new(0, long / 2, 0), Color3.fromRGB(38 * k, 30 * k, 24 * k), M.SmoothPlastic, look)
+	end
+	for index, info in { { 0, 0, 0.42 }, { -0.12, 0.1, 0.3 }, { 0.12, 0.1, 0.3 }, { 0.03, -0.14, 0.34 } } do
+		dab(info[1], info[2], info[3], index)
+	end
+	for index, turn in { 0.36, 0.12, -0.12, -0.38, -1.15 } do -- последний - большой палец
+		local long, bend = if index == 5 then 0.55 else random:NextNumber(1.1, 1.3), random:NextNumber(-0.1, 0.1)
+		local x, y = -math.sin(turn) * 0.16, math.cos(turn) * 0.16
+		for bone = 1, 3 do -- фаланги с просветами на суставах
+			local part = long * (0.42 - bone * 0.045)
+			smear(x, y, turn + bend * (bone - 1), part - 0.03, 0.125 - bone * 0.014, index + bone)
+			x, y = x - math.sin(turn + bend * (bone - 1)) * part, y + math.cos(turn + bend * (bone - 1)) * part
+		end
+		dab(x, y, 0.13, index)
+	end
+	for _ = 1, 3 do -- рука съехала вниз
+		smear(random:NextNumber(-0.2, 0.2), -0.1, math.pi + random:NextNumber(-0.06, 0.06), random:NextNumber(0.3, 0.8), random:NextNumber(0.03, 0.09), 0)
+	end
+	model.Parent = world
+	table.insert(prints, model)
+	local old = #prints > 4 and table.remove(prints, 1)
+	if old then
+		old:Destroy()
+	end
+end
 -- Дверь: пять досок на петле. hit - удар снаружи, smash - вылетает внутрь, set - открыть или закрыть
 local function door(frame)
 	local item = { frame = frame, open = false, broken = false }
@@ -153,6 +191,13 @@ local function door(frame)
 			end
 			pose(turn, 0)
 		end)
+		local x, y = random:NextNumber(-1.2, 1.2), random:NextNumber(2.4, 6) -- свежие борозды; останутся на ней, пока не выбьют
+		for index = 0, 3 do
+			local groove = block(Vector3.new(0.07, random:NextNumber(0.9, 2), 0.03), frame * CFrame.new(x + index * 0.24, y - index * 0.1, -0.15) * CFrame.Angles(0, 0, -0.3), Color3.fromRGB(18, 14, 11), M.Wood, { Name = "Groove", CanCollide = false, CanQuery = false, CastShadow = false })
+			groove:SetAttribute("Seat", hinge:ToObjectSpace(groove.CFrame))
+			groove.CFrame = hinge * CFrame.Angles(0, turn, 0) * groove:GetAttribute("Seat")
+			groove.Parent = folder
+		end
 		for _ = 1, 4 do
 			local chip = block(Vector3.new(0.12, random:NextNumber(0.4, 1.1), 0.1), frame * CFrame.new(random:NextNumber(-2, 2), random:NextNumber(2, 7), 0.5) * CFrame.Angles(random:NextNumber(0, 6), random:NextNumber(0, 6), 0), aged(WOOD, 0.2), M.Wood, { Anchored = false, CanCollide = false, CanQuery = false })
 			chip.AssemblyLinearVelocity = frame:VectorToWorldSpace(Vector3.new(random:NextNumber(-6, 6), random:NextNumber(3, 12), random:NextNumber(6, 18)))
@@ -190,7 +235,18 @@ end
 
 local function house(at, wide, deep)
 	local tall = ROW * 10
-	home = { at = at * CFrame.new(0, tall / 2, 0), size = Vector3.new(wide, tall, deep), windows = {}, doors = {}, top = tall }
+	local this: any = { at = at * CFrame.new(0, tall / 2, 0), size = Vector3.new(wide, tall, deep), windows = {}, doors = {}, top = tall }
+	home = this
+	function this.print(window, inside) -- рука на стекле: снаружи или, что хуже, изнутри
+		local spot = CFrame.new(random:NextNumber(0.95, 1.15) * (if random:NextNumber() < 0.5 then -1 else 1), if random:NextNumber() < 0.5 then -1.5 else 0.5, 0) * CFrame.Angles(0, 0, random:NextNumber(-0.2, 0.2)) -- вся рука в одной створке
+		handprint(window * (if inside then CFrame.Angles(0, math.pi, 0) else CFrame.identity) * spot * CFrame.new(0, 0, -0.06))
+	end
+	function this.visit() -- он был здесь, пока никого не было: дверь нараспашку и след руки на стекле изнутри
+		this.print(this.windows[random:NextInteger(1, 3)], true) -- эти окна не заколочены
+		if not this.door.broken then
+			this.door.set(true)
+		end
+	end
 	block(Vector3.new(wide + 0.6, 7, deep + 0.6), at * CFrame.new(0, -3.75, 0), Color3.fromRGB(72, 72, 68), M.Cobblestone)
 	for index = 0, math.floor(deep / 1.9) - 1 do -- пол; одной доски нет
 		if index ~= 7 then
@@ -451,6 +507,7 @@ local function clear()
 	workspace:SetAttribute("ValleyNight", nil)
 	workspace:SetAttribute("HourAsk", nil)
 	shared.Homes = nil
+	table.clear(prints)
 	for _, item in { world or false, grade or false } do
 		if item then
 			item:Destroy()

@@ -1176,6 +1176,9 @@ function SCENES.siege(player)
 					stand(me.at, window.Position - me.at)
 					seen += if facing(player, root, window.Position) > 0.9 then delta else 0
 				end
+				if house.print and random:NextNumber() < 0.6 then
+					house.print(window) -- на стекле остаётся след
+				end
 				act("bush") -- мигом вниз, под подоконник
 				beat(random:NextNumber(0.5, 1.6))
 			end
@@ -1245,6 +1248,7 @@ local SCARES = { stare = 1.2, corner = 1.5, streak = 1, shadow = 1.3, branches =
 local ATTACKS = { stalk = 1.3, bush = 1.1, drop = 1.3, charge = 0.9 }
 local recent = {}
 local quiet, grim = 0, false -- когда лес последний раз замолкал; после тишины нападёт наверняка
+local called = os.clock() -- когда последний раз мог зайти в пустой дом
 local function victim()
 	local best, most = nil, 0
 	for _, player in folk() do
@@ -1287,6 +1291,19 @@ local function live()
 		return
 	end
 	local root = alive(player)
+	if os.clock() - called > 240 then -- дом пуст и никто не увидит: он туда заходил
+		local house, close = (shared.Homes or {})[1], false
+		for _, other in folk() do
+			local near = body(other)
+			close = close or near and house and (near.Position - house.at.Position).Magnitude < 90
+		end
+		if house and house.visit and not close then
+			called = os.clock() - random:NextNumber(0, 120)
+			if random:NextNumber() < 0.6 then
+				house.visit()
+			end
+		end
+	end
 	local own = memory[player]
 	local calm = os.clock() - own.calm
 	local bold = if workspace:GetAttribute("MgletsOn") == 2 then 1.6 else 1

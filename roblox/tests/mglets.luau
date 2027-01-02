@@ -331,7 +331,8 @@ if CHAOS then
 			elseif what == 6 then -- тело убрали «Очисткой» или F3X: должен появиться заново и отпустить добычу
 				local body = workspace:FindFirstChild("Mglets")
 				if body then
-					body:Destroy() task.wait(3)
+					body:Destroy() local since = now
+					while now - since < 45 and not workspace:FindFirstChild("Mglets") do task.wait(0.5) end -- не сразу: сначала кончится его пауза
 					if (workspace:GetAttribute("MgletsOn") or 0) > 0 and not workspace:FindFirstChild("Mglets") then table.insert(problems, "Мглец не вернулся после того, как его тело убрали") end
 				end
 			else
@@ -367,6 +368,8 @@ if process.env.CLIENT then
 end
 
 if process.env.WORLD then
+	local h = shared.Homes[1]
+	h.print(h.windows[1]) h.print(h.windows[2]) h.print(h.windows[3], true) h.door.hit(1) h.door.hit(1) -- следы, чтобы их было видно на снимке
 	local out = { parts = {}, ground = {}, trees = {} }
 	for _, b in boxes do
 		local p, inside = b.Parent, false
