@@ -15,7 +15,7 @@ local WALK, RUN = 16, 34 -- на какой скорости шаг станов
 type Foot = { at: Vector3, from: Vector3, swinging: boolean, hurry: boolean, step: number, down: number, up: Vector3, claws: { Vector3 } }
 type Body = {
 	holds: { [string]: { hold: Motor6D, part: BasePart, offset: CFrame } }, count: number, bow: { [any]: number }, lag: Vector3, rush: Vector3, before: Vector3, feet: { Foot }, base: CFrame?, face: Vector3, phase: number, run: number, lean: number, calm: number,
-	still: number, idle: number, air: number, grip: Instance?, from: CFrame, since: number, carry: number, target: Vector3?,
+	still: number, idle: number, air: number, grip: Instance?, from: CFrame, since: number, carry: number, target: Vector3?, steps: Sound?, began: number, cue: number, mutter: number, flown: number,
 }
 local bodies: { [Instance]: Body } = {}
 local GRIPS: { [string]: string } = { SpiderGrip = "Grip", SpiderHalfA = "HalfA", SpiderHalfB = "HalfB" } -- чем добыча привязана к пауку и какое место из Spider.solve ей нужно
@@ -65,7 +65,7 @@ local turnTo: Vector3? = nil -- к кому повернуться: руками
 local heading: Vector3?, lastStick, lastYaw = nil, Vector3.zero, 0 -- куда ведёт джойстик, вдоль опоры
 local fly, free = Vector3.zero, 0 -- скорость в воздухе; до какого времени после прыжка не цепляется
 local active, controls = false, nil :: any
-local notes = { jumps = 0, low = 99, frames = 0, loose = 0, bad = 0, lag = 0, torn = 0, air = 0, who = "-", why = "-", key = nil :: any } -- за время между отчётами
+local notes = { jumps = 0, low = 99, frames = 0, loose = 0, bad = 0, lag = 0, torn = 0, air = 0, who = "-", why = "-", heard = "", key = nil :: any } -- за время между отчётами
 local FAR, SOFT = 11, 2.4 -- докуда чувствует поверхности и насколько плавно их складывает
 local overlap = OverlapParams.new()
 overlap.FilterType, overlap.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
@@ -330,7 +330,7 @@ local function study(model: Instance, root: BasePart): Body
 		end
 	end
 	return {
-		holds = holds, count = count, bow = {}, lag = Vector3.zero, rush = Vector3.zero, before = root.AssemblyLinearVelocity, feet = {}, face = root.CFrame.LookVector, phase = 0, run = 0, lean = 0, calm = 0, still = 0, idle = 0, air = 0, grip = nil, from = CFrame.identity, since = 0, carry = 0, target = nil,
+		holds = holds, count = count, bow = {}, lag = Vector3.zero, rush = Vector3.zero, before = root.AssemblyLinearVelocity, feet = {}, face = root.CFrame.LookVector, phase = 0, run = 0, lean = 0, calm = 0, still = 0, idle = 0, air = 0, grip = nil, from = CFrame.identity, since = 0, carry = 0, target = nil, steps = nil, began = 0, cue = 0, mutter = os.clock() + 5, flown = 0,
 	}
 end
 -- Место для конца ноги: любая поверхность, до которой она дотянется, - пол, стена, потолок, край. Лучи идут от самого тела, поэтому
@@ -549,10 +549,55 @@ local function animate(model: Instance, root: BasePart, delta: number)
 	pose.open *= 1 - body.carry
 	local clip, began = model:GetAttribute("Clip") :: any, model:GetAttribute("Began") :: any
 	local playing = "-"
+	-- Звуки: голос из пасти, свист от руки, щёлканье лап в такт скорости. Спрятался - молчит
+	local maw, wrist = model:FindFirstChild("Maw") :: BasePart?, model:FindFirstChild("Wrist") :: BasePart?
+	local loud = maw ~= nil and maw.Transparency < 0.5
+	if not body.steps then
+		local steps = Instance.new("Sound")
+		steps.Name, steps.SoundId, steps.Looped, steps.Volume = "SpiderSteps", Spider.STEPS, true, 0
+		steps.RollOffMode, steps.RollOffMinDistance, steps.RollOffMaxDistance, steps.Parent = Enum.RollOffMode.InverseTapered, 12, 150, root
+		steps.TimePosition = math.random() * 10
+		steps:Play()
+		body.steps = steps
+	end
+	local steps = body.steps :: Sound
+	local turning = math.clamp(math.abs(body.lean) / 2, 0, 0.5)
+	steps.Volume = ease(steps.Volume, if flying or not loud then 0 else math.clamp(math.max(pace / 14, turning), 0, 1) * (0.5 + 0.35 * body.run), 12)
+	steps.PlaybackSpeed = 0.85 + 0.65 * body.run
+	if flying then
+		if body.flown == 0 and body.air > 0.9 and loud and maw then
+			Spider.hear(maw, "exhale", 0.7, 1.15)
+		end
+		body.flown = if body.air > 0.9 then body.flown + delta else 0
+	else
+		if body.flown > 0.25 and loud then -- приземлился на все лапы
+			Spider.hear(root, "fall", 0.7, 1.2)
+		end
+		body.flown = 0
+	end
+	if clock > body.mutter then -- сам по себе бормочет и шипит
+		body.mutter = clock + 7 + math.random() * 9
+		if loud and maw and (type(began) ~= "number" or workspace:GetServerTimeNow() - began > 3) then
+			Spider.hear(maw, if math.random() < 0.7 then "mutter" else "exhale", 0.6)
+		end
+	end
 	if Spider.CLIPS[clip] and type(began) == "number" then
 		local t, long = workspace:GetServerTimeNow() - began, Spider.length(clip)
 		if t > -0.5 and t < long then
 			t = math.max(t, 0)
+			if began ~= body.began then
+				body.began, body.cue = began, 0
+			end
+			local cues = Spider.CUES[clip]
+			while cues and cues[body.cue + 1] and t >= cues[body.cue + 1][1] do
+				body.cue += 1
+				local cue = cues[body.cue]
+				local from = if cue[2] == "swing" then wrist else maw
+				if from and loud and t - cue[1] < 0.4 then
+					Spider.hear(from, cue[2], cue[3], cue[4])
+					notes.heard = (cue[2] .. " " .. notes.heard):sub(1, 60)
+				end
+			end
 			playing = `{clip} {math.round(t * 100) / 100}`
 			pose = Spider.blend(pose, Spider.clip(clip, t), math.min(t / 0.1, (long - t) / 0.3, 1))
 		end
@@ -628,7 +673,7 @@ local function animate(model: Instance, root: BasePart, delta: number)
 		if player:GetAttribute("SpiderCount") ~= notes.key then -- проверка начала новый счёт
 			notes.key, notes.loose, notes.frames, notes.bad, notes.lag, notes.torn, notes.air, notes.low, notes.who = player:GetAttribute("SpiderCount") :: any, 0, 0, 0, 0, 0, 0, 99, "-"
 		end
-		Report.spider = `скорость {math.round(pace)}, ноги на {table.concat(on, " ")}, движение {playing}, спина {("%.1f %.1f %.1f"):format(up.X, up.Y, up.Z)}, держит {mode} ({math.round(gap * 10) / 10}), лицом {("%.1f %.1f %.1f"):format(face.X, face.Y, face.Z)}; кадров {notes.frames}, сквозь стену {notes.bad} ({notes.who}), в воздухе {notes.air}, не касается стоя {notes.loose} ({notes.why}), отставание до {math.round(notes.lag * 10) / 10}, оторвано до {math.round(notes.torn * 100) / 100}, ближе всего {math.round(notes.low * 10) / 10}, палок {body.count} из {#Spider.STICKS}`
+		Report.spider = `скорость {math.round(pace)}, ноги на {table.concat(on, " ")}, движение {playing}, спина {("%.1f %.1f %.1f"):format(up.X, up.Y, up.Z)}, держит {mode} ({math.round(gap * 10) / 10}), лицом {("%.1f %.1f %.1f"):format(face.X, face.Y, face.Z)}; кадров {notes.frames}, сквозь стену {notes.bad} ({notes.who}), в воздухе {notes.air}, не касается стоя {notes.loose} ({notes.why}), отставание до {math.round(notes.lag * 10) / 10}, оторвано до {math.round(notes.torn * 100) / 100}, ближе всего {math.round(notes.low * 10) / 10}, лапы {math.round(steps.Volume * 100) / 100}/{math.round(steps.PlaybackLoudness)}, звуки {notes.heard}, палок {body.count} из {#Spider.STICKS}`
 	end
 end
 RunService.PreSimulation:Connect(function(delta)
@@ -642,6 +687,9 @@ RunService.PreSimulation:Connect(function(delta)
 	end
 	for model, body in bodies do
 		if not model:IsDescendantOf(workspace) then
+			if body.steps then
+				body.steps:Destroy()
+			end
 			bodies[model] = nil
 		end
 	end

@@ -248,6 +248,53 @@ function Spider.blend(a: { [string]: any }, b: { [string]: any }, share: number)
 	return result
 end
 
+-- Звуки: записи пауков и шумов Pro Sound Effects из каталога Roblox, из каждого набора - случайная
+local SOUNDS = {
+	growl = { 9125475729, 9125476001, 9125475724, 9125476000 },
+	squawk = { 9113991080, 9113991277, 9113991185, 9113990479 },
+	screech = { 9113987655, 9113987787, 9113987788 },
+	exhale = { 9113989919, 9113991846 },
+	chew = { 9113991859, 9113991849, 9113991622 },
+	mutter = { 9113983544, 9113983438, 9113983449, 9113983330 },
+	swing = { 9120972321, 9120972444, 9120972323, 9120972724, 9120972689 },
+	stab = { 9114487171, 9114486900, 9114486901, 9114486948, 9114487427 },
+	crack = { 9113542694, 9113542645, 9113542856, 9113544629, 9113542363 },
+	squish = { 9119560180 },
+	rip = { 9119607416 },
+	splat = { 9119229504, 88105098975797, 82260638071101 },
+	drip = { 9113464190, 9113464198, 9113463758, 9113463629 },
+	fall = { 9113470397, 9113470419, 9113470178 },
+}
+Spider.STEPS = "rbxassetid://9113971159" -- щёлканье лап на ходу, по кругу
+-- Что слышно в каждом движении: время, звук, громкость, высота. Голос идёт из пасти, свист - от запястья. То, что зависит от
+-- попадания, играет live/spider.luau
+Spider.CUES = {
+	alert = { { 0.05, "screech", 2 } },
+	light = { { 0, "squawk", 1.3 }, { 0.4, "exhale", 0.9 } },
+	hit = { { 0, "squawk", 1.6, 1.1 } },
+	stab = { { 0.05, "growl", 0.9 }, { 0.38, "swing", 1.3, 0.85 }, { 0.66, "swing", 0.7 } },
+	impale = { { 0.05, "growl", 1.1 }, { 0.38, "swing", 1.3, 0.8 } },
+	seize = { { 0.05, "growl", 1, 1.1 }, { 0.36, "swing", 1, 0.9 } },
+	bite = { { 0, "squawk", 1.3, 0.9 }, { 0.3, "swing", 1, 0.75 }, { 0.43, "crack", 0.6, 1.3 } },
+	chew = { { 0, "exhale", 1 } },
+	eat = { { 0, "exhale", 1 } },
+	rip = { { 0.05, "growl", 1.4, 0.85 }, { 0.3, "crack", 0.5 } },
+	split = { { 0.05, "growl", 1.4, 0.85 }, { 0.3, "crack", 0.5 } },
+	toss = { { 0.05, "growl", 1 }, { 0.3, "swing", 1.3, 0.75 } },
+	shed = { { 0.28, "swing", 1.2, 0.8 } },
+}
+function Spider.hear(from: Instance, kind: string, volume: number, pitch: number?)
+	local list = (SOUNDS :: any)[kind]
+	local sound = Instance.new("Sound")
+	sound.Name, sound.SoundId, sound.Volume = "SpiderSound", "rbxassetid://" .. list[math.random(#list)], volume
+	sound.PlaybackSpeed = (pitch or 1) * (0.93 + math.random() * 0.14) -- каждый раз чуть другой
+	sound.RollOffMode, sound.RollOffMinDistance, sound.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, 14, 180
+	sound.Parent = from
+	sound:Play()
+	game:GetService("Debris"):AddItem(sound, 7)
+	return sound
+end
+
 -- Шаг: phase - доля круга, duty - какую долю круга нога стоит. Второе значение: насколько прошёл перенос, 0 - стоит
 function Spider.swing(index: number, phase: number, run: number): number
 	local info = Spider.LIMBS[index]

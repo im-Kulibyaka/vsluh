@@ -97,6 +97,13 @@ local function release(session, push)
 	end
 	session.held = nil
 	session.model:SetAttribute("Hold", nil)
+	if held.root.Parent then
+		task.delay(if push and not held.dead then 0.9 else 0.45, function() -- тело ударилось о пол
+			if held.root.Parent then
+				Spider.hear(held.root, "fall", 1.1)
+			end
+		end)
+	end
 	for _, grip in held.grips do
 		grip:Destroy()
 	end
@@ -614,10 +621,13 @@ local function stab(session)
 		gibs(body.Position, 3, way * 16)
 		soak(session, "Prong")
 		wound(humanoid, model, DAMAGE.stab)
+		Spider.hear(body, "stab", 2)
+		Spider.hear(body, "splat", 0.9)
 		shake(model, 2)
 		api.camera(session.player, { Shake = 0.8 })
 		task.wait(0.16) -- выдернул: кровь с другой стороны
 		if body.Parent then
+			Spider.hear(body, "squish", 1.1, 1.3)
 			gush(body, body.CFrame:ToObjectSpace(CFrame.lookAlong(body.Position - way * 0.5, -way) * CFrame.Angles(-math.pi / 2, 0, 0)), 1.6, 22)
 		end
 	end
@@ -631,6 +641,8 @@ local function impale(session)
 		splash(body.Position, 7, 22, way)
 		gibs(body.Position, 3, way * 14)
 		soak(session, "Prong")
+		Spider.hear(body, "stab", 2, 0.9)
+		Spider.hear(body, "squish", 1.2)
 		wound(humanoid, model, DAMAGE.impale)
 		api.camera(session.player, { Shake = 0.8 })
 		if humanoid.Health <= 0 then
@@ -641,6 +653,7 @@ local function impale(session)
 			while session.held == held and not held.dead and body.Parent do
 				task.wait(0.55)
 				gush(body, CFrame.new(0, -1, 0) * CFrame.Angles(math.pi, 0, 0), 0.1, 6)
+				Spider.hear(body, "drip", 0.35)
 				local hit = workspace:Raycast(body.Position, Vector3.new(0, -40, 0), around())
 				if hit then
 					blot(hit.Position + Vector3.new(math.random() - 0.5, 0, math.random() - 0.5) * 1.6, hit.Normal, 0.3 + math.random() * 0.7, 30)
@@ -653,6 +666,7 @@ end
 local function seize(session)
 	local root, humanoid, body, model = lunge(session, "seize", 13)
 	if humanoid then
+		Spider.hear(body, "fall", 1, 1.3)
 		hold(session, "arms", root, humanoid, body, model)
 	end
 end
@@ -678,6 +692,10 @@ local function tear(session)
 		end
 		held.grips[1]:Destroy()
 	end
+	local heard = lower or body
+	TweenService:Create(Spider.hear(heard, "rip", 2, 1.5), TweenInfo.new(0.5, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, 0.9), { Volume = 0 }):Play() -- запись длинная
+	Spider.hear(heard, "crack", 2, 0.85)
+	Spider.hear(heard, "splat", 1.8)
 	splash(center, 22, 30)
 	gibs(center, 14)
 	soak(session, if arms then "Finger" else "Prong")
@@ -692,6 +710,8 @@ local function bitten(session, humanoid, body, model, way)
 	local chest = model:FindFirstChild("UpperTorso") or model:FindFirstChild("Torso") or body
 	gush(chest, CFrame.new(0, chest.Size.Y / 2, 0), 3.5, 32)
 	gush(chest, CFrame.new(0, 0, -0.4) * CFrame.Angles(-math.pi / 2, 0, 0), 2.5, 20)
+	Spider.hear(chest, "crack", 2)
+	Spider.hear(chest, "splat", 1.5)
 	splash(body.Position, 16, 26, way)
 	gibs(body.Position + Vector3.yAxis, 9, way)
 	soak(session, "Fang")
@@ -730,6 +750,8 @@ local function bite(session)
 		api.camera(session.player, { Shake = 1 })
 		task.wait(0.26) -- второй раз
 		if held.root.Parent then
+			Spider.hear(held.root, "crack", 1.6, 1.15)
+			Spider.hear(session.model.Maw, "chew", 1.3)
 			splash(held.root.Position, 7, 18)
 			gibs(held.root.Position, 5)
 		end
@@ -746,6 +768,7 @@ local function throw(session)
 		release(session, if arms then look * 95 + Vector3.new(0, 28, 0) else look * 30 + Vector3.new(0, -12, 0))
 		if not arms then
 			gush(held.root, CFrame.new(0, 0.2, -0.5) * CFrame.Angles(-math.pi / 2, 0, 0), 2, 24)
+			Spider.hear(held.root, "squish", 1.3)
 			splash(held.root.Position, 8, 22, look)
 		end
 		wound(held.humanoid, held.model, if arms then DAMAGE.toss else DAMAGE.shed)

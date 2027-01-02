@@ -937,7 +937,7 @@ local function change(player, active, kind)
 	humanoid.Health = humanoid.MaxHealth
 	if active and traits.float then
 		conceal(info, character)
-		if info.kind ~= "spider" then -- звуки паука сделаем позже
+		if info.kind ~= "spider" then -- у паука свои, в src/shared/Spider
 			sound(root, traits.howl(), 2)
 		end
 		api.camera(player, { FieldOfView = 90, Shake = 1.5 })
