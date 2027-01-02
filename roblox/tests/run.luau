@@ -283,5 +283,24 @@ check("один джойстик на сторону", One.take("L") and not One
 One.free("Fly") -- чужой джойстик место не освобождает
 check("свободно после отпускания", not One.take("Fly") and (One.free("L") or One.take("Fly")))
 
+-- Лабиринт: от начала карты обход доходит до каждой клетки вокруг
+local Rooms = luau.load(luau.compile(fs.readFile("src/shared/Rooms.luau")), { environment = { Vector3 = roblox.Vector3 }, injectGlobals = true })()
+local function lost(seed)
+	local seen, line, left = { ["0 0"] = true }, { { 0, 0 } }, 41 * 41
+	for _, cell in line do
+		local x, z = cell[1], cell[2]
+		left -= if math.abs(x) <= 20 and math.abs(z) <= 20 then 1 else 0
+		for _, to in { { x + 1, z, Rooms.edge(x, z, 1, seed) }, { x - 1, z, Rooms.edge(x - 1, z, 1, seed) }, { x, z + 1, Rooms.edge(x, z, 2, seed) }, { x, z - 1, Rooms.edge(x, z - 1, 2, seed) } } do
+			local key = `{to[1]} {to[2]}`
+			if to[3] ~= 1 and not seen[key] and math.max(math.abs(to[1]), math.abs(to[2])) <= 36 then
+				seen[key] = true
+				table.insert(line, to)
+			end
+		end
+	end
+	return left
+end
+check("в лабиринте нет запертых мест", lost(73792) == 0 and lost(65600) == 0 and lost(123136) == 0)
+
 print(`Пройдено: {passed}, ошибок: {failed}`)
 require("@lune/process").exit(if failed > 0 then 1 else 0)

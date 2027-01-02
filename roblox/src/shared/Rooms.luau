@@ -1,7 +1,7 @@
 -- Бэкрумс: бесконечные жёлтые комнаты. Здесь только расчёт, без деталей: по номеру куска и числу карты он всегда даёт одно и то
 -- же, поэтому телефон (src/client/Rooms) и сервер (live/rooms.luau) строят одинаковые стены, ничего не пересылая.
 -- Клетки CELL x CELL, клетка 0,0 с серединой в начале карты; стены стоят только по границам клеток, середина всегда свободна.
--- Запертых мест нет: из каждой клетки есть проход к соседней в сторону +X или +Z, и такие пути рано или поздно сходятся.
+-- В обычных комнатах запертых мест нет: из каждой клетки есть проход к соседней в сторону +X или +Z, и такие пути рано или поздно сходятся.
 local Rooms = {}
 
 local CELL, COUNT = 26, 5
@@ -38,6 +38,104 @@ local function field(x: number, z: number, wide: number, salt: number): number
 	return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v
 end
 
+-- Лабиринт Kane Pixels собран из кварталов BLOCK x BLOCK клеток. В каждом - извилистое дерево ходов с тупиками, которое обходит все
+-- клетки, несколько петель и комнатка с колоннами; между соседними кварталами всегда есть проходы. Значит, дойти можно отовсюду куда
+-- угодно, но почти никогда не прямо
+local BLOCK = 8
+type Warren = { open: { [number]: boolean }, room: { [number]: boolean } } -- ключ: клетка * 2 + сторона (0 - в +X, 1 - в +Z)
+local warrens: { [number]: Warren }, built, plan = {}, 0, 0
+local function warren(bx: number, bz: number, seed: number): Warren
+	if built > 200 or plan ~= seed then
+		warrens, built, plan = {}, 0, seed
+	end
+	local key = (bx + 50000) * 131072 + bz + 50000
+	local ready = warrens[key]
+	if ready then
+		return ready
+	end
+	local count = 0
+	local function luck(): number
+		count += 1
+		return roll(bx * 29 + count, bz * 31 - count * 7, seed + 200)
+	end
+	local open: { [number]: boolean }, room: { [number]: boolean } = {}, {}
+	local function link(x: number, z: number, way: number) -- way: 1 +X, 2 -X, 3 +Z, 4 -Z
+		if way == 1 then
+			open[(x * BLOCK + z) * 2] = true
+		elseif way == 2 then
+			open[((x - 1) * BLOCK + z) * 2] = true
+		elseif way == 3 then
+			open[(x * BLOCK + z) * 2 + 1] = true
+		else
+			open[(x * BLOCK + z - 1) * 2 + 1] = true
+		end
+	end
+	-- Ходы: идёт наугад, пока есть непройденные клетки, и старается сворачивать, чтобы не было длинных прямых
+	local seen: { [number]: boolean } = {}
+	local x, z, last = luck() * BLOCK // 1, luck() * BLOCK // 1, 0
+	local trail: { { number } } = { { x, z, 0 } }
+	seen[x * BLOCK + z] = true
+	while #trail > 0 do
+		local top = trail[#trail]
+		x, z, last = top[1], top[2], top[3]
+		local ways: { number } = {}
+		for way = 1, 4 do
+			local i, k = x + (if way == 1 then 1 elseif way == 2 then -1 else 0), z + (if way == 3 then 1 elseif way == 4 then -1 else 0)
+			if i >= 0 and k >= 0 and i < BLOCK and k < BLOCK and not seen[i * BLOCK + k] then
+				table.insert(ways, way)
+				if way ~= last then
+					table.insert(ways, way)
+					table.insert(ways, way)
+				end
+			end
+		end
+		if #ways == 0 then
+			table.remove(trail)
+		else
+			local way = ways[1 + luck() * #ways // 1]
+			link(x, z, way)
+			x += if way == 1 then 1 elseif way == 2 then -1 else 0
+			z += if way == 3 then 1 elseif way == 4 then -1 else 0
+			seen[x * BLOCK + z] = true
+			table.insert(trail, { x, z, way })
+		end
+	end
+	for i = 0, BLOCK - 1 do -- петли: можно ходить по кругу и не заметить
+		for k = 0, BLOCK - 1 do
+			for side = 0, 1 do
+				if (if side == 0 then i else k) < BLOCK - 1 and luck() < 0.045 then
+					open[(i * BLOCK + k) * 2 + side] = true
+				end
+			end
+		end
+	end
+	if luck() < 0.7 then -- комнатка
+		local wide, deep = 2 + luck() * 2 // 1, 2 + luck() * 2 // 1
+		local left, near = luck() * (BLOCK - wide + 1) // 1, luck() * (BLOCK - deep + 1) // 1
+		for i = left, left + wide - 1 do
+			for k = near, near + deep - 1 do
+				room[i * BLOCK + k] = true
+				if i < left + wide - 1 then
+					open[(i * BLOCK + k) * 2] = true
+				end
+				if k < near + deep - 1 then
+					open[(i * BLOCK + k) * 2 + 1] = true
+				end
+			end
+		end
+	end
+	for side = 0, 1 do -- проходы в следующие кварталы: один или два
+		for _ = 1, 1 + luck() * 2 // 1 do
+			local at = luck() * BLOCK // 1
+			open[(if side == 0 then (BLOCK - 1) * BLOCK + at else at * BLOCK + BLOCK - 1) * 2 + side] = true
+		end
+	end
+	local result = { open = open, room = room }
+	warrens[key] = result
+	built += 1
+	return result
+end
+
 -- Какая здесь местность: зал с колоннами, путаница комнат, длинные коридоры или обычные комнаты
 local known: { [number]: string }, asked, whose = {}, 0, 0 -- посчитанное недавно: соседние клетки спрашивают по много раз
 local guess: (number, number, number) -> string
@@ -55,10 +153,16 @@ local function place(x: number, z: number, seed: number): string
 	return kind
 end
 function guess(x: number, z: number, seed: number): string
+	if seed >= KANE then
+		if x == 0 and z == 0 then
+			return "start"
+		end
+		return if warren(x // BLOCK, z // BLOCK, seed).room[x % BLOCK * BLOCK + z % BLOCK] then "hall" else "maze"
+	end
 	local a, b = field(x, z, 7, seed + 1), field(x, z, 9, seed + 2)
 	if math.max(math.abs(x), math.abs(z)) <= 1 then
 		return "start"
-	elseif a > (if seed >= KANE then 0.56 else 0.68) then
+	elseif a > 0.68 then
 		return "hall"
 	elseif b > 0.7 then
 		return "alongX"
@@ -100,6 +204,12 @@ local SHARE = {
 }
 -- Граница клетки x, z: way 1 - со стороны +X, 2 - со стороны +Z. Ответ: 0 открыто, 1 стена, 2 проём, 3 полстены, 4 балка
 local function edge(x: number, z: number, way: number, seed: number): number
+	if seed >= KANE then
+		if not warren(x // BLOCK, z // BLOCK, seed).open[(x % BLOCK * BLOCK + z % BLOCK) * 2 + way - 1] then
+			return 1
+		end
+		return if place(x, z, seed) ~= "hall" and roll(x, z, seed + 20 + way) < 0.4 then 3 else 0 -- полстены: проход сбоку, вглубь не видно
+	end
 	local kind = place(x, z, seed)
 	local other = place(if way == 1 then x + 1 else x, if way == 2 then z + 1 else z, seed)
 	if kind == "start" or other == "start" then
