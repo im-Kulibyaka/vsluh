@@ -6,6 +6,7 @@
 local fs, luau, roblox, process = require("@lune/fs"), require("@lune/luau"), require("@lune/roblox"), require("@lune/process")
 local V, CF = roblox.Vector3, roblox.CFrame
 local MIN, SEED, SCENE, DEATH, CHAOS = tonumber(process.args[1]) or 10, tonumber(process.args[2]) or 1, process.env.SCENE, process.env.DEATH, process.env.CHAOS
+SCENE, DEATH, CHAOS = SCENE ~= "" and SCENE or nil, DEATH ~= "" and DEATH or nil, CHAOS ~= "" and CHAOS or nil
 math.randomseed(SEED)
 local now = 1000
 local queue = {}
@@ -318,7 +319,7 @@ if CHAOS then
 	task.spawn(function()
 		while true do -- всё, что может оборваться посреди сцены: вышел игрок, сменилась карта, исчез персонаж
 			task.wait(5 + math.random() * 40)
-			local what = math.random(5)
+			local what = math.random(6)
 			if what == 1 then
 				workspace:SetAttribute("MgletsOn", 0) task.wait(math.random() * 4) workspace:SetAttribute("MgletsOn", 1)
 			elseif what == 2 then
@@ -327,6 +328,12 @@ if CHAOS then
 				workspace:SetAttribute("Map", "forest") Land.refresh() task.wait(3) workspace:SetAttribute("Map", "valley") Land.refresh()
 			elseif what == 4 then
 				list[#list]:SetAttribute("GodOn", true) task.wait(10) list[#list]:SetAttribute("GodOn", nil)
+			elseif what == 6 then -- тело убрали «Очисткой» или F3X: должен появиться заново и отпустить добычу
+				local body = workspace:FindFirstChild("Mglets")
+				if body then
+					body:Destroy() task.wait(3)
+					if (workspace:GetAttribute("MgletsOn") or 0) > 0 and not workspace:FindFirstChild("Mglets") then table.insert(problems, "Мглец не вернулся после того, как его тело убрали") end
+				end
 			else
 				local r = list[1].Character:FindFirstChild("HumanoidRootPart") if r and not r.Anchored then r.CFrame = CF.new(300, Land.height(300, 300) + 3, 300) end
 			end

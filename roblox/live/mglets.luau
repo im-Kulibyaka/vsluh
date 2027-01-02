@@ -425,7 +425,7 @@ local held -- { character, root, humanoid }
 local function release(at, push) -- отпустить: тело падает туда, где было в сцене
 	local prey = held
 	held = nil
-	if me then
+	if me and me.model.Parent then
 		me.model.Prey.Value = nil
 		clip(nil)
 	end
@@ -1346,6 +1346,7 @@ local meshes = {}
 local function dress(at)
 	local model = Instance.new("Model")
 	model.Name = "Mglets"
+	model:SetAttribute("Keep", true) -- «Очистка» (restart.luau) его не трогает
 	local root = Instance.new("Part")
 	root.Name, root.Size, root.Transparency = "Root", Vector3.new(4, 4, 8), 1
 	root.Anchored, root.CanCollide, root.CanQuery, root.CanTouch = true, false, false, false
@@ -1418,6 +1419,9 @@ api.spawn(function()
 	end
 	while true do
 		task.wait()
+		if me and not me.model.Parent then
+			remove() -- тело кто-то убрал (F3X, команда админа): появится заново
+		end
 		if not wanted() then
 			task.wait(0.3)
 		elseif not me then

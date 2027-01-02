@@ -165,8 +165,10 @@ local function door(frame)
 		end
 		item.broken = true
 		moving += 1
-		noise(world, 9120805690, 3, 0.8, 380)
-		noise(solid, 9120805470, 3, 0.7, 380)
+		local spot = block(Vector3.one, frame * CFrame.new(0, 4, 0), DARKWOOD, M.Wood, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }) -- сама дверь сейчас исчезнет, и звук пропал бы с ней
+		noise(spot, 9120805690, 3, 0.8, 380)
+		noise(spot, 9120805470, 3, 0.7, 380)
+		Debris:AddItem(spot, 8)
 		for _, part in planks do
 			local piece = part:Clone()
 			piece.Anchored, piece.CanCollide, piece.Parent = false, true, world
@@ -428,6 +430,7 @@ local grade
 local function raise()
 	world = Instance.new("Folder")
 	world.Name = "Valley"
+	world:SetAttribute("Keep", true) -- «Очистка» (restart.luau) дом не трогает
 	local place = Land.PLACES.house
 	local at = CFrame.new(place[1], place[4] + 2.6, place[2]) * CFrame.Angles(0, math.rad(205), 0)
 	house(at, 32, 24)
